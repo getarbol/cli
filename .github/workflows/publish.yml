@@ -1,11 +1,21 @@
 name: Publish
 
-# Publishes @arbol-ai/cli to npm, by hand, with a provenance statement. Its version is the build's date
+# Publishes @arbol-ai/cli to npm with a provenance statement. Its version is the build's date
 # and time (1.YYYYMMDD.HHMMSS, UTC), set here before the build, so a change to the CLI alone gets a
 # version of its own; `arbol --version` also names the API release its commands were generated from.
-# It authenticates with the organization's NPM_TOKEN secret.
+# It authenticates with the organization's NPM_TOKEN secret. Generate calls it after it pushes a release
+# commit, with that commit as `ref`; by hand it publishes main's head.
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to publish
+        type: string
+        required: true
+    secrets:
+      NPM_TOKEN:
+        required: true
 
 permissions: {}
 
@@ -21,6 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:

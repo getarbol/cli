@@ -1,9 +1,18 @@
 name: Generate
 
-# Regenerates src/generated/ from https://api.getarbol.com/openapi.json, moves @arbol-ai/sdk to the
-# same release once it is on npm, and commits to main when anything changed and verify passes (it
-# fails while a command has no SDK method yet).
+# Regenerates src/generated/ from https://api.getarbol.com/openapi.json and moves @arbol-ai/sdk to a new
+# release. When anything changed and verify passes, it commits to main and publishes the CLI.
+#
+# - repository_dispatch `sdk-release` ({ "version": "<release>" }), sent by project-arbol-sdk-js once
+#   that release of @arbol-ai/sdk is on npm: pins exactly that version.
+# - Every 6 hours and by hand: pins the SDK release named by the OpenAPI once it is on npm (verify fails
+#   while a command has no SDK method yet).
+#
+# The commit is pushed with an installation token of the organization's GitHub App (Arbol Bot), so the
+# push runs the repository's other workflows, as GITHUB_TOKEN's would not.
 on:
+  repository_dispatch:
+    types: [sdk-release]
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
@@ -19,7 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      commit: ${{ steps.push.outputs.commit }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -39,21 +50,62 @@ jobs:
       - run: bun run forge
       - name: Generate
         id: generate
+        env:
+          # Only from a repository_dispatch; empty otherwise.
+          SDK_RELEASE: ${{ github.event.client_payload.version }}
         run: |
           bun run openapi
           bun run generate
-          release="$(jq -r .info.version openapi.json)"
-          if npm view "@arbol-ai/sdk@$release" version > /dev/null 2>&1; then
+          if [ "$GITHUB_EVENT_NAME" = repository_dispatch ]; then
+            if ! printf '%s' "$SDK_RELEASE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "::error::sdk-release needs client_payload.version, a release such as 1.20261017.200040"
+              exit 1
+            fi
+            # The registry can lag the publish by a minute or two.
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              npm view "@arbol-ai/sdk@$SDK_RELEASE" version > /dev/null 2>&1 && break
+              if [ "$attempt" = 10 ]; then
+                echo "::error::@arbol-ai/sdk@$SDK_RELEASE is not on npm"
+                exit 1
+              fi
+              sleep 30
+            done
+            release="$SDK_RELEASE"
+          else
+            release="$(jq -r .info.version openapi.json)"
+            npm view "@arbol-ai/sdk@$release" version > /dev/null 2>&1 || release=
+          fi
+          if [ -n "$release" ] && [ "$(jq -r '.dependencies["@arbol-ai/sdk"]' package.json)" != "$release" ]; then
             bun add --exact "@arbol-ai/sdk@$release"
           fi
+          git status --short
           echo "changed=$(test -n "$(git status --porcelain)" && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: Verify
         if: steps.generate.outputs.changed == 'true'
         run: bun run verify
-      - name: Commit to main
+      - name: Check the GitHub App
         if: steps.generate.outputs.changed == 'true'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          APP_ID: ${{ vars.ARBOL_BOT_APP_ID }}
+          HAS_PRIVATE_KEY: ${{ secrets.ARBOL_BOT_PRIVATE_KEY != '' }}
+        run: |
+          if [ -z "$APP_ID" ] || [ "$HAS_PRIVATE_KEY" != true ]; then
+            echo "::error::Pushing needs the Arbol Bot GitHub App: the organization variable ARBOL_BOT_APP_ID and secret ARBOL_BOT_PRIVATE_KEY, and the app installed on this repository."
+            exit 1
+          fi
+      - name: GitHub App token
+        id: app-token
+        if: steps.generate.outputs.changed == 'true'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ vars.ARBOL_BOT_APP_ID }}
+          private-key: ${{ secrets.ARBOL_BOT_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Commit to main
+        id: push
+        if: steps.generate.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
           release="$(jq -r .info.version openapi.json)"
@@ -62,3 +114,16 @@ jobs:
           git -c core.hooksPath=/dev/null -c credential.helper= \
             -c "credential.helper=!f() { echo username=x-access-token; echo \"password=\$GITHUB_TOKEN\"; }; f" \
             push "https://github.com/${REPOSITORY}.git" HEAD:main
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: generate
+    if: needs.generate.outputs.commit != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      ref: ${{ needs.generate.outputs.commit }}
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

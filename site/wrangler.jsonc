@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.149.0/config-schema.json",
+  // cli.getarbol.com: the install page and install.sh, as static assets and no code. Workers Builds
+  // deploys it on every push to main (root directory site/, `npx wrangler@4.149.0 deploy`).
+  "name": "project-arbol-cli",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+}
