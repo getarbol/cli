@@ -9,7 +9,7 @@ import { commands } from '../src/generated/commands';
 import { Profiles } from '../src/profiles';
 import type { KeyStore } from '../src/storage';
 
-const { main } = await import('../src/index');
+const { main, suggestedName } = await import('../src/index');
 
 type Command = (typeof commands)[keyof typeof commands];
 const entries = Object.entries(commands) as [string, Command][];
@@ -192,5 +192,20 @@ describe('profiles', () => {
     expect(status).not.toContain(key);
     await run(['auth', 'logout'], on);
     expect(JSON.parse(await run(['auth', 'profiles', '--json'], on))).toEqual([]);
+  });
+});
+
+describe('login into another account or organization', () => {
+  test('suggests a profile name from the organization, unused', () => {
+    expect(suggestedName('Somos Salud IPS', [])).toBe('somos-salud-ips');
+    expect(suggestedName('Clínica Ñandú & Co.', [])).toBe('clinica-nandu-co');
+    expect(suggestedName('Somos Salud IPS', ['somos-salud-ips', 'somos-salud-ips-2'])).toBe('somos-salud-ips-3');
+    expect(suggestedName(null, ['profile'])).toBe('profile-2');
+    expect(suggestedName('A'.repeat(60), []).length).toBeLessThanOrEqual(32);
+  });
+
+  test('--version names the CLI and the API release its commands were generated from', async () => {
+    const generation = (await import('../src/generated/generation.json')).default as { release: string };
+    expect(await run(['--version'])).toBe(`arbol dev (Arbol API ${generation.release})\n`);
   });
 });

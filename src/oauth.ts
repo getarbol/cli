@@ -6,7 +6,7 @@ import { win32 } from 'node:path';
 import * as oauth from 'oauth4webapi';
 
 import type { AuthConfig } from './config';
-import type { Credentials, KnownLogin, Session } from './credentials';
+import type { Credentials, Session } from './credentials';
 
 async function authority(config: AuthConfig): Promise<oauth.AuthorizationServer> {
   const issuer = new URL(config.issuer);
@@ -41,30 +41,37 @@ function openBrowser(url: string): void {
 
 const ORGANIZATION = /^org_[A-Za-z0-9]+$/;
 
+/** A session signed in to, not yet saved, and its organization's name if it could be read. */
+export interface SignedIn {
+  session: Session;
+  organizationName: string | null;
+}
+
+export interface SignInOptions {
+  noBrowser?: boolean;
+  /** The organization to sign in to; otherwise the sign-in page asks, or takes the only one. */
+  organizationId?: string;
+  /** The organization's name, read with the new session's token; null if unknown. */
+  nameOrganization?: (accessToken: string) => Promise<string | null>;
+  /**
+   * Runs before the browser opens: reading the OS credential store there fails early when it is
+   * unavailable, and creates the key sessions are sealed under, the one time it is written.
+   */
+  preflight?: () => Promise<unknown>;
+}
+
 /**
  * Native public-client PKCE with a loopback callback. `arbol auth login` lets the sign-in page ask the person
  * which organization after they sign in (or take their only one); `arbol auth switch` passes the one
  * the person chose from their list, and single sign-on spares them the password. Either way
- * the session is for the organization the verified ID token names.
+ * the session is for the organization the verified ID token names. Nothing is saved: the caller
+ * decides which profile keeps it.
  */
-export async function login(
-  credentials: Credentials,
-  {
-    noBrowser = false,
-    organizationId,
-    nameOrganization = () => Promise.resolve(null),
-  }: {
-    noBrowser?: boolean;
-    organizationId?: string;
-    /** The organization's name, read with the new session's token; null if unknown. */
-    nameOrganization?: (accessToken: string) => Promise<string | null>;
-  } = {}
-): Promise<KnownLogin> {
-  await credentials.initialize();
-  // Fail before browser authorization when the OS credential store is unavailable (it also creates
-  // the key sessions are sealed under, the one time the OS store is written).
-  await credentials.store.get(credentials.loginKey('keyring-preflight', 'any'));
-  const { config } = credentials;
+export async function signIn(
+  config: AuthConfig,
+  { noBrowser = false, organizationId, nameOrganization = () => Promise.resolve(null), preflight }: SignInOptions = {}
+): Promise<SignedIn> {
+  await preflight?.();
   // The loopback address the client allows (RFC 8252), as the API's client document names it.
   const redirect = new URL(config.redirectUri);
   if (redirect.protocol !== 'http:' || redirect.hostname !== '127.0.0.1' || !redirect.port) {
@@ -163,17 +170,65 @@ export async function login(
       subject: claims.sub,
       organizationId: organization,
     };
-    const name = await nameOrganization(tokens.access_token).catch(() => null);
-    await credentials.locked(credentials.loginKey(claims.sub, organization), () =>
-      credentials.save(session, name)
-    );
-    process.stderr.write(`Signed in to ${name ?? organization}${name ? ` (${organization})` : ''}.\n`);
-    return { ...credentials.loginOf(session), organizationName: name };
+    return { session, organizationName: await nameOrganization(tokens.access_token).catch(() => null) };
   } finally {
     clearTimeout(timeout);
     server.closeAllConnections();
     server.close();
   }
+}
+
+/** Save a session under a login profile and use it. */
+export async function keep(credentials: Credentials, { session, organizationName }: SignedIn): Promise<void> {
+  await credentials.initialize();
+  await credentials.locked(credentials.loginKey(session.subject, session.organizationId), () =>
+    credentials.save(session, organizationName)
+  );
+  process.stderr.write(
+    `Signed in to ${organizationName ?? session.organizationId}${organizationName ? ` (${session.organizationId})` : ''}.\n`
+  );
+}
+
+/** Sign in and keep the session under the same login profile, as `arbol auth switch` does. */
+export async function login(credentials: Credentials, options: Omit<SignInOptions, 'preflight'> = {}): Promise<void> {
+  await credentials.initialize();
+  const signed = await signIn(credentials.config, {
+    ...options,
+    preflight: () => credentials.store.get(credentials.loginKey('keyring-preflight', 'any')),
+  });
+  await keep(credentials, signed);
+}
+
+/** Ask the authorization server to revoke a refresh token; whether it confirmed. */
+export async function revoke(config: AuthConfig, refreshToken: string): Promise<boolean> {
+  try {
+    const response = await oauth.revocationRequest(await authority(config), client(config), oauth.None(), refreshToken, {
+      signal: AbortSignal.timeout(15_000),
+    });
+    await response.body?.cancel();
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sign every organization of a login profile out: revoke each refresh token, then remove its session.
+ * Answers whether every revocation was confirmed; the local sessions are removed either way.
+ */
+export async function forgetAll(credentials: Credentials): Promise<boolean> {
+  let confirmed = true;
+  for (const login of await credentials.logins()) {
+    await credentials.locked(login.key, async () => {
+      const session = await credentials.session(login).catch(() => null);
+      if (session?.refreshToken && !(await revoke(credentials.config, session.refreshToken))) {
+        confirmed = false;
+      }
+      await credentials.store.delete(login.key);
+      await credentials.forget(login);
+    });
+  }
+  return confirmed;
 }
 
 /** Refresh once under a cross-process lock. A lost rotating response forces reauthentication. */

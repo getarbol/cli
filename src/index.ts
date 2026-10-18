@@ -14,19 +14,23 @@ import type { AuthConfig } from './config';
 import { Credentials } from './credentials';
 import { discover } from './discovery';
 import { commands, schemaComponents } from './generated/commands';
-import { accessToken, login, logout } from './oauth';
+import generation from './generated/generation.json' with { type: 'json' };
+import { accessToken, forgetAll, keep, login, logout, revoke, signIn } from './oauth';
+import type { SignedIn } from './oauth';
 import { Profiles, validProfileName } from './profiles';
 import type { Profile } from './profiles';
 import type { KeyStore } from './storage';
 
-/** Set by the release build (`scripts/build-cli-site.ts`); a local build is `dev`. */
+/** The package's version, set by the build (`scripts/build.ts`); a run from source is `dev`. */
 declare const ARBOL_CLI_VERSION: string | undefined;
 const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev';
+/** The API release the commands were generated from. */
+const RELEASE = generation.release;
 
 /** The services this release serves, from its commands. */
 const SERVICES = [...new Set(Object.keys(commands).map((name) => name.split(' ')[0]))].toSorted();
 
-const HELP = `Arbol CLI ${VERSION}: the Arbol platform from your terminal.
+const HELP = `Arbol CLI ${VERSION} (Arbol API ${RELEASE}): the Arbol platform from your terminal.
 
 Usage
   arbol <command> [flags]
@@ -237,7 +241,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   const { positionals, values } = parsed;
   if (values.version) {
-    process.stdout.write(`arbol ${VERSION}\n`);
+    process.stdout.write(`arbol ${VERSION} (Arbol API ${RELEASE})\n`);
     return;
   }
   const listing = found ? null : group(positionals);
@@ -351,12 +355,47 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         }
         // Sign-in as the API describes it: its authorization server, the CLI's client and the scopes.
         const auth = await discover(api);
-        await login(credentialsFor(name, auth), {
+        const here = credentialsFor(name, auth);
+        const signed = await signIn(auth, {
           noBrowser: values['no-browser'],
           nameOrganization: (token) => nameOrganization(api, token),
+          preflight: () => here.store.get(here.loginKey('keyring-preflight', 'any')),
         });
-        await profiles.save(name, { kind: 'login', auth });
-        process.stderr.write(`Saved${await saved(name)}.\n`);
+        // A profile named on purpose takes the login as it is. The default profile, signed in as someone
+        // else or to another organization, is not changed without asking where this login goes.
+        let destination = name;
+        if (named === undefined && existing?.kind === 'login') {
+          const before = credentialsFor(name, existing.auth);
+          const current = await before.active().catch(() => null);
+          if (
+            current &&
+            (current.subject !== signed.session.subject || current.organizationId !== signed.session.organizationId)
+          ) {
+            const known = (await before.logins()).find((entry) => entry.key === current.key);
+            let choice: Placement;
+            try {
+              choice = await placement(name, known ?? { ...current, organizationName: null }, signed, profiles);
+            } catch (error) {
+              // The login is not kept: its refresh token is not left valid behind it.
+              if (signed.session.refreshToken) {
+                await revoke(auth, signed.session.refreshToken);
+              }
+              throw error;
+            }
+            if (choice.kind === 'new') {
+              destination = choice.name;
+            } else if (choice.kind === 'replace' && !(await forgetAll(before))) {
+              process.stderr.write(`Profile ${name}'s previous login was removed, but its revocation could not be confirmed.\n`);
+            }
+          }
+        }
+        await keep(credentialsFor(destination, auth), signed);
+        await profiles.save(destination, { kind: 'login', auth });
+        process.stderr.write(
+          destination === name
+            ? `Saved${await saved(name)}.\n`
+            : `Saved${await saved(destination)}; use it with --profile ${destination}, or by default after arbol auth use ${destination}.\n`
+        );
         return;
       }
       case 'api-key': {
@@ -692,6 +731,71 @@ async function confirm(sentence: string): Promise<void> {
     if (answer.trim().toLowerCase() !== 'yes') {
       throw new UsageError('Cancelled; nothing was sent.');
     }
+  } finally {
+    prompt.close();
+  }
+}
+
+/** A profile name from an organization's name, unused: `Somos Salud IPS` is `somos-salud-ips`. */
+export function suggestedName(organizationName: string | null, taken: readonly string[]): string {
+  const base =
+    folded(organizationName ?? '')
+      .replaceAll(/[^a-z0-9]+/g, '-')
+      .replaceAll(/^-+|-+$/g, '')
+      .slice(0, 28)
+      .replace(/-+$/, '') || 'profile';
+  let name = base;
+  for (let next = 2; taken.includes(name); next++) {
+    name = `${base}-${next}`;
+  }
+  return name;
+}
+
+type Placement = { kind: 'new'; name: string } | { kind: 'replace' } | { kind: 'add' };
+
+/**
+ * Where a login that is not the profile's goes, asked at a terminal: a profile of its own, in place
+ * of the profile's, or beside it (arbol auth switch moves between them). A script must name the
+ * profile instead, and nothing is saved.
+ */
+async function placement(
+  profile: string,
+  current: { subject: string; organizationId: string; organizationName: string | null },
+  signed: SignedIn,
+  profiles: Profiles
+): Promise<Placement> {
+  const describe = (subject: string, organizationId: string, name: string | null) =>
+    `${name ? `${name} (${organizationId})` : organizationId} as ${subject}`;
+  const now = describe(signed.session.subject, signed.session.organizationId, signed.organizationName);
+  const before = describe(current.subject, current.organizationId, current.organizationName);
+  if (!(process.stdin.isTTY && process.stderr.isTTY)) {
+    throw new UsageError(
+      `You signed in to ${now}, but profile ${profile} is ${before}. Nothing was saved: run arbol auth login --profile <name> to keep both, or arbol auth logout first to replace it.`
+    );
+  }
+  const taken = (await profiles.list()).map(({ name }) => name);
+  const suggestion = suggestedName(signed.organizationName, taken);
+  process.stderr.write(
+    `You signed in to ${now}.\nProfile ${profile} is ${before}.\n  1. Save it as a new profile (${suggestion})\n  2. Replace profile ${profile} with it\n  3. Add it to profile ${profile}; arbol auth switch moves between them\n`
+  );
+  const prompt = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    const answer = (await prompt.question('Choose 1, 2 or 3 [1]: ')).trim() || '1';
+    if (answer === '2') {
+      return { kind: 'replace' };
+    }
+    if (answer === '3') {
+      return { kind: 'add' };
+    }
+    if (answer !== '1') {
+      throw new UsageError('Choose 1, 2 or 3; nothing was saved.');
+    }
+    const name = (await prompt.question(`Profile name [${suggestion}]: `)).trim() || suggestion;
+    validProfileName(name);
+    if (taken.includes(name)) {
+      throw new UsageError(`Profile ${name} exists; nothing was saved. Run arbol auth login --profile ${name} to sign it in.`);
+    }
+    return { kind: 'new', name };
   } finally {
     prompt.close();
   }

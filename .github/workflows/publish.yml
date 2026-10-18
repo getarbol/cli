@@ -1,8 +1,9 @@
 name: Publish
 
-# Publishes @arbol-ai/cli to npm at the version in package.json, by hand, with a provenance statement.
-# It authenticates with the organization's NPM_TOKEN secret. A version that is already published is
-# left untouched.
+# Publishes @arbol-ai/cli to npm, by hand, with a provenance statement. Its version is the build's date
+# and time (1.YYYYMMDD.HHMMSS, UTC), set here before the build, so a change to the CLI alone gets a
+# version of its own; `arbol --version` also names the API release its commands were generated from.
+# It authenticates with the organization's NPM_TOKEN secret.
 on:
   workflow_dispatch:
 
@@ -29,6 +30,12 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: bun install --frozen-lockfile
+      - name: Version
+        run: |
+          # Numeric identifiers carry no leading zero (semver), so 01:02:03 is 10203.
+          version="$(date -u +'1.%Y%m%d.%H%M%S' | awk -F. '{ printf "%s.%s.%d", $1, $2, $3 }')"
+          npm pkg set version="$version"
+          echo "Publishing @arbol-ai/cli@$version"
       - run: bun run verify
       - name: Publish
         env:
