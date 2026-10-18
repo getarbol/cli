@@ -157,6 +157,19 @@ async function filesUnder(directory: string): Promise<string[]> {
     .toSorted();
 }
 
+/**
+ * A plugin's source: every file of generation/plugins, by path and bytes. The compiled component is not
+ * reproducible from one build to the next, so it cannot name the plugin; with Forge's commit, this does.
+ */
+async function pluginSource(repository: string): Promise<string> {
+  const directory = resolve(repository, 'generation/plugins');
+  const files = await filesUnder(directory);
+  const parts = await Promise.all(
+    files.map(async (path) => `${path}\0${sha256(await readFile(join(directory, path)))}`)
+  );
+  return sha256(parts.join('\n'));
+}
+
 /** The CLI's commands, from the Arbol API's public OpenAPI. */
 export async function generate(openapiPath: string, repository: string): Promise<void> {
   const bytes = await readFile(openapiPath, 'utf-8');
@@ -174,7 +187,7 @@ export async function generate(openapiPath: string, repository: string): Promise
     const plugins: Record<string, string> = {};
     for (const target of TARGETS) {
       const plugin = await buildPlugin(target.plugin);
-      plugins[target.plugin] = sha256(await readFile(plugin));
+      plugins[target.plugin] = await pluginSource(repository);
       const out = join(work, target.plugin);
       runPlugin(binary, plugin, documentPath, out);
       const files = await filesUnder(out);
@@ -194,7 +207,7 @@ export async function generate(openapiPath: string, repository: string): Promise
       resolve(repository, 'src/generated/generation.json'),
       `${JSON.stringify(
         {
-          formatVersion: 4,
+          formatVersion: 5,
           release: version,
           openapiSha256: sha256(bytes),
           forge: lock.upstream,

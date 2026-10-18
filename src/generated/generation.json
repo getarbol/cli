@@ -1,5 +1,5 @@
 {
-  "formatVersion": 4,
+  "formatVersion": 5,
   "release": "1.20261017.200040",
   "openapiSha256": "279d68eeef778edef60506856eff29b16919284d546ce9d9f92f6043c927b5a8",
   "forge": {
@@ -9,7 +9,7 @@
     "version": "0.1.0"
   },
   "plugins": {
-    "cli": "fcabf27a9d57a656f3e312e71160b76975ce3585173b8ae507cbabd236ba1cab"
+    "cli": "b50f5b9ab5410d6ac698db762da4849aa6b63bb9e54dde27a838d4318323cfbf"
   },
   "outputs": [
     {
