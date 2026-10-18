@@ -12,16 +12,9 @@ npm install --global @arbol-ai/cli
 arbol --version
 ```
 
-It needs Node.js 26 or newer, whose `fetch` and `Temporal` the SDK uses. On macOS and Linux,
-[cli.getarbol.com](https://cli.getarbol.com) does the same in one line:
-
-```sh
-curl -fsSL https://cli.getarbol.com/install.sh | sh
-```
-
-[`install.sh`](site/public/install.sh) checks for Node.js 26 and runs
-`npm install --global @arbol-ai/cli`, or prints that command when npm is missing. Run it again to
-update; `ARBOL_VERSION=<version>` installs a given release.
+It needs Node.js 26 or newer, whose `fetch` and `Temporal` the SDK uses. The same command updates it.
+An `arbol` installed before the CLI was on npm comes first or blocks the install: remove it with
+`npm uninstall --global @getarbol/cli`, or delete `~/.local/bin/arbol` and `~/.local/share/arbol`.
 
 ## Profiles
 
@@ -172,9 +165,6 @@ npm. Its push uses an installation token of the organization's GitHub App (Arbol
 `ARBOL_BOT_APP_ID` and the secret `ARBOL_BOT_PRIVATE_KEY`), so the commit runs Verify like any other.
 Publish can also run by hand, for a change to the CLI alone; npm receives the package with the
 organization's `NPM_TOKEN` and a provenance statement.
-
-[cli.getarbol.com](https://cli.getarbol.com) is the Worker in [`site/`](site/wrangler.jsonc): static
-files and no code. Cloudflare Workers Builds deploys it on every push to main that changes `site/`.
 
 ## License
 
