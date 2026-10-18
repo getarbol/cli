@@ -1,0 +1,887 @@
+#!/usr/bin/env node
+import { realpathSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline/promises';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import { ApiError, createClient } from '@arbol-ai/sdk';
+import addFormats from 'ajv-formats';
+import Ajv2020 from 'ajv/dist/2020.js';
+
+import { chosenApi } from './config';
+import type { AuthConfig } from './config';
+import { Credentials } from './credentials';
+import { discover } from './discovery';
+import { commands, schemaComponents } from './generated/commands';
+import { accessToken, login, logout } from './oauth';
+import { Profiles, validProfileName } from './profiles';
+import type { Profile } from './profiles';
+import type { KeyStore } from './storage';
+
+/** Set by the release build (`scripts/build-cli-site.ts`); a local build is `dev`. */
+declare const ARBOL_CLI_VERSION: string | undefined;
+const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev';
+
+/** The services this release serves, from its commands. */
+const SERVICES = [...new Set(Object.keys(commands).map((name) => name.split(' ')[0]))].toSorted();
+
+const HELP = `Arbol CLI ${VERSION}: the Arbol platform from your terminal.
+
+Usage
+  arbol <command> [flags]
+
+Auth
+  auth login [--no-browser]       Sign in; the sign-in page asks which organization
+  auth api-key                    Save an API key (arb_live_…), read from stdin, as a profile
+  auth profiles [--json]          Your profiles; * marks the default
+  auth use <profile>              Make a profile the default
+  auth switch [<name|org_…>]      Use another of your organizations (a login profile)
+  auth status [--json]            Which credential commands use, and for whom
+  auth logout                     Sign out, or forget the profile's API key
+
+Operations
+  <service> <resource> <verb>     Run one; arbol <service> lists its commands
+
+Services
+  ${SERVICES.join(', ')}
+
+Flags
+  --profile <name>                The profile to use or save (default: ARBOL_PROFILE, then the default)
+  --input <file|->                JSON input (- reads stdin); flags override its fields
+  --api-key-stdin                 Read an API key (arb_live_…) from stdin, for this command only
+  --json                          Machine-readable output for auth status and auth profiles
+  --dry-run                       Show the request without sending it
+  -y, --yes                       Confirm a deletion without asking
+  -h, --help                      Help for any command
+  -v, --version                   Print the version
+
+Examples
+  arbol auth login
+  arbol agenda appointments list --from 2026-10-12T00:00:00Z
+  arbol auth api-key --profile ci < /secure/path/arbol-key
+  arbol visoft clinics list --profile ci
+  ARBOL_API_KEY=… arbol sura appointments list --help
+
+Credentials, in order: an API key from --api-key-stdin or ARBOL_API_KEY (scripts, servers, CI), then
+the profile --profile or ARBOL_PROFILE names, then the default profile. A login's session and a saved
+API key are sealed on this machine; a login renews by itself. Sign-in is discovered from the API
+(ARBOL_API_URL, else https://api.getarbol.com). Requests are never retried.
+More at https://github.com/getarbol/project-arbol-cli
+`;
+
+/** A mistake in how the command was typed: exit code 2, as POSIX tools do. */
+class UsageError extends Error {
+  override name = 'UsageError';
+}
+
+/** `arb_live_<client id>_<client secret>`, as the API reads it. */
+const API_KEY = /^arb_(?:live|test)_([A-Za-z0-9]{16,64})_[A-Za-z0-9_-]{32,128}$/;
+
+type Command = (typeof commands)[keyof typeof commands];
+type Field = Command['fields'][number] & { choices?: readonly unknown[]; default?: unknown };
+const GLOBAL = {
+  help: { type: 'boolean', short: 'h' },
+  version: { type: 'boolean', short: 'v' },
+  json: { type: 'boolean' },
+  yes: { type: 'boolean', short: 'y' },
+  'dry-run': { type: 'boolean' },
+  'no-browser': { type: 'boolean' },
+  'api-key-stdin': { type: 'boolean' },
+  input: { type: 'string' },
+  profile: { type: 'string' },
+} as const;
+
+async function stdin(limit: number): Promise<string> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of process.stdin) {
+    const buffer = Buffer.from(chunk);
+    size += buffer.length;
+    if (size > limit) {
+      throw new Error('Standard input exceeds the allowed size');
+    }
+    chunks.push(buffer);
+  }
+  return Buffer.concat(chunks).toString('utf-8');
+}
+async function boundedFile(path: string, limit = 16 * 1024 * 1024): Promise<Buffer> {
+  const data = await readFile(path);
+  if (data.length > limit) {
+    throw new Error('Input file exceeds the allowed size');
+  }
+  return data;
+}
+/** The command named by the leading words; its id, if any, follows it. */
+function findCommand(words: string[]): { name: string; command: Command } | null {
+  for (const length of [3, 2]) {
+    const name = words.slice(0, length).join(' ');
+    if (words.length >= length && Object.hasOwn(commands, name)) {
+      return { name, command: commands[name as keyof typeof commands] };
+    }
+  }
+  return null;
+}
+function flagValue(field: Field, value: string): unknown {
+  const parsed = parseFlag(field, value);
+  // A closed list of values is checked here, so the person reads which ones, not a schema error.
+  const values = Array.isArray(parsed) ? parsed : [parsed];
+  if (field.choices && !values.every((item) => field.choices?.includes(item))) {
+    throw new UsageError(`--${field.flag} must be one of ${field.choices.join(', ')}`);
+  }
+  return parsed;
+}
+
+function parseFlag(field: Field, value: string): unknown {
+  // Widened on purpose: a release may not use every kind, and the CLI must still read any of them.
+  const kind: string = field.kind;
+  switch (kind) {
+    case 'integer':
+    case 'number': {
+      const number = Number(value);
+      if (!value || !Number.isFinite(number) || (kind === 'integer' && !Number.isInteger(number))) {
+        throw new UsageError(`--${field.flag} must be a ${kind}`);
+      }
+      return number;
+    }
+    case 'boolean': {
+      if (value !== 'true' && value !== 'false') {
+        throw new UsageError(`--${field.flag} must be true or false`);
+      }
+      return value === 'true';
+    }
+    case 'list': {
+      return value.split(',').filter(Boolean);
+    }
+    default: {
+      return value;
+    }
+  }
+}
+/** One flag in a command's help: its kind, whether it is required, its values and its default. */
+function flagHelp(field: Field): string {
+  const notes = [
+    field.required ? 'required' : '',
+    field.choices ? `one of ${field.choices.join(', ')}` : '',
+    field.default === undefined ? '' : `default ${JSON.stringify(field.default)}`,
+  ].filter(Boolean);
+  return `  --${field.flag} <${field.kind}>${notes.length ? ` (${notes.join('; ')})` : ''}${field.description ? `\n      ${field.description}` : ''}`;
+}
+
+function usage(name: string, command: Command): string {
+  const fields: Field[] = [...command.fields];
+  const required = fields.filter((field) => field.required);
+  const example = [
+    `arbol ${name}`,
+    ...(command.pathField ? [`<${command.pathField}>`] : []),
+    ...required.map((field) => `--${field.flag} ${field.choices?.[0] ?? `<${field.kind}>`}`),
+  ].join(' ');
+  return [
+    `${command.title}${command.description ? `\n\n${command.description}` : ''}`,
+    '',
+    `Usage\n  arbol ${name}${command.pathField ? ` <${command.pathField}>` : ''} [flags] [--input input.json]`,
+    ...(fields.length ? ['', `Flags\n${fields.map(flagHelp).join('\n')}`] : []),
+    '',
+    `Example\n  ${example}`,
+    ...(command.confirmation ? ['', 'It asks for confirmation; --yes confirms it in a script.'] : []),
+    '',
+    `It calls ${command.operation}${command.effect === 'read' ? '' : ` (${command.effect})`}. --dry-run shows the request without sending it.`,
+    '',
+  ].join('\n');
+}
+
+/** Every command under a prefix such as `agenda` or `agenda appointments`, or null when none is. */
+function group(words: string[]): string | null {
+  const prefix = `${words.join(' ')} `;
+  const names = Object.keys(commands).filter(
+    (name) => name.startsWith(prefix) && !commands[name as keyof typeof commands].hidden
+  );
+  if (!words.length || !names.length) {
+    return null;
+  }
+  const usages = names.map((name) => {
+    const command = commands[name as keyof typeof commands];
+    return {
+      line: `arbol ${name}${command.pathField ? ` <${command.pathField}>` : ''}`,
+      title: command.title,
+    };
+  });
+  const width = Math.max(...usages.map(({ line }) => line.length));
+  const lines = usages.map(({ line, title }) => `  ${line.padEnd(width)}  ${title}`);
+  return `${lines.join('\n')}\n\nRun one with --help to see its fields.\n`;
+}
+
+/** Where the CLI keeps its profiles and sessions, and the OS key's store; tests give their own. */
+export interface Environment {
+  root?: string;
+  keys?: KeyStore;
+}
+
+export async function main(argv: string[], { root, keys }: Environment = {}): Promise<void> {
+  // A first, lenient pass finds the command wherever its flags are; the strict pass then knows its fields.
+  const words = parseArgs({ args: argv, allowPositionals: true, strict: false, options: GLOBAL }).positionals;
+  const found = words[0] === 'auth' ? null : findCommand(words);
+  const fieldOptions = Object.fromEntries(
+    (found?.command.fields ?? []).map((field) => [field.flag, { type: 'string' as const }])
+  );
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      strict: true,
+      options: { ...GLOBAL, ...fieldOptions },
+    });
+  } catch (error) {
+    throw new UsageError(`${error instanceof Error ? error.message : String(error)}\nRun arbol --help.`);
+  }
+  const { positionals, values } = parsed;
+  if (values.version) {
+    process.stdout.write(`arbol ${VERSION}\n`);
+    return;
+  }
+  const listing = found ? null : group(positionals);
+  if (listing) {
+    process.stdout.write(listing);
+    return;
+  }
+  if (
+    !positionals.length ||
+    (values.help && !found) ||
+    (positionals[0] === 'auth' && positionals.length === 1)
+  ) {
+    process.stdout.write(HELP);
+    return;
+  }
+  if (values.help && found) {
+    process.stdout.write(usage(found.name, found.command));
+    return;
+  }
+  const profiles = new Profiles({ root, keys });
+  const credentialsFor = (name: string, auth: AuthConfig) => new Credentials(auth, { profile: name, root, keys });
+  // The profile named for this command: --profile, else ARBOL_PROFILE; otherwise the default.
+  const named = values.profile ?? process.env.ARBOL_PROFILE;
+  if (named !== undefined) {
+    validProfileName(named);
+  }
+  /** The profile a command uses, or null when there is none to use. */
+  const selected = async (): Promise<{ name: string; profile: Profile } | null> => {
+    const name = named ?? (await profiles.defaultName());
+    if (name === null) {
+      return null;
+    }
+    const profile = await profiles.get(name);
+    if (!profile) {
+      throw new UsageError(`There is no profile ${name}; arbol auth profiles lists yours`);
+    }
+    return { name, profile };
+  };
+  const required = async (): Promise<{ name: string; profile: Profile }> => {
+    const chosen = await selected();
+    if (!chosen) {
+      throw new Error(
+        'No profile to use: run arbol auth login, or save an API key with arbol auth api-key --profile <name>'
+      );
+    }
+    return chosen;
+  };
+  // An API key given to this command wins over every profile, as GH_TOKEN does for gh.
+  const machine = Boolean(values['api-key-stdin'] || process.env.ARBOL_API_KEY);
+  if (machine && values.profile) {
+    throw new UsageError('An API key from --api-key-stdin or ARBOL_API_KEY and --profile both name a credential');
+  }
+  if (positionals[0] === 'auth') {
+    const action = positionals[1];
+    if (values.input || values['api-key-stdin']) {
+      throw new UsageError(
+        'Auth commands accept neither operation input nor --api-key-stdin; arbol auth api-key reads a key from stdin'
+      );
+    }
+    // An auth command always acts: a dry run or a confirmation flag here would be silently ignored.
+    if (values['dry-run'] || values.yes) {
+      throw new UsageError('--dry-run and --yes apply to operations, not to auth commands');
+    }
+    if (values.json && action !== 'status' && action !== 'profiles') {
+      throw new UsageError('--json applies to arbol auth status and arbol auth profiles');
+    }
+    if (values['no-browser'] && action !== 'login' && action !== 'switch') {
+      throw new UsageError('--no-browser applies only to arbol auth login and arbol auth switch');
+    }
+    // Scripts read JSON; a person at a terminal reads sentences.
+    const json = Boolean(values.json) || !process.stdout.isTTY;
+    if (action === 'status' && positionals.length === 2 && process.env.ARBOL_API_KEY) {
+      const key = API_KEY.exec(process.env.ARBOL_API_KEY.trim());
+      const status = {
+        credential: 'api-key',
+        source: 'ARBOL_API_KEY',
+        valid: Boolean(key),
+        keyId: key?.[1] ?? null,
+      };
+      if (json) {
+        process.stdout.write(`${JSON.stringify(status)}\n`);
+      } else if (key) {
+        process.stdout.write(`Using the API key in ARBOL_API_KEY (${key[1]}); it wins over every profile.\n`);
+      } else {
+        process.stdout.write('ARBOL_API_KEY is set but is not an Arbol API key (arb_live_…).\n');
+      }
+      return;
+    }
+    /** The profile login or api-key saves: the one named, else the default, else `default`. */
+    const target = async (kind: Profile['kind']): Promise<{ name: string; existing: Profile | null }> => {
+      const name = named ?? (await profiles.defaultName()) ?? 'default';
+      const existing = await profiles.get(name);
+      if (existing && existing.kind !== kind) {
+        throw new UsageError(
+          `Profile ${name} holds ${existing.kind === 'login' ? 'a login' : 'an API key'}; name another with --profile <name>`
+        );
+      }
+      return { name, existing };
+    };
+    const saved = async (name: string) =>
+      (await profiles.defaultName()) === name ? ` as profile ${name}, the default` : ` as profile ${name}`;
+    switch (action) {
+      case 'login': {
+        if (positionals.length !== 2) {
+          throw new UsageError('Usage: arbol auth login [--profile <name>] [--no-browser]');
+        }
+        const { name, existing } = await target('login');
+        const api = existing?.kind === 'login' ? existing.auth.api : chosenApi();
+        if (process.env.ARBOL_API_URL && chosenApi() !== api) {
+          throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()}; name another with --profile <name>`);
+        }
+        // Sign-in as the API describes it: its authorization server, the CLI's client and the scopes.
+        const auth = await discover(api);
+        await login(credentialsFor(name, auth), {
+          noBrowser: values['no-browser'],
+          nameOrganization: (token) => nameOrganization(api, token),
+        });
+        await profiles.save(name, { kind: 'login', auth });
+        process.stderr.write(`Saved${await saved(name)}.\n`);
+        return;
+      }
+      case 'api-key': {
+        if (positionals.length !== 2) {
+          throw new UsageError('Usage: arbol auth api-key [--profile <name>] < key-file');
+        }
+        const { name, existing } = await target('api-key');
+        const api = process.env.ARBOL_API_URL || existing?.kind !== 'api-key' ? chosenApi() : existing.api;
+        const key = (process.stdin.isTTY ? await hidden('Arbol API key: ') : await stdin(512)).trim();
+        const parsed = API_KEY.exec(key);
+        if (!parsed?.[1]) {
+          throw new UsageError('That is not an Arbol API key (arb_live_…)');
+        }
+        const organization = await keyOrganization(api, key);
+        await profiles.saveApiKey(name, key);
+        await profiles.save(name, {
+          kind: 'api-key',
+          api,
+          keyId: parsed[1],
+          organizationId: organization?.id ?? null,
+          organizationName: organization?.name ?? null,
+        });
+        process.stderr.write(
+          `Saved API key ${parsed[1]}${organization ? ` of ${organization.name}` : ''}${await saved(name)}.\n`
+        );
+        return;
+      }
+      case 'profiles': {
+        if (positionals.length !== 2) {
+          throw new UsageError('Usage: arbol auth profiles [--json]');
+        }
+        const rows = await Promise.all(
+          (await profiles.list()).map(async ({ name, profile, isDefault }) => {
+            if (profile.kind === 'api-key') {
+              return {
+                name,
+                kind: profile.kind,
+                default: isDefault,
+                api: profile.api,
+                keyId: profile.keyId,
+                organizationId: profile.organizationId,
+                organizationName: profile.organizationName,
+              };
+            }
+            const credentials = credentialsFor(name, profile.auth);
+            const active = await credentials.active().catch(() => null);
+            const known = active ? (await credentials.logins()).find((entry) => entry.key === active.key) : undefined;
+            return {
+              name,
+              kind: profile.kind,
+              default: isDefault,
+              api: profile.auth.api,
+              subject: active?.subject ?? null,
+              organizationId: active?.organizationId ?? null,
+              organizationName: known?.organizationName ?? null,
+            };
+          })
+        );
+        if (json) {
+          process.stdout.write(`${JSON.stringify(rows)}\n`);
+          return;
+        }
+        if (!rows.length) {
+          process.stdout.write(
+            'No profiles yet: run arbol auth login, or arbol auth api-key --profile <name> for an API key.\n'
+          );
+          return;
+        }
+        const width = Math.max(...rows.map((row) => row.name.length));
+        for (const row of rows) {
+          const organization = row.organizationName ?? row.organizationId ?? (row.kind === 'login' ? 'signed out' : 'unknown organization');
+          const credential = row.kind === 'login' ? 'login  ' : 'api-key';
+          process.stdout.write(
+            `${row.default ? '*' : ' '} ${row.name.padEnd(width)}  ${credential}  ${organization}${row.api === chosenApi() ? '' : `  (${row.api})`}\n`
+          );
+        }
+        return;
+      }
+      case 'use': {
+        const [, , name, extra] = positionals;
+        if (!name || extra) {
+          throw new UsageError('Usage: arbol auth use <profile>');
+        }
+        await profiles.setDefault(validProfileName(name));
+        process.stderr.write(`Commands now use profile ${name}.\n`);
+        return;
+      }
+      case 'switch': {
+        if (positionals.length > 3) {
+          throw new UsageError('Usage: arbol auth switch [<name|org_…>] [--profile <name>]');
+        }
+        const { name, profile } = await required();
+        if (profile.kind !== 'login') {
+          throw new UsageError(`Profile ${name} holds an API key, which belongs to one organization`);
+        }
+        await switchOrganization(credentialsFor(name, profile.auth), positionals[2], values['no-browser']);
+        return;
+      }
+      case 'status': {
+        if (positionals.length !== 2) {
+          throw new UsageError('Usage: arbol auth status [--profile <name>] [--json]');
+        }
+        const { name, profile } = await required();
+        if (profile.kind === 'api-key') {
+          const status = {
+            credential: 'api-key',
+            source: 'profile',
+            profile: name,
+            api: profile.api,
+            keyId: profile.keyId,
+            organizationId: profile.organizationId,
+            organizationName: profile.organizationName,
+          };
+          const organization = profile.organizationName
+            ? ` of ${profile.organizationName}${profile.organizationId ? ` (${profile.organizationId})` : ''}`
+            : '';
+          process.stdout.write(
+            json ? `${JSON.stringify(status)}\n` : `Profile ${name}: API key ${profile.keyId}${organization}.\n`
+          );
+          return;
+        }
+        const credentials = credentialsFor(name, profile.auth);
+        const active = await credentials.active();
+        const session = await credentials.session(active);
+        const organizationName =
+          (await credentials.logins()).find((known) => known.key === active.key)?.organizationName ?? null;
+        const status = {
+          credential: 'login',
+          profile: name,
+          api: profile.auth.api,
+          subject: active.subject,
+          organizationId: active.organizationId,
+          organizationName,
+          expiresAt: new Date(session.expiresAt).toISOString(),
+          requiresLogin: !!session.refreshing || (!session.refreshToken && session.expiresAt <= Date.now()),
+        };
+        process.stdout.write(
+          json
+            ? `${JSON.stringify(status)}\n`
+            : `Profile ${name}: signed in to ${organizationName ? `${organizationName} (${active.organizationId})` : active.organizationId} as ${active.subject}.\n${
+                status.requiresLogin
+                  ? `The session has ended: run arbol auth login --profile ${name}.\n`
+                  : `The access token expires ${status.expiresAt}${session.refreshToken ? ' and renews by itself' : ''}.\n`
+              }`
+        );
+        return;
+      }
+      case 'logout': {
+        if (positionals.length !== 2) {
+          throw new UsageError('Usage: arbol auth logout [--profile <name>]');
+        }
+        const { name, profile } = await required();
+        if (profile.kind === 'api-key') {
+          await profiles.remove(name);
+          process.stderr.write(
+            `Forgot the API key of profile ${name}. The key itself works until it is revoked in Arbol Account.\n`
+          );
+          return;
+        }
+        const credentials = credentialsFor(name, profile.auth);
+        try {
+          await logout(credentials);
+        } finally {
+          // A profile with no organization left signed in is gone with its last session.
+          if (!(await credentials.logins()).length) {
+            await profiles.remove(name);
+          }
+        }
+        return;
+      }
+      default: {
+        throw new UsageError('Unknown auth command. Run arbol --help.');
+      }
+    }
+  }
+  if (!found) {
+    throw new UsageError(
+      `Unknown command: arbol ${positionals.join(' ')}\nServices: ${SERVICES.join(', ')}. Run arbol --help.`
+    );
+  }
+  if (values['no-browser']) {
+    throw new UsageError('--no-browser applies only to arbol auth login and arbol auth switch');
+  }
+  if (values.json) {
+    throw new UsageError('--json applies to arbol auth status; operations always print JSON');
+  }
+  const { command } = found;
+  const rest = positionals.slice(found.name.split(' ').length);
+  if (rest.length !== (command.pathField ? 1 : 0)) {
+    throw new UsageError(`Usage: ${usage(found.name, command)}`);
+  }
+  // Before anything reads stdin: an API key read as JSON would be echoed in the parse error.
+  if (values['api-key-stdin'] && values.input === '-') {
+    throw new UsageError('API key and JSON input cannot share stdin; use --input file');
+  }
+  const input: Record<string, unknown> = values.input ? JSON.parse(await readInput(values.input)) : {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new UsageError('--input must hold one JSON object');
+  }
+  for (const field of command.fields) {
+    const value = (values as Record<string, unknown>)[field.flag];
+    if (typeof value === 'string') {
+      input[field.name] = flagValue(field, value);
+    }
+  }
+  if (command.pathField) {
+    const [id] = rest;
+    input[command.pathField] = id;
+  }
+  const ajv = new Ajv2020({ strict: false, allErrors: true, coerceTypes: false, removeAdditional: false });
+  addFormats(ajv);
+  const validate = ajv.compile({ ...command.inputSchema, components: { schemas: schemaComponents } });
+  if (!validate(input)) {
+    // A union's branches each report; the same sentence once is enough.
+    const reasons = [
+      ...new Set((validate.errors ?? []).map((error) => `${error.instancePath || 'input'} ${error.message}`)),
+    ];
+    throw new UsageError(
+      `Invalid input: ${reasons.slice(0, 5).join('; ')}${reasons.length > 5 ? '; …' : ''}`
+    );
+  }
+  if (values['dry-run']) {
+    // What would be sent, before any credential is read: nothing leaves this machine.
+    const profile = machine ? null : await selected();
+    const api = profile ? apiOf(profile.profile) : chosenApi();
+    process.stdout.write(`${JSON.stringify(await dryRun(api, command.operation, input), null, 2)}\n`);
+    return;
+  }
+  if (command.confirmation && !values.yes) {
+    await confirm(command.confirmation);
+  }
+  let token: string;
+  let api: string;
+  if (machine) {
+    if (values['api-key-stdin'] && process.env.ARBOL_API_KEY) {
+      throw new UsageError('Provide one API key source');
+    }
+    const piped = values['api-key-stdin'] ? await stdin(512) : undefined;
+    const key = (piped ?? process.env.ARBOL_API_KEY ?? '').trim();
+    if (!API_KEY.test(key)) {
+      throw new Error('Provide a valid Arbol API key (arb_live_…) through ARBOL_API_KEY or --api-key-stdin');
+    }
+    token = key;
+    api = chosenApi();
+  } else {
+    const { name, profile } = await required();
+    api = apiOf(profile);
+    if (process.env.ARBOL_API_URL && chosenApi() !== api) {
+      throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
+    }
+    token =
+      profile.kind === 'login'
+        ? await accessToken(credentialsFor(name, profile.auth))
+        : await profiles.apiKey(name);
+  }
+  let data: unknown;
+  try {
+    // The exact schema above validates this dynamic boundary; the SDK itself is statically typed.
+    data = await call(createClient({ baseUrl: api, token }), command.operation, input);
+  } catch (error) {
+    // A write that got no answer may still have happened.
+    if (!(error instanceof ApiError) && command.effect !== 'read') {
+      throw new Error(
+        `${error instanceof Error ? error.message : 'The request failed'} (the outcome is unknown; check before repeating it)`,
+        { cause: error }
+      );
+    }
+    throw error;
+  }
+  process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
+  // A write's answer may go to a file; say on the terminal that it happened, so it is not repeated.
+  if (command.effect === 'write') {
+    process.stderr.write(`Done: ${command.operation}.\n`);
+  }
+}
+
+type Client = ReturnType<typeof createClient>;
+
+/**
+ * One operation by its platform name (`agenda.appointments.list`), through the SDK method of the same
+ * name (`client.agenda.appointments.list`), answering the envelope's `data`.
+ */
+async function call(client: Client, name: string, input: Record<string, unknown>): Promise<unknown> {
+  const method = name
+    .split('.')
+    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], client);
+  if (typeof method !== 'function') {
+    throw new Error(`${name} is not an operation of @arbol-ai/sdk; update the CLI`);
+  }
+  const answer = (await method(input)) as { data?: unknown } | undefined;
+  return answer?.data;
+}
+
+/** The request the SDK would send, caught before it leaves this machine. */
+class Unsent extends Error {
+  constructor(readonly request: { method: string; url: string; body?: unknown }) {
+    super('dry run');
+  }
+}
+
+/** The API a profile calls. */
+function apiOf(profile: Profile): string {
+  return profile.kind === 'login' ? profile.auth.api : profile.api;
+}
+
+/** The request an operation would send: its method, URL and body, as the SDK builds them. */
+async function dryRun(api: string, name: string, input: Record<string, unknown>) {
+  const capture = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    throw new Unsent({ method: init?.method ?? 'GET', url: String(url), ...(body === undefined ? {} : { body }) });
+  };
+  // The token is never sent: the request stops at `capture`.
+  const client = createClient({ baseUrl: api, token: 'dry-run', fetch: capture as typeof fetch });
+  try {
+    await call(client, name, input);
+  } catch (error) {
+    if (error instanceof Unsent) {
+      return { operation: name, ...error.request };
+    }
+    throw error;
+  }
+  throw new Error(`${name} sent no request`);
+}
+
+/** A deletion goes ahead only when the person types yes; a script passes --yes instead. */
+async function confirm(sentence: string): Promise<void> {
+  if (!(process.stdin.isTTY && process.stderr.isTTY)) {
+    throw new UsageError(`${sentence}\nPass --yes to confirm it.`);
+  }
+  const prompt = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    const answer = await prompt.question(`${sentence}\nType yes to continue: `);
+    if (answer.trim().toLowerCase() !== 'yes') {
+      throw new UsageError('Cancelled; nothing was sent.');
+    }
+  } finally {
+    prompt.close();
+  }
+}
+
+/** The organization's name as Account shows it, so a login can be named. */
+async function nameOrganization(api: string, token: string): Promise<string | null> {
+  const { data } = await createClient({ baseUrl: api, token }).account.organizations.current({});
+  return typeof data.name === 'string' ? data.name : null;
+}
+
+/**
+ * The organization an API key belongs to, which also proves the API accepts it before it is saved. A
+ * key restricted to other operations may not read its organization: it is saved without one.
+ */
+async function keyOrganization(api: string, key: string): Promise<{ id: string; name: string } | null> {
+  try {
+    const { data } = await createClient({ baseUrl: api, token: key }).account.organizations.current({});
+    return { id: data.id, name: data.name };
+  } catch (error) {
+    if (!(error instanceof ApiError)) {
+      throw new Error(`Could not reach ${api} to check the key; nothing was saved`, { cause: error });
+    }
+    if (error.status === 401) {
+      throw new Error('The API refused this key; nothing was saved', { cause: error });
+    }
+    return null;
+  }
+}
+
+/** A line typed without being shown, for a secret at a terminal. */
+async function hidden(question: string): Promise<string> {
+  const input = process.stdin;
+  process.stderr.write(question);
+  input.setRawMode(true);
+  input.resume();
+  input.setEncoding('utf-8');
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      let value = '';
+      input.on('data', function read(chunk: string) {
+        for (const character of chunk) {
+          if (character === '\r' || character === '\n') {
+            input.off('data', read);
+            resolve(value);
+            return;
+          }
+          if (character === '\u0003') {
+            input.off('data', read);
+            reject(new UsageError('Cancelled; nothing was saved.'));
+            return;
+          }
+          value = character === '\u007f' || character === '\b' ? value.slice(0, -1) : value + character;
+        }
+      });
+    });
+  } finally {
+    input.setRawMode(false);
+    input.pause();
+    process.stderr.write('\n');
+  }
+}
+
+/** One organization the signed-in person belongs to, as Account lists them for its own switcher. */
+interface Membership {
+  id: string;
+  name: string;
+  /** The organization of the session in use. */
+  current: boolean;
+}
+
+async function memberships(credentials: Credentials): Promise<Membership[]> {
+  const client = createClient({ baseUrl: credentials.config.api, token: await accessToken(credentials) });
+  const { data } = await client.account.organizations.list({ limit: 100 });
+  return data.data;
+}
+
+/** Lowercase, without accents, to match an organization's name the way a person types it. */
+function folded(value: string): string {
+  return value
+    .normalize('NFD')
+    .replaceAll(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** The one organization a query names: its id, its name, or a part of its name no other has. */
+function matchOrganization(organizations: Membership[], query: string): Membership {
+  const wanted = folded(query);
+  const exact = organizations.filter(
+    (organization) => organization.id === query || folded(organization.name) === wanted
+  );
+  const matches =
+    exact.length > 0
+      ? exact
+      : organizations.filter((organization) => folded(organization.name).includes(wanted));
+  const [only] = matches;
+  if (matches.length === 1 && only) {
+    return only;
+  }
+  if (matches.length > 1) {
+    throw new Error(
+      `"${query}" names several organizations (${matches.map((organization) => organization.name).join(', ')})`
+    );
+  }
+  throw new Error(`You belong to no organization named "${query}"; run arbol auth switch to see yours`);
+}
+
+/** Ask which organization by number on a terminal; a script names it instead. */
+async function chooseOrganization(organizations: Membership[]): Promise<Membership> {
+  if (!(process.stdin.isTTY && process.stderr.isTTY)) {
+    throw new Error('Name the organization: arbol auth switch <name|org_…>');
+  }
+  for (const [index, organization] of organizations.entries()) {
+    process.stderr.write(`  ${index + 1}. ${organization.name}${organization.current ? '  (in use)' : ''}\n`);
+  }
+  const prompt = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    const answer = await prompt.question('Organization: ');
+    const chosen = organizations[Number(answer.trim()) - 1];
+    if (!chosen) {
+      throw new Error('Choose one of the numbers listed');
+    }
+    return chosen;
+  } finally {
+    prompt.close();
+  }
+}
+
+/**
+ * `arbol auth switch`: the person's organizations, the one in use marked. A session already saved
+ * is used at once; any other is signed in to again, and single sign-on asks for no
+ * password again.
+ */
+async function switchOrganization(
+  credentials: Credentials,
+  query: string | undefined,
+  noBrowser: boolean | undefined
+): Promise<void> {
+  const active = await credentials.active();
+  const organizations = await memberships(credentials);
+  const chosen = query ? matchOrganization(organizations, query) : await chooseOrganization(organizations);
+  const logins = await credentials.logins();
+  const known = logins.find((entry) => entry.subject === active.subject && entry.organizationId === chosen.id);
+  if (known) {
+    try {
+      await credentials.use(known);
+      process.stderr.write(`Using ${chosen.name}.\n`);
+      return;
+    } catch {
+      // Its saved session is gone: sign in to it again.
+    }
+  }
+  await login(credentials, {
+    noBrowser,
+    organizationId: chosen.id,
+    nameOrganization: (token) => nameOrganization(credentials.config.api, token),
+  });
+}
+
+/** The JSON input: stdin for `-`, otherwise a bounded file. */
+async function readInput(source: string): Promise<string> {
+  if (source === '-') {
+    return await stdin(16 * 1024 * 1024);
+  }
+  const bytes = await boundedFile(source);
+  return bytes.toString('utf-8');
+}
+
+/** A failure as the person reads it: the code, whether a write's outcome is unknown, the request. */
+function describeFailure(error: unknown): string {
+  if (error instanceof ApiError) {
+    // The API's failure envelope: `{ success: false, error: { code, message }, metadata: { requestId } }`.
+    const body = (error.details ?? {}) as {
+      error?: { code?: unknown; message?: unknown };
+      metadata?: { requestId?: unknown };
+    };
+    const code = typeof body.error?.code === 'string' ? body.error.code : `HTTP_${error.status}`;
+    const message = typeof body.error?.message === 'string' ? body.error.message : error.message;
+    const request = typeof body.metadata?.requestId === 'string' ? ` [request ${body.metadata.requestId}]` : '';
+    return `${code}: ${message}${request}`;
+  }
+  return error instanceof Error ? error.message : 'Arbol command failed';
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  try {
+    await main(process.argv.slice(2));
+  } catch (error) {
+    process.stderr.write(`arbol: ${describeFailure(error)}\n`);
+    process.exitCode = error instanceof UsageError ? 2 : 1;
+  }
+}

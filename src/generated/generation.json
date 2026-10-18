@@ -1,0 +1,20 @@
+{
+  "formatVersion": 4,
+  "release": "1.20261017.200040",
+  "openapiSha256": "279d68eeef778edef60506856eff29b16919284d546ce9d9f92f6043c927b5a8",
+  "forge": {
+    "repository": "https://github.com/cloudflare/forge",
+    "commit": "7f86447210b7bea3779bfdab3cd5655eade0eadb",
+    "license": "Apache-2.0",
+    "version": "0.1.0"
+  },
+  "plugins": {
+    "cli": "39007ea178b892e91916a2afa22883ba71b8f0a9c12b8a0db7f27d9fa128890d"
+  },
+  "outputs": [
+    {
+      "path": "src/generated/commands.ts",
+      "sha256": "6815a99764c8bf660482ba688da147eeae2ea2c1c82775964a5683acb5812dde"
+    }
+  ]
+}
