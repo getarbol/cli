@@ -2,6 +2,11 @@
 export const commands = {
   "account api-keys create": {
     "operation": "account.apiKeys.create",
+    "sdkPath": [
+      "account",
+      "apiKeys",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -111,6 +116,11 @@ export const commands = {
   },
   "account api-keys delete": {
     "operation": "account.apiKeys.delete",
+    "sdkPath": [
+      "account",
+      "apiKeys",
+      "delete"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -135,6 +145,11 @@ export const commands = {
   },
   "account api-keys list": {
     "operation": "account.apiKeys.list",
+    "sdkPath": [
+      "account",
+      "apiKeys",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -205,6 +220,11 @@ export const commands = {
   },
   "account api-keys rotate": {
     "operation": "account.apiKeys.rotate",
+    "sdkPath": [
+      "account",
+      "apiKeys",
+      "rotate"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -229,6 +249,11 @@ export const commands = {
   },
   "account billing overview": {
     "operation": "account.billing.overview",
+    "sdkPath": [
+      "account",
+      "billing",
+      "overview"
+    ],
     "pathField": null,
     "fields": [],
     "inputSchema": {
@@ -244,6 +269,11 @@ export const commands = {
   },
   "account billing-profiles get": {
     "operation": "account.billingProfiles.get",
+    "sdkPath": [
+      "account",
+      "billingProfiles",
+      "get"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -267,6 +297,11 @@ export const commands = {
   },
   "account billing-profiles update": {
     "operation": "account.billingProfiles.update",
+    "sdkPath": [
+      "account",
+      "billingProfiles",
+      "update"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -361,6 +396,11 @@ export const commands = {
   },
   "account connections create": {
     "operation": "account.connections.create",
+    "sdkPath": [
+      "account",
+      "connections",
+      "create"
+    ],
     "pathField": null,
     "fields": [],
     "inputSchema": {
@@ -493,6 +533,129 @@ export const commands = {
           "type": "object",
           "required": [
             "kind",
+            "integration",
+            "name",
+            "username",
+            "password",
+            "documentType",
+            "providerCode"
+          ],
+          "properties": {
+            "kind": {
+              "const": "arbol",
+              "type": "string"
+            },
+            "integration": {
+              "const": "axxa",
+              "type": "string"
+            },
+            "name": {
+              "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
+              "type": "string"
+            },
+            "username": {
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\r\\n]+$",
+              "type": "string"
+            },
+            "password": {
+              "minLength": 1,
+              "maxLength": 200,
+              "writeOnly": true,
+              "type": "string"
+            },
+            "documentType": {
+              "minLength": 2,
+              "maxLength": 4,
+              "pattern": "^[A-Z]+$",
+              "type": "string"
+            },
+            "providerCode": {
+              "pattern": "^[0-9]{1,20}$",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "kind",
+            "integration",
+            "name",
+            "username",
+            "password",
+            "documentType"
+          ],
+          "properties": {
+            "kind": {
+              "const": "arbol",
+              "type": "string"
+            },
+            "integration": {
+              "const": "nueva-eps",
+              "type": "string"
+            },
+            "name": {
+              "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
+              "type": "string"
+            },
+            "username": {
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\r\\n]+$",
+              "type": "string"
+            },
+            "password": {
+              "minLength": 1,
+              "maxLength": 200,
+              "writeOnly": true,
+              "type": "string"
+            },
+            "documentType": {
+              "minLength": 2,
+              "maxLength": 4,
+              "pattern": "^[A-Z]+$",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "kind",
+            "integration",
+            "name",
+            "apiToken"
+          ],
+          "properties": {
+            "kind": {
+              "const": "arbol",
+              "type": "string"
+            },
+            "integration": {
+              "const": "gmedic",
+              "type": "string"
+            },
+            "name": {
+              "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
+              "type": "string"
+            },
+            "apiToken": {
+              "minLength": 8,
+              "maxLength": 512,
+              "writeOnly": true,
+              "type": "string"
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "kind",
             "name",
             "transport",
             "url",
@@ -569,13 +732,18 @@ export const commands = {
       ]
     },
     "title": "Add a connection",
-    "description": "Add a connection. SURA and Visoft: the owner signs in once with the credentials before anything is sealed; a refused login answers LOGIN_REJECTED with each login's result, and one that was not refused stays saved. A SURA account that sees several institutions answers INSTITUTION_REQUIRED with them: send the same request again with connectionId and institutionId. A custom server (Arbol staff) is read for its tools before it is saved.",
+    "description": "Add a connection. Provider connections: the owner verifies credentials once with the credentials before anything is sealed; a refused login answers LOGIN_REJECTED with each login's result, and one that was not refused stays saved. A SURA account that sees several institutions answers INSTITUTION_REQUIRED with them: send the same request again with connectionId and institutionId. A custom server (Arbol staff) is read for its tools before it is saved.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
   },
   "account connections delete": {
     "operation": "account.connections.delete",
+    "sdkPath": [
+      "account",
+      "connections",
+      "delete"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -600,6 +768,11 @@ export const commands = {
   },
   "account connections list": {
     "operation": "account.connections.list",
+    "sdkPath": [
+      "account",
+      "connections",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -670,6 +843,11 @@ export const commands = {
   },
   "account connections update": {
     "operation": "account.connections.update",
+    "sdkPath": [
+      "account",
+      "connections",
+      "update"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -685,6 +863,27 @@ export const commands = {
         "kind": "boolean",
         "required": false,
         "description": "false disables the connection (its owner refuses it); true enables it again."
+      },
+      {
+        "name": "apiToken",
+        "flag": "api-token",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "providerCode",
+        "flag": "provider-code",
+        "kind": "string",
+        "required": false,
+        "description": ""
       },
       {
         "name": "clinicId",
@@ -823,6 +1022,22 @@ export const commands = {
             "type": "integer"
           }
         },
+        "apiToken": {
+          "minLength": 8,
+          "maxLength": 512,
+          "writeOnly": true,
+          "type": "string"
+        },
+        "documentType": {
+          "minLength": 2,
+          "maxLength": 4,
+          "pattern": "^[A-Z]+$",
+          "type": "string"
+        },
+        "providerCode": {
+          "pattern": "^[0-9]{1,20}$",
+          "type": "string"
+        },
         "clinicId": {
           "minLength": 1,
           "maxLength": 64,
@@ -920,6 +1135,11 @@ export const commands = {
   },
   "account invitations create": {
     "operation": "account.invitations.create",
+    "sdkPath": [
+      "account",
+      "invitations",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1002,6 +1222,11 @@ export const commands = {
   },
   "account invitations delete": {
     "operation": "account.invitations.delete",
+    "sdkPath": [
+      "account",
+      "invitations",
+      "delete"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -1026,6 +1251,11 @@ export const commands = {
   },
   "account invitations list": {
     "operation": "account.invitations.list",
+    "sdkPath": [
+      "account",
+      "invitations",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1096,6 +1326,11 @@ export const commands = {
   },
   "account invoices document": {
     "operation": "account.invoices.document",
+    "sdkPath": [
+      "account",
+      "invoices",
+      "document"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -1120,6 +1355,11 @@ export const commands = {
   },
   "account invoices get": {
     "operation": "account.invoices.get",
+    "sdkPath": [
+      "account",
+      "invoices",
+      "get"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -1144,6 +1384,11 @@ export const commands = {
   },
   "account invoices list": {
     "operation": "account.invoices.list",
+    "sdkPath": [
+      "account",
+      "invoices",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1214,6 +1459,11 @@ export const commands = {
   },
   "account members create": {
     "operation": "account.members.create",
+    "sdkPath": [
+      "account",
+      "members",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1296,6 +1546,11 @@ export const commands = {
   },
   "account members delete": {
     "operation": "account.members.delete",
+    "sdkPath": [
+      "account",
+      "members",
+      "delete"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -1320,6 +1575,11 @@ export const commands = {
   },
   "account members list": {
     "operation": "account.members.list",
+    "sdkPath": [
+      "account",
+      "members",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1390,6 +1650,11 @@ export const commands = {
   },
   "account members update": {
     "operation": "account.members.update",
+    "sdkPath": [
+      "account",
+      "members",
+      "update"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -1472,6 +1737,11 @@ export const commands = {
   },
   "account organizations configure": {
     "operation": "account.organizations.configure",
+    "sdkPath": [
+      "account",
+      "organizations",
+      "configure"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1561,6 +1831,11 @@ export const commands = {
   },
   "account organizations current": {
     "operation": "account.organizations.current",
+    "sdkPath": [
+      "account",
+      "organizations",
+      "current"
+    ],
     "pathField": null,
     "fields": [],
     "inputSchema": {
@@ -1576,6 +1851,11 @@ export const commands = {
   },
   "account organizations list": {
     "operation": "account.organizations.list",
+    "sdkPath": [
+      "account",
+      "organizations",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1646,6 +1926,11 @@ export const commands = {
   },
   "account payments list": {
     "operation": "account.payments.list",
+    "sdkPath": [
+      "account",
+      "payments",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1716,6 +2001,11 @@ export const commands = {
   },
   "account permissions list": {
     "operation": "account.permissions.list",
+    "sdkPath": [
+      "account",
+      "permissions",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1786,6 +2076,11 @@ export const commands = {
   },
   "account roles list": {
     "operation": "account.roles.list",
+    "sdkPath": [
+      "account",
+      "roles",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1856,6 +2151,11 @@ export const commands = {
   },
   "account usage breakdown": {
     "operation": "account.usage.breakdown",
+    "sdkPath": [
+      "account",
+      "usage",
+      "breakdown"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -1987,6 +2287,11 @@ export const commands = {
   },
   "account usage summary": {
     "operation": "account.usage.summary",
+    "sdkPath": [
+      "account",
+      "usage",
+      "summary"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -2016,6 +2321,11 @@ export const commands = {
   },
   "account wallet-transactions list": {
     "operation": "account.walletTransactions.list",
+    "sdkPath": [
+      "account",
+      "walletTransactions",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -2086,6 +2396,11 @@ export const commands = {
   },
   "agenda appointments create": {
     "operation": "agenda.appointments.create",
+    "sdkPath": [
+      "agenda",
+      "appointments",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -2386,6 +2701,11 @@ export const commands = {
   },
   "agenda appointments get": {
     "operation": "agenda.appointments.get",
+    "sdkPath": [
+      "agenda",
+      "appointments",
+      "get"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -2410,6 +2730,11 @@ export const commands = {
   },
   "agenda appointments list": {
     "operation": "agenda.appointments.list",
+    "sdkPath": [
+      "agenda",
+      "appointments",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -2834,6 +3159,11 @@ export const commands = {
   },
   "agenda appointments reschedule": {
     "operation": "agenda.appointments.reschedule",
+    "sdkPath": [
+      "agenda",
+      "appointments",
+      "reschedule"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -2929,6 +3259,11 @@ export const commands = {
   },
   "agenda appointments set-status": {
     "operation": "agenda.appointments.setStatus",
+    "sdkPath": [
+      "agenda",
+      "appointments",
+      "setStatus"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -3033,6 +3368,11 @@ export const commands = {
   },
   "agenda availability first": {
     "operation": "agenda.availability.first",
+    "sdkPath": [
+      "agenda",
+      "availability",
+      "first"
+    ],
     "pathField": "serviceId",
     "fields": [
       {
@@ -3181,6 +3521,11 @@ export const commands = {
   },
   "agenda availability list": {
     "operation": "agenda.availability.list",
+    "sdkPath": [
+      "agenda",
+      "availability",
+      "list"
+    ],
     "pathField": "offeringId",
     "fields": [
       {
@@ -3353,6 +3698,11 @@ export const commands = {
   },
   "agenda bookings cancel": {
     "operation": "agenda.bookings.cancel",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "cancel"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -3433,6 +3783,11 @@ export const commands = {
   },
   "agenda bookings create": {
     "operation": "agenda.bookings.create",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -3730,6 +4085,11 @@ export const commands = {
   },
   "agenda bookings find-nearest-slots": {
     "operation": "agenda.bookings.findNearestSlots",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "findNearestSlots"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -3907,6 +4267,11 @@ export const commands = {
   },
   "agenda bookings find-slots": {
     "operation": "agenda.bookings.findSlots",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "findSlots"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4103,6 +4468,11 @@ export const commands = {
   },
   "agenda bookings get": {
     "operation": "agenda.bookings.get",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "get"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -4171,6 +4541,11 @@ export const commands = {
   },
   "agenda bookings get-requirements": {
     "operation": "agenda.bookings.getRequirements",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "getRequirements"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4242,6 +4617,11 @@ export const commands = {
   },
   "agenda bookings list": {
     "operation": "agenda.bookings.list",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4327,6 +4707,11 @@ export const commands = {
   },
   "agenda bookings list-locations": {
     "operation": "agenda.bookings.listLocations",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "listLocations"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4440,6 +4825,11 @@ export const commands = {
   },
   "agenda bookings reschedule": {
     "operation": "agenda.bookings.reschedule",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "reschedule"
+    ],
     "pathField": "id",
     "fields": [
       {
@@ -4521,6 +4911,11 @@ export const commands = {
   },
   "agenda bookings search-offerings": {
     "operation": "agenda.bookings.searchOfferings",
+    "sdkPath": [
+      "agenda",
+      "bookings",
+      "searchOfferings"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4669,6 +5064,11 @@ export const commands = {
   },
   "agenda locations list": {
     "operation": "agenda.locations.list",
+    "sdkPath": [
+      "agenda",
+      "locations",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4739,6 +5139,11 @@ export const commands = {
   },
   "agenda offerings list": {
     "operation": "agenda.offerings.list",
+    "sdkPath": [
+      "agenda",
+      "offerings",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4845,6 +5250,11 @@ export const commands = {
   },
   "agenda resources list": {
     "operation": "agenda.resources.list",
+    "sdkPath": [
+      "agenda",
+      "resources",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -4993,6 +5403,11 @@ export const commands = {
   },
   "agenda services list": {
     "operation": "agenda.services.list",
+    "sdkPath": [
+      "agenda",
+      "services",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -5087,6 +5502,11 @@ export const commands = {
   },
   "agenda waitlist join": {
     "operation": "agenda.waitlist.join",
+    "sdkPath": [
+      "agenda",
+      "waitlist",
+      "join"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -5356,8 +5776,4045 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "axxa authorizations lookup": {
+    "operation": "axxa.authorizations.lookup",
+    "sdkPath": [
+      "axxa",
+      "authorizations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentNumber"
+      ],
+      "properties": {
+        "documentNumber": {
+          "pattern": "^[A-Za-z0-9]{3,30}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Look up medical authorizations",
+    "description": "Read authorizations for the supplied beneficiary document. Only a successful empty array means no matches; provider errors do not establish whether authorizations exist.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "axxa connections delete": {
+    "operation": "axxa.connections.delete",
+    "sdkPath": [
+      "axxa",
+      "connections",
+      "delete"
+    ],
+    "pathField": "id",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Remove a provider connection",
+    "description": "Remove the provider-owned connection before Account retires its sealed credentials. Login cooldowns remain durable.",
+    "effect": "delete",
+    "confirmation": "Remove a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "axxa connections get": {
+    "operation": "axxa.connections.get",
+    "sdkPath": [
+      "axxa",
+      "connections",
+      "get"
+    ],
+    "pathField": "id",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Get a provider connection",
+    "description": "One connection owned by the verified organization. Never a credential or a provider request.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "axxa connections list": {
+    "operation": "axxa.connections.list",
+    "sdkPath": [
+      "axxa",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        }
+      }
+    },
+    "title": "List provider connections",
+    "description": "The organization’s Account connections, without reading credentials or contacting the provider.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "axxa connections verify": {
+    "operation": "axxa.connections.verify",
+    "sdkPath": [
+      "axxa",
+      "connections",
+      "verify"
+    ],
+    "pathField": "connectionId",
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "username",
+        "flag": "username",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "NIT",
+          "PA",
+          "PT"
+        ]
+      },
+      {
+        "name": "password",
+        "flag": "password",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "providerCode",
+        "flag": "provider-code",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "connectionId",
+        "name",
+        "username",
+        "documentType",
+        "password",
+        "providerCode"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "maxLength": 80,
+          "type": "string"
+        },
+        "username": {
+          "pattern": "^[a-zA-Z0-9]{3,30}$",
+          "type": "string"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "NIT",
+              "type": "string"
+            },
+            {
+              "const": "PA",
+              "type": "string"
+            },
+            {
+              "const": "PT",
+              "type": "string"
+            }
+          ]
+        },
+        "password": {
+          "minLength": 1,
+          "maxLength": 200,
+          "type": "string"
+        },
+        "providerCode": {
+          "pattern": "^[0-9]{1,20}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Verify a provider connection",
+    "description": "Verify these credentials once before Account seals them. A rejected verification changes no active credential. The durable organization-wide budget prevents replacement connections from bypassing login protection.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "axxa eligibility lookup": {
+    "operation": "axxa.eligibility.lookup",
+    "sdkPath": [
+      "axxa",
+      "eligibility",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "PA"
+        ]
+      },
+      {
+        "name": "serviceType",
+        "flag": "service-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "outpatient",
+          "emergency",
+          "laboratory",
+          "therapy",
+          "radiology",
+          "other"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "documentType",
+        "serviceType"
+      ],
+      "properties": {
+        "documentNumber": {
+          "pattern": "^[A-Za-z0-9]{3,30}$",
+          "type": "string"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "TI",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "PA",
+              "type": "string"
+            }
+          ]
+        },
+        "serviceType": {
+          "anyOf": [
+            {
+              "const": "outpatient",
+              "type": "string"
+            },
+            {
+              "const": "emergency",
+              "type": "string"
+            },
+            {
+              "const": "laboratory",
+              "type": "string"
+            },
+            {
+              "const": "therapy",
+              "type": "string"
+            },
+            {
+              "const": "radiology",
+              "type": "string"
+            },
+            {
+              "const": "other",
+              "type": "string"
+            }
+          ]
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Look up beneficiary eligibility",
+    "description": "Read the plans or affiliation validation messages for a document and service category. Plans do not establish coverage for a specific CUPS, authorization, or voucher amount.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "axxa provider get": {
+    "operation": "axxa.provider.get",
+    "sdkPath": [
+      "axxa",
+      "provider",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Get provider profile",
+    "description": "Read the organization's configured AXA provider name, code and branch. Authentication and renewal are internal.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic agenda-services list": {
+    "operation": "gmedic.agendaServices.list",
+    "sdkPath": [
+      "gmedic",
+      "agendaServices",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List agenda services",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic agendas list": {
+    "operation": "gmedic.agendas.list",
+    "sdkPath": [
+      "gmedic",
+      "agendas",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "branchOfficeId",
+        "flag": "branch-office-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "branchOfficeId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "serviceId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List agendas",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic appointments create": {
+    "operation": "gmedic.appointments.create",
+    "sdkPath": [
+      "gmedic",
+      "appointments",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "title",
+            "startDate",
+            "endDate",
+            "agendaId",
+            "patientId"
+          ],
+          "properties": {
+            "title": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "description": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "allDay": {
+              "type": "boolean"
+            },
+            "block": {
+              "type": "boolean"
+            },
+            "startDate": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
+              "type": "string"
+            },
+            "endDate": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
+              "type": "string"
+            },
+            "desiredDate": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            },
+            "agendaId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "patientId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "branchOfficeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "notificationMail": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "notificationNumber": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "colorId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "location": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "stateId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "modality": {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "serviceId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "authorization": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "medicalAuthorizationId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "authorizationSessions": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "currentSessions": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "invoice": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "attentionTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "cupCode": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "consultationPurposeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "externalCauseId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "medicalServiceId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "servicesGroupId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "serviceModalityId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "viaEntryId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            }
+          }
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Create appointment",
+    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic appointments list": {
+    "operation": "gmedic.appointments.list",
+    "sdkPath": [
+      "gmedic",
+      "appointments",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agendaId",
+        "flag": "agenda-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "pending",
+        "flag": "pending",
+        "kind": "boolean",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agendaId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "date": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "patientId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "pending": {
+          "type": "boolean"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List appointments",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic appointments update": {
+    "operation": "gmedic.appointments.update",
+    "sdkPath": [
+      "gmedic",
+      "appointments",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "color",
+        "flag": "color",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "BLUE",
+          "RED",
+          "PINK",
+          "PURPLE",
+          "DARK_PURPLE",
+          "STEELE_BLUE",
+          "LIGHT_BLUE",
+          "TEAL",
+          "LIGHT_TEAL",
+          "GREEN",
+          "LIGHT_GREEN",
+          "YELLOW_GREEN",
+          "YELLOW",
+          "ORANGE",
+          "RED_ORANGE",
+          "LIGHT_BROWN",
+          "LIGHT_PURPLE",
+          "GREY",
+          "BLUE_GREY",
+          "YELLOW_GREY",
+          "BROWN"
+        ]
+      },
+      {
+        "name": "endDate",
+        "flag": "end-date",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "rejectReasonCode",
+        "flag": "reject-reason-code",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "startDate",
+        "flag": "start-date",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "SCHEDULED",
+          "ATTENDED",
+          "UNATTENDED",
+          "CANCELED",
+          "PENALIZED",
+          "CONFIRMED",
+          "DECLINED"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "const": "BLUE",
+                  "type": "string"
+                },
+                {
+                  "const": "RED",
+                  "type": "string"
+                },
+                {
+                  "const": "PINK",
+                  "type": "string"
+                },
+                {
+                  "const": "PURPLE",
+                  "type": "string"
+                },
+                {
+                  "const": "DARK_PURPLE",
+                  "type": "string"
+                },
+                {
+                  "const": "STEELE_BLUE",
+                  "type": "string"
+                },
+                {
+                  "const": "LIGHT_BLUE",
+                  "type": "string"
+                },
+                {
+                  "const": "TEAL",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "const": "LIGHT_TEAL",
+                  "type": "string"
+                },
+                {
+                  "const": "GREEN",
+                  "type": "string"
+                },
+                {
+                  "const": "LIGHT_GREEN",
+                  "type": "string"
+                },
+                {
+                  "const": "YELLOW_GREEN",
+                  "type": "string"
+                },
+                {
+                  "const": "YELLOW",
+                  "type": "string"
+                },
+                {
+                  "const": "ORANGE",
+                  "type": "string"
+                },
+                {
+                  "const": "RED_ORANGE",
+                  "type": "string"
+                },
+                {
+                  "const": "LIGHT_BROWN",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "const": "LIGHT_PURPLE",
+                  "type": "string"
+                },
+                {
+                  "const": "GREY",
+                  "type": "string"
+                },
+                {
+                  "const": "BLUE_GREY",
+                  "type": "string"
+                },
+                {
+                  "const": "YELLOW_GREY",
+                  "type": "string"
+                },
+                {
+                  "const": "BROWN",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        },
+        "endDate": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "rejectReasonCode": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "startDate": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "SCHEDULED",
+              "type": "string"
+            },
+            {
+              "const": "ATTENDED",
+              "type": "string"
+            },
+            {
+              "const": "UNATTENDED",
+              "type": "string"
+            },
+            {
+              "const": "CANCELED",
+              "type": "string"
+            },
+            {
+              "const": "PENALIZED",
+              "type": "string"
+            },
+            {
+              "const": "CONFIRMED",
+              "type": "string"
+            },
+            {
+              "const": "DECLINED",
+              "type": "string"
+            }
+          ]
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update appointment",
+    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic availability list": {
+    "operation": "gmedic.availability.list",
+    "sdkPath": [
+      "gmedic",
+      "availability",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agendaId",
+        "flag": "agenda-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "endDate",
+        "flag": "end-date",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "startDate",
+        "flag": "start-date",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "agendaId",
+        "endDate",
+        "startDate"
+      ],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agendaId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "endDate": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "startDate": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List availability",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic available-days list": {
+    "operation": "gmedic.availableDays.list",
+    "sdkPath": [
+      "gmedic",
+      "availableDays",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agendaId",
+        "flag": "agenda-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "month",
+        "flag": "month",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "agendaId",
+        "month"
+      ],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agendaId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "month": {
+          "maxLength": 20000,
+          "pattern": "^[0-9]{6}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List available days",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic branch-offices list": {
+    "operation": "gmedic.branchOffices.list",
+    "sdkPath": [
+      "gmedic",
+      "branchOffices",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List branch offices",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic connections delete": {
+    "operation": "gmedic.connections.delete",
+    "sdkPath": [
+      "gmedic",
+      "connections",
+      "delete"
+    ],
+    "pathField": "id",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Remove a provider connection",
+    "description": "Remove the provider-owned connection before Account retires its sealed credentials. Login cooldowns remain durable.",
+    "effect": "delete",
+    "confirmation": "Remove a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "gmedic connections get": {
+    "operation": "gmedic.connections.get",
+    "sdkPath": [
+      "gmedic",
+      "connections",
+      "get"
+    ],
+    "pathField": "id",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Get a provider connection",
+    "description": "One connection owned by the verified organization. Never a credential or a provider request.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic connections list": {
+    "operation": "gmedic.connections.list",
+    "sdkPath": [
+      "gmedic",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        }
+      }
+    },
+    "title": "List provider connections",
+    "description": "The organization’s Account connections, without reading credentials or contacting the provider.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic connections verify": {
+    "operation": "gmedic.connections.verify",
+    "sdkPath": [
+      "gmedic",
+      "connections",
+      "verify"
+    ],
+    "pathField": "connectionId",
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "apiToken",
+        "flag": "api-token",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "connectionId",
+        "name",
+        "apiToken"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "maxLength": 80,
+          "type": "string"
+        },
+        "apiToken": {
+          "minLength": 8,
+          "maxLength": 512,
+          "writeOnly": true,
+          "type": "string"
+        }
+      }
+    },
+    "title": "Verify a provider connection",
+    "description": "Verify these credentials once before Account seals them. A rejected verification changes no active credential. The durable organization-wide budget prevents replacement connections from bypassing login protection.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic dictionary-entries list": {
+    "operation": "gmedic.dictionaryEntries.list",
+    "sdkPath": [
+      "gmedic",
+      "dictionaryEntries",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "class",
+        "flag": "class",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "class": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List dictionary entrys",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic health-partners list": {
+    "operation": "gmedic.healthPartners.list",
+    "sdkPath": [
+      "gmedic",
+      "healthPartners",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "code",
+        "flag": "code",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "code": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List health partners",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic health-promotion-entities list": {
+    "operation": "gmedic.healthPromotionEntities.list",
+    "sdkPath": [
+      "gmedic",
+      "healthPromotionEntities",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "code",
+        "flag": "code",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "code": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List health promotion entitys",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic laboral-risk-managers list": {
+    "operation": "gmedic.laboralRiskManagers.list",
+    "sdkPath": [
+      "gmedic",
+      "laboralRiskManagers",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "code",
+        "flag": "code",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "code": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List laboral risk managers",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic occupations list": {
+    "operation": "gmedic.occupations.list",
+    "sdkPath": [
+      "gmedic",
+      "occupations",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "code",
+        "flag": "code",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "code": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List occupations",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic patient-notes create": {
+    "operation": "gmedic.patientNotes.create",
+    "sdkPath": [
+      "gmedic",
+      "patientNotes",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "patientId",
+        "data"
+      ],
+      "properties": {
+        "patientId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "date",
+            "text"
+          ],
+          "properties": {
+            "date": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "alert": {
+              "type": "boolean"
+            }
+          }
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Create patient note",
+    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic patient-notes list": {
+    "operation": "gmedic.patientNotes.list",
+    "sdkPath": [
+      "gmedic",
+      "patientNotes",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "patientId"
+      ],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "patientId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List patient notes",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic patient-notes update": {
+    "operation": "gmedic.patientNotes.update",
+    "sdkPath": [
+      "gmedic",
+      "patientNotes",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "date",
+            "text"
+          ],
+          "properties": {
+            "date": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "alert": {
+              "type": "boolean"
+            }
+          }
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update patient note",
+    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic patients create": {
+    "operation": "gmedic.patients.create",
+    "sdkPath": [
+      "gmedic",
+      "patients",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "documentNumber",
+            "documentTypeId",
+            "firstName",
+            "lastName"
+          ],
+          "properties": {
+            "documentNumber": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "documentTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "sourceCountryCode": {
+              "maxLength": 3,
+              "minLength": 3,
+              "type": "string"
+            },
+            "expeditionPlaceCode": {
+              "maxLength": 5,
+              "minLength": 5,
+              "type": "string"
+            },
+            "firstName": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "lastName": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "email": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "phone": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "mobile": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "genderId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "birthDate": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            },
+            "address": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "countryCode": {
+              "maxLength": 3,
+              "minLength": 3,
+              "type": "string"
+            },
+            "locationCode": {
+              "maxLength": 5,
+              "minLength": 5,
+              "type": "string"
+            },
+            "locationZoneTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "educationLevelId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "profession": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "maritalStatusId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "occupationId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "ethnicityId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "disabilityCategoryId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "householdCompositionTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "householdSize": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "childrenCount": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "dependentsCount": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "socioeconomicStratum": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "epsId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "arlId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "afpId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "bloodTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "healthRegimeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "healthPartnerId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "healthPartnerIdNumber": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "referredByTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "referredByName": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "contactPerson": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "contactPersonPhone": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "responsible": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "responsiblePhone": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "responsibleRelationship": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "properties": {
+              "additionalProperties": {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              "maxProperties": 100,
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Create patient",
+    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic patients list": {
+    "operation": "gmedic.patients.list",
+    "sdkPath": [
+      "gmedic",
+      "patients",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "CC",
+          "NIT",
+          "CE",
+          "NITE",
+          "PA",
+          "TI",
+          "RC",
+          "AS",
+          "MS",
+          "CD",
+          "SC",
+          "NU",
+          "PE",
+          "PT",
+          "CV",
+          "NV",
+          "DE",
+          "SI"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "documentNumber": {
+          "minLength": 1,
+          "maxLength": 30,
+          "type": "string"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "const": "CC",
+                  "type": "string"
+                },
+                {
+                  "const": "NIT",
+                  "type": "string"
+                },
+                {
+                  "const": "CE",
+                  "type": "string"
+                },
+                {
+                  "const": "NITE",
+                  "type": "string"
+                },
+                {
+                  "const": "PA",
+                  "type": "string"
+                },
+                {
+                  "const": "TI",
+                  "type": "string"
+                },
+                {
+                  "const": "RC",
+                  "type": "string"
+                },
+                {
+                  "const": "AS",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "const": "MS",
+                  "type": "string"
+                },
+                {
+                  "const": "CD",
+                  "type": "string"
+                },
+                {
+                  "const": "SC",
+                  "type": "string"
+                },
+                {
+                  "const": "NU",
+                  "type": "string"
+                },
+                {
+                  "const": "PE",
+                  "type": "string"
+                },
+                {
+                  "const": "PT",
+                  "type": "string"
+                },
+                {
+                  "const": "CV",
+                  "type": "string"
+                },
+                {
+                  "const": "NV",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "const": "DE",
+                  "type": "string"
+                },
+                {
+                  "const": "SI",
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List patients",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic patients update": {
+    "operation": "gmedic.patients.update",
+    "sdkPath": [
+      "gmedic",
+      "patients",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "documentNumber",
+            "documentTypeId",
+            "firstName",
+            "lastName"
+          ],
+          "properties": {
+            "documentNumber": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "documentTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "sourceCountryCode": {
+              "maxLength": 3,
+              "minLength": 3,
+              "type": "string"
+            },
+            "expeditionPlaceCode": {
+              "maxLength": 5,
+              "minLength": 5,
+              "type": "string"
+            },
+            "firstName": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "lastName": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "email": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "phone": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "mobile": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "genderId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "birthDate": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            },
+            "address": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "countryCode": {
+              "maxLength": 3,
+              "minLength": 3,
+              "type": "string"
+            },
+            "locationCode": {
+              "maxLength": 5,
+              "minLength": 5,
+              "type": "string"
+            },
+            "locationZoneTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "educationLevelId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "profession": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "maritalStatusId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "occupationId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "ethnicityId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "disabilityCategoryId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "householdCompositionTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "householdSize": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "childrenCount": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "dependentsCount": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "socioeconomicStratum": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "epsId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "arlId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "afpId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "bloodTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "healthRegimeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "healthPartnerId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "healthPartnerIdNumber": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "referredByTypeId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "referredByName": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "contactPerson": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "contactPersonPhone": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "responsible": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "responsiblePhone": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "responsibleRelationship": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "properties": {
+              "additionalProperties": {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              "maxProperties": 100,
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update patient",
+    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic services list": {
+    "operation": "gmedic.services.list",
+    "sdkPath": [
+      "gmedic",
+      "services",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List services",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic session-packages create": {
+    "operation": "gmedic.sessionPackages.create",
+    "sdkPath": [
+      "gmedic",
+      "sessionPackages",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "authorizationNumber",
+            "issueDate",
+            "expirationDate",
+            "maxSessions"
+          ],
+          "properties": {
+            "authorizationNumber": {
+              "maxLength": 255,
+              "type": "string"
+            },
+            "patientId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "billingServiceId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "issueDate": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            },
+            "expirationDate": {
+              "maxLength": 20000,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "maxSessions": {
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "defaultSessionsByAtention": {
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            "invoiceId": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "externalInvoice": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Create session package",
+    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "gmedic session-packages list": {
+    "operation": "gmedic.sessionPackages.list",
+    "sdkPath": [
+      "gmedic",
+      "sessionPackages",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "authorization",
+        "flag": "authorization",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "authorization": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "patientId": {
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List session packages",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nueva-eps affiliations lookup": {
+    "operation": "nueva-eps.affiliations.lookup",
+    "sdkPath": [
+      "nuevaEps",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
+        "choices": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "NU",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Member document number as a string; preserve leading zeros. Never an organization selector."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
+          "anyOf": [
+            {
+              "const": "AS",
+              "type": "string"
+            },
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CD",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "CN",
+              "type": "string"
+            },
+            {
+              "const": "ME",
+              "type": "string"
+            },
+            {
+              "const": "NT",
+              "type": "string"
+            },
+            {
+              "const": "NU",
+              "type": "string"
+            },
+            {
+              "const": "PC",
+              "type": "string"
+            },
+            {
+              "const": "PE",
+              "type": "string"
+            },
+            {
+              "const": "PS",
+              "type": "string"
+            },
+            {
+              "const": "PT",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "SC",
+              "type": "string"
+            },
+            {
+              "const": "TI",
+              "type": "string"
+            }
+          ]
+        },
+        "documentNumber": {
+          "pattern": "^[A-Za-z0-9]{1,25}$",
+          "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Look up member affiliation",
+    "description": "Read affiliation and the provider capitation warning. A provider failure is never an absent member. No clinical writes are performed.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nueva-eps connections delete": {
+    "operation": "nueva-eps.connections.delete",
+    "sdkPath": [
+      "nuevaEps",
+      "connections",
+      "delete"
+    ],
+    "pathField": "id",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Remove a provider connection",
+    "description": "Remove the provider-owned connection before Account retires its sealed credentials. Login cooldowns remain durable.",
+    "effect": "delete",
+    "confirmation": "Remove a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "nueva-eps connections get": {
+    "operation": "nueva-eps.connections.get",
+    "sdkPath": [
+      "nuevaEps",
+      "connections",
+      "get"
+    ],
+    "pathField": "id",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Get a provider connection",
+    "description": "One connection owned by the verified organization. Never a credential or a provider request.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nueva-eps connections list": {
+    "operation": "nueva-eps.connections.list",
+    "sdkPath": [
+      "nuevaEps",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        }
+      }
+    },
+    "title": "List provider connections",
+    "description": "The organization’s Account connections, without reading credentials or contacting the provider.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nueva-eps connections verify": {
+    "operation": "nueva-eps.connections.verify",
+    "sdkPath": [
+      "nuevaEps",
+      "connections",
+      "verify"
+    ],
+    "pathField": "connectionId",
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "username",
+        "flag": "username",
+        "kind": "string",
+        "required": true,
+        "description": "Provider portal login identifier; separate from the member document being queried."
+      },
+      {
+        "name": "password",
+        "flag": "password",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
+        "choices": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "NU",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "connectionId",
+        "name",
+        "username",
+        "password",
+        "documentType"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "maxLength": 80,
+          "type": "string"
+        },
+        "username": {
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Provider portal login identifier; separate from the member document being queried.",
+          "type": "string"
+        },
+        "password": {
+          "minLength": 1,
+          "maxLength": 200,
+          "writeOnly": true,
+          "type": "string"
+        },
+        "documentType": {
+          "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
+          "anyOf": [
+            {
+              "const": "AS",
+              "type": "string"
+            },
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CD",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "CN",
+              "type": "string"
+            },
+            {
+              "const": "ME",
+              "type": "string"
+            },
+            {
+              "const": "NT",
+              "type": "string"
+            },
+            {
+              "const": "NU",
+              "type": "string"
+            },
+            {
+              "const": "PC",
+              "type": "string"
+            },
+            {
+              "const": "PE",
+              "type": "string"
+            },
+            {
+              "const": "PS",
+              "type": "string"
+            },
+            {
+              "const": "PT",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "SC",
+              "type": "string"
+            },
+            {
+              "const": "TI",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "title": "Verify a provider connection",
+    "description": "Verify these credentials once before Account seals them. A rejected verification changes no active credential. The durable organization-wide budget prevents replacement connections from bypassing login protection.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz agents create": {
     "operation": "raiz.agents.create",
+    "sdkPath": [
+      "raiz",
+      "agents",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -6471,6 +10928,11 @@ export const commands = {
   },
   "raiz agents get": {
     "operation": "raiz.agents.get",
+    "sdkPath": [
+      "raiz",
+      "agents",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -6506,6 +10968,11 @@ export const commands = {
   },
   "raiz agents list": {
     "operation": "raiz.agents.list",
+    "sdkPath": [
+      "raiz",
+      "agents",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -6637,6 +11104,11 @@ export const commands = {
   },
   "raiz agents update": {
     "operation": "raiz.agents.update",
+    "sdkPath": [
+      "raiz",
+      "agents",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -7791,6 +12263,11 @@ export const commands = {
   },
   "raiz campaigns create": {
     "operation": "raiz.campaigns.create",
+    "sdkPath": [
+      "raiz",
+      "campaigns",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -8161,6 +12638,11 @@ export const commands = {
   },
   "raiz campaigns get": {
     "operation": "raiz.campaigns.get",
+    "sdkPath": [
+      "raiz",
+      "campaigns",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -8264,6 +12746,11 @@ export const commands = {
   },
   "raiz campaigns list": {
     "operation": "raiz.campaigns.list",
+    "sdkPath": [
+      "raiz",
+      "campaigns",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -8393,6 +12880,11 @@ export const commands = {
   },
   "raiz campaigns update": {
     "operation": "raiz.campaigns.update",
+    "sdkPath": [
+      "raiz",
+      "campaigns",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -8800,6 +13292,11 @@ export const commands = {
   },
   "raiz changes list": {
     "operation": "raiz.changes.list",
+    "sdkPath": [
+      "raiz",
+      "changes",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -8946,6 +13443,11 @@ export const commands = {
   },
   "raiz channels get": {
     "operation": "raiz.channels.get",
+    "sdkPath": [
+      "raiz",
+      "channels",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -8996,6 +13498,11 @@ export const commands = {
   },
   "raiz channels list": {
     "operation": "raiz.channels.list",
+    "sdkPath": [
+      "raiz",
+      "channels",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -9139,6 +13646,11 @@ export const commands = {
   },
   "raiz channels update": {
     "operation": "raiz.channels.update",
+    "sdkPath": [
+      "raiz",
+      "channels",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -10353,6 +14865,11 @@ export const commands = {
   },
   "raiz channels verify": {
     "operation": "raiz.channels.verify",
+    "sdkPath": [
+      "raiz",
+      "channels",
+      "verify"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -10403,6 +14920,11 @@ export const commands = {
   },
   "raiz contacts count": {
     "operation": "raiz.contacts.count",
+    "sdkPath": [
+      "raiz",
+      "contacts",
+      "count"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -10496,6 +15018,11 @@ export const commands = {
   },
   "raiz contacts create": {
     "operation": "raiz.contacts.create",
+    "sdkPath": [
+      "raiz",
+      "contacts",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -10792,6 +15319,11 @@ export const commands = {
   },
   "raiz contacts get": {
     "operation": "raiz.contacts.get",
+    "sdkPath": [
+      "raiz",
+      "contacts",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -10895,6 +15427,11 @@ export const commands = {
   },
   "raiz contacts import": {
     "operation": "raiz.contacts.import",
+    "sdkPath": [
+      "raiz",
+      "contacts",
+      "import"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -10956,6 +15493,11 @@ export const commands = {
   },
   "raiz contacts list": {
     "operation": "raiz.contacts.list",
+    "sdkPath": [
+      "raiz",
+      "contacts",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -11133,6 +15675,11 @@ export const commands = {
   },
   "raiz contacts update": {
     "operation": "raiz.contacts.update",
+    "sdkPath": [
+      "raiz",
+      "contacts",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -11459,6 +16006,11 @@ export const commands = {
   },
   "raiz conversations continue": {
     "operation": "raiz.conversations.continue",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "continue"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -11506,6 +16058,11 @@ export const commands = {
   },
   "raiz conversations count": {
     "operation": "raiz.conversations.count",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "count"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -11797,6 +16354,11 @@ export const commands = {
   },
   "raiz conversations get": {
     "operation": "raiz.conversations.get",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -11900,6 +16462,11 @@ export const commands = {
   },
   "raiz conversations list": {
     "operation": "raiz.conversations.list",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -12275,6 +16842,11 @@ export const commands = {
   },
   "raiz conversations update": {
     "operation": "raiz.conversations.update",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -12452,6 +17024,11 @@ export const commands = {
   },
   "raiz definitions create": {
     "operation": "raiz.definitions.create",
+    "sdkPath": [
+      "raiz",
+      "definitions",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -12736,6 +17313,11 @@ export const commands = {
   },
   "raiz definitions get": {
     "operation": "raiz.definitions.get",
+    "sdkPath": [
+      "raiz",
+      "definitions",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -12771,6 +17353,11 @@ export const commands = {
   },
   "raiz definitions list": {
     "operation": "raiz.definitions.list",
+    "sdkPath": [
+      "raiz",
+      "definitions",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -12913,6 +17500,11 @@ export const commands = {
   },
   "raiz definitions update": {
     "operation": "raiz.definitions.update",
+    "sdkPath": [
+      "raiz",
+      "definitions",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -13220,6 +17812,11 @@ export const commands = {
   },
   "raiz eval-cases list": {
     "operation": "raiz.evalCases.list",
+    "sdkPath": [
+      "raiz",
+      "evalCases",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -13334,6 +17931,11 @@ export const commands = {
   },
   "raiz eval-cases update": {
     "operation": "raiz.evalCases.update",
+    "sdkPath": [
+      "raiz",
+      "evalCases",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -13418,6 +18020,11 @@ export const commands = {
   },
   "raiz eval-runs create": {
     "operation": "raiz.evalRuns.create",
+    "sdkPath": [
+      "raiz",
+      "evalRuns",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -13682,6 +18289,11 @@ export const commands = {
   },
   "raiz eval-runs get": {
     "operation": "raiz.evalRuns.get",
+    "sdkPath": [
+      "raiz",
+      "evalRuns",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -13717,6 +18329,11 @@ export const commands = {
   },
   "raiz facts create": {
     "operation": "raiz.facts.create",
+    "sdkPath": [
+      "raiz",
+      "facts",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -13886,6 +18503,11 @@ export const commands = {
   },
   "raiz facts update": {
     "operation": "raiz.facts.update",
+    "sdkPath": [
+      "raiz",
+      "facts",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -13946,6 +18568,11 @@ export const commands = {
   },
   "raiz knowledge create": {
     "operation": "raiz.knowledge.create",
+    "sdkPath": [
+      "raiz",
+      "knowledge",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14159,6 +18786,11 @@ export const commands = {
   },
   "raiz knowledge get": {
     "operation": "raiz.knowledge.get",
+    "sdkPath": [
+      "raiz",
+      "knowledge",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14209,6 +18841,11 @@ export const commands = {
   },
   "raiz knowledge list": {
     "operation": "raiz.knowledge.list",
+    "sdkPath": [
+      "raiz",
+      "knowledge",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14379,6 +19016,11 @@ export const commands = {
   },
   "raiz knowledge search": {
     "operation": "raiz.knowledge.search",
+    "sdkPath": [
+      "raiz",
+      "knowledge",
+      "search"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14501,6 +19143,11 @@ export const commands = {
   },
   "raiz knowledge update": {
     "operation": "raiz.knowledge.update",
+    "sdkPath": [
+      "raiz",
+      "knowledge",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14711,6 +19358,11 @@ export const commands = {
   },
   "raiz members create": {
     "operation": "raiz.members.create",
+    "sdkPath": [
+      "raiz",
+      "members",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14768,6 +19420,11 @@ export const commands = {
   },
   "raiz members list": {
     "operation": "raiz.members.list",
+    "sdkPath": [
+      "raiz",
+      "members",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14862,6 +19519,11 @@ export const commands = {
   },
   "raiz members update": {
     "operation": "raiz.members.update",
+    "sdkPath": [
+      "raiz",
+      "members",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -14919,6 +19581,11 @@ export const commands = {
   },
   "raiz organization configure": {
     "operation": "raiz.organization.configure",
+    "sdkPath": [
+      "raiz",
+      "organization",
+      "configure"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -15144,6 +19811,11 @@ export const commands = {
   },
   "raiz organization current": {
     "operation": "raiz.organization.current",
+    "sdkPath": [
+      "raiz",
+      "organization",
+      "current"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -15176,6 +19848,11 @@ export const commands = {
   },
   "raiz organization send-daily-report": {
     "operation": "raiz.organization.sendDailyReport",
+    "sdkPath": [
+      "raiz",
+      "organization",
+      "sendDailyReport"
+    ],
     "pathField": null,
     "fields": [],
     "inputSchema": {
@@ -15191,6 +19868,11 @@ export const commands = {
   },
   "raiz profiles create": {
     "operation": "raiz.profiles.create",
+    "sdkPath": [
+      "raiz",
+      "profiles",
+      "create"
+    ],
     "pathField": null,
     "fields": [],
     "inputSchema": {
@@ -15552,6 +20234,11 @@ export const commands = {
   },
   "raiz profiles get": {
     "operation": "raiz.profiles.get",
+    "sdkPath": [
+      "raiz",
+      "profiles",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -15587,6 +20274,11 @@ export const commands = {
   },
   "raiz profiles list": {
     "operation": "raiz.profiles.list",
+    "sdkPath": [
+      "raiz",
+      "profiles",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -15696,6 +20388,11 @@ export const commands = {
   },
   "raiz profiles update": {
     "operation": "raiz.profiles.update",
+    "sdkPath": [
+      "raiz",
+      "profiles",
+      "update"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -15971,6 +20668,11 @@ export const commands = {
   },
   "raiz reports current": {
     "operation": "raiz.reports.current",
+    "sdkPath": [
+      "raiz",
+      "reports",
+      "current"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -16127,6 +20829,11 @@ export const commands = {
   },
   "raiz roles list": {
     "operation": "raiz.roles.list",
+    "sdkPath": [
+      "raiz",
+      "roles",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -16197,6 +20904,11 @@ export const commands = {
   },
   "raiz suppressions create": {
     "operation": "raiz.suppressions.create",
+    "sdkPath": [
+      "raiz",
+      "suppressions",
+      "create"
+    ],
     "pathField": null,
     "fields": [],
     "inputSchema": {
@@ -16329,6 +21041,11 @@ export const commands = {
   },
   "raiz suppressions list": {
     "operation": "raiz.suppressions.list",
+    "sdkPath": [
+      "raiz",
+      "suppressions",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -16439,6 +21156,11 @@ export const commands = {
   },
   "raiz tasks cancel": {
     "operation": "raiz.tasks.cancel",
+    "sdkPath": [
+      "raiz",
+      "tasks",
+      "cancel"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -16474,6 +21196,11 @@ export const commands = {
   },
   "raiz tasks get": {
     "operation": "raiz.tasks.get",
+    "sdkPath": [
+      "raiz",
+      "tasks",
+      "get"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -16509,6 +21236,11 @@ export const commands = {
   },
   "raiz tasks list": {
     "operation": "raiz.tasks.list",
+    "sdkPath": [
+      "raiz",
+      "tasks",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -16646,6 +21378,11 @@ export const commands = {
   },
   "raiz tasks retry": {
     "operation": "raiz.tasks.retry",
+    "sdkPath": [
+      "raiz",
+      "tasks",
+      "retry"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -16681,6 +21418,11 @@ export const commands = {
   },
   "raiz templates create": {
     "operation": "raiz.templates.create",
+    "sdkPath": [
+      "raiz",
+      "templates",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -17039,6 +21781,11 @@ export const commands = {
   },
   "raiz templates list": {
     "operation": "raiz.templates.list",
+    "sdkPath": [
+      "raiz",
+      "templates",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -17154,6 +21901,11 @@ export const commands = {
   },
   "raiz voices list": {
     "operation": "raiz.voices.list",
+    "sdkPath": [
+      "raiz",
+      "voices",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -17249,6 +22001,11 @@ export const commands = {
   },
   "sura affiliations lookup": {
     "operation": "sura.affiliations.lookup",
+    "sdkPath": [
+      "sura",
+      "affiliations",
+      "lookup"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -17344,6 +22101,11 @@ export const commands = {
   },
   "sura appointments cancel": {
     "operation": "sura.appointments.cancel",
+    "sdkPath": [
+      "sura",
+      "appointments",
+      "cancel"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -17616,6 +22378,11 @@ export const commands = {
   },
   "sura appointments create": {
     "operation": "sura.appointments.create",
+    "sdkPath": [
+      "sura",
+      "appointments",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -17904,6 +22671,11 @@ export const commands = {
   },
   "sura appointments list": {
     "operation": "sura.appointments.list",
+    "sdkPath": [
+      "sura",
+      "appointments",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -18154,6 +22926,11 @@ export const commands = {
   },
   "sura appointments prepare": {
     "operation": "sura.appointments.prepare",
+    "sdkPath": [
+      "sura",
+      "appointments",
+      "prepare"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -18576,6 +23353,11 @@ export const commands = {
   },
   "sura authorizations lookup": {
     "operation": "sura.authorizations.lookup",
+    "sdkPath": [
+      "sura",
+      "authorizations",
+      "lookup"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -18695,6 +23477,11 @@ export const commands = {
   },
   "sura availability list": {
     "operation": "sura.availability.list",
+    "sdkPath": [
+      "sura",
+      "availability",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -18959,6 +23746,11 @@ export const commands = {
   },
   "sura connections delete": {
     "operation": "sura.connections.delete",
+    "sdkPath": [
+      "sura",
+      "connections",
+      "delete"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -18985,6 +23777,11 @@ export const commands = {
   },
   "sura connections get": {
     "operation": "sura.connections.get",
+    "sdkPath": [
+      "sura",
+      "connections",
+      "get"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -19011,6 +23808,11 @@ export const commands = {
   },
   "sura connections list": {
     "operation": "sura.connections.list",
+    "sdkPath": [
+      "sura",
+      "connections",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -19081,6 +23883,11 @@ export const commands = {
   },
   "sura connections verify": {
     "operation": "sura.connections.verify",
+    "sdkPath": [
+      "sura",
+      "connections",
+      "verify"
+    ],
     "pathField": "connectionId",
     "fields": [
       {
@@ -19197,6 +24004,11 @@ export const commands = {
   },
   "sura copays list": {
     "operation": "sura.copays.list",
+    "sdkPath": [
+      "sura",
+      "copays",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -19304,6 +24116,11 @@ export const commands = {
   },
   "sura operations get": {
     "operation": "sura.operations.get",
+    "sdkPath": [
+      "sura",
+      "operations",
+      "get"
+    ],
     "pathField": "operationId",
     "fields": [
       {
@@ -19370,6 +24187,11 @@ export const commands = {
   },
   "sura patients lookup": {
     "operation": "sura.patients.lookup",
+    "sdkPath": [
+      "sura",
+      "patients",
+      "lookup"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -19568,6 +24390,11 @@ export const commands = {
   },
   "sura services list": {
     "operation": "sura.services.list",
+    "sdkPath": [
+      "sura",
+      "services",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -19698,6 +24525,11 @@ export const commands = {
   },
   "visoft agencies list": {
     "operation": "visoft.agencies.list",
+    "sdkPath": [
+      "visoft",
+      "agencies",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -19812,6 +24644,11 @@ export const commands = {
   },
   "visoft appointments cancel": {
     "operation": "visoft.appointments.cancel",
+    "sdkPath": [
+      "visoft",
+      "appointments",
+      "cancel"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -19920,6 +24757,11 @@ export const commands = {
   },
   "visoft appointments create": {
     "operation": "visoft.appointments.create",
+    "sdkPath": [
+      "visoft",
+      "appointments",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -20237,6 +25079,11 @@ export const commands = {
   },
   "visoft availability list": {
     "operation": "visoft.availability.list",
+    "sdkPath": [
+      "visoft",
+      "availability",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -20604,6 +25451,11 @@ export const commands = {
   },
   "visoft clinics get": {
     "operation": "visoft.clinics.get",
+    "sdkPath": [
+      "visoft",
+      "clinics",
+      "get"
+    ],
     "pathField": "connectionId",
     "fields": [],
     "inputSchema": {
@@ -20630,6 +25482,11 @@ export const commands = {
   },
   "visoft clinics list": {
     "operation": "visoft.clinics.list",
+    "sdkPath": [
+      "visoft",
+      "clinics",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -20700,6 +25557,11 @@ export const commands = {
   },
   "visoft connections delete": {
     "operation": "visoft.connections.delete",
+    "sdkPath": [
+      "visoft",
+      "connections",
+      "delete"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -20726,6 +25588,11 @@ export const commands = {
   },
   "visoft connections get": {
     "operation": "visoft.connections.get",
+    "sdkPath": [
+      "visoft",
+      "connections",
+      "get"
+    ],
     "pathField": "id",
     "fields": [],
     "inputSchema": {
@@ -20752,6 +25619,11 @@ export const commands = {
   },
   "visoft connections list": {
     "operation": "visoft.connections.list",
+    "sdkPath": [
+      "visoft",
+      "connections",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -20822,6 +25694,11 @@ export const commands = {
   },
   "visoft connections verify": {
     "operation": "visoft.connections.verify",
+    "sdkPath": [
+      "visoft",
+      "connections",
+      "verify"
+    ],
     "pathField": "connectionId",
     "fields": [
       {
@@ -20904,6 +25781,11 @@ export const commands = {
   },
   "visoft contracts list": {
     "operation": "visoft.contracts.list",
+    "sdkPath": [
+      "visoft",
+      "contracts",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -21073,6 +25955,11 @@ export const commands = {
   },
   "visoft groups list": {
     "operation": "visoft.groups.list",
+    "sdkPath": [
+      "visoft",
+      "groups",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -21212,6 +26099,11 @@ export const commands = {
   },
   "visoft patients correct": {
     "operation": "visoft.patients.correct",
+    "sdkPath": [
+      "visoft",
+      "patients",
+      "correct"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -21397,6 +26289,11 @@ export const commands = {
   },
   "visoft patients create": {
     "operation": "visoft.patients.create",
+    "sdkPath": [
+      "visoft",
+      "patients",
+      "create"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -21674,6 +26571,11 @@ export const commands = {
   },
   "visoft patients lookup": {
     "operation": "visoft.patients.lookup",
+    "sdkPath": [
+      "visoft",
+      "patients",
+      "lookup"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -21782,6 +26684,11 @@ export const commands = {
   },
   "visoft services list": {
     "operation": "visoft.services.list",
+    "sdkPath": [
+      "visoft",
+      "services",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -21986,6 +26893,11 @@ export const commands = {
   },
   "visoft specialty-rules get": {
     "operation": "visoft.specialtyRules.get",
+    "sdkPath": [
+      "visoft",
+      "specialtyRules",
+      "get"
+    ],
     "pathField": "name",
     "fields": [
       {
@@ -22054,6 +26966,11 @@ export const commands = {
   },
   "visoft tools list": {
     "operation": "visoft.tools.list",
+    "sdkPath": [
+      "visoft",
+      "tools",
+      "list"
+    ],
     "pathField": null,
     "fields": [
       {
@@ -30986,6 +35903,789 @@ export const schemaComponents = {
       }
     }
   },
+  "AxxaFailureResponse": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "const": false,
+        "type": "boolean"
+      },
+      "data": {
+        "type": "null"
+      },
+      "error": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Failure"
+          }
+        ],
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "INVALID_INPUT",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request does not match the published schema.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {
+                  "issues": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ValidationIssue"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UNAUTHORIZED",
+                "type": "string"
+              },
+              "message": {
+                "const": "A valid access token is required.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "FORBIDDEN",
+                "type": "string"
+              },
+              "message": {
+                "const": "The token does not authorize this operation.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "NOT_FOUND",
+                "type": "string"
+              },
+              "message": {
+                "const": "The requested operation does not exist.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "HTTP_METHOD_NOT_ALLOWED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The HTTP method is not supported for this resource.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "REQUEST_TOO_LARGE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request exceeds the allowed size.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UNSUPPORTED_MEDIA_TYPE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request content type is not supported.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RATE_LIMITED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request rate limit was exceeded. Try again later.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "INTERNAL_ERROR",
+                "type": "string"
+              },
+              "message": {
+                "const": "The service could not complete the operation.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UPSTREAM_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The upstream service could not complete the request.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UPSTREAM_TIMEOUT",
+                "type": "string"
+              },
+              "message": {
+                "const": "The upstream service did not respond before its deadline.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "OUTCOME_UNKNOWN",
+                "type": "string"
+              },
+              "message": {
+                "const": "The operation may have been applied; check its result before repeating it.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CAPTCHA_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The challenge could not be solved. Provider authentication was not submitted.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CAPTCHA_PAUSED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Automatic challenge recovery is paused. Wait for the recovery window or contact an operator.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "NOT_CONFIGURED",
+                "type": "string"
+              },
+              "message": {
+                "const": "This organization has no AXA account configured. Contact your administrator.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CAPTCHA_REQUIRED",
+                "type": "string"
+              },
+              "message": {
+                "const": "AXA authentication is not configured. Contact your administrator.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SESSION_REQUIRED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The AXA session has expired. The service must re-establish provider access.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "LOGIN_REJECTED",
+                "type": "string"
+              },
+              "message": {
+                "const": "AXA did not establish a session. Check the credentials and CAPTCHA; do not retry automatically.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "ACCOUNT_MISMATCH",
+                "type": "string"
+              },
+              "message": {
+                "const": "The portal session does not match the configured account and branch.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PORTAL_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The AXA portal could not complete the request.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PORTAL_CHANGED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The AXA portal no longer matches the verified provider protocol.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SESSION_BUSY",
+                "type": "string"
+              },
+              "message": {
+                "const": "A session operation is already in progress. Try again shortly.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "LOGIN_COOLDOWN",
+                "type": "string"
+              },
+              "message": {
+                "const": "Login attempts are temporarily paused after a failed or uncertain attempt.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "Connection": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "status",
+      "verifiedAt"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "disabled",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "not_configured",
+            "type": "string"
+          }
+        ]
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "ConnectionPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Connection"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
   "DeletedObject": {
     "additionalProperties": false,
     "type": "object",
@@ -31030,6 +36730,4992 @@ export const schemaComponents = {
         "description": "Diagnostics the code declares; empty for most codes.",
         "type": "object",
         "properties": {}
+      }
+    }
+  },
+  "GmedicAgendaServicesPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicAgendasPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "service": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "branchOffice": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceEnabled": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowCancel": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowReschedule": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "configId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicAppointmentsPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "creationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modificationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "allDay": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "block": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "readOnly": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "startDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "endDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "desiredDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "opportunityIndicator": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantIdentification": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantPhone": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantMobile": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantEmail": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "appointmentColor": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rejectReason": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modality": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "const": "FACE_TO_FACE",
+                      "type": "string"
+                    },
+                    {
+                      "const": "VIRTUAL",
+                      "type": "string"
+                    },
+                    {
+                      "const": "HOME_VISIT",
+                      "type": "string"
+                    },
+                    {
+                      "const": "NOT_APPLICABLE",
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "videocallProvider": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meetURL": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "agendaId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "agendaName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowCancel": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowReschedule": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "branchOffice": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "service": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorization": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalAuthorizationId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorizationSessions": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "currentSessions": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "entidad": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invoice": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cupCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cupName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainDiagnosticCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainDiagnosticName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consultationPurposeId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consultationPurposeCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consultationPurposeName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "externalCauseId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "externalCauseCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "externalCauseName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalServiceId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalServiceCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalServiceName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servicesGroupId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servicesGroupCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servicesGroupName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceModalityId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceModalityCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceModalityName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "viaEntryId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "viaEntryCode": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "viaEntryName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "userObjectId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "personCreator": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "date": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "time": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicAvailabilityPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "appointmentDuration": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "service": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "branchOffice": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "days": {
+              "anyOf": [
+                {
+                  "maxItems": 5000,
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "day": {
+                        "anyOf": [
+                          {
+                            "maxLength": 20000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "slots": {
+                        "anyOf": [
+                          {
+                            "maxItems": 5000,
+                            "type": "array",
+                            "items": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "properties": {
+                                "startDate": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 20000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "endDate": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 20000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicAvailableDaysPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "maxLength": 20000,
+          "type": "string"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicBranchOfficesPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "creationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modificationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "documentNumber": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "documentType": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "personType": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "firstName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "legalName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "email": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mobile": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "phoneCode": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "globalCode": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "isoCode": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fullName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicDictionaryEntrysPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "label": {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "value": {
+              "maxLength": 20000,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicFailureResponse": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "const": false,
+        "type": "boolean"
+      },
+      "data": {
+        "type": "null"
+      },
+      "error": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Failure"
+          }
+        ],
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "INVALID_INPUT",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request does not match the published schema.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {
+                  "issues": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ValidationIssue"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UNAUTHORIZED",
+                "type": "string"
+              },
+              "message": {
+                "const": "A valid access token is required.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "FORBIDDEN",
+                "type": "string"
+              },
+              "message": {
+                "const": "The token does not authorize this operation.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "NOT_FOUND",
+                "type": "string"
+              },
+              "message": {
+                "const": "The requested operation does not exist.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "HTTP_METHOD_NOT_ALLOWED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The HTTP method is not supported for this resource.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "REQUEST_TOO_LARGE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request exceeds the allowed size.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UNSUPPORTED_MEDIA_TYPE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request content type is not supported.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RATE_LIMITED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request rate limit was exceeded. Try again later.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "INTERNAL_ERROR",
+                "type": "string"
+              },
+              "message": {
+                "const": "The service could not complete the operation.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UPSTREAM_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The upstream service could not complete the request.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UPSTREAM_TIMEOUT",
+                "type": "string"
+              },
+              "message": {
+                "const": "The upstream service did not respond before its deadline.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "OUTCOME_UNKNOWN",
+                "type": "string"
+              },
+              "message": {
+                "const": "The operation may have been applied; check its result before repeating it.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "NOT_CONFIGURED",
+                "type": "string"
+              },
+              "message": {
+                "const": "This organization has no verified gMedic connection.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PROVIDER_ACCESS_REJECTED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The configured gMedic account did not authorize this operation.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PROVIDER_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "gMedic is temporarily unavailable.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PROVIDER_RESPONSE_INVALID",
+                "type": "string"
+              },
+              "message": {
+                "const": "gMedic returned an unexpected response.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PROVIDER_INPUT_REJECTED",
+                "type": "string"
+              },
+              "message": {
+                "const": "gMedic rejected the supplied fields.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "GmedicHealthPartnersPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "companyId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicHealthPromotionEntitysPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicLaboralRiskManagersPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicOccupationsPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainOccupation": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicPatientNotesPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "date": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "alert": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "user": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patient": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicPatientsPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "creationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modificationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "documentNumber": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "documentType": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "firstName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "healthCompanyName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "birthDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageInYears": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageMonths": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "birthdayDays": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "email": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mobile": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "gender": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "genderIdentity": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contactPerson": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contactPersonPhone": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "responsible": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "responsiblePhone": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "responsibleRelationship": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "healthRegime": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "jobCompany": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "referredBy": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "referredByName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientType": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "educationLevel": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "profession": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "occupation": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maritalStatus": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ethnicity": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "disabilityCategory": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "householdCompositionType": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "householdSize": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "childrenCount": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dependentsCount": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "socioeconomicStratum": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "eps": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "arl": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "afp": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "properties": {
+              "anyOf": [
+                {
+                  "maxProperties": 100,
+                  "type": "object",
+                  "patternProperties": {
+                    "^(.*)$": {
+                      "maxLength": 20000,
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicServicesPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "GmedicSessionPackagesPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "pattern": "^[1-9][0-9]{0,14}$",
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "creationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modificationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "number": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "healthPartner": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientDocumentType": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientDocumentNumber": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientFirstName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientLastName": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "billingService": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "billingServiceId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "issueDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "expirationDate": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxSessions": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "currentSessions": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "availableSessions": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invoice": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invoiceId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "documentId": {
+              "anyOf": [
+                {
+                  "pattern": "^[1-9][0-9]{0,14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "NuevaEpsFailureResponse": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "const": false,
+        "type": "boolean"
+      },
+      "data": {
+        "type": "null"
+      },
+      "error": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Failure"
+          }
+        ],
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "INVALID_INPUT",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request does not match the published schema.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {
+                  "issues": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ValidationIssue"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UNAUTHORIZED",
+                "type": "string"
+              },
+              "message": {
+                "const": "A valid access token is required.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "FORBIDDEN",
+                "type": "string"
+              },
+              "message": {
+                "const": "The token does not authorize this operation.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "NOT_FOUND",
+                "type": "string"
+              },
+              "message": {
+                "const": "The requested operation does not exist.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "HTTP_METHOD_NOT_ALLOWED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The HTTP method is not supported for this resource.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "REQUEST_TOO_LARGE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request exceeds the allowed size.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UNSUPPORTED_MEDIA_TYPE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request content type is not supported.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RATE_LIMITED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The request rate limit was exceeded. Try again later.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "INTERNAL_ERROR",
+                "type": "string"
+              },
+              "message": {
+                "const": "The service could not complete the operation.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UPSTREAM_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The upstream service could not complete the request.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "UPSTREAM_TIMEOUT",
+                "type": "string"
+              },
+              "message": {
+                "const": "The upstream service did not respond before its deadline.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "OUTCOME_UNKNOWN",
+                "type": "string"
+              },
+              "message": {
+                "const": "The operation may have been applied; check its result before repeating it.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "NOT_CONFIGURED",
+                "type": "string"
+              },
+              "message": {
+                "const": "This organization has no verified Nueva EPS connection.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "LOGIN_REJECTED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Nueva EPS did not accept the provider login. Do not retry automatically.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PORTAL_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The provider portal could not complete this request.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "REGION_BLOCKED",
+                "type": "string"
+              },
+              "message": {
+                "const": "This container cannot access the provider login page.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PORTAL_CHANGED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The response does not match the verified provider protocol.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "AUTHORIZATIONS_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The provider authorization lookup has not been verified. No empty result is implied.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SESSION_REQUIRED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The provider session expired. A new bounded login is required.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SESSION_BUSY",
+                "type": "string"
+              },
+              "message": {
+                "const": "Another session operation is in progress.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "LOGIN_COOLDOWN",
+                "type": "string"
+              },
+              "message": {
+                "const": "Login attempts are temporarily paused after a submitted or uncertain attempt.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -50205,6 +60891,129 @@ export const schemaComponents = {
         "type": "object",
         "required": [
           "kind",
+          "integration",
+          "name",
+          "username",
+          "password",
+          "documentType",
+          "providerCode"
+        ],
+        "properties": {
+          "kind": {
+            "const": "arbol",
+            "type": "string"
+          },
+          "integration": {
+            "const": "axxa",
+            "type": "string"
+          },
+          "name": {
+            "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
+            "type": "string"
+          },
+          "username": {
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\r\\n]+$",
+            "type": "string"
+          },
+          "password": {
+            "minLength": 1,
+            "maxLength": 200,
+            "writeOnly": true,
+            "type": "string"
+          },
+          "documentType": {
+            "minLength": 2,
+            "maxLength": 4,
+            "pattern": "^[A-Z]+$",
+            "type": "string"
+          },
+          "providerCode": {
+            "pattern": "^[0-9]{1,20}$",
+            "type": "string"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "integration",
+          "name",
+          "username",
+          "password",
+          "documentType"
+        ],
+        "properties": {
+          "kind": {
+            "const": "arbol",
+            "type": "string"
+          },
+          "integration": {
+            "const": "nueva-eps",
+            "type": "string"
+          },
+          "name": {
+            "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
+            "type": "string"
+          },
+          "username": {
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\r\\n]+$",
+            "type": "string"
+          },
+          "password": {
+            "minLength": 1,
+            "maxLength": 200,
+            "writeOnly": true,
+            "type": "string"
+          },
+          "documentType": {
+            "minLength": 2,
+            "maxLength": 4,
+            "pattern": "^[A-Z]+$",
+            "type": "string"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "integration",
+          "name",
+          "apiToken"
+        ],
+        "properties": {
+          "kind": {
+            "const": "arbol",
+            "type": "string"
+          },
+          "integration": {
+            "const": "gmedic",
+            "type": "string"
+          },
+          "name": {
+            "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
+            "type": "string"
+          },
+          "apiToken": {
+            "minLength": 8,
+            "maxLength": 512,
+            "writeOnly": true,
+            "type": "string"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
           "name",
           "transport",
           "url",
@@ -50348,6 +61157,22 @@ export const schemaComponents = {
           "maximum": 1000,
           "type": "integer"
         }
+      },
+      "apiToken": {
+        "minLength": 8,
+        "maxLength": 512,
+        "writeOnly": true,
+        "type": "string"
+      },
+      "documentType": {
+        "minLength": 2,
+        "maxLength": 4,
+        "pattern": "^[A-Z]+$",
+        "type": "string"
+      },
+      "providerCode": {
+        "pattern": "^[0-9]{1,20}$",
+        "type": "string"
       },
       "clinicId": {
         "minLength": 1,
@@ -52914,6 +63739,2205 @@ export const schemaComponents = {
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$",
+        "type": "string"
+      }
+    }
+  },
+  "AxxaAuthorizationsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{3,30}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "AxxaConnectionsListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      }
+    }
+  },
+  "AxxaConnectionsVerifyInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId",
+      "name",
+      "username",
+      "documentType",
+      "password",
+      "providerCode"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      },
+      "name": {
+        "minLength": 1,
+        "maxLength": 80,
+        "type": "string"
+      },
+      "username": {
+        "pattern": "^[a-zA-Z0-9]{3,30}$",
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "NIT",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "PT",
+            "type": "string"
+          }
+        ]
+      },
+      "password": {
+        "minLength": 1,
+        "maxLength": 200,
+        "type": "string"
+      },
+      "providerCode": {
+        "pattern": "^[0-9]{1,20}$",
+        "type": "string"
+      }
+    }
+  },
+  "AxxaConnectionsGetInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "AxxaConnectionsDeleteInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "AxxaEligibilityLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceType"
+    ],
+    "properties": {
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{3,30}$",
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          }
+        ]
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "const": "outpatient",
+            "type": "string"
+          },
+          {
+            "const": "emergency",
+            "type": "string"
+          },
+          {
+            "const": "laboratory",
+            "type": "string"
+          },
+          {
+            "const": "therapy",
+            "type": "string"
+          },
+          {
+            "const": "radiology",
+            "type": "string"
+          },
+          {
+            "const": "other",
+            "type": "string"
+          }
+        ]
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "AxxaProviderGetInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicAgendaServicesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicAgendasListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "branchOfficeId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "serviceId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicAppointmentsListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agendaId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "date": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "patientId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "pending": {
+        "type": "boolean"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicAppointmentsUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "color": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "const": "BLUE",
+                "type": "string"
+              },
+              {
+                "const": "RED",
+                "type": "string"
+              },
+              {
+                "const": "PINK",
+                "type": "string"
+              },
+              {
+                "const": "PURPLE",
+                "type": "string"
+              },
+              {
+                "const": "DARK_PURPLE",
+                "type": "string"
+              },
+              {
+                "const": "STEELE_BLUE",
+                "type": "string"
+              },
+              {
+                "const": "LIGHT_BLUE",
+                "type": "string"
+              },
+              {
+                "const": "TEAL",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "const": "LIGHT_TEAL",
+                "type": "string"
+              },
+              {
+                "const": "GREEN",
+                "type": "string"
+              },
+              {
+                "const": "LIGHT_GREEN",
+                "type": "string"
+              },
+              {
+                "const": "YELLOW_GREEN",
+                "type": "string"
+              },
+              {
+                "const": "YELLOW",
+                "type": "string"
+              },
+              {
+                "const": "ORANGE",
+                "type": "string"
+              },
+              {
+                "const": "RED_ORANGE",
+                "type": "string"
+              },
+              {
+                "const": "LIGHT_BROWN",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "const": "LIGHT_PURPLE",
+                "type": "string"
+              },
+              {
+                "const": "GREY",
+                "type": "string"
+              },
+              {
+                "const": "BLUE_GREY",
+                "type": "string"
+              },
+              {
+                "const": "YELLOW_GREY",
+                "type": "string"
+              },
+              {
+                "const": "BROWN",
+                "type": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "endDate": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "rejectReasonCode": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "startDate": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "SCHEDULED",
+            "type": "string"
+          },
+          {
+            "const": "ATTENDED",
+            "type": "string"
+          },
+          {
+            "const": "UNATTENDED",
+            "type": "string"
+          },
+          {
+            "const": "CANCELED",
+            "type": "string"
+          },
+          {
+            "const": "PENALIZED",
+            "type": "string"
+          },
+          {
+            "const": "CONFIRMED",
+            "type": "string"
+          },
+          {
+            "const": "DECLINED",
+            "type": "string"
+          }
+        ]
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicAppointmentsCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data"
+    ],
+    "properties": {
+      "data": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "startDate",
+          "endDate",
+          "agendaId",
+          "patientId"
+        ],
+        "properties": {
+          "title": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "block": {
+            "type": "boolean"
+          },
+          "startDate": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
+            "type": "string"
+          },
+          "endDate": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
+            "type": "string"
+          },
+          "desiredDate": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8}$",
+            "type": "string"
+          },
+          "agendaId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "patientId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "branchOfficeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "notificationMail": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "notificationNumber": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "colorId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "location": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "stateId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "modality": {
+            "maxLength": 20000,
+            "type": "string"
+          },
+          "serviceId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "authorization": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "medicalAuthorizationId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "authorizationSessions": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "currentSessions": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "invoice": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "attentionTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "cupCode": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "consultationPurposeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "externalCauseId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "medicalServiceId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "servicesGroupId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "serviceModalityId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "viaEntryId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          }
+        }
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicAvailabilityListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "agendaId",
+      "endDate",
+      "startDate"
+    ],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agendaId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "endDate": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "startDate": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicAvailableDaysListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "agendaId",
+      "month"
+    ],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agendaId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "month": {
+        "maxLength": 20000,
+        "pattern": "^[0-9]{6}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicBranchOfficesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicConnectionsListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      }
+    }
+  },
+  "GmedicConnectionsVerifyInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId",
+      "name",
+      "apiToken"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      },
+      "name": {
+        "minLength": 1,
+        "maxLength": 80,
+        "type": "string"
+      },
+      "apiToken": {
+        "minLength": 8,
+        "maxLength": 512,
+        "writeOnly": true,
+        "type": "string"
+      }
+    }
+  },
+  "GmedicConnectionsGetInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicConnectionsDeleteInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicDictionaryEntriesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "class": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicHealthPartnersListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "code": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicHealthPromotionEntitiesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "code": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicLaboralRiskManagersListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "code": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicOccupationsListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "code": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicPatientNotesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "patientId"
+    ],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "patientId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicPatientNotesUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "data"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "data": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "text"
+        ],
+        "properties": {
+          "date": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "alert": {
+            "type": "boolean"
+          }
+        }
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicPatientNotesCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "patientId",
+      "data"
+    ],
+    "properties": {
+      "patientId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "data": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "text"
+        ],
+        "properties": {
+          "date": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "alert": {
+            "type": "boolean"
+          }
+        }
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicPatientsListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "documentNumber": {
+        "minLength": 1,
+        "maxLength": 30,
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "const": "CC",
+                "type": "string"
+              },
+              {
+                "const": "NIT",
+                "type": "string"
+              },
+              {
+                "const": "CE",
+                "type": "string"
+              },
+              {
+                "const": "NITE",
+                "type": "string"
+              },
+              {
+                "const": "PA",
+                "type": "string"
+              },
+              {
+                "const": "TI",
+                "type": "string"
+              },
+              {
+                "const": "RC",
+                "type": "string"
+              },
+              {
+                "const": "AS",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "const": "MS",
+                "type": "string"
+              },
+              {
+                "const": "CD",
+                "type": "string"
+              },
+              {
+                "const": "SC",
+                "type": "string"
+              },
+              {
+                "const": "NU",
+                "type": "string"
+              },
+              {
+                "const": "PE",
+                "type": "string"
+              },
+              {
+                "const": "PT",
+                "type": "string"
+              },
+              {
+                "const": "CV",
+                "type": "string"
+              },
+              {
+                "const": "NV",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "const": "DE",
+                "type": "string"
+              },
+              {
+                "const": "SI",
+                "type": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicPatientsUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "data"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "data": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documentNumber",
+          "documentTypeId",
+          "firstName",
+          "lastName"
+        ],
+        "properties": {
+          "documentNumber": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "documentTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "sourceCountryCode": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "expeditionPlaceCode": {
+            "maxLength": 5,
+            "minLength": 5,
+            "type": "string"
+          },
+          "firstName": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "mobile": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "genderId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "birthDate": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8}$",
+            "type": "string"
+          },
+          "address": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "countryCode": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "locationCode": {
+            "maxLength": 5,
+            "minLength": 5,
+            "type": "string"
+          },
+          "locationZoneTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "educationLevelId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "profession": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "maritalStatusId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "occupationId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "ethnicityId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "disabilityCategoryId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "householdCompositionTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "householdSize": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "childrenCount": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "dependentsCount": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "socioeconomicStratum": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "epsId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "arlId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "afpId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "bloodTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "healthRegimeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "healthPartnerId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "healthPartnerIdNumber": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "referredByTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "referredByName": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "contactPerson": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "contactPersonPhone": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "responsible": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "responsiblePhone": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "responsibleRelationship": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "maxProperties": 100,
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicPatientsCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data"
+    ],
+    "properties": {
+      "data": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documentNumber",
+          "documentTypeId",
+          "firstName",
+          "lastName"
+        ],
+        "properties": {
+          "documentNumber": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "documentTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "sourceCountryCode": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "expeditionPlaceCode": {
+            "maxLength": 5,
+            "minLength": 5,
+            "type": "string"
+          },
+          "firstName": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "mobile": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "genderId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "birthDate": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8}$",
+            "type": "string"
+          },
+          "address": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "countryCode": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "locationCode": {
+            "maxLength": 5,
+            "minLength": 5,
+            "type": "string"
+          },
+          "locationZoneTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "educationLevelId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "profession": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "maritalStatusId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "occupationId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "ethnicityId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "disabilityCategoryId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "householdCompositionTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "householdSize": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "childrenCount": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "dependentsCount": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "socioeconomicStratum": {
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "epsId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "arlId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "afpId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "bloodTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "healthRegimeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "healthPartnerId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "healthPartnerIdNumber": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "referredByTypeId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "referredByName": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "contactPerson": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "contactPersonPhone": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "responsible": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "responsiblePhone": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "responsibleRelationship": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "properties": {
+            "additionalProperties": {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "maxProperties": 100,
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicServicesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicSessionPackagesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "authorization": {
+        "maxLength": 20000,
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "patientId": {
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "GmedicSessionPackagesCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data"
+    ],
+    "properties": {
+      "data": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authorizationNumber",
+          "issueDate",
+          "expirationDate",
+          "maxSessions"
+        ],
+        "properties": {
+          "authorizationNumber": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "patientId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "billingServiceId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "issueDate": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8}$",
+            "type": "string"
+          },
+          "expirationDate": {
+            "maxLength": 20000,
+            "pattern": "^[0-9]{8}$",
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "maxSessions": {
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "defaultSessionsByAtention": {
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "type": "integer"
+          },
+          "invoiceId": {
+            "pattern": "^[1-9][0-9]{0,14}$",
+            "type": "string"
+          },
+          "externalInvoice": {
+            "maxLength": 255,
+            "type": "string"
+          }
+        }
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "NuevaEpsAffiliationsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
+        "anyOf": [
+          {
+            "const": "AS",
+            "type": "string"
+          },
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CD",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "ME",
+            "type": "string"
+          },
+          {
+            "const": "NT",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "PC",
+            "type": "string"
+          },
+          {
+            "const": "PE",
+            "type": "string"
+          },
+          {
+            "const": "PS",
+            "type": "string"
+          },
+          {
+            "const": "PT",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "SC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "NuevaEpsConnectionsListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      }
+    }
+  },
+  "NuevaEpsConnectionsVerifyInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId",
+      "name",
+      "username",
+      "password",
+      "documentType"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      },
+      "name": {
+        "minLength": 1,
+        "maxLength": 80,
+        "type": "string"
+      },
+      "username": {
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Provider portal login identifier; separate from the member document being queried.",
+        "type": "string"
+      },
+      "password": {
+        "minLength": 1,
+        "maxLength": 200,
+        "writeOnly": true,
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
+        "anyOf": [
+          {
+            "const": "AS",
+            "type": "string"
+          },
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CD",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "ME",
+            "type": "string"
+          },
+          {
+            "const": "NT",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "PC",
+            "type": "string"
+          },
+          {
+            "const": "PE",
+            "type": "string"
+          },
+          {
+            "const": "PS",
+            "type": "string"
+          },
+          {
+            "const": "PT",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "SC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  "NuevaEpsConnectionsGetInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "NuevaEpsConnectionsDeleteInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string"
       }
     }
@@ -64148,4 +77172,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:resources:read","agenda:services:read","agenda:waitlist:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:members:read","raiz:members:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:resources:read","agenda:services:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:members:read","raiz:members:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;

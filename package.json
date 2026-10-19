@@ -44,7 +44,7 @@
     "verify": "bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
-    "@arbol-ai/sdk": "1.20261017.200040",
+    "@arbol-ai/sdk": "1.20261019.4056",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "oauth4webapi": "3.8.8"
