@@ -74,11 +74,19 @@ describe('commands Forge generated', () => {
   test('every command runs through the @arbol-ai/sdk method of its operation', () => {
     const client = createClient({ baseUrl: 'https://api.getarbol.com', token: 'unused' });
     for (const [, command] of entries) {
-      const method = command.operation
-        .split('.')
-        .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], client);
+      const method = command.sdkPath.reduce<unknown>(
+        (node, key) => (node as Record<string, unknown> | undefined)?.[key],
+        client
+      );
       expect(typeof method, command.operation).toBe('function');
     }
+  });
+
+  test('a hyphenated namespace resolves its SDK method without sending a request', async () => {
+    const printed = JSON.parse(await run(['nueva-eps', 'connections', 'list', '--dry-run']));
+    expect(printed.operation).toBe('nueva-eps.connections.list');
+    expect(printed.method).toBe('GET');
+    expect(new URL(printed.url).pathname).toBe('/v1/nueva-eps/connections');
   });
 
   test('every deletion must be confirmed, and every command names its effect', () => {

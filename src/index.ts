@@ -26,6 +26,10 @@ declare const ARBOL_CLI_VERSION: string | undefined;
 const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev';
 /** The API release the commands were generated from. */
 const RELEASE = generation.release;
+/** Forge names the SDK properties; public operation names can contain hyphenated namespaces. */
+const SDK_PATHS = new Map<string, readonly string[]>(
+  Object.values(commands).map((command) => [command.operation, command.sdkPath])
+);
 
 /** The services this release serves, from its commands. */
 const SERVICES = [...new Set(Object.keys(commands).map((name) => name.split(' ')[0]))].toSorted();
@@ -675,13 +679,14 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
 type Client = ReturnType<typeof createClient>;
 
 /**
- * One operation by its platform name (`agenda.appointments.list`), through the SDK method of the same
- * name (`client.agenda.appointments.list`), answering the envelope's `data`.
+ * One public operation through the SDK property path Forge generated, answering the envelope's data.
+ * The public namespace nueva-eps is the SDK's nuevaEps property.
  */
 async function call(client: Client, name: string, input: Record<string, unknown>): Promise<unknown> {
-  const method = name
-    .split('.')
-    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], client);
+  const method = SDK_PATHS.get(name)?.reduce<unknown>(
+    (node, key) => (node as Record<string, unknown> | undefined)?.[key],
+    client
+  );
   if (typeof method !== 'function') {
     throw new Error(`${name} is not an operation of @arbol-ai/sdk; update the CLI`);
   }
