@@ -155,16 +155,20 @@ A release of the API flows through three repositories, each started by the one b
    `openapi-release` to project-arbol-sdk-js.
 2. **project-arbol-sdk-js** regenerates `@arbol-ai/sdk` from it, publishes it to npm and sends
    `sdk-release` (`{ "version": "<release>" }`) here.
-3. **Here**, [Generate](.github/workflows/generate.yml) pins `@arbol-ai/sdk` to exactly that release,
-   regenerates `src/generated/` from the live OpenAPI and, when anything changed and `bun run verify`
-   passes, commits `Release <release>` to main and runs [Publish](.github/workflows/publish.yml) on that
-   commit. When nothing changed, nothing is committed or published.
+3. **Here**, [Generate](.github/workflows/generate.yml) releases only when the OpenAPI's content
+   changed: the SHA-256 of its canonical JSON without `info.version` (keys sorted, no whitespace; see
+   [`generation/openapi-hash.ts`](generation/openapi-hash.ts), the same hash sdk-js computes), compared
+   with `openapiContentSha256` in main's `src/generated/generation.json`. When it is equal, the run
+   stops and nothing is committed or published. Otherwise Generate pins `@arbol-ai/sdk` to exactly the
+   release sdk-js named, regenerates `src/generated/`, and when `bun run verify` passes commits
+   `Release <release>` to main and runs [Publish](.github/workflows/publish.yml) on that commit.
 
-Generate also runs every 6 hours and by hand, pinning the SDK release the OpenAPI names once it is on
-npm. Its push uses an installation token of the organization's GitHub App (Arbol Bot: the variable
-`ARBOL_BOT_APP_ID` and the secret `ARBOL_BOT_PRIVATE_KEY`), so the commit runs Verify like any other.
-Publish can also run by hand, for a change to the CLI alone; npm receives the package with the
-organization's `NPM_TOKEN` and a provenance statement.
+Generate also runs every 6 hours and by hand, with the same hash check, pinning the SDK release the
+OpenAPI names once it is on npm. Its push uses an installation token of the organization's GitHub App
+(Arbol Bot: the variable `ARBOL_BOT_APP_ID` and the secret `ARBOL_BOT_PRIVATE_KEY`), so the commit runs
+Verify like any other. A change to the CLI's own code, which the OpenAPI does not carry, is released by
+running Publish by hand on main. npm receives the package with the organization's `NPM_TOKEN` and a
+provenance statement.
 
 ## License
 

@@ -4,7 +4,8 @@ name: Publish
 # and time (1.YYYYMMDD.HHMMSS, UTC), set here before the build, so a change to the CLI alone gets a
 # version of its own; `arbol --version` also names the API release its commands were generated from.
 # It authenticates with the organization's NPM_TOKEN secret. Generate calls it after it pushes a release
-# commit, with that commit as `ref`; by hand it publishes main's head.
+# commit, with that commit as `ref`. By hand it publishes main's head: a change to the CLI's own code,
+# which leaves the OpenAPI's hash as it is and so starts no release from Generate.
 on:
   workflow_dispatch:
   workflow_call:

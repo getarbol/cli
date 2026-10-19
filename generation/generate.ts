@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import { buildPlugin, forgeBinary, forgeLock, runPlugin } from '../scripts/forge';
 import { canonical, object, sha256 } from './json';
+import { openapiContentSha256 } from './openapi-hash';
 import type { JsonObject } from './json';
 import { preparePublicOpenApi } from './public-openapi';
 import type { Operation } from './public-openapi';
@@ -207,9 +208,11 @@ export async function generate(openapiPath: string, repository: string): Promise
       resolve(repository, 'src/generated/generation.json'),
       `${JSON.stringify(
         {
-          formatVersion: 5,
+          formatVersion: 6,
           release: version,
           openapiSha256: sha256(bytes),
+          // What decides a release: the document's content without info.version (Generate compares it).
+          openapiContentSha256: openapiContentSha256(JSON.parse(bytes)),
           forge: lock.upstream,
           plugins,
           outputs: written.filter((output) => !output.path.endsWith('generation.json')),

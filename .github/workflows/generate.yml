@@ -1,10 +1,13 @@
 name: Generate
 
-# Regenerates src/generated/ from https://api.getarbol.com/openapi.json and moves @arbol-ai/sdk to a new
-# release. When anything changed and verify passes, it commits to main and publishes the CLI.
+# Releases @arbol-ai/cli when the content of https://api.getarbol.com/openapi.json changed: its SHA-256
+# without info.version (generation/openapi-hash.ts, as project-arbol-sdk-js computes it), compared with
+# openapiContentSha256 in main's src/generated/generation.json. When they are equal the run stops: no
+# commit, no publish, whatever started it. Otherwise it regenerates src/generated/, moves @arbol-ai/sdk
+# to the new release and, when verify passes, commits to main and publishes the CLI.
 #
-# - repository_dispatch `sdk-release` ({ "version": "<release>" }), sent by project-arbol-sdk-js once
-#   that release of @arbol-ai/sdk is on npm: pins exactly that version.
+# - repository_dispatch `sdk-release` ({ "version": "<release>" }, optionally "sha256"), sent by
+#   project-arbol-sdk-js once that release of @arbol-ai/sdk is on npm: pins exactly that version.
 # - Every 6 hours and by hand: pins the SDK release named by the OpenAPI once it is on npm (verify fails
 #   while a command has no SDK method yet).
 #
@@ -38,7 +41,33 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3
+      - name: Compare the OpenAPI
+        id: openapi
+        env:
+          # Only from a repository_dispatch; empty otherwise.
+          SDK_RELEASE: ${{ github.event.client_payload.version }}
+          ANNOUNCED_SHA256: ${{ github.event.client_payload.sha256 }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = repository_dispatch ] && ! printf '%s' "$SDK_RELEASE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::sdk-release needs client_payload.version, a release such as 1.20261017.200040"
+            exit 1
+          fi
+          bun run openapi
+          served="$(jq -r .info.version openapi.json)"
+          current="$(bun scripts/openapi-hash.ts openapi.json)"
+          recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
+          if printf '%s' "$ANNOUNCED_SHA256" | grep -Eq '^[0-9a-f]{64}$' && [ "$ANNOUNCED_SHA256" != "$current" ]; then
+            echo "::notice::sdk-release announced OpenAPI content $ANNOUNCED_SHA256; the API now serves $current"
+          fi
+          if [ "$current" = "$recorded" ]; then
+            echo "::notice::The OpenAPI's content is unchanged (sha256 $current, served as $served; main was generated from $(jq -r .release src/generated/generation.json)): nothing to release."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "The OpenAPI's content changed: ${recorded:-none recorded} -> $current ($served)"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: steps.openapi.outputs.changed == 'true'
         with:
           path: |
             .forge
@@ -46,21 +75,18 @@ jobs:
             ~/.cargo/git
           key: forge-${{ runner.os }}-${{ hashFiles('generation/forge-lock.json', 'generation/plugins/**') }}
           restore-keys: forge-${{ runner.os }}-
-      - run: bun install --frozen-lockfile
-      - run: bun run forge
+      - if: steps.openapi.outputs.changed == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.openapi.outputs.changed == 'true'
+        run: bun run forge
       - name: Generate
         id: generate
+        if: steps.openapi.outputs.changed == 'true'
         env:
-          # Only from a repository_dispatch; empty otherwise.
           SDK_RELEASE: ${{ github.event.client_payload.version }}
         run: |
-          bun run openapi
           bun run generate
           if [ "$GITHUB_EVENT_NAME" = repository_dispatch ]; then
-            if ! printf '%s' "$SDK_RELEASE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-              echo "::error::sdk-release needs client_payload.version, a release such as 1.20261017.200040"
-              exit 1
-            fi
             # The registry can lag the publish by a minute or two.
             for attempt in 1 2 3 4 5 6 7 8 9 10; do
               npm view "@arbol-ai/sdk@$SDK_RELEASE" version > /dev/null 2>&1 && break
