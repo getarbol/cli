@@ -1,19 +1,32 @@
 name: Publish
 
-# Publishes @arbol-ai/cli to npm with a provenance statement. Its version is the build's date
-# and time (1.YYYYMMDD.HHMMSS, UTC), set here before the build, so a change to the CLI alone gets a
-# version of its own; `arbol --version` also names the API release its commands were generated from.
-# It authenticates with the organization's NPM_TOKEN secret. Generate calls it after it pushes a release
-# commit, with that commit as `ref`. By hand it publishes main's head: a change to the CLI's own code,
-# which leaves the OpenAPI's hash as it is and so starts no release from Generate.
+# Publishes @arbol-ai/cli to npm with a provenance statement. Its version is semver, set here before the
+# build from the highest version on npm (scripts/release.ts): `bump` raises its patch, minor or major,
+# and the first 2.x release is 2.1.0. The published package.json also records the OpenAPI the commands
+# were generated from, as `"arbol": { "openapi": { "release", "sha256" } }` (src/generated/generation.json's
+# release and content hash), and `arbol --version` prints both versions: "arbol 2.1.0 (Arbol API <release>)".
+# It authenticates with the organization's NPM_TOKEN secret. Generate calls it with `bump: minor` after it
+# pushes a release commit, with that commit as `ref`. By hand it publishes main's head with `bump`
+# (patch by default): a change to the CLI's own code, which leaves the OpenAPI's hash as it is and so
+# starts no release from Generate.
 on:
   workflow_dispatch:
+    inputs:
+      bump:
+        description: The part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
   workflow_call:
     inputs:
       ref:
         description: The commit to publish
         type: string
         required: true
+      bump:
+        description: The part of the version to raise (patch, minor or major)
+        type: string
+        default: patch
     secrets:
       NPM_TOKEN:
         required: true
@@ -25,6 +38,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Two runs at once would compute the same version.
+    concurrency:
+      group: publish
+      cancel-in-progress: false
     permissions:
       contents: read
       # Signs the provenance statement npm publishes with the package.
@@ -43,11 +60,15 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: bun install --frozen-lockfile
       - name: Version
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}
         run: |
-          # Numeric identifiers carry no leading zero (semver), so 01:02:03 is 10203.
-          version="$(date -u +'1.%Y%m%d.%H%M%S' | awk -F. '{ printf "%s.%s.%d", $1, $2, $3 }')"
-          npm pkg set version="$version"
-          echo "Publishing @arbol-ai/cli@$version"
+          version="$(bun scripts/release.ts next "$BUMP")"
+          npm pkg set version="$version" \
+            arbol.openapi.release="$(jq -r .release src/generated/generation.json)" \
+            arbol.openapi.sha256="$(jq -r .openapiContentSha256 src/generated/generation.json)"
+          jq '{ version, arbol }' package.json
+          echo "Publishing @arbol-ai/cli@$version ($BUMP)"
       - run: bun run verify
       - name: Publish
         env:
@@ -56,7 +77,7 @@ jobs:
           version="$(jq -r .version package.json)"
           echo "Publishing as npm user $(npm whoami)"
           if npm view "@arbol-ai/cli@$version" version > /dev/null 2>&1; then
-            echo "@arbol-ai/cli@$version is already published"
-          else
-            npm publish --ignore-scripts
+            echo "::error::@arbol-ai/cli@$version is already published"
+            exit 1
           fi
+          npm publish --ignore-scripts
