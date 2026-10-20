@@ -9939,28 +9939,7 @@ export const commands = {
           "maxItems": 32,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "connectionId",
-              "skill"
-            ],
-            "properties": {
-              "connectionId": {
-                "description": "A connection's id in Account (`con_…`).",
-                "maxLength": 255,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "type": "string"
-              },
-              "skill": {
-                "description": "The skill's name, as its connection lists it.",
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
           }
         },
         "integrationTools": {
@@ -9968,28 +9947,7 @@ export const commands = {
           "maxItems": 200,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "connectionId",
-              "tool"
-            ],
-            "properties": {
-              "connectionId": {
-                "description": "A connection's id in Account (`con_…`).",
-                "maxLength": 255,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "type": "string"
-              },
-              "tool": {
-                "description": "The tool's name, as its connection lists it.",
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.-]+$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
           }
         },
         "knowledgeDocumentIds": {
@@ -10015,860 +9973,15 @@ export const commands = {
           "type": "string"
         },
         "settings": {
-          "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality.",
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "attachmentReader": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. Who reads an image or PDF when the Agent calls `read_attachment`: `vision` (a vision model describes and transcribes it, with a stronger one when the first reads nothing) or `ocr` (text recognition, which also answers the `fields` the Agent asks for, each null when absent or unclear; the vision model reads the file when recognition cannot). With `ocr` the Agent sees files as markers and reads them with `read_attachment`; with `vision`, tiers that read files themselves see the original. Null: `vision`.",
-                  "anyOf": [
-                    {
-                      "const": "vision",
-                      "type": "string"
-                    },
-                    {
-                      "const": "ocr",
-                      "type": "string"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "budgetExhaustedMessage": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: the escalation's fixed note in the Agent's language.",
-                  "maxLength": 1000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "businessHours": {
-              "anyOf": [
-                {
-                  "description": "Retired: business hours belong to the number, `updateChannel`'s `businessHours`. Accepted so existing clients that send it stay valid; it changes nothing.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "closedDates",
-                    "outsideHoursMessage",
-                    "timeZone",
-                    "windows"
-                  ],
-                  "properties": {
-                    "closedDates": {
-                      "description": "Local dates (`YYYY-MM-DD`) closed all day, such as holidays.",
-                      "maxItems": 100,
-                      "uniqueItems": true,
-                      "type": "array",
-                      "items": {
-                        "format": "date",
-                        "type": "string"
-                      }
-                    },
-                    "closingGraceMinutes": {
-                      "anyOf": [
-                        {
-                          "description": "Minutes after a closing during which a conversation in progress at it is still attended: the AI keeps answering, with its tools, and no notice is sent. In progress: the contact wrote before the closing, and the AI or a person answered within these minutes before it, or since (a notice is not an answer). New conversations get the notice as always. Null or absent: off.",
-                          "anyOf": [
-                            {
-                              "const": 15,
-                              "type": "number"
-                            },
-                            {
-                              "const": 30,
-                              "type": "number"
-                            },
-                            {
-                              "const": 60,
-                              "type": "number"
-                            },
-                            {
-                              "const": 120,
-                              "type": "number"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "outsideHoursMessage": {
-                      "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. It is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
-                      "maxLength": 1000,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "timeZone": {
-                      "anyOf": [
-                        {
-                          "description": "IANA time zone of the windows. Null uses the organization's.",
-                          "examples": [
-                            "America/Bogota"
-                          ],
-                          "maxLength": 64,
-                          "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "windows": {
-                      "description": "Several windows may share a day, for a break at midday or an afternoon shift.",
-                      "maxItems": 28,
-                      "minItems": 1,
-                      "type": "array",
-                      "items": {
-                        "description": "Open on these days from `from` until `to`, local time.",
-                        "additionalProperties": false,
-                        "type": "object",
-                        "required": [
-                          "days",
-                          "from",
-                          "to"
-                        ],
-                        "properties": {
-                          "days": {
-                            "description": "RFC 5545 weekdays the window applies to.",
-                            "maxItems": 7,
-                            "minItems": 1,
-                            "uniqueItems": true,
-                            "type": "array",
-                            "items": {
-                              "anyOf": [
-                                {
-                                  "const": "MO",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "TU",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "WE",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "TH",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "FR",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "SA",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "SU",
-                                  "type": "string"
-                                }
-                              ]
-                            }
-                          },
-                          "from": {
-                            "description": "Local wall-clock time `HH:MM` (24-hour).",
-                            "examples": [
-                              "08:00"
-                            ],
-                            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                            "type": "string"
-                          },
-                          "to": {
-                            "description": "Closing time `HH:MM`, exclusive; `24:00` closes at midnight. Must be after `from`: split a window that crosses midnight in two.",
-                            "examples": [
-                              "18:00"
-                            ],
-                            "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "deprecated": true
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "closingMessage": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded) and left nothing pending (no question, no offered choices), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
-                  "maxLength": 1000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "evalGate": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. When true, an `updateAgent` that changes what the model reads (instructions, skills, connection skills, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "followUpAfterMinutes": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. When the Agent spoke last and asked something, send `followUpMessage` once after this many minutes of silence (WhatsApp only, inside its 24-hour window). Null disables follow-ups.",
-                  "maximum": 1440,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "followUpMessage": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. The follow-up text. Null uses a short default in the Agent's language.",
-                  "maxLength": 1000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "greeting": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. How the Agent answers when a contact opens a conversation and nobody from the business has answered it yet. Null: the Agent answers the first message with its own instructions alone.",
-                  "anyOf": [
-                    {
-                      "description": "A fixed message for the openings it answers, sent at once without the model: when the contact only greets or asks in general terms for what it explains, it is their answer, sets aside what they add that it also answers, and the Agent replies from their next message. When they already send files, data, a question or the details of their case, the Agent answers instead, in one reply that introduces itself as the greeting does. A small classifier model decides the cases the rules leave open.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "message",
-                        "type"
-                      ],
-                      "properties": {
-                        "always": {
-                          "description": "Send it even when it does not answer the opening, right before the Agent's reply: for a notice everyone must receive. Absent or false: the Agent's reply goes in its place.",
-                          "type": "boolean"
-                        },
-                        "message": {
-                          "description": "Sent exactly as written.",
-                          "maxLength": 1000,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "type": {
-                          "const": "message",
-                          "type": "string"
-                        }
-                      }
-                    },
-                    {
-                      "description": "The WhatsApp Business app sharing the number sends this greeting itself. It is not a person taking over and the Agent never sends another: when the contact only greeted or asked in a few words without data, the Agent waits for it and replies from their next message; otherwise it answers right after it. A trial, which has no app, receives it from Raíz.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "message",
-                        "type"
-                      ],
-                      "properties": {
-                        "message": {
-                          "description": "The greeting as the app sends it. A message from the app that starts with its first line is recognized as the greeting.",
-                          "maxLength": 1000,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "type": {
-                          "const": "businessApp",
-                          "type": "string"
-                        }
-                      }
-                    },
-                    {
-                      "description": "The Agent writes the first reply itself, following these instructions on top of its own.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "instructions",
-                        "type"
-                      ],
-                      "properties": {
-                        "instructions": {
-                          "description": "What the first reply must do, in a few lines: what to say and which data to ask for.",
-                          "maxLength": 2000,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "type": {
-                          "const": "instructions",
-                          "type": "string"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "humanReplyTimeoutMinutes": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. When automatic replies are paused for a contact (the Agent handed the conversation to a person, or a person took over) and the contact's newest message waits this many minutes without an answer from a person, the Agent answers again. Null: only a person resumes automatic replies.",
-                  "maximum": 1440,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "model": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                  "anyOf": [
-                    {
-                      "const": "arbolito/agile",
-                      "type": "string"
-                    },
-                    {
-                      "const": "arbolito/balanced",
-                      "type": "string"
-                    },
-                    {
-                      "const": "arbolito/advanced",
-                      "type": "string"
-                    },
-                    {
-                      "const": "arbolito/top",
-                      "type": "string"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "modelTrial": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. Answer a stable share of the Agent's new conversations with another tier, to compare it with `model` on real traffic. A conversation keeps the tier its first reply used while the trial lasts (one already open when the trial starts stays on `model`); removing the trial returns every conversation to `model`. Null: no trial.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "model",
-                    "percent",
-                    "reasoningEffort"
-                  ],
-                  "properties": {
-                    "model": {
-                      "description": "The tier the trial's conversations are answered with.",
-                      "anyOf": [
-                        {
-                          "const": "arbolito/agile",
-                          "type": "string"
-                        },
-                        {
-                          "const": "arbolito/balanced",
-                          "type": "string"
-                        },
-                        {
-                          "const": "arbolito/advanced",
-                          "type": "string"
-                        },
-                        {
-                          "const": "arbolito/top",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "percent": {
-                      "description": "The share of new conversations in the trial, in percent.",
-                      "maximum": 50,
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "reasoningEffort": {
-                      "description": "The trial tier's reasoning, as `reasoningEffort`. Null: the tier's default.",
-                      "anyOf": [
-                        {
-                          "const": "none",
-                          "type": "string"
-                        },
-                        {
-                          "const": "low",
-                          "type": "string"
-                        },
-                        {
-                          "const": "medium",
-                          "type": "string"
-                        },
-                        {
-                          "const": "high",
-                          "type": "string"
-                        },
-                        {
-                          "const": "xhigh",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "monthlyTokenBudget": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Tokens (input, cached input included, plus output) the Agent may use per calendar month (UTC), on every channel. On WhatsApp, a reply that would start past it does not run: the contact reads `budgetExhaustedMessage` and the team continues; at 80 % the API logs an alert once a month. Null: no limit.",
-                  "maximum": 1000000000000,
-                  "minimum": 10000,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "pauseOnHumanReply": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message proves a person took over. Null: disabled. The recipient stays paused until explicitly resumed.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "policy": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. Limits on each reply: model calls, output, writes per step, repeated reads, cached reads and deferred tools. Null keeps every default.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "properties": {
-                    "maxOutputTokens": {
-                      "description": "Output tokens per model call, reasoning included. Default 4096.",
-                      "maximum": 16384,
-                      "minimum": 256,
-                      "type": "integer"
-                    },
-                    "maxSteps": {
-                      "description": "Model calls one reply may make: tool rounds plus the answer. The last call never offers tools, so the contact always gets an answer. Default 16.",
-                      "maximum": 32,
-                      "minimum": 2,
-                      "type": "integer"
-                    },
-                    "maxWritesPerStep": {
-                      "description": "Integration tool calls that change data (`effect: write`) one model step may run. A further one is refused with a fixed reason, and the Agent runs it in its next step after reading the first result. 0 forbids writes. Default 1.",
-                      "maximum": 3,
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "repeatedReadLimit": {
-                      "description": "Identical reads (same tool, same arguments) one reply may run; the next is refused with a fixed reason. Omitted: no limit, as an Agent that polls a pending operation repeats one read on purpose.",
-                      "maximum": 10,
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "tools": {
-                      "description": "Per-tool rules, by the name the model sees.",
-                      "maxProperties": 64,
-                      "type": "object",
-                      "patternProperties": {
-                        "^[A-Za-z0-9_-]{1,64}$": {
-                          "additionalProperties": false,
-                          "type": "object",
-                          "properties": {
-                            "cacheSeconds": {
-                              "description": "Reuse this read's last successful result for the same arguments in the same conversation for this many seconds, until a write in the conversation succeeds. Never for availability that other contacts change.",
-                              "maximum": 86400,
-                              "minimum": 1,
-                              "type": "integer"
-                            },
-                            "deferred": {
-                              "description": "`arbolito/advanced` and `arbolito/top`: leave this integration tool's definition out of each request until the model finds it with its tool search, for rarely used tools of an Agent with many. Other tiers offer it as usual.",
-                              "type": "boolean"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "pollPendingOperations": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Raíz checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "reasoningEffort": {
-              "anyOf": [
-                {
-                  "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID).",
-                  "anyOf": [
-                    {
-                      "const": "none",
-                      "type": "string"
-                    },
-                    {
-                      "const": "low",
-                      "type": "string"
-                    },
-                    {
-                      "const": "medium",
-                      "type": "string"
-                    },
-                    {
-                      "const": "high",
-                      "type": "string"
-                    },
-                    {
-                      "const": "xhigh",
-                      "type": "string"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "replyChoices": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Let the Agent offer tap-to-answer options (WhatsApp buttons and lists, web reply options). Null: allowed.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "sessionCloseAfterMinutes": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Close a conversation after this many minutes without messages. Null: 1440 on WhatsApp, 30 on web.",
-                  "maximum": 10080,
-                  "minimum": 5,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "temperature": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Sampling temperature of replies. Null: 0.2 (steady answers). `arbolito/advanced` and `arbolito/top` set their own sampling and ignore it.",
-                  "maximum": 1,
-                  "minimum": 0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "toolDiscovery": {
-              "anyOf": [
-                {
-                  "description": "Retired: changes nothing. WhatsApp replies (the WhatsApp Agent Worker) offer the Agent's tools directly. Accepted so existing clients that send it stay valid.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "voice": {
-              "anyOf": [
-                {
-                  "description": "Voice Agents only.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "keywords",
-                    "maxDurationSeconds",
-                    "recordCalls",
-                    "silenceEndCallTimeoutSeconds",
-                    "similarityBoost",
-                    "speed",
-                    "stability",
-                    "turnTimeoutSeconds",
-                    "llm",
-                    "voiceId"
-                  ],
-                  "properties": {
-                    "keywords": {
-                      "description": "Names and terms the transcriber should favor (people, places, products).",
-                      "maxItems": 50,
-                      "uniqueItems": true,
-                      "type": "array",
-                      "items": {
-                        "maxLength": 64,
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "maxDurationSeconds": {
-                      "anyOf": [
-                        {
-                          "description": "Hard limit of one call. Null: 600 seconds.",
-                          "maximum": 7200,
-                          "minimum": 30,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "recordCalls": {
-                      "description": "Keep the call recording (copied to Raíz after the call).",
-                      "type": "boolean"
-                    },
-                    "redactKeypadInput": {
-                      "default": false,
-                      "description": "Replace numbers entered on the phone keypad with <REDACTED> in stored transcripts and analysis. False (the default) keeps them visible. Applies to future calls; the Agent still receives the digits during the call.",
-                      "type": "boolean"
-                    },
-                    "silenceEndCallTimeoutSeconds": {
-                      "anyOf": [
-                        {
-                          "description": "Hang up after this much caller silence. Null: the platform default.",
-                          "maximum": 600,
-                          "minimum": 10,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "similarityBoost": {
-                      "anyOf": [
-                        {
-                          "maximum": 1,
-                          "minimum": 0,
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "speed": {
-                      "anyOf": [
-                        {
-                          "maximum": 1.2,
-                          "minimum": 0.7,
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "stability": {
-                      "anyOf": [
-                        {
-                          "maximum": 1,
-                          "minimum": 0,
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "turnTimeoutSeconds": {
-                      "anyOf": [
-                        {
-                          "description": "Seconds to wait for the caller before prompting again. Null: the platform default.",
-                          "maximum": 30,
-                          "minimum": 1,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "llm": {
-                      "anyOf": [
-                        {
-                          "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                          "anyOf": [
-                            {
-                              "const": "arbolito/agile",
-                              "type": "string"
-                            },
-                            {
-                              "const": "arbolito/balanced",
-                              "type": "string"
-                            },
-                            {
-                              "const": "arbolito/advanced",
-                              "type": "string"
-                            },
-                            {
-                              "const": "arbolito/top",
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "voiceId": {
-                      "anyOf": [
-                        {
-                          "description": "A voice from `listVoices`. Null uses the default voice.",
-                          "pattern": "^vce_[A-Za-z0-9_-]{20,156}$",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentSettingsInput",
+          "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
         },
         "skills": {
           "maxItems": 32,
           "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "name",
-              "description",
-              "instructions",
-              "status",
-              "resources"
-            ],
-            "properties": {
-              "name": {
-                "minLength": 1,
-                "maxLength": 64,
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                "type": "string"
-              },
-              "description": {
-                "minLength": 1,
-                "maxLength": 500,
-                "pattern": "^[^\\r\\n]+$",
-                "type": "string"
-              },
-              "instructions": {
-                "minLength": 1,
-                "maxLength": 30000,
-                "type": "string"
-              },
-              "status": {
-                "anyOf": [
-                  {
-                    "const": "active",
-                    "type": "string"
-                  },
-                  {
-                    "const": "paused",
-                    "type": "string"
-                  }
-                ]
-              },
-              "tools": {
-                "description": "WhatsApp: while this skill is active in a reply, the model is offered only these tools plus Raíz's own (choices, attachments, skills, escalation). Omitted: every tool stays offered. Narrowing changes the request's tool list, so the provider's cached prefix restarts for that reply.",
-                "maxItems": 32,
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
-                  "type": "string"
-                }
-              },
-              "resources": {
-                "maxItems": 16,
-                "type": "array",
-                "items": {
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "path",
-                    "content"
-                  ],
-                  "properties": {
-                    "path": {
-                      "minLength": 1,
-                      "maxLength": 200,
-                      "pattern": "^references/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.(?:md|txt|json|csv)$",
-                      "type": "string"
-                    },
-                    "content": {
-                      "minLength": 1,
-                      "maxLength": 20000,
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/schemas/RaizAgentSkill"
           }
         },
         "status": {
@@ -10944,11 +10057,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "agentId"
-      ],
       "properties": {
         "agentId": {
           "description": "Agent id.",
@@ -10958,7 +10067,11 @@ export const commands = {
           "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "agentId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get an Agent",
     "description": "Read one Agent's complete setup: instructions, first message, language, time zone, settings, integration tools (each with its connection and effect), Knowledge document ids, text-only skills and their references, and channels. `ready` says whether it can hold conversations; for a voice Agent, `synced` says whether its phone line already runs this version, and `syncErrorCode` why not. Read it before `update_agent` and send its `version` as `expectedVersion`.",
@@ -11033,9 +10146,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -11094,7 +10205,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List Agents",
     "description": "Find the organization's Agents (the Dashboard calls them Workers), newest first, to get the `agentId` you need before reading or changing one. Filter by `status` (`active`, `paused`), `modality` (`voice` for calls, `text` for WhatsApp and web chat) or `q` (name). Each item shows whether it is `ready` to hold conversations and, for voice Agents, `synced`. Next: `get_agent` for its full setup, or `list_conversations` with `agentId` for what it talked about.",
@@ -11253,28 +10365,7 @@ export const commands = {
           "maxItems": 32,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "connectionId",
-              "skill"
-            ],
-            "properties": {
-              "connectionId": {
-                "description": "A connection's id in Account (`con_…`).",
-                "maxLength": 255,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "type": "string"
-              },
-              "skill": {
-                "description": "The skill's name, as its connection lists it.",
-                "maxLength": 64,
-                "minLength": 1,
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
           }
         },
         "integrationTools": {
@@ -11282,28 +10373,7 @@ export const commands = {
           "maxItems": 200,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "connectionId",
-              "tool"
-            ],
-            "properties": {
-              "connectionId": {
-                "description": "A connection's id in Account (`con_…`).",
-                "maxLength": 255,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+$",
-                "type": "string"
-              },
-              "tool": {
-                "description": "The tool's name, as its connection lists it.",
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.-]+$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
           }
         },
         "knowledgeDocumentIds": {
@@ -11329,860 +10399,15 @@ export const commands = {
           "type": "string"
         },
         "settings": {
-          "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality.",
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "attachmentReader": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. Who reads an image or PDF when the Agent calls `read_attachment`: `vision` (a vision model describes and transcribes it, with a stronger one when the first reads nothing) or `ocr` (text recognition, which also answers the `fields` the Agent asks for, each null when absent or unclear; the vision model reads the file when recognition cannot). With `ocr` the Agent sees files as markers and reads them with `read_attachment`; with `vision`, tiers that read files themselves see the original. Null: `vision`.",
-                  "anyOf": [
-                    {
-                      "const": "vision",
-                      "type": "string"
-                    },
-                    {
-                      "const": "ocr",
-                      "type": "string"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "budgetExhaustedMessage": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: the escalation's fixed note in the Agent's language.",
-                  "maxLength": 1000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "businessHours": {
-              "anyOf": [
-                {
-                  "description": "Retired: business hours belong to the number, `updateChannel`'s `businessHours`. Accepted so existing clients that send it stay valid; it changes nothing.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "closedDates",
-                    "outsideHoursMessage",
-                    "timeZone",
-                    "windows"
-                  ],
-                  "properties": {
-                    "closedDates": {
-                      "description": "Local dates (`YYYY-MM-DD`) closed all day, such as holidays.",
-                      "maxItems": 100,
-                      "uniqueItems": true,
-                      "type": "array",
-                      "items": {
-                        "format": "date",
-                        "type": "string"
-                      }
-                    },
-                    "closingGraceMinutes": {
-                      "anyOf": [
-                        {
-                          "description": "Minutes after a closing during which a conversation in progress at it is still attended: the AI keeps answering, with its tools, and no notice is sent. In progress: the contact wrote before the closing, and the AI or a person answered within these minutes before it, or since (a notice is not an answer). New conversations get the notice as always. Null or absent: off.",
-                          "anyOf": [
-                            {
-                              "const": 15,
-                              "type": "number"
-                            },
-                            {
-                              "const": 30,
-                              "type": "number"
-                            },
-                            {
-                              "const": 60,
-                              "type": "number"
-                            },
-                            {
-                              "const": 120,
-                              "type": "number"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "outsideHoursMessage": {
-                      "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. It is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
-                      "maxLength": 1000,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "timeZone": {
-                      "anyOf": [
-                        {
-                          "description": "IANA time zone of the windows. Null uses the organization's.",
-                          "examples": [
-                            "America/Bogota"
-                          ],
-                          "maxLength": 64,
-                          "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "windows": {
-                      "description": "Several windows may share a day, for a break at midday or an afternoon shift.",
-                      "maxItems": 28,
-                      "minItems": 1,
-                      "type": "array",
-                      "items": {
-                        "description": "Open on these days from `from` until `to`, local time.",
-                        "additionalProperties": false,
-                        "type": "object",
-                        "required": [
-                          "days",
-                          "from",
-                          "to"
-                        ],
-                        "properties": {
-                          "days": {
-                            "description": "RFC 5545 weekdays the window applies to.",
-                            "maxItems": 7,
-                            "minItems": 1,
-                            "uniqueItems": true,
-                            "type": "array",
-                            "items": {
-                              "anyOf": [
-                                {
-                                  "const": "MO",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "TU",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "WE",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "TH",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "FR",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "SA",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "SU",
-                                  "type": "string"
-                                }
-                              ]
-                            }
-                          },
-                          "from": {
-                            "description": "Local wall-clock time `HH:MM` (24-hour).",
-                            "examples": [
-                              "08:00"
-                            ],
-                            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                            "type": "string"
-                          },
-                          "to": {
-                            "description": "Closing time `HH:MM`, exclusive; `24:00` closes at midnight. Must be after `from`: split a window that crosses midnight in two.",
-                            "examples": [
-                              "18:00"
-                            ],
-                            "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "deprecated": true
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "closingMessage": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded) and left nothing pending (no question, no offered choices), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
-                  "maxLength": 1000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "evalGate": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. When true, an `updateAgent` that changes what the model reads (instructions, skills, connection skills, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "followUpAfterMinutes": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. When the Agent spoke last and asked something, send `followUpMessage` once after this many minutes of silence (WhatsApp only, inside its 24-hour window). Null disables follow-ups.",
-                  "maximum": 1440,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "followUpMessage": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. The follow-up text. Null uses a short default in the Agent's language.",
-                  "maxLength": 1000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "greeting": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. How the Agent answers when a contact opens a conversation and nobody from the business has answered it yet. Null: the Agent answers the first message with its own instructions alone.",
-                  "anyOf": [
-                    {
-                      "description": "A fixed message for the openings it answers, sent at once without the model: when the contact only greets or asks in general terms for what it explains, it is their answer, sets aside what they add that it also answers, and the Agent replies from their next message. When they already send files, data, a question or the details of their case, the Agent answers instead, in one reply that introduces itself as the greeting does. A small classifier model decides the cases the rules leave open.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "message",
-                        "type"
-                      ],
-                      "properties": {
-                        "always": {
-                          "description": "Send it even when it does not answer the opening, right before the Agent's reply: for a notice everyone must receive. Absent or false: the Agent's reply goes in its place.",
-                          "type": "boolean"
-                        },
-                        "message": {
-                          "description": "Sent exactly as written.",
-                          "maxLength": 1000,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "type": {
-                          "const": "message",
-                          "type": "string"
-                        }
-                      }
-                    },
-                    {
-                      "description": "The WhatsApp Business app sharing the number sends this greeting itself. It is not a person taking over and the Agent never sends another: when the contact only greeted or asked in a few words without data, the Agent waits for it and replies from their next message; otherwise it answers right after it. A trial, which has no app, receives it from Raíz.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "message",
-                        "type"
-                      ],
-                      "properties": {
-                        "message": {
-                          "description": "The greeting as the app sends it. A message from the app that starts with its first line is recognized as the greeting.",
-                          "maxLength": 1000,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "type": {
-                          "const": "businessApp",
-                          "type": "string"
-                        }
-                      }
-                    },
-                    {
-                      "description": "The Agent writes the first reply itself, following these instructions on top of its own.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "instructions",
-                        "type"
-                      ],
-                      "properties": {
-                        "instructions": {
-                          "description": "What the first reply must do, in a few lines: what to say and which data to ask for.",
-                          "maxLength": 2000,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "type": {
-                          "const": "instructions",
-                          "type": "string"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "humanReplyTimeoutMinutes": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. When automatic replies are paused for a contact (the Agent handed the conversation to a person, or a person took over) and the contact's newest message waits this many minutes without an answer from a person, the Agent answers again. Null: only a person resumes automatic replies.",
-                  "maximum": 1440,
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "model": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                  "anyOf": [
-                    {
-                      "const": "arbolito/agile",
-                      "type": "string"
-                    },
-                    {
-                      "const": "arbolito/balanced",
-                      "type": "string"
-                    },
-                    {
-                      "const": "arbolito/advanced",
-                      "type": "string"
-                    },
-                    {
-                      "const": "arbolito/top",
-                      "type": "string"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "modelTrial": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. Answer a stable share of the Agent's new conversations with another tier, to compare it with `model` on real traffic. A conversation keeps the tier its first reply used while the trial lasts (one already open when the trial starts stays on `model`); removing the trial returns every conversation to `model`. Null: no trial.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "model",
-                    "percent",
-                    "reasoningEffort"
-                  ],
-                  "properties": {
-                    "model": {
-                      "description": "The tier the trial's conversations are answered with.",
-                      "anyOf": [
-                        {
-                          "const": "arbolito/agile",
-                          "type": "string"
-                        },
-                        {
-                          "const": "arbolito/balanced",
-                          "type": "string"
-                        },
-                        {
-                          "const": "arbolito/advanced",
-                          "type": "string"
-                        },
-                        {
-                          "const": "arbolito/top",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "percent": {
-                      "description": "The share of new conversations in the trial, in percent.",
-                      "maximum": 50,
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "reasoningEffort": {
-                      "description": "The trial tier's reasoning, as `reasoningEffort`. Null: the tier's default.",
-                      "anyOf": [
-                        {
-                          "const": "none",
-                          "type": "string"
-                        },
-                        {
-                          "const": "low",
-                          "type": "string"
-                        },
-                        {
-                          "const": "medium",
-                          "type": "string"
-                        },
-                        {
-                          "const": "high",
-                          "type": "string"
-                        },
-                        {
-                          "const": "xhigh",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "monthlyTokenBudget": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Tokens (input, cached input included, plus output) the Agent may use per calendar month (UTC), on every channel. On WhatsApp, a reply that would start past it does not run: the contact reads `budgetExhaustedMessage` and the team continues; at 80 % the API logs an alert once a month. Null: no limit.",
-                  "maximum": 1000000000000,
-                  "minimum": 10000,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "pauseOnHumanReply": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message proves a person took over. Null: disabled. The recipient stays paused until explicitly resumed.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "policy": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp. Limits on each reply: model calls, output, writes per step, repeated reads, cached reads and deferred tools. Null keeps every default.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "properties": {
-                    "maxOutputTokens": {
-                      "description": "Output tokens per model call, reasoning included. Default 4096.",
-                      "maximum": 16384,
-                      "minimum": 256,
-                      "type": "integer"
-                    },
-                    "maxSteps": {
-                      "description": "Model calls one reply may make: tool rounds plus the answer. The last call never offers tools, so the contact always gets an answer. Default 16.",
-                      "maximum": 32,
-                      "minimum": 2,
-                      "type": "integer"
-                    },
-                    "maxWritesPerStep": {
-                      "description": "Integration tool calls that change data (`effect: write`) one model step may run. A further one is refused with a fixed reason, and the Agent runs it in its next step after reading the first result. 0 forbids writes. Default 1.",
-                      "maximum": 3,
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "repeatedReadLimit": {
-                      "description": "Identical reads (same tool, same arguments) one reply may run; the next is refused with a fixed reason. Omitted: no limit, as an Agent that polls a pending operation repeats one read on purpose.",
-                      "maximum": 10,
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "tools": {
-                      "description": "Per-tool rules, by the name the model sees.",
-                      "maxProperties": 64,
-                      "type": "object",
-                      "patternProperties": {
-                        "^[A-Za-z0-9_-]{1,64}$": {
-                          "additionalProperties": false,
-                          "type": "object",
-                          "properties": {
-                            "cacheSeconds": {
-                              "description": "Reuse this read's last successful result for the same arguments in the same conversation for this many seconds, until a write in the conversation succeeds. Never for availability that other contacts change.",
-                              "maximum": 86400,
-                              "minimum": 1,
-                              "type": "integer"
-                            },
-                            "deferred": {
-                              "description": "`arbolito/advanced` and `arbolito/top`: leave this integration tool's definition out of each request until the model finds it with its tool search, for rarely used tools of an Agent with many. Other tiers offer it as usual.",
-                              "type": "boolean"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "pollPendingOperations": {
-              "anyOf": [
-                {
-                  "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Raíz checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "reasoningEffort": {
-              "anyOf": [
-                {
-                  "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID).",
-                  "anyOf": [
-                    {
-                      "const": "none",
-                      "type": "string"
-                    },
-                    {
-                      "const": "low",
-                      "type": "string"
-                    },
-                    {
-                      "const": "medium",
-                      "type": "string"
-                    },
-                    {
-                      "const": "high",
-                      "type": "string"
-                    },
-                    {
-                      "const": "xhigh",
-                      "type": "string"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "replyChoices": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Let the Agent offer tap-to-answer options (WhatsApp buttons and lists, web reply options). Null: allowed.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "sessionCloseAfterMinutes": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Close a conversation after this many minutes without messages. Null: 1440 on WhatsApp, 30 on web.",
-                  "maximum": 10080,
-                  "minimum": 5,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "temperature": {
-              "anyOf": [
-                {
-                  "description": "Text Agents. Sampling temperature of replies. Null: 0.2 (steady answers). `arbolito/advanced` and `arbolito/top` set their own sampling and ignore it.",
-                  "maximum": 1,
-                  "minimum": 0,
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "toolDiscovery": {
-              "anyOf": [
-                {
-                  "description": "Retired: changes nothing. WhatsApp replies (the WhatsApp Agent Worker) offer the Agent's tools directly. Accepted so existing clients that send it stay valid.",
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "voice": {
-              "anyOf": [
-                {
-                  "description": "Voice Agents only.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "keywords",
-                    "maxDurationSeconds",
-                    "recordCalls",
-                    "silenceEndCallTimeoutSeconds",
-                    "similarityBoost",
-                    "speed",
-                    "stability",
-                    "turnTimeoutSeconds",
-                    "llm",
-                    "voiceId"
-                  ],
-                  "properties": {
-                    "keywords": {
-                      "description": "Names and terms the transcriber should favor (people, places, products).",
-                      "maxItems": 50,
-                      "uniqueItems": true,
-                      "type": "array",
-                      "items": {
-                        "maxLength": 64,
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "maxDurationSeconds": {
-                      "anyOf": [
-                        {
-                          "description": "Hard limit of one call. Null: 600 seconds.",
-                          "maximum": 7200,
-                          "minimum": 30,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "recordCalls": {
-                      "description": "Keep the call recording (copied to Raíz after the call).",
-                      "type": "boolean"
-                    },
-                    "redactKeypadInput": {
-                      "default": false,
-                      "description": "Replace numbers entered on the phone keypad with <REDACTED> in stored transcripts and analysis. False (the default) keeps them visible. Applies to future calls; the Agent still receives the digits during the call.",
-                      "type": "boolean"
-                    },
-                    "silenceEndCallTimeoutSeconds": {
-                      "anyOf": [
-                        {
-                          "description": "Hang up after this much caller silence. Null: the platform default.",
-                          "maximum": 600,
-                          "minimum": 10,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "similarityBoost": {
-                      "anyOf": [
-                        {
-                          "maximum": 1,
-                          "minimum": 0,
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "speed": {
-                      "anyOf": [
-                        {
-                          "maximum": 1.2,
-                          "minimum": 0.7,
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "stability": {
-                      "anyOf": [
-                        {
-                          "maximum": 1,
-                          "minimum": 0,
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "turnTimeoutSeconds": {
-                      "anyOf": [
-                        {
-                          "description": "Seconds to wait for the caller before prompting again. Null: the platform default.",
-                          "maximum": 30,
-                          "minimum": 1,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "llm": {
-                      "anyOf": [
-                        {
-                          "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                          "anyOf": [
-                            {
-                              "const": "arbolito/agile",
-                              "type": "string"
-                            },
-                            {
-                              "const": "arbolito/balanced",
-                              "type": "string"
-                            },
-                            {
-                              "const": "arbolito/advanced",
-                              "type": "string"
-                            },
-                            {
-                              "const": "arbolito/top",
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "voiceId": {
-                      "anyOf": [
-                        {
-                          "description": "A voice from `listVoices`. Null uses the default voice.",
-                          "pattern": "^vce_[A-Za-z0-9_-]{20,156}$",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentSettingsInput",
+          "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
         },
         "skills": {
           "maxItems": 32,
           "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "name",
-              "description",
-              "instructions",
-              "status",
-              "resources"
-            ],
-            "properties": {
-              "name": {
-                "minLength": 1,
-                "maxLength": 64,
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                "type": "string"
-              },
-              "description": {
-                "minLength": 1,
-                "maxLength": 500,
-                "pattern": "^[^\\r\\n]+$",
-                "type": "string"
-              },
-              "instructions": {
-                "minLength": 1,
-                "maxLength": 30000,
-                "type": "string"
-              },
-              "status": {
-                "anyOf": [
-                  {
-                    "const": "active",
-                    "type": "string"
-                  },
-                  {
-                    "const": "paused",
-                    "type": "string"
-                  }
-                ]
-              },
-              "tools": {
-                "description": "WhatsApp: while this skill is active in a reply, the model is offered only these tools plus Raíz's own (choices, attachments, skills, escalation). Omitted: every tool stays offered. Narrowing changes the request's tool list, so the provider's cached prefix restarts for that reply.",
-                "maxItems": 32,
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
-                  "type": "string"
-                }
-              },
-              "resources": {
-                "maxItems": 16,
-                "type": "array",
-                "items": {
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "path",
-                    "content"
-                  ],
-                  "properties": {
-                    "path": {
-                      "minLength": 1,
-                      "maxLength": 200,
-                      "pattern": "^references/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.(?:md|txt|json|csv)$",
-                      "type": "string"
-                    },
-                    "content": {
-                      "minLength": 1,
-                      "maxLength": 20000,
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/schemas/RaizAgentSkill"
           }
         },
         "status": {
@@ -12257,6 +10482,409 @@ export const commands = {
     },
     "title": "Update an Agent",
     "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, text-only skills, connection skills or status. Omitted fields stay and `null` clears one; `settings`, `integrationTools`, `integrationSkills`, `skills` and `knowledgeDocumentIds` replace the whole value when given, so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz bulletins create": {
+    "operation": "raiz.bulletins.create",
+    "sdkPath": [
+      "raiz",
+      "bulletins",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "agentId",
+        "flag": "agent-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "endsAt",
+        "flag": "ends-at",
+        "kind": "string",
+        "required": false,
+        "description": "When Agents stop applying it, later than its start and than now. Omit it or send null to keep it until it is deleted."
+      },
+      {
+        "name": "startsAt",
+        "flag": "starts-at",
+        "kind": "string",
+        "required": false,
+        "description": "When Agents start applying it; default now. No Agent reads it before. For Agents to know ahead (so they book no appointment on a closed day), start it now and write the dates in the text."
+      },
+      {
+        "name": "text",
+        "flag": "text",
+        "kind": "string",
+        "required": true,
+        "description": "What is happening and what the Agents should do about it, written as you would tell them. One situation per bulletin; long reference material belongs in Knowledge."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "agentId": {
+          "anyOf": [
+            {
+              "description": "The one Agent that applies it; null for every Agent of the organization.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endsAt": {
+          "anyOf": [
+            {
+              "description": "When Agents stop applying it, later than its start. Null keeps it until it is deleted.",
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When Agents stop applying it, later than its start and than now. Omit it or send null to keep it until it is deleted."
+        },
+        "startsAt": {
+          "description": "When Agents start applying it; default now. No Agent reads it before. For Agents to know ahead (so they book no appointment on a closed day), start it now and write the dates in the text.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "text": {
+          "description": "What is happening and what the Agents should do about it, written as you would tell them. One situation per bulletin; long reference material belongs in Knowledge.",
+          "examples": [
+            "There is no nutrition service this week. If someone asks for it, offer general medicine."
+          ],
+          "maxLength": 1000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Post a bulletin",
+    "description": "Post a bulletin: something happening now that the organization's Agents must apply on calls, WhatsApp and web chat while it lasts (for example: there is no nutrition service; no appointments at the North site for four days; closed on Monday the 26th; a promotion). Write `text` as you would tell the Agents, including what they should offer instead. Omit `agentId` for every Agent, or name one Agent. Agents apply it from their next reply or call once `startsAt` (default now) is reached, until `endsAt` (omit it for no end). Resolve phrases such as 'for four days' or 'until Friday' in the organization's time zone (`get_organization`), ending whole days at local midnight. No Agent reads a bulletin before it starts: for Agents to know ahead (so they book nothing on a closed day), start it now and write the dates in the text. Fails with BULLETIN_PERIOD_INVALID when it would end before it starts or is already over, and BULLETIN_LIMIT_REACHED at 30 bulletins in force or scheduled.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz bulletins delete": {
+    "operation": "raiz.bulletins.delete",
+    "sdkPath": [
+      "raiz",
+      "bulletins",
+      "delete"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "bulletinId",
+        "flag": "bulletin-id",
+        "kind": "string",
+        "required": true,
+        "description": "Bulletin id."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "bulletinId"
+      ],
+      "properties": {
+        "bulletinId": {
+          "description": "Bulletin id.",
+          "examples": [
+            "bul_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^bul_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Delete a bulletin",
+    "description": "Delete a bulletin that was a mistake or is no longer wanted: Agents stop applying it from their next reply or call. The history keeps who deleted it and when. To keep it listed as ended instead, set its `endsAt` to now with `update_bulletin`.",
+    "effect": "delete",
+    "confirmation": "Delete a bulletin. This cannot be undone.",
+    "hidden": false
+  },
+  "raiz bulletins get": {
+    "operation": "raiz.bulletins.get",
+    "sdkPath": [
+      "raiz",
+      "bulletins",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "bulletinId",
+        "flag": "bulletin-id",
+        "kind": "string",
+        "required": true,
+        "description": "Bulletin id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bulletinId": {
+          "description": "Bulletin id.",
+          "examples": [
+            "bul_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^bul_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bulletinId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a bulletin",
+    "description": "Read one bulletin: its text, the Agent that applies it (null for every Agent), its period and its status.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz bulletins list": {
+    "operation": "raiz.bulletins.list",
+    "sdkPath": [
+      "raiz",
+      "bulletins",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentId",
+        "flag": "agent-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only the bulletins this Agent applies: its own and those for every Agent."
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Text in the bulletin, ignoring case."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Comma-separated statuses to list. Default `scheduled,active`; ended bulletins appear only when asked for.",
+        "default": "scheduled,active"
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentId": {
+          "description": "Only the bulletins this Agent applies: its own and those for every Agent.",
+          "examples": [
+            "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        },
+        "q": {
+          "description": "Text in the bulletin, ignoring case.",
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "default": "scheduled,active",
+          "description": "Comma-separated statuses to list. Default `scheduled,active`; ended bulletins appear only when asked for.",
+          "pattern": "^(scheduled|active|ended)(,(scheduled|active|ended))*$",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List bulletins",
+    "description": "List the organization's bulletins (Settings → Bulletins in the Dashboard; people may call them novedades, avisos or eventos): what is happening now that its Agents apply while it lasts, such as a service that is not available, days without appointments at a site, a closed day or a promotion. Default: those in force (`active`) and those not started yet (`scheduled`); `status=ended` lists ended ones. `agentId` lists what one Agent applies (its own and those for every Agent); `q` searches the text. Use it to find the bulletin a person means before changing or deleting it.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz bulletins update": {
+    "operation": "raiz.bulletins.update",
+    "sdkPath": [
+      "raiz",
+      "bulletins",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "agentId",
+        "flag": "agent-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "bulletinId",
+        "flag": "bulletin-id",
+        "kind": "string",
+        "required": true,
+        "description": "Bulletin id."
+      },
+      {
+        "name": "endsAt",
+        "flag": "ends-at",
+        "kind": "string",
+        "required": false,
+        "description": "When Agents stop applying it, later than its start; send the current instant to end it now, or null to keep it until it is deleted."
+      },
+      {
+        "name": "startsAt",
+        "flag": "starts-at",
+        "kind": "string",
+        "required": false,
+        "description": "When Agents start applying it."
+      },
+      {
+        "name": "text",
+        "flag": "text",
+        "kind": "string",
+        "required": false,
+        "description": "What is happening and what the Agents should do about it, written as you would tell them. One situation per bulletin; long reference material belongs in Knowledge."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "bulletinId"
+      ],
+      "properties": {
+        "agentId": {
+          "anyOf": [
+            {
+              "description": "The one Agent that applies it; null for every Agent of the organization.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bulletinId": {
+          "description": "Bulletin id.",
+          "examples": [
+            "bul_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^bul_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        },
+        "endsAt": {
+          "anyOf": [
+            {
+              "description": "When Agents stop applying it, later than its start. Null keeps it until it is deleted.",
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When Agents stop applying it, later than its start; send the current instant to end it now, or null to keep it until it is deleted."
+        },
+        "startsAt": {
+          "description": "When Agents start applying it.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "text": {
+          "description": "What is happening and what the Agents should do about it, written as you would tell them. One situation per bulletin; long reference material belongs in Knowledge.",
+          "examples": [
+            "There is no nutrition service this week. If someone asks for it, offer general medicine."
+          ],
+          "maxLength": 1000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update a bulletin",
+    "description": "Change a bulletin: its text, its Agent (null for every Agent), its start or its end. Omitted fields stay. To end one now, set `endsAt` to the current instant; a scheduled one is deleted instead. Agents apply the change from their next reply or call.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -12380,71 +11008,8 @@ export const commands = {
           "maxItems": 14,
           "type": "array",
           "items": {
-            "description": "On these days, calls start between `from` and `to`.",
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "days",
-              "from",
-              "to"
-            ],
-            "properties": {
-              "days": {
-                "maxItems": 7,
-                "minItems": 1,
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "description": "RFC 5545 weekday.",
-                  "anyOf": [
-                    {
-                      "const": "MO",
-                      "type": "string"
-                    },
-                    {
-                      "const": "TU",
-                      "type": "string"
-                    },
-                    {
-                      "const": "WE",
-                      "type": "string"
-                    },
-                    {
-                      "const": "TH",
-                      "type": "string"
-                    },
-                    {
-                      "const": "FR",
-                      "type": "string"
-                    },
-                    {
-                      "const": "SA",
-                      "type": "string"
-                    },
-                    {
-                      "const": "SU",
-                      "type": "string"
-                    }
-                  ]
-                }
-              },
-              "from": {
-                "description": "Local start time, `HH:MM`, inclusive.",
-                "examples": [
-                  "09:00"
-                ],
-                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                "type": "string"
-              },
-              "to": {
-                "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-                "examples": [
-                  "18:00"
-                ],
-                "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizContactHoursWindow",
+            "description": "On these days, calls start between `from` and `to`."
           }
         },
         "firstMessage": {
@@ -12565,66 +11130,7 @@ export const commands = {
           "maxItems": 10000,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "address"
-            ],
-            "properties": {
-              "address": {
-                "description": "Phone number in E.164 format.",
-                "examples": [
-                  "+573001234567"
-                ],
-                "pattern": "^\\+[1-9][0-9]{1,14}$",
-                "type": "string"
-              },
-              "contactId": {
-                "description": "The contact the call is about. Omitted: the contact that owns `address`, created when the organization has none.",
-                "examples": [
-                  "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
-                ],
-                "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-                "type": "string"
-              },
-              "firstMessage": {
-                "anyOf": [
-                  {
-                    "maxLength": 2000,
-                    "minLength": 1,
-                    "type": "string",
-                    "description": "What the Agent says first to this recipient, instead of the campaign's."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "instructions": {
-                "anyOf": [
-                  {
-                    "maxLength": 8000,
-                    "minLength": 1,
-                    "type": "string",
-                    "description": "Extra instructions for this call, after the campaign's."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "variables": {
-                "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone` and `conversation_id`.",
-                "maxProperties": 30,
-                "type": "object",
-                "patternProperties": {
-                  "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
-                    "maxLength": 1000,
-                    "type": "string"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/schemas/RaizCampaignRecipientInput"
           },
           "description": "Who to call, unique by `address`. A recipient's contact is `contactId`, or else the contact that owns its number (created when the organization has none)."
         }
@@ -12688,11 +11194,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "campaignId"
-      ],
       "properties": {
         "campaignId": {
           "description": "Campaign id.",
@@ -12736,7 +11238,11 @@ export const commands = {
           "type": "integer",
           "default": 100
         }
-      }
+      },
+      "required": [
+        "campaignId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a campaign",
     "description": "Read one campaign: Agent, schedule, contact hours, retries and progress. `expand=recipients` adds its recipients in the order they were added, each with attempts, next attempt, error and latest call; continue with `recipientsCursor` (`recipientsDirection` reads the other way). Read it before `update_campaign` and send `expectedVersion`.",
@@ -12804,9 +11310,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -12870,7 +11374,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List campaigns",
     "description": "List the organization's call campaigns, newest first, each with its progress (recipients pending, in progress, completed, failed and succeeded). Filter by `status` or `agentId`. A campaign's calls: `list_conversations` with `campaignId`; its numbers by day: `get_report` with `name: campaign_progress`.",
@@ -13017,71 +11522,8 @@ export const commands = {
           "maxItems": 14,
           "type": "array",
           "items": {
-            "description": "On these days, calls start between `from` and `to`.",
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "days",
-              "from",
-              "to"
-            ],
-            "properties": {
-              "days": {
-                "maxItems": 7,
-                "minItems": 1,
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "description": "RFC 5545 weekday.",
-                  "anyOf": [
-                    {
-                      "const": "MO",
-                      "type": "string"
-                    },
-                    {
-                      "const": "TU",
-                      "type": "string"
-                    },
-                    {
-                      "const": "WE",
-                      "type": "string"
-                    },
-                    {
-                      "const": "TH",
-                      "type": "string"
-                    },
-                    {
-                      "const": "FR",
-                      "type": "string"
-                    },
-                    {
-                      "const": "SA",
-                      "type": "string"
-                    },
-                    {
-                      "const": "SU",
-                      "type": "string"
-                    }
-                  ]
-                }
-              },
-              "from": {
-                "description": "Local start time, `HH:MM`, inclusive.",
-                "examples": [
-                  "09:00"
-                ],
-                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                "type": "string"
-              },
-              "to": {
-                "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-                "examples": [
-                  "18:00"
-                ],
-                "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizContactHoursWindow",
+            "description": "On these days, calls start between `from` and `to`."
           }
         },
         "firstMessage": {
@@ -13219,66 +11661,7 @@ export const commands = {
           "maxItems": 10000,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "address"
-            ],
-            "properties": {
-              "address": {
-                "description": "Phone number in E.164 format.",
-                "examples": [
-                  "+573001234567"
-                ],
-                "pattern": "^\\+[1-9][0-9]{1,14}$",
-                "type": "string"
-              },
-              "contactId": {
-                "description": "The contact the call is about. Omitted: the contact that owns `address`, created when the organization has none.",
-                "examples": [
-                  "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
-                ],
-                "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-                "type": "string"
-              },
-              "firstMessage": {
-                "anyOf": [
-                  {
-                    "maxLength": 2000,
-                    "minLength": 1,
-                    "type": "string",
-                    "description": "What the Agent says first to this recipient, instead of the campaign's."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "instructions": {
-                "anyOf": [
-                  {
-                    "maxLength": 8000,
-                    "minLength": 1,
-                    "type": "string",
-                    "description": "Extra instructions for this call, after the campaign's."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "variables": {
-                "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone` and `conversation_id`.",
-                "maxProperties": 30,
-                "type": "object",
-                "patternProperties": {
-                  "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
-                    "maxLength": 1000,
-                    "type": "string"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/schemas/RaizCampaignRecipientInput"
           },
           "description": "Before the campaign starts: the complete set, matched by `address` (listed recipients get these values, new ones are added, missing ones are removed). Once it started: only additions, so a long list can be sent in batches; addresses already in the campaign are left as they are, listed or not."
         }
@@ -13370,9 +11753,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -13433,7 +11814,8 @@ export const commands = {
           "pattern": "^[a-z_]{1,40}$",
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List changes (audit log)",
     "description": "See who created, changed or deleted what, when and why, newest first, with each changed field's value before and after. Filter by resource, kind of resource, contact (including the duplicates it absorbed), author and time. Use it to answer questions such as who changed an Agent's instructions and when. Values can include contacts' personal data.",
@@ -13466,11 +11848,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "channelId"
-      ],
       "properties": {
         "channelId": {
           "description": "Channel id.",
@@ -13488,7 +11866,11 @@ export const commands = {
           "pattern": "^(profile)(,(profile))*$",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "channelId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a channel",
     "description": "Read one channel: its optional Agent, `inboundEnabled` and `outboundEnabled`, status and setup state; a web channel includes its widget configuration, and `expand=profile` adds the WhatsApp business profile, read live from WhatsApp. Inbound automation requires an Agent; WhatsApp outbound notifications do not. Traffic must be enabled and the channel active. `aiCoveragePercent` assigns 0–100% of new inbound WhatsApp conversations to AI; zero records human-managed conversations. Existing episodes keep their assignment.",
@@ -13565,9 +11947,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -13636,7 +12016,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List channels",
     "description": "List the organization's WhatsApp numbers, phone numbers and web chat widgets, newest first. Filter by `agentId` (an Agent's channels), `channelType` (`whatsapp`, `voice`, `web`) or `status` (`pending`, `active`, `degraded`). Each shows its optional Agent, traffic switches and whether it is `ready`. WhatsApp notifications can send without an Agent. Next: `get_channel` for details, or `update_channel` to configure traffic and assignment.",
@@ -13718,150 +12099,8 @@ export const commands = {
         "businessHours": {
           "anyOf": [
             {
-              "description": "WhatsApp channels only: the number's business hours, complete. Omitted, they stay as they are, whatever else the update changes; null removes them (it attends at all hours). Every window must close after it opens.",
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "closedDates",
-                "outsideHoursMessage",
-                "timeZone",
-                "windows"
-              ],
-              "properties": {
-                "closedDates": {
-                  "description": "Local dates (`YYYY-MM-DD`) closed all day, such as holidays.",
-                  "maxItems": 100,
-                  "uniqueItems": true,
-                  "type": "array",
-                  "items": {
-                    "format": "date",
-                    "type": "string"
-                  }
-                },
-                "closingGraceMinutes": {
-                  "anyOf": [
-                    {
-                      "description": "Minutes after a closing during which a conversation in progress at it is still attended: the AI keeps answering, with its tools, and no notice is sent. In progress: the contact wrote before the closing, and the AI or a person answered within these minutes before it, or since (a notice is not an answer). New conversations get the notice as always. Null or absent: off.",
-                      "anyOf": [
-                        {
-                          "const": 15,
-                          "type": "number"
-                        },
-                        {
-                          "const": 30,
-                          "type": "number"
-                        },
-                        {
-                          "const": 60,
-                          "type": "number"
-                        },
-                        {
-                          "const": 120,
-                          "type": "number"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "outsideHoursMessage": {
-                  "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. It is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
-                  "maxLength": 1000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "timeZone": {
-                  "anyOf": [
-                    {
-                      "description": "IANA time zone of the windows. Null uses the organization's.",
-                      "examples": [
-                        "America/Bogota"
-                      ],
-                      "maxLength": 64,
-                      "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "windows": {
-                  "description": "Several windows may share a day, for a break at midday or an afternoon shift.",
-                  "maxItems": 28,
-                  "minItems": 1,
-                  "type": "array",
-                  "items": {
-                    "description": "Open on these days from `from` until `to`, local time.",
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "days",
-                      "from",
-                      "to"
-                    ],
-                    "properties": {
-                      "days": {
-                        "description": "RFC 5545 weekdays the window applies to.",
-                        "maxItems": 7,
-                        "minItems": 1,
-                        "uniqueItems": true,
-                        "type": "array",
-                        "items": {
-                          "anyOf": [
-                            {
-                              "const": "MO",
-                              "type": "string"
-                            },
-                            {
-                              "const": "TU",
-                              "type": "string"
-                            },
-                            {
-                              "const": "WE",
-                              "type": "string"
-                            },
-                            {
-                              "const": "TH",
-                              "type": "string"
-                            },
-                            {
-                              "const": "FR",
-                              "type": "string"
-                            },
-                            {
-                              "const": "SA",
-                              "type": "string"
-                            },
-                            {
-                              "const": "SU",
-                              "type": "string"
-                            }
-                          ]
-                        }
-                      },
-                      "from": {
-                        "description": "Local wall-clock time `HH:MM` (24-hour).",
-                        "examples": [
-                          "08:00"
-                        ],
-                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                        "type": "string"
-                      },
-                      "to": {
-                        "description": "Closing time `HH:MM`, exclusive; `24:00` closes at midnight. Must be after `from`: split a window that crosses midnight in two.",
-                        "examples": [
-                          "18:00"
-                        ],
-                        "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                        "type": "string"
-                      }
-                    }
-                  }
-                }
-              }
+              "$ref": "#/components/schemas/RaizBusinessHours",
+              "description": "WhatsApp channels only: the number's business hours, complete. Omitted, they stay as they are, whatever else the update changes; null removes them (it attends at all hours). Every window must close after it opens."
             },
             {
               "type": "null"
@@ -14040,779 +12279,8 @@ export const commands = {
           }
         },
         "widget": {
-          "additionalProperties": false,
-          "description": "The web chat widget's configuration.",
-          "type": "object",
-          "required": [
-            "allowedOrigins",
-            "title"
-          ],
-          "properties": {
-            "agents": {
-              "default": [],
-              "description": "Up to 6 more Agents the visitor may pick; each Agent at most once.",
-              "maxItems": 6,
-              "type": "array",
-              "items": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "agentId",
-                  "label"
-                ],
-                "properties": {
-                  "agentId": {
-                    "description": "A text Agent of the same organization.",
-                    "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-                    "type": "string"
-                  },
-                  "description": {
-                    "default": "",
-                    "maxLength": 120,
-                    "type": "string"
-                  },
-                  "label": {
-                    "maxLength": 60,
-                    "minLength": 1,
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "allowBusinessTools": {
-              "default": false,
-              "description": "Let the Agent use its business tools (its integration tools) with anonymous visitors.",
-              "type": "boolean"
-            },
-            "allowedOrigins": {
-              "description": "Exact origins allowed to embed the widget. The Dashboard may always preview it.",
-              "maxItems": 20,
-              "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "description": "An exact origin where the widget may be embedded, for example `https://www.example.com`. `http://localhost` and `http://127.0.0.1` are accepted for development.",
-                "maxLength": 256,
-                "pattern": "^(https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*|http://(localhost|127\\.0\\.0\\.1))(:[0-9]{1,5})?$",
-                "type": "string"
-              }
-            },
-            "animation": {
-              "default": "slide",
-              "anyOf": [
-                {
-                  "const": "slide",
-                  "type": "string"
-                },
-                {
-                  "const": "fade",
-                  "type": "string"
-                },
-                {
-                  "const": "scale",
-                  "type": "string"
-                },
-                {
-                  "const": "none",
-                  "type": "string"
-                }
-              ]
-            },
-            "askFirstMessage": {
-              "default": true,
-              "description": "The pre-chat form asks for the first message, which opens the conversation.",
-              "type": "boolean"
-            },
-            "assistantColor": {
-              "default": "#FFFFFF",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "attachmentsEnabled": {
-              "default": false,
-              "type": "boolean"
-            },
-            "attachmentTypes": {
-              "default": [
-                "image/png",
-                "image/jpeg",
-                "application/pdf",
-                "text/plain"
-              ],
-              "maxItems": 4,
-              "minItems": 1,
-              "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "anyOf": [
-                  {
-                    "const": "image/png",
-                    "type": "string"
-                  },
-                  {
-                    "const": "image/jpeg",
-                    "type": "string"
-                  },
-                  {
-                    "const": "application/pdf",
-                    "type": "string"
-                  },
-                  {
-                    "const": "text/plain",
-                    "type": "string"
-                  }
-                ]
-              }
-            },
-            "avatarUrl": {
-              "default": null,
-              "anyOf": [
-                {
-                  "format": "uri",
-                  "maxLength": 2048,
-                  "pattern": "^https://",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "backgroundColor": {
-              "default": "#F6F8F5",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "borderColor": {
-              "default": "#CAD4CD",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "borderWidth": {
-              "default": 1,
-              "maximum": 4,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "clientTools": {
-              "default": [],
-              "description": "Up to 8 browser tools with unique names.",
-              "maxItems": 8,
-              "type": "array",
-              "items": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "description",
-                  "name",
-                  "parameters"
-                ],
-                "properties": {
-                  "description": {
-                    "maxLength": 400,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "name": {
-                    "pattern": "^[a-z][a-z0-9_]{0,39}$",
-                    "type": "string"
-                  },
-                  "parameters": {
-                    "maxItems": 8,
-                    "type": "array",
-                    "items": {
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "name",
-                        "required",
-                        "type"
-                      ],
-                      "properties": {
-                        "name": {
-                          "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$",
-                          "type": "string"
-                        },
-                        "required": {
-                          "type": "boolean"
-                        },
-                        "type": {
-                          "anyOf": [
-                            {
-                              "const": "string",
-                              "type": "string"
-                            },
-                            {
-                              "const": "number",
-                              "type": "string"
-                            },
-                            {
-                              "const": "boolean",
-                              "type": "string"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "consentText": {
-              "default": "Acepto compartir estos datos y esta conversación con esta organización.",
-              "maxLength": 500,
-              "minLength": 1,
-              "type": "string"
-            },
-            "customCss": {
-              "default": "",
-              "description": "A stylesheet applied inside the panel only; the launcher uses the style fields.",
-              "maxLength": 8000,
-              "type": "string"
-            },
-            "fields": {
-              "default": [],
-              "description": "Up to 12 pre-chat form fields with unique names.",
-              "maxItems": 12,
-              "type": "array",
-              "items": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "label",
-                  "name",
-                  "required",
-                  "type"
-                ],
-                "properties": {
-                  "label": {
-                    "maxLength": 80,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "name": {
-                    "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$",
-                    "type": "string"
-                  },
-                  "options": {
-                    "default": [],
-                    "maxItems": 12,
-                    "type": "array",
-                    "items": {
-                      "maxLength": 80,
-                      "minLength": 1,
-                      "type": "string"
-                    }
-                  },
-                  "placeholder": {
-                    "default": "",
-                    "maxLength": 120,
-                    "type": "string"
-                  },
-                  "required": {
-                    "type": "boolean"
-                  },
-                  "type": {
-                    "anyOf": [
-                      {
-                        "const": "text",
-                        "type": "string"
-                      },
-                      {
-                        "const": "textarea",
-                        "type": "string"
-                      },
-                      {
-                        "const": "email",
-                        "type": "string"
-                      },
-                      {
-                        "const": "tel",
-                        "type": "string"
-                      },
-                      {
-                        "const": "number",
-                        "type": "string"
-                      },
-                      {
-                        "const": "date",
-                        "type": "string"
-                      },
-                      {
-                        "const": "select",
-                        "type": "string"
-                      },
-                      {
-                        "const": "checkbox",
-                        "type": "string"
-                      }
-                    ]
-                  }
-                }
-              }
-            },
-            "firstMessageLabel": {
-              "default": "Mensaje",
-              "maxLength": 60,
-              "minLength": 1,
-              "type": "string"
-            },
-            "font": {
-              "default": "arbol",
-              "anyOf": [
-                {
-                  "const": "arbol",
-                  "type": "string"
-                },
-                {
-                  "const": "system",
-                  "type": "string"
-                },
-                {
-                  "const": "serif",
-                  "type": "string"
-                },
-                {
-                  "const": "rounded",
-                  "type": "string"
-                },
-                {
-                  "const": "page",
-                  "type": "string"
-                },
-                {
-                  "const": "custom",
-                  "type": "string"
-                }
-              ]
-            },
-            "fontFamily": {
-              "default": "",
-              "maxLength": 200,
-              "pattern": "^[a-zA-Z0-9 ,\"'_-]*$",
-              "type": "string"
-            },
-            "fontSize": {
-              "default": 15,
-              "maximum": 20,
-              "minimum": 12,
-              "type": "integer"
-            },
-            "fontUrl": {
-              "default": null,
-              "anyOf": [
-                {
-                  "format": "uri",
-                  "maxLength": 2048,
-                  "pattern": "^https://",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "formTitle": {
-              "default": "Antes de empezar",
-              "maxLength": 120,
-              "type": "string"
-            },
-            "greeting": {
-              "default": "¡Hola! ¿En qué te podemos ayudar?",
-              "maxLength": 500,
-              "type": "string"
-            },
-            "headerColor": {
-              "default": "#F6F8F5",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "headerTextColor": {
-              "default": "#182D24",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "language": {
-              "default": "es",
-              "description": "The visitor interface language when the browser asks for none of the translated ones.",
-              "anyOf": [
-                {
-                  "const": "es",
-                  "type": "string"
-                },
-                {
-                  "const": "en",
-                  "type": "string"
-                }
-              ]
-            },
-            "launcherIcon": {
-              "default": "chat",
-              "anyOf": [
-                {
-                  "const": "chat",
-                  "type": "string"
-                },
-                {
-                  "const": "sparkle",
-                  "type": "string"
-                },
-                {
-                  "const": "question",
-                  "type": "string"
-                },
-                {
-                  "const": "logo",
-                  "type": "string"
-                }
-              ]
-            },
-            "launcherLabel": {
-              "default": "Escríbenos",
-              "maxLength": 60,
-              "minLength": 1,
-              "type": "string"
-            },
-            "launcherStyle": {
-              "default": "icon",
-              "description": "`label` shows the launcher text next to the icon; `icon` keeps it as the accessible name.",
-              "anyOf": [
-                {
-                  "const": "icon",
-                  "type": "string"
-                },
-                {
-                  "const": "label",
-                  "type": "string"
-                }
-              ]
-            },
-            "logoObjectKey": {
-              "default": null,
-              "anyOf": [
-                {
-                  "description": "The stored logo, managed by Raíz: `updateChannel`'s `widgetLogo` sets it. Send back the value you read, or null to remove the logo; any other key is refused.",
-                  "maxLength": 512,
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9/_.-]{0,511}$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "maxTurns": {
-              "default": 30,
-              "description": "Visitor messages per session.",
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer"
-            },
-            "mobileMode": {
-              "default": "fullscreen",
-              "anyOf": [
-                {
-                  "const": "sheet",
-                  "type": "string"
-                },
-                {
-                  "const": "fullscreen",
-                  "type": "string"
-                }
-              ]
-            },
-            "mode": {
-              "default": "chat",
-              "description": "`chat`: conversation only. `form`: the form only, no conversation. `form-chat`: the form, then the conversation.",
-              "anyOf": [
-                {
-                  "const": "chat",
-                  "type": "string"
-                },
-                {
-                  "const": "form",
-                  "type": "string"
-                },
-                {
-                  "const": "form-chat",
-                  "type": "string"
-                }
-              ]
-            },
-            "position": {
-              "default": "right",
-              "anyOf": [
-                {
-                  "const": "left",
-                  "type": "string"
-                },
-                {
-                  "const": "right",
-                  "type": "string"
-                }
-              ]
-            },
-            "primaryColor": {
-              "default": "#24664C",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "privacyUrl": {
-              "default": null,
-              "anyOf": [
-                {
-                  "format": "uri",
-                  "maxLength": 2048,
-                  "pattern": "^https://",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "publicLink": {
-              "default": false,
-              "description": "Also serve the widget on its own hosted page, outside any embedding site.",
-              "type": "boolean"
-            },
-            "radius": {
-              "default": 20,
-              "maximum": 28,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "sessionMinutes": {
-              "default": 30,
-              "maximum": 60,
-              "minimum": 5,
-              "type": "integer"
-            },
-            "sessionsPerDay": {
-              "default": 100,
-              "maximum": 10000,
-              "minimum": 1,
-              "type": "integer"
-            },
-            "sharePageContext": {
-              "default": false,
-              "description": "Send the embedding page's title, URL and visible text with each message.",
-              "type": "boolean"
-            },
-            "showBranding": {
-              "default": true,
-              "type": "boolean"
-            },
-            "speakReplies": {
-              "default": false,
-              "type": "boolean"
-            },
-            "speechInput": {
-              "default": false,
-              "type": "boolean"
-            },
-            "streaming": {
-              "default": true,
-              "type": "boolean"
-            },
-            "style": {
-              "default": "soft",
-              "description": "`flat` removes shadows and tightens corners for minimal sites.",
-              "anyOf": [
-                {
-                  "const": "soft",
-                  "type": "string"
-                },
-                {
-                  "const": "flat",
-                  "type": "string"
-                }
-              ]
-            },
-            "submitLabel": {
-              "default": "Continuar",
-              "maxLength": 60,
-              "minLength": 1,
-              "type": "string"
-            },
-            "subtitle": {
-              "default": "¿Cómo te podemos ayudar?",
-              "maxLength": 180,
-              "type": "string"
-            },
-            "suggestions": {
-              "default": [],
-              "description": "Starter questions offered before the first message.",
-              "maxItems": 6,
-              "type": "array",
-              "items": {
-                "maxLength": 80,
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "textColor": {
-              "default": "#182D24",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "thankYou": {
-              "default": "Gracias. Recibimos tu información.",
-              "maxLength": 500,
-              "type": "string"
-            },
-            "title": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            },
-            "translations": {
-              "additionalProperties": false,
-              "default": {},
-              "description": "Copy overrides per language.",
-              "type": "object",
-              "properties": {
-                "en": {
-                  "additionalProperties": false,
-                  "type": "object",
-                  "properties": {
-                    "consentText": {
-                      "maxLength": 500,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "firstMessageLabel": {
-                      "maxLength": 60,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "formTitle": {
-                      "maxLength": 120,
-                      "type": "string"
-                    },
-                    "greeting": {
-                      "maxLength": 500,
-                      "type": "string"
-                    },
-                    "launcherLabel": {
-                      "maxLength": 60,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "submitLabel": {
-                      "maxLength": 60,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "subtitle": {
-                      "maxLength": 180,
-                      "type": "string"
-                    },
-                    "thankYou": {
-                      "maxLength": 500,
-                      "type": "string"
-                    },
-                    "title": {
-                      "maxLength": 80,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "welcomeText": {
-                      "maxLength": 300,
-                      "type": "string"
-                    },
-                    "welcomeTitle": {
-                      "maxLength": 80,
-                      "type": "string"
-                    }
-                  }
-                },
-                "es": {
-                  "additionalProperties": false,
-                  "type": "object",
-                  "properties": {
-                    "consentText": {
-                      "maxLength": 500,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "firstMessageLabel": {
-                      "maxLength": 60,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "formTitle": {
-                      "maxLength": 120,
-                      "type": "string"
-                    },
-                    "greeting": {
-                      "maxLength": 500,
-                      "type": "string"
-                    },
-                    "launcherLabel": {
-                      "maxLength": 60,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "submitLabel": {
-                      "maxLength": 60,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "subtitle": {
-                      "maxLength": 180,
-                      "type": "string"
-                    },
-                    "thankYou": {
-                      "maxLength": 500,
-                      "type": "string"
-                    },
-                    "title": {
-                      "maxLength": 80,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "welcomeText": {
-                      "maxLength": 300,
-                      "type": "string"
-                    },
-                    "welcomeTitle": {
-                      "maxLength": 80,
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            },
-            "turnsPerDay": {
-              "default": 1000,
-              "maximum": 100000,
-              "minimum": 1,
-              "type": "integer"
-            },
-            "userTextColor": {
-              "default": "#FFFFFF",
-              "description": "A color in `#RRGGBB` form.",
-              "pattern": "^#[0-9a-fA-F]{6}$",
-              "type": "string"
-            },
-            "welcomeText": {
-              "default": "Pregúntanos lo que necesites. Solemos responder en minutos.",
-              "maxLength": 300,
-              "type": "string"
-            },
-            "welcomeTitle": {
-              "default": "¡Hola! 👋",
-              "maxLength": 80,
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizWidgetSettingsInput",
+          "description": "The web chat widget's configuration."
         },
         "widgetLogo": {
           "anyOf": [
@@ -14903,12 +12371,8 @@ export const commands = {
           "type": "string"
         },
         "phoneNumber": {
-          "description": "Phone number in E.164 format.",
-          "examples": [
-            "+573001234567"
-          ],
-          "pattern": "^\\+[1-9][0-9]{1,14}$",
-          "type": "string"
+          "$ref": "#/components/schemas/RaizPhoneNumber",
+          "description": "Phone number in E.164 format."
         }
       }
     },
@@ -14968,7 +12432,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "properties": {
         "agentId": {
@@ -15008,7 +12471,8 @@ export const commands = {
           "minLength": 1,
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Count contacts",
     "description": "Count the people `list_contacts` returns for the same filters (`q`, `channelType`, `agentId`, `handling`, `lastContactedAfter`), up to 10,000: `capped` then says at least that many match. Use it to answer how many people match instead of paging through the list.",
@@ -15080,30 +12544,7 @@ export const commands = {
           "maxItems": 5,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "number",
-              "type"
-            ],
-            "properties": {
-              "countryCode": {
-                "default": "CO",
-                "description": "Issuing country, ISO 3166-1 alpha-2.",
-                "pattern": "^[A-Z]{2}$",
-                "type": "string"
-              },
-              "number": {
-                "description": "Document number, upper case letters and digits only.",
-                "pattern": "^[A-Z0-9]{3,20}$",
-                "type": "string"
-              },
-              "type": {
-                "description": "Document type code, for example `CC`, `CE`, `PA`, `TI`.",
-                "pattern": "^[A-Z]{2,4}$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizContactIdentifierInput"
           }
         },
         "metadata": {
@@ -15122,180 +12563,14 @@ export const commands = {
           "maxItems": 20,
           "type": "array",
           "items": {
-            "anyOf": [
-              {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "address",
-                  "kind"
-                ],
-                "properties": {
-                  "address": {
-                    "description": "Phone number in E.164 format.",
-                    "examples": [
-                      "+573001234567"
-                    ],
-                    "pattern": "^\\+[1-9][0-9]{1,14}$",
-                    "type": "string"
-                  },
-                  "kind": {
-                    "const": "phone",
-                    "type": "string"
-                  },
-                  "label": {
-                    "anyOf": [
-                      {
-                        "description": "Free label, for example `Office`.",
-                        "maxLength": 200,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "preferred": {
-                    "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                    "type": "boolean"
-                  }
-                }
-              },
-              {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "address",
-                  "kind"
-                ],
-                "properties": {
-                  "address": {
-                    "description": "Email address. Stored in lower case.",
-                    "format": "email",
-                    "maxLength": 254,
-                    "type": "string"
-                  },
-                  "kind": {
-                    "const": "email",
-                    "type": "string"
-                  },
-                  "label": {
-                    "anyOf": [
-                      {
-                        "description": "Free label, for example `Office`.",
-                        "maxLength": 200,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "preferred": {
-                    "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                    "type": "boolean"
-                  }
-                }
-              },
-              {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "address",
-                  "kind"
-                ],
-                "properties": {
-                  "address": {
-                    "maxLength": 200,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "kind": {
-                    "anyOf": [
-                      {
-                        "const": "whatsapp",
-                        "type": "string"
-                      },
-                      {
-                        "const": "telegram",
-                        "type": "string"
-                      },
-                      {
-                        "const": "slack",
-                        "type": "string"
-                      },
-                      {
-                        "const": "web",
-                        "type": "string"
-                      }
-                    ]
-                  },
-                  "label": {
-                    "anyOf": [
-                      {
-                        "description": "Free label, for example `Office`.",
-                        "maxLength": 200,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "preferred": {
-                    "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                    "type": "boolean"
-                  }
-                }
-              }
-            ]
+            "$ref": "#/components/schemas/RaizContactPointInput"
           }
         },
         "postalAddresses": {
           "maxItems": 5,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "properties": {
-              "city": {
-                "maxLength": 120,
-                "type": "string"
-              },
-              "countryCode": {
-                "description": "ISO 3166-1 alpha-2.",
-                "pattern": "^[A-Z]{2}$",
-                "type": "string"
-              },
-              "line": {
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "maxLength": 200,
-                  "type": "string"
-                }
-              },
-              "postalCode": {
-                "maxLength": 20,
-                "type": "string"
-              },
-              "state": {
-                "maxLength": 120,
-                "type": "string"
-              },
-              "use": {
-                "anyOf": [
-                  {
-                    "const": "home",
-                    "type": "string"
-                  },
-                  {
-                    "const": "work",
-                    "type": "string"
-                  }
-                ]
-              }
-            }
+            "$ref": "#/components/schemas/RaizPostalAddress"
           }
         },
         "summary": {
@@ -15369,11 +12644,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "contactId"
-      ],
       "properties": {
         "contactId": {
           "description": "Contact id.",
@@ -15417,7 +12688,11 @@ export const commands = {
           "type": "integer",
           "default": 50
         }
-      }
+      },
+      "required": [
+        "contactId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a contact",
     "description": "Read one person: names, contact points (phones, WhatsApp, emails), identity documents, summary and current facts. Add `expand=timeline` for what happened to them (conversations, facts, changes, merges), newest first; continue with `timelineCursor` (and `timelineDirection`, `timelineLimit`). The id of a merged duplicate returns the contact that absorbed it. Read it before `update_contact` and send its `version` as `expectedVersion`.",
@@ -15581,9 +12856,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -15665,7 +12938,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List contacts",
     "description": "Find people in the organization's contacts (People in the Dashboard), newest first by default. `q` matches names, channel profile names, usernames, phones, emails, identity documents and contact ids (ignoring accents, case and number formatting); `channelType`, `agentId`, `handling` (`ai`: the AI took part in one of their conversations; `team`: only people answered) and `lastContactedAfter` narrow it; `sort` is `created`, `name` or `last_contacted`. Each person carries their latest conversation; `count_contacts` counts every match. Start here to get a `contactId`; with several matches, ask which person is meant. Next: `get_contact`, or `list_conversations` with `contactId` for their conversations.",
@@ -15754,30 +13028,7 @@ export const commands = {
           "maxItems": 5,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "number",
-              "type"
-            ],
-            "properties": {
-              "countryCode": {
-                "default": "CO",
-                "description": "Issuing country, ISO 3166-1 alpha-2.",
-                "pattern": "^[A-Z]{2}$",
-                "type": "string"
-              },
-              "number": {
-                "description": "Document number, upper case letters and digits only.",
-                "pattern": "^[A-Z0-9]{3,20}$",
-                "type": "string"
-              },
-              "type": {
-                "description": "Document type code, for example `CC`, `CE`, `PA`, `TI`.",
-                "pattern": "^[A-Z]{2,4}$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizContactIdentifierInput"
           }
         },
         "metadata": {
@@ -15796,180 +13047,14 @@ export const commands = {
           "maxItems": 20,
           "type": "array",
           "items": {
-            "anyOf": [
-              {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "address",
-                  "kind"
-                ],
-                "properties": {
-                  "address": {
-                    "description": "Phone number in E.164 format.",
-                    "examples": [
-                      "+573001234567"
-                    ],
-                    "pattern": "^\\+[1-9][0-9]{1,14}$",
-                    "type": "string"
-                  },
-                  "kind": {
-                    "const": "phone",
-                    "type": "string"
-                  },
-                  "label": {
-                    "anyOf": [
-                      {
-                        "description": "Free label, for example `Office`.",
-                        "maxLength": 200,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "preferred": {
-                    "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                    "type": "boolean"
-                  }
-                }
-              },
-              {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "address",
-                  "kind"
-                ],
-                "properties": {
-                  "address": {
-                    "description": "Email address. Stored in lower case.",
-                    "format": "email",
-                    "maxLength": 254,
-                    "type": "string"
-                  },
-                  "kind": {
-                    "const": "email",
-                    "type": "string"
-                  },
-                  "label": {
-                    "anyOf": [
-                      {
-                        "description": "Free label, for example `Office`.",
-                        "maxLength": 200,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "preferred": {
-                    "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                    "type": "boolean"
-                  }
-                }
-              },
-              {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "address",
-                  "kind"
-                ],
-                "properties": {
-                  "address": {
-                    "maxLength": 200,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "kind": {
-                    "anyOf": [
-                      {
-                        "const": "whatsapp",
-                        "type": "string"
-                      },
-                      {
-                        "const": "telegram",
-                        "type": "string"
-                      },
-                      {
-                        "const": "slack",
-                        "type": "string"
-                      },
-                      {
-                        "const": "web",
-                        "type": "string"
-                      }
-                    ]
-                  },
-                  "label": {
-                    "anyOf": [
-                      {
-                        "description": "Free label, for example `Office`.",
-                        "maxLength": 200,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "preferred": {
-                    "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                    "type": "boolean"
-                  }
-                }
-              }
-            ]
+            "$ref": "#/components/schemas/RaizContactPointInput"
           }
         },
         "postalAddresses": {
           "maxItems": 5,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "properties": {
-              "city": {
-                "maxLength": 120,
-                "type": "string"
-              },
-              "countryCode": {
-                "description": "ISO 3166-1 alpha-2.",
-                "pattern": "^[A-Z]{2}$",
-                "type": "string"
-              },
-              "line": {
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "maxLength": 200,
-                  "type": "string"
-                }
-              },
-              "postalCode": {
-                "maxLength": 20,
-                "type": "string"
-              },
-              "state": {
-                "maxLength": 120,
-                "type": "string"
-              },
-              "use": {
-                "anyOf": [
-                  {
-                    "const": "home",
-                    "type": "string"
-                  },
-                  {
-                    "const": "work",
-                    "type": "string"
-                  }
-                ]
-              }
-            }
+            "$ref": "#/components/schemas/RaizPostalAddress"
           }
         },
         "summary": {
@@ -16116,7 +13201,7 @@ export const commands = {
         "flag": "handling",
         "kind": "string",
         "required": false,
-        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team, still paused (an escalation or a requested transfer).",
+        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team (a request it could not resolve, a contact who asked for a person, or a spent budget), also once the team gave them back to the AI; the ones `conversations_daily` counts in `escalatedCount`. A trial is not one, nor a conversation that opens while the AI is still paused for the number after an earlier handoff.",
         "choices": [
           "ai",
           "team",
@@ -16203,7 +13288,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "properties": {
         "agentId": {
@@ -16257,7 +13341,7 @@ export const commands = {
           ]
         },
         "handling": {
-          "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team, still paused (an escalation or a requested transfer).",
+          "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team (a request it could not resolve, a contact who asked for a person, or a spent budget), also once the team gave them back to the AI; the ones `conversations_daily` counts in `escalatedCount`. A trial is not one, nor a conversation that opens while the AI is still paused for the number after an earlier handoff.",
           "anyOf": [
             {
               "const": "ai",
@@ -16344,7 +13428,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Count conversations",
     "description": "Count the conversations `list_conversations` returns for the same filters (every filter it takes, without `sort`), up to 10,000: `capped` then says at least that many match. Use it to answer how many conversations match instead of paging through the list; for volumes per day, Agent or outcome use `get_report`.",
@@ -16404,11 +13489,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "conversationId"
-      ],
       "properties": {
         "conversationId": {
           "description": "Conversation id.",
@@ -16452,7 +13533,11 @@ export const commands = {
           "type": "integer",
           "default": 100
         }
-      }
+      },
+      "required": [
+        "conversationId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a conversation",
     "description": "Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), and `expand=recording` for a short-lived link to the call recording. The `review-conversation` skill explains how to read and summarize one.",
@@ -16547,7 +13632,7 @@ export const commands = {
         "flag": "handling",
         "kind": "string",
         "required": false,
-        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team, still paused (an escalation or a requested transfer).",
+        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team (a request it could not resolve, a contact who asked for a person, or a spent budget), also once the team gave them back to the AI; the ones `conversations_daily` counts in `escalatedCount`. A trial is not one, nor a conversation that opens while the AI is still paused for the number after an earlier handoff.",
         "choices": [
           "ai",
           "team",
@@ -16647,9 +13732,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -16727,7 +13810,7 @@ export const commands = {
           ]
         },
         "handling": {
-          "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team, still paused (an escalation or a requested transfer).",
+          "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team (a request it could not resolve, a contact who asked for a person, or a spent budget), also once the team gave them back to the AI; the ones `conversations_daily` counts in `escalatedCount`. A trial is not one, nor a conversation that opens while the AI is still paused for the number after an earlier handoff.",
           "anyOf": [
             {
               "const": "ai",
@@ -16832,7 +13915,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List conversations",
     "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment and workers, often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
@@ -16861,7 +13945,7 @@ export const commands = {
         "flag": "ai-paused",
         "kind": "boolean",
         "required": false,
-        "description": "WhatsApp only: pause or resume automatic replies for this recipient. Resuming answers what the contact wrote in this conversation after the last real answer."
+        "description": "WhatsApp only: pause or resume automatic replies for this recipient until their open conversation closes. Resuming answers what the contact wrote in this conversation after the last real answer."
       },
       {
         "name": "contactId",
@@ -16928,7 +14012,7 @@ export const commands = {
           "type": "boolean"
         },
         "aiPaused": {
-          "description": "WhatsApp only: pause or resume automatic replies for this recipient. Resuming answers what the contact wrote in this conversation after the last real answer.",
+          "description": "WhatsApp only: pause or resume automatic replies for this recipient until their open conversation closes. Resuming answers what the contact wrote in this conversation after the last real answer.",
           "type": "boolean"
         },
         "contactId": {
@@ -17017,7 +14101,7 @@ export const commands = {
       }
     },
     "title": "Update a conversation",
-    "description": "Change a conversation's title, summary, metadata, contact or subject, or close it (`status: closed`), which starts its analysis. A title or summary written here always wins over the generated one. A call closes by itself (CALL_IN_PROGRESS); a web chat cannot close while the Agent is replying (REPLY_IN_PROGRESS, retry shortly). On WhatsApp, `aiEnabled` activates or pauses AI only for this open conversation and leaves future episodes unchanged; `aiPaused` pauses or resumes the Agent for this person, and survives closing. Activating or resuming answers what the contact wrote after the last real answer, the team's or the Agent's (a wait notice is not one).",
+    "description": "Change a conversation's title, summary, metadata, contact or subject, or close it (`status: closed`), which starts its analysis. A title or summary written here always wins over the generated one. A call closes by itself (CALL_IN_PROGRESS); a web chat cannot close while the Agent is replying (REPLY_IN_PROGRESS, retry shortly). On WhatsApp, `aiEnabled` activates or pauses AI only for this open conversation and leaves future episodes unchanged; `aiPaused` pauses or resumes the Agent for this person until their open conversation closes. Activating or resuming answers what the contact wrote after the last real answer, the team's or the Agent's (a wait notice is not one).",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -17175,35 +14259,7 @@ export const commands = {
           "maxItems": 100,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "key",
-              "label"
-            ],
-            "properties": {
-              "description": {
-                "anyOf": [
-                  {
-                    "maxLength": 1000,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "key": {
-                "description": "Stable machine name of the option; a fact's value is this key.",
-                "pattern": "^[a-z][a-z0-9_]{0,63}$",
-                "type": "string"
-              },
-              "label": {
-                "maxLength": 120,
-                "minLength": 1,
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizDefinitionOptionInput"
           }
         },
         "status": {
@@ -17329,11 +14385,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "definitionId"
-      ],
       "properties": {
         "definitionId": {
           "description": "Definition id.",
@@ -17343,7 +14395,11 @@ export const commands = {
           "pattern": "^def_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "definitionId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a data definition",
     "description": "Read one definition in any status: kind, subject, value type, options, instructions for the Agent and the Agents that use it. Read it before `update_definition` and send its `version` as `expectedVersion`.",
@@ -17421,9 +14477,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -17490,7 +14544,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List data definitions",
     "description": "List what the organization's Agents capture: each definition is one data point (an `attribute`, `category` or `metric` of a contact or conversation, or an `assessment` of a conversation) with its key, value type, options and the Agents that use it. Draft and active ones by default; `status=retired` lists retired ones; filter by `kind` and `subject`. In the Dashboard these are an Agent's Data it collects and Conversation reports, and Settings → Definitions.",
@@ -17661,35 +14716,7 @@ export const commands = {
           "maxItems": 100,
           "type": "array",
           "items": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "key",
-              "label"
-            ],
-            "properties": {
-              "description": {
-                "anyOf": [
-                  {
-                    "maxLength": 1000,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "key": {
-                "description": "Stable machine name of the option; a fact's value is this key.",
-                "pattern": "^[a-z][a-z0-9_]{0,63}$",
-                "type": "string"
-              },
-              "label": {
-                "maxLength": 120,
-                "minLength": 1,
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizDefinitionOptionInput"
           }
         },
         "status": {
@@ -17867,9 +14894,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -17921,7 +14946,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List evaluation cases",
     "description": "The Agents' evaluation cases, newest first: each is a WhatsApp reply the model wrote after which a person from the business wrote in the conversation (`correction`), with the Agent version that wrote it. Filter by `agentId` or `status` (`open` not reviewed yet, `kept`, `dismissed`). Read the conversation with its own operations to judge a case. Not an AI tool.",
@@ -18091,28 +15117,7 @@ export const commands = {
               "maxItems": 32,
               "type": "array",
               "items": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "connectionId",
-                  "skill"
-                ],
-                "properties": {
-                  "connectionId": {
-                    "description": "A connection's id in Account (`con_…`).",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "pattern": "^[A-Za-z0-9_-]+$",
-                    "type": "string"
-                  },
-                  "skill": {
-                    "description": "The skill's name, as its connection lists it.",
-                    "maxLength": 64,
-                    "minLength": 1,
-                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                    "type": "string"
-                  }
-                }
+                "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
               }
             },
             "model": {
@@ -18180,81 +15185,7 @@ export const commands = {
               "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
               "type": "array",
               "items": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "name",
-                  "description",
-                  "instructions",
-                  "status",
-                  "resources"
-                ],
-                "properties": {
-                  "name": {
-                    "minLength": 1,
-                    "maxLength": 64,
-                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                    "type": "string"
-                  },
-                  "description": {
-                    "minLength": 1,
-                    "maxLength": 500,
-                    "pattern": "^[^\\r\\n]+$",
-                    "type": "string"
-                  },
-                  "instructions": {
-                    "minLength": 1,
-                    "maxLength": 30000,
-                    "type": "string"
-                  },
-                  "status": {
-                    "anyOf": [
-                      {
-                        "const": "active",
-                        "type": "string"
-                      },
-                      {
-                        "const": "paused",
-                        "type": "string"
-                      }
-                    ]
-                  },
-                  "tools": {
-                    "description": "WhatsApp: while this skill is active in a reply, the model is offered only these tools plus Raíz's own (choices, attachments, skills, escalation). Omitted: every tool stays offered. Narrowing changes the request's tool list, so the provider's cached prefix restarts for that reply.",
-                    "maxItems": 32,
-                    "uniqueItems": true,
-                    "type": "array",
-                    "items": {
-                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
-                      "type": "string"
-                    }
-                  },
-                  "resources": {
-                    "maxItems": 16,
-                    "type": "array",
-                    "items": {
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "path",
-                        "content"
-                      ],
-                      "properties": {
-                        "path": {
-                          "minLength": 1,
-                          "maxLength": 200,
-                          "pattern": "^references/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.(?:md|txt|json|csv)$",
-                          "type": "string"
-                        },
-                        "content": {
-                          "minLength": 1,
-                          "maxLength": 20000,
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/RaizAgentSkill"
               }
             }
           }
@@ -18305,11 +15236,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "evalRunId"
-      ],
       "properties": {
         "evalRunId": {
           "description": "Evaluation run id.",
@@ -18319,7 +15246,11 @@ export const commands = {
           "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "evalRunId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get an evaluation run",
     "description": "Read an evaluation run: its `status`, how many cases `passed`, `failed` or could not be replayed (`errors`), and each case's result as it is judged: the candidate's reply as the contact would have read it, whether it escalated or handed off, the tools it called and the judge's reasons. Not an AI tool.",
@@ -18636,27 +15567,8 @@ export const commands = {
       ],
       "properties": {
         "crawl": {
-          "description": "Website documents only. Default: 20 pages, depth 2.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "maxDepth",
-            "maxPages"
-          ],
-          "properties": {
-            "maxDepth": {
-              "description": "Path depth below the source URL to follow; 0 imports only that page.",
-              "maximum": 5,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "maxPages": {
-              "description": "Pages to import at most.",
-              "maximum": 50,
-              "minimum": 1,
-              "type": "integer"
-            }
-          }
+          "$ref": "#/components/schemas/RaizCrawlSettings",
+          "description": "Website documents only. Default: 20 pages, depth 2."
         },
         "description": {
           "anyOf": [
@@ -18670,63 +15582,8 @@ export const commands = {
           ]
         },
         "file": {
-          "description": "File documents only.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "data",
-            "mediaType",
-            "name"
-          ],
-          "properties": {
-            "data": {
-              "contentEncoding": "base64",
-              "description": "The file's bytes in standard base64, at most 8 MiB decoded.",
-              "maxLength": 11184812,
-              "minLength": 4,
-              "type": "string"
-            },
-            "mediaType": {
-              "description": "The file's media type; it must match its content.",
-              "anyOf": [
-                {
-                  "const": "application/pdf",
-                  "type": "string"
-                },
-                {
-                  "const": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                  "type": "string"
-                },
-                {
-                  "const": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                  "type": "string"
-                },
-                {
-                  "const": "text/csv",
-                  "type": "string"
-                },
-                {
-                  "const": "text/html",
-                  "type": "string"
-                },
-                {
-                  "const": "text/markdown",
-                  "type": "string"
-                },
-                {
-                  "const": "text/plain",
-                  "type": "string"
-                }
-              ]
-            },
-            "name": {
-              "description": "File name, for people (`Tarifas 2026.pdf`).",
-              "maxLength": 200,
-              "minLength": 1,
-              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizKnowledgeFileInput",
+          "description": "File documents only."
         },
         "kind": {
           "description": "`text`: written inline. `file`: an uploaded document (PDF, Word, Excel, HTML, CSV, plain text or Markdown). `website`: a snapshot of approved web pages.",
@@ -18746,11 +15603,8 @@ export const commands = {
           ]
         },
         "sourceUrl": {
-          "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected.",
-          "format": "uri",
-          "maxLength": 2048,
-          "pattern": "^https://",
-          "type": "string"
+          "$ref": "#/components/schemas/RaizHttpsUrl",
+          "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
         },
         "status": {
           "description": "A paused document is never searched; its index is kept.",
@@ -18809,11 +15663,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "knowledgeDocumentId"
-      ],
       "properties": {
         "expand": {
           "description": "Related data to include, comma-separated: `content`.",
@@ -18831,7 +15681,11 @@ export const commands = {
           "pattern": "^(?:kdc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:con)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "knowledgeDocumentId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a Knowledge document",
     "description": "Read one document and its indexing state. Add `expand=content` to read its text as indexed, in Markdown, up to 200,000 characters: use it to show or quote what a document actually says.",
@@ -18920,9 +15774,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -19006,7 +15858,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List Knowledge documents",
     "description": "List the documents in the organization's knowledge base (Settings → Knowledge Base), newest first. Filter by `kind` (`text`, `file`, `website`), `status` and `indexStatus`; `q` matches titles and file names. Only documents with `indexStatus: ready` are searchable. Which Agents use a document is each Agent's `knowledgeDocumentIds` (`get_agent`).",
@@ -19212,27 +16065,8 @@ export const commands = {
       ],
       "properties": {
         "crawl": {
-          "description": "Website documents only. Default: 20 pages, depth 2.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "maxDepth",
-            "maxPages"
-          ],
-          "properties": {
-            "maxDepth": {
-              "description": "Path depth below the source URL to follow; 0 imports only that page.",
-              "maximum": 5,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "maxPages": {
-              "description": "Pages to import at most.",
-              "maximum": 50,
-              "minimum": 1,
-              "type": "integer"
-            }
-          }
+          "$ref": "#/components/schemas/RaizCrawlSettings",
+          "description": "Website documents only. Default: 20 pages, depth 2."
         },
         "description": {
           "anyOf": [
@@ -19251,63 +16085,8 @@ export const commands = {
           "type": "integer"
         },
         "file": {
-          "description": "File documents only.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "data",
-            "mediaType",
-            "name"
-          ],
-          "properties": {
-            "data": {
-              "contentEncoding": "base64",
-              "description": "The file's bytes in standard base64, at most 8 MiB decoded.",
-              "maxLength": 11184812,
-              "minLength": 4,
-              "type": "string"
-            },
-            "mediaType": {
-              "description": "The file's media type; it must match its content.",
-              "anyOf": [
-                {
-                  "const": "application/pdf",
-                  "type": "string"
-                },
-                {
-                  "const": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                  "type": "string"
-                },
-                {
-                  "const": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                  "type": "string"
-                },
-                {
-                  "const": "text/csv",
-                  "type": "string"
-                },
-                {
-                  "const": "text/html",
-                  "type": "string"
-                },
-                {
-                  "const": "text/markdown",
-                  "type": "string"
-                },
-                {
-                  "const": "text/plain",
-                  "type": "string"
-                }
-              ]
-            },
-            "name": {
-              "description": "File name, for people (`Tarifas 2026.pdf`).",
-              "maxLength": 200,
-              "minLength": 1,
-              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizKnowledgeFileInput",
+          "description": "File documents only."
         },
         "knowledgeDocumentId": {
           "description": "Knowledge document id.",
@@ -19318,11 +16097,8 @@ export const commands = {
           "type": "string"
         },
         "sourceUrl": {
-          "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected.",
-          "format": "uri",
-          "maxLength": 2048,
-          "pattern": "^https://",
-          "type": "string"
+          "$ref": "#/components/schemas/RaizHttpsUrl",
+          "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
         },
         "status": {
           "description": "A paused document is never searched; its index is kept.",
@@ -19370,7 +16146,7 @@ export const commands = {
         "flag": "email",
         "kind": "string",
         "required": true,
-        "description": "Email address. Stored in lower case."
+        "description": "Email address."
       },
       {
         "name": "roles",
@@ -19389,10 +16165,8 @@ export const commands = {
       ],
       "properties": {
         "email": {
-          "description": "Email address. Stored in lower case.",
-          "format": "email",
-          "maxLength": 254,
-          "type": "string"
+          "$ref": "#/components/schemas/RaizEmailAddress",
+          "description": "Email address."
         },
         "roles": {
           "description": "The Raíz roles to give, from `listRoles` (`assignable`).",
@@ -19467,9 +16241,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -19509,7 +16281,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List team members",
     "description": "List the people with access to Raíz in this organization, then pending invitations (`status: invited`). Each shows their roles and whether you may change them (`editable`); roles from other Arbol products are visible but protected. Filter with `status`.",
@@ -19685,10 +16458,8 @@ export const commands = {
                       "uniqueItems": true,
                       "type": "array",
                       "items": {
-                        "description": "Email address. Stored in lower case.",
-                        "format": "email",
-                        "maxLength": 254,
-                        "type": "string"
+                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "description": "Email address."
                       }
                     },
                     {
@@ -19720,7 +16491,7 @@ export const commands = {
                 "escalations": {
                   "anyOf": [
                     {
-                      "description": "Email the recipients when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
+                      "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
                       "type": "boolean"
                     },
                     {
@@ -19750,6 +16521,24 @@ export const commands = {
                     }
                   ]
                 },
+                "phones": {
+                  "anyOf": [
+                    {
+                      "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
+                      "maxItems": 10,
+                      "uniqueItems": true,
+                      "type": "array",
+                      "items": {
+                        "description": "A number in E.164, with its country code.",
+                        "pattern": "^\\+[1-9][0-9]{7,14}$",
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "recipients": {
                   "anyOf": [
                     {
@@ -19758,10 +16547,8 @@ export const commands = {
                       "uniqueItems": true,
                       "type": "array",
                       "items": {
-                        "description": "Email address. Stored in lower case.",
-                        "format": "email",
-                        "maxLength": 254,
-                        "type": "string"
+                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "description": "Email address."
                       }
                     },
                     {
@@ -19827,7 +16614,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "properties": {
         "expand": {
@@ -19838,7 +16624,8 @@ export const commands = {
           "pattern": "^(applications)(,(applications))*$",
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Get the organization",
     "description": "Read your organization: name, default language and time zone, deployment capabilities, and the settings in effect (defaults included), such as how many outbound calls may run at once, who is emailed when the AI escalates a conversation or fails in it, and the daily report. capabilities.managedVoiceOutbound reports whether the shared outbound line is configured; settings.channels.managedVoiceOutboundEnabled is the organization's separate permission to use it. With `expand=applications`, also which Arbol applications (Agenda, Ámbar, Account) you can open in it.",
@@ -19915,71 +16702,8 @@ export const commands = {
               "maxItems": 14,
               "type": "array",
               "items": {
-                "description": "On these days, calls start between `from` and `to`.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "days",
-                  "from",
-                  "to"
-                ],
-                "properties": {
-                  "days": {
-                    "maxItems": 7,
-                    "minItems": 1,
-                    "uniqueItems": true,
-                    "type": "array",
-                    "items": {
-                      "description": "RFC 5545 weekday.",
-                      "anyOf": [
-                        {
-                          "const": "MO",
-                          "type": "string"
-                        },
-                        {
-                          "const": "TU",
-                          "type": "string"
-                        },
-                        {
-                          "const": "WE",
-                          "type": "string"
-                        },
-                        {
-                          "const": "TH",
-                          "type": "string"
-                        },
-                        {
-                          "const": "FR",
-                          "type": "string"
-                        },
-                        {
-                          "const": "SA",
-                          "type": "string"
-                        },
-                        {
-                          "const": "SU",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "from": {
-                    "description": "Local start time, `HH:MM`, inclusive.",
-                    "examples": [
-                      "09:00"
-                    ],
-                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                    "type": "string"
-                  },
-                  "to": {
-                    "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-                    "examples": [
-                      "18:00"
-                    ],
-                    "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                    "type": "string"
-                  }
-                }
+                "$ref": "#/components/schemas/RaizContactHoursWindow",
+                "description": "On these days, calls start between `from` and `to`."
               }
             },
             "metadata": {
@@ -20086,71 +16810,8 @@ export const commands = {
               "maxItems": 14,
               "type": "array",
               "items": {
-                "description": "On these days, calls start between `from` and `to`.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "days",
-                  "from",
-                  "to"
-                ],
-                "properties": {
-                  "days": {
-                    "maxItems": 7,
-                    "minItems": 1,
-                    "uniqueItems": true,
-                    "type": "array",
-                    "items": {
-                      "description": "RFC 5545 weekday.",
-                      "anyOf": [
-                        {
-                          "const": "MO",
-                          "type": "string"
-                        },
-                        {
-                          "const": "TU",
-                          "type": "string"
-                        },
-                        {
-                          "const": "WE",
-                          "type": "string"
-                        },
-                        {
-                          "const": "TH",
-                          "type": "string"
-                        },
-                        {
-                          "const": "FR",
-                          "type": "string"
-                        },
-                        {
-                          "const": "SA",
-                          "type": "string"
-                        },
-                        {
-                          "const": "SU",
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "from": {
-                    "description": "Local start time, `HH:MM`, inclusive.",
-                    "examples": [
-                      "09:00"
-                    ],
-                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                    "type": "string"
-                  },
-                  "to": {
-                    "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-                    "examples": [
-                      "18:00"
-                    ],
-                    "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                    "type": "string"
-                  }
-                }
+                "$ref": "#/components/schemas/RaizContactHoursWindow",
+                "description": "On these days, calls start between `from` and `to`."
               }
             },
             "metadata": {
@@ -20191,36 +16852,8 @@ export const commands = {
               "type": "string"
             },
             "template": {
-              "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one.",
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "language",
-                "name"
-              ],
-              "properties": {
-                "language": {
-                  "description": "The template's language: WhatsApp's code (`es`, `es_MX`) or a BCP 47 tag (`es-MX`).",
-                  "maxLength": 15,
-                  "minLength": 2,
-                  "type": "string"
-                },
-                "name": {
-                  "description": "An approved template of the channel's WhatsApp Business Account. Its body may have variables; header media and button parameters are not supported.",
-                  "maxLength": 512,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "parameters": {
-                  "description": "The template's body parameters, in order. Each is a text that may reference the request's `variables` as `{{name}}`, for example `{{patient_name}}` or `Dr. {{doctor}}`.",
-                  "maxItems": 20,
-                  "type": "array",
-                  "items": {
-                    "maxLength": 1024,
-                    "type": "string"
-                  }
-                }
-              }
+              "$ref": "#/components/schemas/RaizProfileTemplateInput",
+              "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one."
             }
           }
         }
@@ -20250,11 +16883,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "profileId"
-      ],
       "properties": {
         "profileId": {
           "description": "Communication profile id.",
@@ -20264,7 +16893,11 @@ export const commands = {
           "pattern": "^prf_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "profileId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a contact profile",
     "description": "Read one contact profile: its Agent and line, texts, WhatsApp template, contact hours and time zone.",
@@ -20328,9 +16961,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -20378,7 +17009,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List contact profiles",
     "description": "List the organization's contact profiles (Settings → Contact profiles), newest first: saved ways to reach someone, either a voice Agent that calls or a WhatsApp template whose text Agent answers, that other systems start conversations from by id. Filter by `agentId` or `channelType`. Conversations started from one: `list_conversations` with `profileId`.",
@@ -20487,71 +17119,8 @@ export const commands = {
           "maxItems": 14,
           "type": "array",
           "items": {
-            "description": "On these days, calls start between `from` and `to`.",
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "days",
-              "from",
-              "to"
-            ],
-            "properties": {
-              "days": {
-                "maxItems": 7,
-                "minItems": 1,
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "description": "RFC 5545 weekday.",
-                  "anyOf": [
-                    {
-                      "const": "MO",
-                      "type": "string"
-                    },
-                    {
-                      "const": "TU",
-                      "type": "string"
-                    },
-                    {
-                      "const": "WE",
-                      "type": "string"
-                    },
-                    {
-                      "const": "TH",
-                      "type": "string"
-                    },
-                    {
-                      "const": "FR",
-                      "type": "string"
-                    },
-                    {
-                      "const": "SA",
-                      "type": "string"
-                    },
-                    {
-                      "const": "SU",
-                      "type": "string"
-                    }
-                  ]
-                }
-              },
-              "from": {
-                "description": "Local start time, `HH:MM`, inclusive.",
-                "examples": [
-                  "09:00"
-                ],
-                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                "type": "string"
-              },
-              "to": {
-                "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-                "examples": [
-                  "18:00"
-                ],
-                "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizContactHoursWindow",
+            "description": "On these days, calls start between `from` and `to`."
           }
         },
         "expectedVersion": {
@@ -20611,36 +17180,8 @@ export const commands = {
           "type": "string"
         },
         "template": {
-          "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "language",
-            "name"
-          ],
-          "properties": {
-            "language": {
-              "description": "The template's language: WhatsApp's code (`es`, `es_MX`) or a BCP 47 tag (`es-MX`).",
-              "maxLength": 15,
-              "minLength": 2,
-              "type": "string"
-            },
-            "name": {
-              "description": "An approved template of the channel's WhatsApp Business Account. Its body may have variables; header media and button parameters are not supported.",
-              "maxLength": 512,
-              "minLength": 1,
-              "type": "string"
-            },
-            "parameters": {
-              "description": "The template's body parameters, in order. Each is a text that may reference the request's `variables` as `{{name}}`, for example `{{patient_name}}` or `Dr. {{doctor}}`.",
-              "maxItems": 20,
-              "type": "array",
-              "items": {
-                "maxLength": 1024,
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/components/schemas/RaizProfileTemplateInput",
+          "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one."
         },
         "timeZone": {
           "anyOf": [
@@ -20720,7 +17261,7 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes, escalations to the team and the conversations to review (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
         "choices": [
           "conversations_daily",
           "tool_calls_daily",
@@ -20738,11 +17279,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "name"
-      ],
       "properties": {
         "agentId": {
           "description": "Agent id.",
@@ -20790,7 +17327,7 @@ export const commands = {
           "type": "string"
         },
         "name": {
-          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
+          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes, escalations to the team and the conversations to review (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
           "anyOf": [
             {
               "const": "conversations_daily",
@@ -20819,7 +17356,11 @@ export const commands = {
           "format": "date",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a report",
     "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; a filter that does not apply to the report fails with REPORT_FILTER_UNSUPPORTED. At most 1000 rows: `hasMore` means narrow the range. The `reports-and-charts` skill turns results into a chart or table.",
@@ -20865,9 +17406,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -20894,7 +17433,8 @@ export const commands = {
           "type": "integer",
           "default": 25
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List roles",
     "description": "List the roles that grant Raíz access, what each allows and whether you may give it (`assignable`). Owner, Arbol staff and other products' roles are protected; you can give only Raíz roles whose permissions you hold.",
@@ -20928,12 +17468,8 @@ export const commands = {
               "type": "string"
             },
             "phone": {
-              "description": "Phone number in E.164 format.",
-              "examples": [
-                "+573001234567"
-              ],
-              "pattern": "^\\+[1-9][0-9]{1,14}$",
-              "type": "string"
+              "$ref": "#/components/schemas/RaizPhoneNumber",
+              "description": "Phone number in E.164 format."
             },
             "reason": {
               "description": "Why contacting is forbidden, for the people who review rules.",
@@ -21098,9 +17634,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -21146,7 +17680,8 @@ export const commands = {
           "minLength": 1,
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List blocked contacts",
     "description": "List the organization's do-not-contact rules (Settings → Block list), newest first: blocked phone numbers, number prefixes, IP networks and countries. Filter by `kind`, `phone` or `q`. Use it to explain why a call or message was not sent (CONTACT_SUPPRESSED).",
@@ -21212,11 +17747,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "taskId"
-      ],
       "properties": {
         "taskId": {
           "description": "Task id.",
@@ -21226,7 +17757,11 @@ export const commands = {
           "pattern": "^job_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         }
-      }
+      },
+      "required": [
+        "taskId"
+      ],
+      "additionalProperties": false
     },
     "title": "Get a task",
     "description": "Read one background task: status, step progress and, once it ends, its result or `errorCode`. Check it again every few seconds after an action returns a task, such as `import_contacts`.",
@@ -21298,9 +17833,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -21368,7 +17901,8 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List background tasks",
     "description": "List the organization's background tasks, newest first: contact imports (`contact_import`), conversation re-analyses (`analysis_run`) and website crawls (`knowledge_crawl`). Filter by `kind` or `status` (`queued`, `running`, `completed`, `failed`, `cancelled`). Next: `get_task` for one task's progress or error.",
@@ -21562,12 +18096,8 @@ export const commands = {
                 ],
                 "properties": {
                   "phoneNumber": {
-                    "description": "Phone number in E.164 format.",
-                    "examples": [
-                      "+573001234567"
-                    ],
-                    "pattern": "^\\+[1-9][0-9]{1,14}$",
-                    "type": "string"
+                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "description": "Phone number in E.164 format."
                   },
                   "text": {
                     "maxLength": 25,
@@ -21836,11 +18366,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [
-        "channelId"
-      ],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -21891,7 +18417,11 @@ export const commands = {
             }
           ]
         }
-      }
+      },
+      "required": [
+        "channelId"
+      ],
+      "additionalProperties": false
     },
     "title": "List WhatsApp templates",
     "description": "List a WhatsApp channel's message templates, read live from WhatsApp, newest first (`channelId` from `list_channels`; filter by `status`). `sendable` says whether Raíz can send one (approved, with variables only in the body), `parameterCount` how many body values it needs, and a `document`, `image` or `video` `header` that each send also carries its file. A template is required to start a WhatsApp conversation with someone who has not written in the last 24 hours.",
@@ -21951,9 +18481,7 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
-      "required": [],
       "properties": {
         "cursor": {
           "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -21991,7 +18519,8 @@ export const commands = {
           "minLength": 1,
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List voices",
     "description": "Find a voice for a voice Agent. Each voice shows the languages it is verified for and a sample to listen to (`previewUrl`), sorted by name. Search with `q` (name or label) and keep the voices of one language with `language`. Next: set the chosen id as the Agent's `settings.voice.voiceId` with `update_agent`.",
@@ -34896,6 +31425,10 @@ export const schemaComponents = {
       }
     }
   },
+  "AgendaOrganizationId": {
+    "pattern": "^org_[A-Za-z0-9]{16}$",
+    "type": "string"
+  },
   "AgendaPatientIdentity": {
     "additionalProperties": false,
     "type": "object",
@@ -41719,10 +38252,6 @@ export const schemaComponents = {
       }
     }
   },
-  "OrganizationId": {
-    "pattern": "^org_[A-Za-z0-9]{16}$",
-    "type": "string"
-  },
   "PageInfo": {
     "additionalProperties": false,
     "type": "object",
@@ -42311,7 +38840,7 @@ export const schemaComponents = {
         "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizAgentSummary"
+          "$ref": "#/components/schemas/RaizAgent"
         }
       },
       "object": {
@@ -42387,7 +38916,7 @@ export const schemaComponents = {
       "closingMessage": {
         "anyOf": [
           {
-            "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded) and left nothing pending (no question, no offered choices), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
+            "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded), explicitly finished the case with end_conversation and left nothing pending (no question, no offered choices, no handoff), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
             "maxLength": 1000,
             "minLength": 1,
             "type": "string"
@@ -42513,7 +39042,7 @@ export const schemaComponents = {
       "pauseOnHumanReply": {
         "anyOf": [
           {
-            "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message proves a person took over. Null: disabled. The recipient stays paused until explicitly resumed.",
+            "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message that says something (not a reaction, an edit or a deletion) proves a person took over. Null: disabled. The recipient stays paused until resumed or until that conversation closes; their next conversation starts with the AI.",
             "type": "boolean"
           },
           {
@@ -42688,7 +39217,7 @@ export const schemaComponents = {
       "closingMessage": {
         "anyOf": [
           {
-            "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded) and left nothing pending (no question, no offered choices), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
+            "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded), explicitly finished the case with end_conversation and left nothing pending (no question, no offered choices, no handoff), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
             "maxLength": 1000,
             "minLength": 1,
             "type": "string"
@@ -42814,7 +39343,7 @@ export const schemaComponents = {
       "pauseOnHumanReply": {
         "anyOf": [
           {
-            "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message proves a person took over. Null: disabled. The recipient stays paused until explicitly resumed.",
+            "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message that says something (not a reaction, an edit or a deletion) proves a person took over. Null: disabled. The recipient stays paused until resumed or until that conversation closes; their next conversation starts with the AI.",
             "type": "boolean"
           },
           {
@@ -43011,143 +39540,6 @@ export const schemaComponents = {
             }
           }
         }
-      }
-    }
-  },
-  "RaizAgentSummary": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "channelCount",
-      "createdAt",
-      "description",
-      "firstMessage",
-      "id",
-      "language",
-      "modality",
-      "name",
-      "ready",
-      "status",
-      "syncErrorCode",
-      "synced",
-      "timeZone",
-      "toolCount",
-      "updatedAt",
-      "version"
-    ],
-    "properties": {
-      "channelCount": {
-        "minimum": 0,
-        "type": "integer"
-      },
-      "createdAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "firstMessage": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "id": {
-        "description": "Agent id.",
-        "examples": [
-          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "language": {
-        "description": "BCP 47 language tag.",
-        "type": "string"
-      },
-      "modality": {
-        "description": "`voice`: phone calls. `text`: WhatsApp and web chat.",
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "text",
-            "type": "string"
-          }
-        ]
-      },
-      "name": {
-        "type": "string"
-      },
-      "ready": {
-        "description": "Whether the Agent can hold conversations: active, with instructions and, for voice, published for calls.",
-        "type": "boolean"
-      },
-      "status": {
-        "description": "A paused Agent answers nothing and places no calls.",
-        "anyOf": [
-          {
-            "const": "active",
-            "type": "string"
-          },
-          {
-            "const": "paused",
-            "type": "string"
-          }
-        ]
-      },
-      "syncErrorCode": {
-        "anyOf": [
-          {
-            "description": "Why calls still use an older version: the error code of the last publication attempt. Null while synced or while a publication is pending. A fix to the Agent (a valid `voiceId`, instructions) publishes again.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "synced": {
-        "description": "Whether calls already use the current version (it is published on the Agent's voice channels). Always true for text Agents.",
-        "type": "boolean"
-      },
-      "timeZone": {
-        "anyOf": [
-          {
-            "description": "IANA time zone.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "toolCount": {
-        "minimum": 0,
-        "type": "integer"
-      },
-      "updatedAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "version": {
-        "minimum": 1,
-        "type": "integer"
       }
     }
   },
@@ -43354,6 +39746,137 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      }
+    }
+  },
+  "RaizBulletin": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "agent",
+      "createdAt",
+      "endsAt",
+      "id",
+      "startsAt",
+      "status",
+      "text",
+      "updatedAt"
+    ],
+    "properties": {
+      "agent": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizBulletinAgent",
+            "description": "The one Agent that applies it; null for every Agent of the organization."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "createdAt": {
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "endsAt": {
+        "anyOf": [
+          {
+            "description": "When Agents stop applying it, later than its start. Null keeps it until it is deleted.",
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "id": {
+        "description": "Bulletin id.",
+        "examples": [
+          "bul_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^bul_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "startsAt": {
+        "description": "When Agents start applying it.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "status": {
+        "description": "`scheduled`: it has not started and no Agent reads it yet. `active`: Agents apply it. `ended`: its period is over and no Agent reads it.",
+        "anyOf": [
+          {
+            "const": "scheduled",
+            "type": "string"
+          },
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "ended",
+            "type": "string"
+          }
+        ]
+      },
+      "text": {
+        "description": "What is happening, in the words the Agents read.",
+        "type": "string"
+      },
+      "updatedAt": {
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time",
+        "type": "string"
+      }
+    }
+  },
+  "RaizBulletinAgent": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "description": "Agent id.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  },
+  "RaizBulletinPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizBulletin"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
   },
@@ -43749,7 +40272,7 @@ export const schemaComponents = {
         "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizCampaignSummary"
+          "$ref": "#/components/schemas/RaizCampaign"
         }
       },
       "object": {
@@ -43810,12 +40333,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "address": {
-        "description": "Phone number in E.164 format.",
-        "examples": [
-          "+573001234567"
-        ],
-        "pattern": "^\\+[1-9][0-9]{1,14}$",
-        "type": "string"
+        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "description": "Phone number in E.164 format."
       },
       "contactId": {
         "description": "The contact the call is about. Omitted: the contact that owns `address`, created when the organization has none.",
@@ -43852,7 +40371,7 @@ export const schemaComponents = {
         ]
       },
       "variables": {
-        "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone` and `conversation_id`.",
+        "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone`, `conversation_id` and `bulletins` (the business bulletins in force), which a recipient's values never replace.",
         "maxProperties": 30,
         "type": "object",
         "patternProperties": {
@@ -44072,7 +40591,7 @@ export const schemaComponents = {
               "type": "string"
             },
             "variables": {
-              "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone` and `conversation_id`.",
+              "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone`, `conversation_id` and `bulletins` (the business bulletins in force), which a recipient's values never replace.",
               "maxProperties": 30,
               "type": "object",
               "patternProperties": {
@@ -44093,233 +40612,6 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "RaizCampaignSummary": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agentId",
-      "channelId",
-      "contactHours",
-      "createdAt",
-      "endedAt",
-      "firstMessage",
-      "id",
-      "instructions",
-      "maxAttempts",
-      "metadata",
-      "name",
-      "progress",
-      "retryAfterMinutes",
-      "retryOn",
-      "scheduledEndAt",
-      "scheduledStartAt",
-      "startedAt",
-      "status",
-      "timeZone",
-      "updatedAt",
-      "version"
-    ],
-    "properties": {
-      "agentId": {
-        "description": "Agent id.",
-        "examples": [
-          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "channelId": {
-        "anyOf": [
-          {
-            "description": "The voice line calls leave from. Null: the Agent's own outbound line.",
-            "examples": [
-              "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "contactHours": {
-        "description": "When calls may start, in the campaign's time zone. Empty: any time.",
-        "maxItems": 14,
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizContactHoursWindow",
-          "description": "On these days, calls start between `from` and `to`."
-        }
-      },
-      "createdAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "endedAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "firstMessage": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "id": {
-        "description": "Campaign id.",
-        "examples": [
-          "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "instructions": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "maxAttempts": {
-        "maximum": 10,
-        "minimum": 1,
-        "type": "integer"
-      },
-      "metadata": {
-        "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
-        "maxProperties": 50,
-        "type": "object",
-        "patternProperties": {
-          "^[A-Za-z0-9_.-]{1,40}$": {
-            "maxLength": 500,
-            "type": "string"
-          }
-        }
-      },
-      "name": {
-        "type": "string"
-      },
-      "progress": {
-        "$ref": "#/components/schemas/RaizCampaignProgress",
-        "description": "How many recipients are in each state."
-      },
-      "retryAfterMinutes": {
-        "minimum": 1,
-        "type": "integer"
-      },
-      "retryOn": {
-        "maxItems": 2,
-        "type": "array",
-        "items": {
-          "description": "`no_answer`: nobody answered, the line was busy, or the Agent heard no one. `failure`: the call was answered but its analysis judged it unsuccessful.",
-          "anyOf": [
-            {
-              "const": "no_answer",
-              "type": "string"
-            },
-            {
-              "const": "failure",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "scheduledEndAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "scheduledStartAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "startedAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "status": {
-        "description": "`queued`: not started yet (or its start is scheduled). `running`: calling due recipients. `paused`: started, then paused; calls in progress finish. `completed`: no recipient is left to call.",
-        "anyOf": [
-          {
-            "const": "queued",
-            "type": "string"
-          },
-          {
-            "const": "running",
-            "type": "string"
-          },
-          {
-            "const": "paused",
-            "type": "string"
-          },
-          {
-            "const": "completed",
-            "type": "string"
-          },
-          {
-            "const": "cancelled",
-            "type": "string"
-          },
-          {
-            "const": "failed",
-            "type": "string"
-          }
-        ]
-      },
-      "timeZone": {
-        "type": "string"
-      },
-      "updatedAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "version": {
-        "minimum": 1,
-        "type": "integer"
       }
     }
   },
@@ -44464,7 +40756,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "resourceType": {
-        "description": "What changed: `contact`, `contact_point`, `contact_identifier`, `agent`, `agent_tool` (its id is the Agent's), `channel`, `definition`, `knowledge_document`, `campaign`, `suppression`, `provider_account`, `fact`, `task` (a person cancelled or retried it).",
+        "description": "What changed: `contact`, `contact_point`, `contact_identifier`, `agent`, `agent_tool` (its id is the Agent's), `channel`, `definition`, `knowledge_document`, `campaign`, `suppression`, `bulletin`, `provider_account`, `fact`, `task` (a person cancelled or retried it).",
         "type": "string"
       },
       "sourceId": {
@@ -44861,7 +41153,7 @@ export const schemaComponents = {
         "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizChannelSummary"
+          "$ref": "#/components/schemas/RaizChannel"
         }
       },
       "object": {
@@ -44875,193 +41167,193 @@ export const schemaComponents = {
       }
     }
   },
-  "RaizChannelSummary": {
+  "RaizConnection": {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "address",
-      "agent",
-      "channelType",
-      "aiCoveragePercent",
-      "businessHours",
-      "createdAt",
       "id",
-      "inboundEnabled",
+      "integration",
+      "kind",
       "name",
-      "outboundEnabled",
-      "provider",
-      "providerAccountId",
-      "ready",
-      "setupExpiresAt",
       "status",
-      "updatedAt",
-      "version"
+      "skills",
+      "summary",
+      "tools",
+      "toolsVersion"
     ],
     "properties": {
-      "address": {
-        "anyOf": [
-          {
-            "description": "E.164 number for voice and WhatsApp; for web, the first https origin the widget may be embedded in. Null while a WhatsApp setup is pending.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "agent": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizChannelAgent",
-            "description": "The Agent the channel is assigned to."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "channelType": {
-        "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: the chat widget on the organization's sites.",
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          }
-        ]
-      },
-      "aiCoveragePercent": {
-        "minimum": 0,
-        "maximum": 100,
-        "description": "Percentage of new inbound WhatsApp conversations assigned to AI. Zero keeps conversations human-managed until explicitly activated. Existing assignments stay unchanged.",
-        "type": "integer"
-      },
-      "businessHours": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizBusinessHours",
-            "description": "WhatsApp numbers: when the number attends, whichever Agent answers it. Outside them the AI runs no model and whoever writes gets the outside-hours notice once per closed period, even with the AI off or paused. Null: it attends at all hours."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "createdAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
       "id": {
-        "description": "Channel id.",
-        "examples": [
-          "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "A connection's id in Account (`con_…`).",
+        "maxLength": 255,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$",
         "type": "string"
       },
-      "inboundEnabled": {
-        "description": "Calls and messages from people are answered. Off: inbound traffic is ignored (a web widget is switched off).",
-        "type": "boolean"
+      "integration": {
+        "description": "The integration (its namespace), or a custom server's name. Two connections of one integration offer the same tools.",
+        "type": "string"
+      },
+      "kind": {
+        "description": "`arbol`: an Arbol integration, run through the platform. `custom`: the organization's own server.",
+        "anyOf": [
+          {
+            "const": "arbol",
+            "type": "string"
+          },
+          {
+            "const": "custom",
+            "type": "string"
+          }
+        ]
       },
       "name": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "outboundEnabled": {
-        "description": "The organization may start calls or WhatsApp conversations from this channel.",
-        "type": "boolean"
-      },
-      "provider": {
-        "description": "What the endpoint is: `phone` (a phone number: the platform's, or one on the organization's own telephony account when `providerAccountId` is set), `sip` (the organization's own number and carrier, over SIP), `whatsapp` (a WhatsApp number) or `web` (the chat widget, served by Raíz).",
-        "anyOf": [
-          {
-            "const": "phone",
-            "type": "string"
-          },
-          {
-            "const": "sip",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          }
-        ]
-      },
-      "providerAccountId": {
-        "anyOf": [
-          {
-            "description": "The organization's own account the endpoint runs on (its own telephony account, for example); null: the platform's.",
-            "examples": [
-              "pac_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^pac_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "ready": {
-        "description": "Active with enabled traffic; WhatsApp outbound notifications do not need an Agent.",
-        "type": "boolean"
-      },
-      "setupExpiresAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
+        "description": "What people call the connection. An Agent with the same tool from several connections chooses by this name.",
+        "type": "string"
       },
       "status": {
-        "description": "`pending`: a WhatsApp number whose setup the customer has not finished. `active`: connected. `degraded`: connected, but the last provider check failed; `verifyChannel` checks again.",
+        "description": "Only an active connection's tools run.",
         "anyOf": [
-          {
-            "const": "pending",
-            "type": "string"
-          },
           {
             "const": "active",
             "type": "string"
           },
           {
-            "const": "degraded",
+            "const": "disabled",
+            "type": "string"
+          },
+          {
+            "const": "failed",
             "type": "string"
           }
         ]
       },
-      "updatedAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
+      "skills": {
+        "description": "The procedures a custom server publishes beside its tools. An Agent pins the ones it uses (`integrationSkills`).",
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "description",
+            "digest",
+            "name"
+          ],
+          "properties": {
+            "description": {
+              "description": "One line: what the procedure achieves and when to load it.",
+              "type": "string"
+            },
+            "digest": {
+              "description": "A digest of the skill (its name, description and procedure). Equal digests, equal skills.",
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "name": {
+              "description": "The skill's name, as its connection lists it.",
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "summary": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tools": {
+        "maxItems": 500,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "description",
+            "digest",
+            "effect",
+            "name",
+            "writesThrough"
+          ],
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "digest": {
+              "description": "A digest of the tool's definition (its words, input and effect). Equal digests, equal definitions.",
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "effect": {
+              "description": "`read` only looks; `write` may change data.",
+              "anyOf": [
+                {
+                  "const": "read",
+                  "type": "string"
+                },
+                {
+                  "const": "write",
+                  "type": "string"
+                }
+              ]
+            },
+            "name": {
+              "description": "The tool's name, as its connection lists it.",
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "type": "string"
+            },
+            "writesThrough": {
+              "description": "The integrations this tool performs its write in, for a custom server's tool; it is fenced together with them.",
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "toolsVersion": {
+        "description": "The version of the connection's tool list; an Agent keeps the definitions it was saved with until it is saved again.",
+        "type": "string"
+      }
+    }
+  },
+  "RaizConnectionPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizConnection"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
         "type": "string"
       },
-      "version": {
-        "minimum": 1,
-        "type": "integer"
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
   },
@@ -45679,7 +41971,7 @@ export const schemaComponents = {
         "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizContactSummary"
+          "$ref": "#/components/schemas/RaizContact"
         }
       },
       "object": {
@@ -45704,12 +41996,8 @@ export const schemaComponents = {
         ],
         "properties": {
           "address": {
-            "description": "Phone number in E.164 format.",
-            "examples": [
-              "+573001234567"
-            ],
-            "pattern": "^\\+[1-9][0-9]{1,14}$",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizPhoneNumber",
+            "description": "Phone number in E.164 format."
           },
           "kind": {
             "const": "phone",
@@ -45742,10 +42030,8 @@ export const schemaComponents = {
         ],
         "properties": {
           "address": {
-            "description": "Email address. Stored in lower case.",
-            "format": "email",
-            "maxLength": 254,
-            "type": "string"
+            "$ref": "#/components/schemas/RaizEmailAddress",
+            "description": "Email address."
           },
           "kind": {
             "const": "email",
@@ -45821,236 +42107,6 @@ export const schemaComponents = {
         }
       }
     ]
-  },
-  "RaizContactSummary": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "conversationCount",
-      "createdAt",
-      "email",
-      "familyName",
-      "fullName",
-      "givenName",
-      "id",
-      "lastContactedAt",
-      "lastConversation",
-      "metadata",
-      "nameAuthor",
-      "phone",
-      "postalAddresses",
-      "profileName",
-      "summary",
-      "summaryAuthor",
-      "updatedAt",
-      "version"
-    ],
-    "properties": {
-      "conversationCount": {
-        "minimum": 0,
-        "type": "integer"
-      },
-      "createdAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "email": {
-        "anyOf": [
-          {
-            "description": "Preferred email.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "familyName": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "fullName": {
-        "anyOf": [
-          {
-            "description": "Given and family name.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "givenName": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "id": {
-        "description": "Contact id.",
-        "examples": [
-          "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "lastContactedAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "lastConversation": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizContactLastConversation"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "metadata": {
-        "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
-        "maxProperties": 50,
-        "type": "object",
-        "patternProperties": {
-          "^[A-Za-z0-9_.-]{1,40}$": {
-            "maxLength": 500,
-            "type": "string"
-          }
-        }
-      },
-      "nameAuthor": {
-        "anyOf": [
-          {
-            "description": "Who wrote the value.",
-            "anyOf": [
-              {
-                "const": "person",
-                "type": "string"
-              },
-              {
-                "const": "ai",
-                "type": "string"
-              },
-              {
-                "const": "system",
-                "type": "string"
-              },
-              {
-                "const": "import",
-                "type": "string"
-              },
-              {
-                "const": "provider",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "phone": {
-        "anyOf": [
-          {
-            "description": "Preferred phone number.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "postalAddresses": {
-        "maxItems": 5,
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizPostalAddress"
-        }
-      },
-      "profileName": {
-        "anyOf": [
-          {
-            "description": "The name the person shows on WhatsApp, as WhatsApp sent it. Read-only; `fullName` is the saved name.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "summary": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "summaryAuthor": {
-        "anyOf": [
-          {
-            "description": "Who wrote the value.",
-            "anyOf": [
-              {
-                "const": "person",
-                "type": "string"
-              },
-              {
-                "const": "ai",
-                "type": "string"
-              },
-              {
-                "const": "system",
-                "type": "string"
-              },
-              {
-                "const": "import",
-                "type": "string"
-              },
-              {
-                "const": "provider",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "updatedAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "version": {
-        "minimum": 1,
-        "type": "integer"
-      }
-    }
   },
   "RaizContactTimelinePage": {
     "additionalProperties": false,
@@ -46266,7 +42322,7 @@ export const schemaComponents = {
         "type": "boolean"
       },
       "aiPaused": {
-        "description": "WhatsApp automatic replies are paused for this recipient, including future episodes.",
+        "description": "WhatsApp automatic replies are paused for this recipient. A pause ends when their open conversation closes, so the next one starts with the AI; a closed conversation keeps the state it ended with.",
         "type": "boolean"
       },
       "aiPausedBy": {
@@ -46830,24 +42886,8 @@ export const schemaComponents = {
       "recording": {
         "anyOf": [
           {
-            "description": "A short-lived link to the call recording; null when the conversation has none. Present only when expanded.",
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "expiresAt",
-              "url"
-            ],
-            "properties": {
-              "expiresAt": {
-                "description": "An instant in RFC 3339 format, in UTC.",
-                "format": "date-time",
-                "type": "string"
-              },
-              "url": {
-                "description": "A short-lived link to the call recording.",
-                "type": "string"
-              }
-            }
+            "$ref": "#/components/schemas/RaizSignedUrl",
+            "description": "A short-lived link to the call recording; null when the conversation has none. Present only when expanded."
           },
           {
             "type": "null"
@@ -46869,7 +42909,7 @@ export const schemaComponents = {
         "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizConversationSummary"
+          "$ref": "#/components/schemas/RaizConversation"
         }
       },
       "object": {
@@ -46880,637 +42920,6 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "RaizConversationSummary": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agentId",
-      "agentName",
-      "agentReplied",
-      "aiCoveragePercent",
-      "aiEnabled",
-      "aiPaused",
-      "aiPausedBy",
-      "analyzedAt",
-      "campaignId",
-      "campaignRecipientId",
-      "channelAddress",
-      "channelId",
-      "channelName",
-      "channelType",
-      "closeReason",
-      "contactId",
-      "contactName",
-      "contactProfileName",
-      "counterpartAddress",
-      "createdAt",
-      "deletedAt",
-      "direction",
-      "durationSeconds",
-      "endedAt",
-      "id",
-      "language",
-      "lastMessageAt",
-      "messageCount",
-      "metadata",
-      "operatorReplied",
-      "origin",
-      "outcome",
-      "profileId",
-      "recordingAvailable",
-      "requestedBy",
-      "sentiment",
-      "startedAt",
-      "status",
-      "subjectContactId",
-      "summary",
-      "summaryAuthor",
-      "title",
-      "titleAuthor",
-      "updatedAt",
-      "version",
-      "workers"
-    ],
-    "properties": {
-      "agentId": {
-        "anyOf": [
-          {
-            "description": "Agent id.",
-            "examples": [
-              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "agentName": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "agentReplied": {
-        "description": "The Agent said something to the contact.",
-        "type": "boolean"
-      },
-      "aiCoveragePercent": {
-        "minimum": 0,
-        "maximum": 100,
-        "type": "integer"
-      },
-      "aiEnabled": {
-        "description": "AI assignment for this episode. Manual changes affect only this conversation; recipient pauses still apply.",
-        "type": "boolean"
-      },
-      "aiPaused": {
-        "description": "WhatsApp automatic replies are paused for this recipient, including future episodes.",
-        "type": "boolean"
-      },
-      "aiPausedBy": {
-        "anyOf": [
-          {
-            "description": "Who paused automatic replies for the recipient: the Agent, handing the conversation to a person, or an operator (a person of the organization who wrote to the contact or paused the AI). Null when not paused or unknown.",
-            "anyOf": [
-              {
-                "const": "agent",
-                "type": "string"
-              },
-              {
-                "const": "operator",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "analyzedAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "campaignId": {
-        "anyOf": [
-          {
-            "description": "Campaign of a campaign attempt.",
-            "examples": [
-              "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "campaignRecipientId": {
-        "anyOf": [
-          {
-            "description": "Campaign recipient of a campaign attempt.",
-            "examples": [
-              "rcp_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^rcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "channelAddress": {
-        "anyOf": [
-          {
-            "description": "The organization's side: its number or URL.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "channelId": {
-        "anyOf": [
-          {
-            "description": "Channel id.",
-            "examples": [
-              "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "channelName": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "channelType": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          }
-        ]
-      },
-      "closeReason": {
-        "anyOf": [
-          {
-            "anyOf": [
-              {
-                "const": "completed",
-                "type": "string"
-              },
-              {
-                "const": "inactivity",
-                "type": "string"
-              },
-              {
-                "const": "handoff",
-                "type": "string"
-              },
-              {
-                "const": "migration",
-                "type": "string"
-              },
-              {
-                "const": "error",
-                "type": "string"
-              },
-              {
-                "const": "manual",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "contactId": {
-        "anyOf": [
-          {
-            "description": "Contact id.",
-            "examples": [
-              "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "contactName": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "contactProfileName": {
-        "anyOf": [
-          {
-            "description": "The name the contact shows on WhatsApp (their profile name), as WhatsApp shares it; unverified. `contactName` is the contact's own name.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "counterpartAddress": {
-        "anyOf": [
-          {
-            "description": "The contact's side: their number or address.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "createdAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "deletedAt": {
-        "anyOf": [
-          {
-            "description": "When the conversation was deleted. Only the changed feed (`listConversations?sort=changed`) lists deleted conversations, once, as tombstones; everywhere else this is null.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "const": "inbound",
-            "type": "string"
-          },
-          {
-            "const": "outbound",
-            "type": "string"
-          }
-        ]
-      },
-      "durationSeconds": {
-        "anyOf": [
-          {
-            "minimum": 0,
-            "type": "integer"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "endedAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "id": {
-        "description": "Conversation id.",
-        "examples": [
-          "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "language": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "lastMessageAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "messageCount": {
-        "minimum": 0,
-        "type": "integer"
-      },
-      "metadata": {
-        "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
-        "maxProperties": 50,
-        "type": "object",
-        "patternProperties": {
-          "^[A-Za-z0-9_.-]{1,40}$": {
-            "maxLength": 500,
-            "type": "string"
-          }
-        }
-      },
-      "operatorReplied": {
-        "description": "A person of the organization wrote to the contact, in Raíz or in the WhatsApp Business app.",
-        "type": "boolean"
-      },
-      "origin": {
-        "description": "How it started: the contact reached out (`inbound`), a person of the organization started it (`manual`: in the Dashboard, or on WhatsApp in the WhatsApp Business app), a client through the API (`api`), a campaign, an import or a person-owned WhatsApp Agent trial (`test`).",
-        "anyOf": [
-          {
-            "const": "inbound",
-            "type": "string"
-          },
-          {
-            "const": "manual",
-            "type": "string"
-          },
-          {
-            "const": "api",
-            "type": "string"
-          },
-          {
-            "const": "campaign",
-            "type": "string"
-          },
-          {
-            "const": "import",
-            "type": "string"
-          },
-          {
-            "const": "test",
-            "type": "string"
-          }
-        ]
-      },
-      "outcome": {
-        "anyOf": [
-          {
-            "anyOf": [
-              {
-                "const": "success",
-                "type": "string"
-              },
-              {
-                "const": "failure",
-                "type": "string"
-              },
-              {
-                "const": "unknown",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "profileId": {
-        "anyOf": [
-          {
-            "description": "The communication profile it was started from.",
-            "examples": [
-              "prf_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^prf_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "recordingAvailable": {
-        "type": "boolean"
-      },
-      "requestedBy": {
-        "anyOf": [
-          {
-            "description": "Who started it with `createConversation`: the token's subject, a person's user id or `<client id>@clients` for a machine client. Null for inbound, campaign and imported conversations.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "sentiment": {
-        "anyOf": [
-          {
-            "anyOf": [
-              {
-                "const": "positive",
-                "type": "string"
-              },
-              {
-                "const": "neutral",
-                "type": "string"
-              },
-              {
-                "const": "negative",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "startedAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "status": {
-        "anyOf": [
-          {
-            "const": "open",
-            "type": "string"
-          },
-          {
-            "const": "closed",
-            "type": "string"
-          }
-        ]
-      },
-      "subjectContactId": {
-        "anyOf": [
-          {
-            "description": "The contact the conversation is about when it is not the counterpart (a patient a relative calls for).",
-            "examples": [
-              "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "summary": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "summaryAuthor": {
-        "anyOf": [
-          {
-            "description": "Who wrote the value.",
-            "anyOf": [
-              {
-                "const": "person",
-                "type": "string"
-              },
-              {
-                "const": "ai",
-                "type": "string"
-              },
-              {
-                "const": "system",
-                "type": "string"
-              },
-              {
-                "const": "import",
-                "type": "string"
-              },
-              {
-                "const": "provider",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "title": {
-        "anyOf": [
-          {
-            "description": "The stored intent title, or null while there is insufficient context or generation is pending. Clients can show a localized placeholder from status and messageCount. A person's title is never replaced automatically.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "titleAuthor": {
-        "anyOf": [
-          {
-            "description": "Who wrote the value.",
-            "anyOf": [
-              {
-                "const": "person",
-                "type": "string"
-              },
-              {
-                "const": "ai",
-                "type": "string"
-              },
-              {
-                "const": "system",
-                "type": "string"
-              },
-              {
-                "const": "import",
-                "type": "string"
-              },
-              {
-                "const": "provider",
-                "type": "string"
-              }
-            ]
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "updatedAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "version": {
-        "minimum": 1,
-        "type": "integer"
-      },
-      "workers": {
-        "description": "Who works the conversation for the organization, in the order each first wrote something the contact saw (those who have not yet, last): each Agent and the team that wrote in it and, while it is open or when nobody answered it, whoever has it (the assigned Agent while the AI handles it, the team otherwise). `agentId` is the Agent assigned now.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizConversationWorker",
-          "description": "Who works the conversation for the organization."
-        }
       }
     }
   },
@@ -47996,6 +43405,11 @@ export const schemaComponents = {
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
+  },
+  "RaizEmailAddress": {
+    "format": "email",
+    "maxLength": 254,
+    "type": "string"
   },
   "RaizEvalCase": {
     "additionalProperties": false,
@@ -51100,6 +46514,64 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
+                "const": "BULLETIN_LIMIT_REACHED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The organization already has 30 bulletins in force or scheduled. End or delete one before adding another.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "BULLETIN_PERIOD_INVALID",
+                "type": "string"
+              },
+              "message": {
+                "const": "A bulletin must end after it starts, and a new one must end in the future.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
                 "const": "EVAL_CASES_UNAVAILABLE",
                 "type": "string"
               },
@@ -51734,6 +47206,39 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizHttpsUrl": {
+    "format": "uri",
+    "pattern": "^https://",
+    "maxLength": 2048,
+    "type": "string"
+  },
+  "RaizInboxSession": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expiresAt",
+      "id",
+      "url"
+    ],
+    "properties": {
+      "expiresAt": {
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "url": {
+        "description": "Short-lived HTTPS URL for the embedded inbox, validated at the provider boundary.",
+        "format": "uri",
+        "maxLength": 4096,
+        "pattern": "^https://",
+        "type": "string"
+      }
+    }
+  },
   "RaizKnowledgeDocument": {
     "additionalProperties": false,
     "type": "object",
@@ -51951,7 +47456,7 @@ export const schemaComponents = {
         "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizKnowledgeDocumentSummary"
+          "$ref": "#/components/schemas/RaizKnowledgeDocument"
         }
       },
       "object": {
@@ -51962,192 +47467,6 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "RaizKnowledgeDocumentSummary": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "byteSize",
-      "createdAt",
-      "description",
-      "fileName",
-      "id",
-      "indexErrorCode",
-      "indexedAt",
-      "indexStatus",
-      "kind",
-      "mediaType",
-      "sha256",
-      "sourceUrl",
-      "status",
-      "title",
-      "updatedAt",
-      "version"
-    ],
-    "properties": {
-      "byteSize": {
-        "anyOf": [
-          {
-            "description": "Size of the stored source, bytes.",
-            "minimum": 0,
-            "type": "integer"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "createdAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "description": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "fileName": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "id": {
-        "description": "Knowledge document id.",
-        "examples": [
-          "kdc_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^(?:kdc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:con)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "indexErrorCode": {
-        "anyOf": [
-          {
-            "description": "Why the last indexing failed.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "indexedAt": {
-        "anyOf": [
-          {
-            "description": "An instant in RFC 3339 format, in UTC.",
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "indexStatus": {
-        "description": "`pending`: waiting to be crawled or indexed. `indexing`: in progress. `ready`: searchable. `failed`: see `indexErrorCode`; failed documents are retried automatically.",
-        "anyOf": [
-          {
-            "const": "pending",
-            "type": "string"
-          },
-          {
-            "const": "indexing",
-            "type": "string"
-          },
-          {
-            "const": "ready",
-            "type": "string"
-          },
-          {
-            "const": "failed",
-            "type": "string"
-          }
-        ]
-      },
-      "kind": {
-        "description": "`text`: written inline. `file`: an uploaded document (PDF, Word, Excel, HTML, CSV, plain text or Markdown). `website`: a snapshot of approved web pages.",
-        "anyOf": [
-          {
-            "const": "text",
-            "type": "string"
-          },
-          {
-            "const": "file",
-            "type": "string"
-          },
-          {
-            "const": "website",
-            "type": "string"
-          }
-        ]
-      },
-      "mediaType": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "sha256": {
-        "anyOf": [
-          {
-            "description": "SHA-256 of the stored source, hex.",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "sourceUrl": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "status": {
-        "description": "A paused document is never searched; its index is kept.",
-        "anyOf": [
-          {
-            "const": "active",
-            "type": "string"
-          },
-          {
-            "const": "paused",
-            "type": "string"
-          }
-        ]
-      },
-      "title": {
-        "type": "string"
-      },
-      "updatedAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
-        "type": "string"
-      },
-      "version": {
-        "minimum": 1,
-        "type": "integer"
       }
     }
   },
@@ -53509,7 +48828,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "id": {
-        "$ref": "#/components/schemas/OrganizationId",
+        "$ref": "#/components/schemas/RaizOrganizationId",
         "description": "Verified organization identifier."
       },
       "language": {
@@ -53567,10 +48886,8 @@ export const schemaComponents = {
                 "uniqueItems": true,
                 "type": "array",
                 "items": {
-                  "description": "Email address. Stored in lower case.",
-                  "format": "email",
-                  "maxLength": 254,
-                  "type": "string"
+                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "description": "Email address."
                 }
               },
               "sendAt": {
@@ -53590,11 +48907,12 @@ export const schemaComponents = {
               "escalations",
               "failedOutcomes",
               "failures",
+              "phones",
               "recipients"
             ],
             "properties": {
               "escalations": {
-                "description": "Email the recipients when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
+                "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
                 "type": "boolean"
               },
               "failedOutcomes": {
@@ -53605,16 +48923,25 @@ export const schemaComponents = {
                 "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default false).",
                 "type": "boolean"
               },
+              "phones": {
+                "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
+                "maxItems": 10,
+                "uniqueItems": true,
+                "type": "array",
+                "items": {
+                  "description": "A number in E.164, with its country code.",
+                  "pattern": "^\\+[1-9][0-9]{7,14}$",
+                  "type": "string"
+                }
+              },
               "recipients": {
                 "description": "Who receives the team notifications, at most 10 addresses (default none: nothing is sent). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                 "maxItems": 10,
                 "uniqueItems": true,
                 "type": "array",
                 "items": {
-                  "description": "Email address. Stored in lower case.",
-                  "format": "email",
-                  "maxLength": 254,
-                  "type": "string"
+                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "description": "Email address."
                 }
               }
             }
@@ -53645,6 +48972,14 @@ export const schemaComponents = {
         "type": "string"
       }
     }
+  },
+  "RaizOrganizationId": {
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+    "type": "string"
+  },
+  "RaizPhoneNumber": {
+    "pattern": "^\\+[1-9][0-9]{1,14}$",
+    "type": "string"
   },
   "RaizPostalAddress": {
     "additionalProperties": false,
@@ -54030,9 +49365,11 @@ export const schemaComponents = {
                 "conversationCount",
                 "day",
                 "direction",
+                "escalatedCount",
                 "failureCount",
                 "negativeCount",
-                "successCount"
+                "successCount",
+                "toReviewCount"
               ],
               "properties": {
                 "agentId": {
@@ -54108,6 +49445,11 @@ export const schemaComponents = {
                     }
                   ]
                 },
+                "escalatedCount": {
+                  "description": "Conversations the AI handed to the team: a request it could not resolve, a contact who asked for a person, or a spent budget. Still counted after the team gives one back to the AI.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
                 "failureCount": {
                   "minimum": 0,
                   "type": "integer"
@@ -54118,6 +49460,11 @@ export const schemaComponents = {
                   "type": "integer"
                 },
                 "successCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "toReviewCount": {
+                  "description": "Conversations to review: escalated to the team or evaluated as a failure, each counted once.",
                   "minimum": 0,
                   "type": "integer"
                 }
@@ -54707,6 +50054,63 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizSession": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "actorId",
+      "actorKind",
+      "organizationId",
+      "permissions"
+    ],
+    "properties": {
+      "actorId": {
+        "type": "string"
+      },
+      "actorKind": {
+        "anyOf": [
+          {
+            "const": "user",
+            "type": "string"
+          },
+          {
+            "const": "service",
+            "type": "string"
+          }
+        ]
+      },
+      "organizationId": {
+        "$ref": "#/components/schemas/RaizOrganizationId",
+        "description": "Verified organization identifier."
+      },
+      "permissions": {
+        "maxItems": 1000,
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "RaizSignedUrl": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "url",
+      "expiresAt"
+    ],
+    "properties": {
+      "url": {
+        "$ref": "#/components/schemas/RaizHttpsUrl",
+        "description": "The signed URL. Anyone holding it has access until it expires."
+      },
+      "expiresAt": {
+        "format": "date-time",
+        "description": "When the URL stops working.",
+        "type": "string"
+      }
+    }
+  },
   "RaizSuppression": {
     "additionalProperties": false,
     "type": "object",
@@ -55202,6 +50606,51 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizTemplateHeaderFile": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "mediaType"
+    ],
+    "properties": {
+      "data": {
+        "contentEncoding": "base64",
+        "description": "The file's bytes in base64, at most 5242880 bytes decoded.",
+        "maxLength": 6990508,
+        "minLength": 4,
+        "type": "string"
+      },
+      "fileName": {
+        "description": "The name the contact sees for a document.",
+        "maxLength": 240,
+        "minLength": 1,
+        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
+        "type": "string"
+      },
+      "mediaType": {
+        "description": "It must fit the template's header: a PDF for `document`, JPEG or PNG for `image`, MP4 for `video`.",
+        "anyOf": [
+          {
+            "const": "application/pdf",
+            "type": "string"
+          },
+          {
+            "const": "image/jpeg",
+            "type": "string"
+          },
+          {
+            "const": "image/png",
+            "type": "string"
+          },
+          {
+            "const": "video/mp4",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
   "RaizTemplatePage": {
     "additionalProperties": false,
     "type": "object",
@@ -55409,6 +50858,95 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizWhatsAppTestSession": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "agentId",
+      "conversationId",
+      "expiresAt",
+      "id",
+      "joinExpiresAt",
+      "joinUrl",
+      "phoneNumber",
+      "status"
+    ],
+    "properties": {
+      "agentId": {
+        "description": "The Agent under trial.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "conversationId": {
+        "anyOf": [
+          {
+            "description": "The trial transcript, once the sender joins.",
+            "examples": [
+              "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expiresAt": {
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "id": {
+        "description": "The person's trial.",
+        "examples": [
+          "wts_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^wts_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "joinExpiresAt": {
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "joinUrl": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "pattern": "^https://wa\\.me/",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "phoneNumber": {
+        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "description": "Phone number in E.164 format."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "waiting",
+            "type": "string"
+          },
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "closed",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
   "RaizWidgetAgentChoice": {
     "additionalProperties": false,
     "type": "object",
@@ -55489,6 +51027,61 @@ export const schemaComponents = {
             }
           }
         }
+      }
+    }
+  },
+  "RaizWidgetCopy": {
+    "additionalProperties": false,
+    "type": "object",
+    "properties": {
+      "consentText": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "firstMessageLabel": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+      },
+      "formTitle": {
+        "maxLength": 120,
+        "type": "string"
+      },
+      "greeting": {
+        "maxLength": 500,
+        "type": "string"
+      },
+      "launcherLabel": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+      },
+      "submitLabel": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+      },
+      "subtitle": {
+        "maxLength": 180,
+        "type": "string"
+      },
+      "thankYou": {
+        "maxLength": 500,
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "welcomeText": {
+        "maxLength": 300,
+        "type": "string"
+      },
+      "welcomeTitle": {
+        "maxLength": 80,
+        "type": "string"
       }
     }
   },
@@ -55674,10 +51267,8 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "format": "uri",
-            "maxLength": 2048,
-            "pattern": "^https://",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
           },
           {
             "type": "null"
@@ -55783,10 +51374,8 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "format": "uri",
-            "maxLength": 2048,
-            "pattern": "^https://",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
           },
           {
             "type": "null"
@@ -55945,10 +51534,8 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "format": "uri",
-            "maxLength": 2048,
-            "pattern": "^https://",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
           },
           {
             "type": "null"
@@ -56191,10 +51778,8 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "format": "uri",
-            "maxLength": 2048,
-            "pattern": "^https://",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
           },
           {
             "type": "null"
@@ -56300,10 +51885,8 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "format": "uri",
-            "maxLength": 2048,
-            "pattern": "^https://",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
           },
           {
             "type": "null"
@@ -56462,10 +52045,8 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "format": "uri",
-            "maxLength": 2048,
-            "pattern": "^https://",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
           },
           {
             "type": "null"
@@ -56602,114 +52183,10 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "en": {
-        "additionalProperties": false,
-        "type": "object",
-        "properties": {
-          "consentText": {
-            "maxLength": 500,
-            "minLength": 1,
-            "type": "string"
-          },
-          "firstMessageLabel": {
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "formTitle": {
-            "maxLength": 120,
-            "type": "string"
-          },
-          "greeting": {
-            "maxLength": 500,
-            "type": "string"
-          },
-          "launcherLabel": {
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "submitLabel": {
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "subtitle": {
-            "maxLength": 180,
-            "type": "string"
-          },
-          "thankYou": {
-            "maxLength": 500,
-            "type": "string"
-          },
-          "title": {
-            "maxLength": 80,
-            "minLength": 1,
-            "type": "string"
-          },
-          "welcomeText": {
-            "maxLength": 300,
-            "type": "string"
-          },
-          "welcomeTitle": {
-            "maxLength": 80,
-            "type": "string"
-          }
-        }
+        "$ref": "#/components/schemas/RaizWidgetCopy"
       },
       "es": {
-        "additionalProperties": false,
-        "type": "object",
-        "properties": {
-          "consentText": {
-            "maxLength": 500,
-            "minLength": 1,
-            "type": "string"
-          },
-          "firstMessageLabel": {
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "formTitle": {
-            "maxLength": 120,
-            "type": "string"
-          },
-          "greeting": {
-            "maxLength": 500,
-            "type": "string"
-          },
-          "launcherLabel": {
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "submitLabel": {
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "subtitle": {
-            "maxLength": 180,
-            "type": "string"
-          },
-          "thankYou": {
-            "maxLength": 500,
-            "type": "string"
-          },
-          "title": {
-            "maxLength": 80,
-            "minLength": 1,
-            "type": "string"
-          },
-          "welcomeText": {
-            "maxLength": 300,
-            "type": "string"
-          },
-          "welcomeTitle": {
-            "maxLength": 80,
-            "type": "string"
-          }
-        }
+        "$ref": "#/components/schemas/RaizWidgetCopy"
       }
     }
   },
@@ -65943,9 +61420,7 @@ export const schemaComponents = {
     }
   },
   "RaizAgentsListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -66004,7 +61479,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizAgentsCreateInput": {
     "additionalProperties": false,
@@ -66056,28 +61532,7 @@ export const schemaComponents = {
         "maxItems": 32,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "connectionId",
-            "skill"
-          ],
-          "properties": {
-            "connectionId": {
-              "description": "A connection's id in Account (`con_…`).",
-              "maxLength": 255,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_-]+$",
-              "type": "string"
-            },
-            "skill": {
-              "description": "The skill's name, as its connection lists it.",
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
         }
       },
       "integrationTools": {
@@ -66085,28 +61540,7 @@ export const schemaComponents = {
         "maxItems": 200,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "connectionId",
-            "tool"
-          ],
-          "properties": {
-            "connectionId": {
-              "description": "A connection's id in Account (`con_…`).",
-              "maxLength": 255,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_-]+$",
-              "type": "string"
-            },
-            "tool": {
-              "description": "The tool's name, as its connection lists it.",
-              "maxLength": 128,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.-]+$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         }
       },
       "knowledgeDocumentIds": {
@@ -66132,860 +61566,15 @@ export const schemaComponents = {
         "type": "string"
       },
       "settings": {
-        "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality.",
-        "additionalProperties": false,
-        "type": "object",
-        "properties": {
-          "attachmentReader": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. Who reads an image or PDF when the Agent calls `read_attachment`: `vision` (a vision model describes and transcribes it, with a stronger one when the first reads nothing) or `ocr` (text recognition, which also answers the `fields` the Agent asks for, each null when absent or unclear; the vision model reads the file when recognition cannot). With `ocr` the Agent sees files as markers and reads them with `read_attachment`; with `vision`, tiers that read files themselves see the original. Null: `vision`.",
-                "anyOf": [
-                  {
-                    "const": "vision",
-                    "type": "string"
-                  },
-                  {
-                    "const": "ocr",
-                    "type": "string"
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "budgetExhaustedMessage": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: the escalation's fixed note in the Agent's language.",
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "businessHours": {
-            "anyOf": [
-              {
-                "description": "Retired: business hours belong to the number, `updateChannel`'s `businessHours`. Accepted so existing clients that send it stay valid; it changes nothing.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "closedDates",
-                  "outsideHoursMessage",
-                  "timeZone",
-                  "windows"
-                ],
-                "properties": {
-                  "closedDates": {
-                    "description": "Local dates (`YYYY-MM-DD`) closed all day, such as holidays.",
-                    "maxItems": 100,
-                    "uniqueItems": true,
-                    "type": "array",
-                    "items": {
-                      "format": "date",
-                      "type": "string"
-                    }
-                  },
-                  "closingGraceMinutes": {
-                    "anyOf": [
-                      {
-                        "description": "Minutes after a closing during which a conversation in progress at it is still attended: the AI keeps answering, with its tools, and no notice is sent. In progress: the contact wrote before the closing, and the AI or a person answered within these minutes before it, or since (a notice is not an answer). New conversations get the notice as always. Null or absent: off.",
-                        "anyOf": [
-                          {
-                            "const": 15,
-                            "type": "number"
-                          },
-                          {
-                            "const": 30,
-                            "type": "number"
-                          },
-                          {
-                            "const": 60,
-                            "type": "number"
-                          },
-                          {
-                            "const": 120,
-                            "type": "number"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "outsideHoursMessage": {
-                    "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. It is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
-                    "maxLength": 1000,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "timeZone": {
-                    "anyOf": [
-                      {
-                        "description": "IANA time zone of the windows. Null uses the organization's.",
-                        "examples": [
-                          "America/Bogota"
-                        ],
-                        "maxLength": 64,
-                        "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "windows": {
-                    "description": "Several windows may share a day, for a break at midday or an afternoon shift.",
-                    "maxItems": 28,
-                    "minItems": 1,
-                    "type": "array",
-                    "items": {
-                      "description": "Open on these days from `from` until `to`, local time.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "days",
-                        "from",
-                        "to"
-                      ],
-                      "properties": {
-                        "days": {
-                          "description": "RFC 5545 weekdays the window applies to.",
-                          "maxItems": 7,
-                          "minItems": 1,
-                          "uniqueItems": true,
-                          "type": "array",
-                          "items": {
-                            "anyOf": [
-                              {
-                                "const": "MO",
-                                "type": "string"
-                              },
-                              {
-                                "const": "TU",
-                                "type": "string"
-                              },
-                              {
-                                "const": "WE",
-                                "type": "string"
-                              },
-                              {
-                                "const": "TH",
-                                "type": "string"
-                              },
-                              {
-                                "const": "FR",
-                                "type": "string"
-                              },
-                              {
-                                "const": "SA",
-                                "type": "string"
-                              },
-                              {
-                                "const": "SU",
-                                "type": "string"
-                              }
-                            ]
-                          }
-                        },
-                        "from": {
-                          "description": "Local wall-clock time `HH:MM` (24-hour).",
-                          "examples": [
-                            "08:00"
-                          ],
-                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                          "type": "string"
-                        },
-                        "to": {
-                          "description": "Closing time `HH:MM`, exclusive; `24:00` closes at midnight. Must be after `from`: split a window that crosses midnight in two.",
-                          "examples": [
-                            "18:00"
-                          ],
-                          "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "deprecated": true
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "closingMessage": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded) and left nothing pending (no question, no offered choices), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "evalGate": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. When true, an `updateAgent` that changes what the model reads (instructions, skills, connection skills, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "followUpAfterMinutes": {
-            "anyOf": [
-              {
-                "description": "Text Agents. When the Agent spoke last and asked something, send `followUpMessage` once after this many minutes of silence (WhatsApp only, inside its 24-hour window). Null disables follow-ups.",
-                "maximum": 1440,
-                "minimum": 1,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "followUpMessage": {
-            "anyOf": [
-              {
-                "description": "Text Agents. The follow-up text. Null uses a short default in the Agent's language.",
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "greeting": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. How the Agent answers when a contact opens a conversation and nobody from the business has answered it yet. Null: the Agent answers the first message with its own instructions alone.",
-                "anyOf": [
-                  {
-                    "description": "A fixed message for the openings it answers, sent at once without the model: when the contact only greets or asks in general terms for what it explains, it is their answer, sets aside what they add that it also answers, and the Agent replies from their next message. When they already send files, data, a question or the details of their case, the Agent answers instead, in one reply that introduces itself as the greeting does. A small classifier model decides the cases the rules leave open.",
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "message",
-                      "type"
-                    ],
-                    "properties": {
-                      "always": {
-                        "description": "Send it even when it does not answer the opening, right before the Agent's reply: for a notice everyone must receive. Absent or false: the Agent's reply goes in its place.",
-                        "type": "boolean"
-                      },
-                      "message": {
-                        "description": "Sent exactly as written.",
-                        "maxLength": 1000,
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "message",
-                        "type": "string"
-                      }
-                    }
-                  },
-                  {
-                    "description": "The WhatsApp Business app sharing the number sends this greeting itself. It is not a person taking over and the Agent never sends another: when the contact only greeted or asked in a few words without data, the Agent waits for it and replies from their next message; otherwise it answers right after it. A trial, which has no app, receives it from Raíz.",
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "message",
-                      "type"
-                    ],
-                    "properties": {
-                      "message": {
-                        "description": "The greeting as the app sends it. A message from the app that starts with its first line is recognized as the greeting.",
-                        "maxLength": 1000,
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "businessApp",
-                        "type": "string"
-                      }
-                    }
-                  },
-                  {
-                    "description": "The Agent writes the first reply itself, following these instructions on top of its own.",
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "instructions",
-                      "type"
-                    ],
-                    "properties": {
-                      "instructions": {
-                        "description": "What the first reply must do, in a few lines: what to say and which data to ask for.",
-                        "maxLength": 2000,
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "instructions",
-                        "type": "string"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "humanReplyTimeoutMinutes": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. When automatic replies are paused for a contact (the Agent handed the conversation to a person, or a person took over) and the contact's newest message waits this many minutes without an answer from a person, the Agent answers again. Null: only a person resumes automatic replies.",
-                "maximum": 1440,
-                "minimum": 1,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "model": {
-            "anyOf": [
-              {
-                "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                "anyOf": [
-                  {
-                    "const": "arbolito/agile",
-                    "type": "string"
-                  },
-                  {
-                    "const": "arbolito/balanced",
-                    "type": "string"
-                  },
-                  {
-                    "const": "arbolito/advanced",
-                    "type": "string"
-                  },
-                  {
-                    "const": "arbolito/top",
-                    "type": "string"
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "modelTrial": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. Answer a stable share of the Agent's new conversations with another tier, to compare it with `model` on real traffic. A conversation keeps the tier its first reply used while the trial lasts (one already open when the trial starts stays on `model`); removing the trial returns every conversation to `model`. Null: no trial.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "model",
-                  "percent",
-                  "reasoningEffort"
-                ],
-                "properties": {
-                  "model": {
-                    "description": "The tier the trial's conversations are answered with.",
-                    "anyOf": [
-                      {
-                        "const": "arbolito/agile",
-                        "type": "string"
-                      },
-                      {
-                        "const": "arbolito/balanced",
-                        "type": "string"
-                      },
-                      {
-                        "const": "arbolito/advanced",
-                        "type": "string"
-                      },
-                      {
-                        "const": "arbolito/top",
-                        "type": "string"
-                      }
-                    ]
-                  },
-                  "percent": {
-                    "description": "The share of new conversations in the trial, in percent.",
-                    "maximum": 50,
-                    "minimum": 1,
-                    "type": "integer"
-                  },
-                  "reasoningEffort": {
-                    "description": "The trial tier's reasoning, as `reasoningEffort`. Null: the tier's default.",
-                    "anyOf": [
-                      {
-                        "const": "none",
-                        "type": "string"
-                      },
-                      {
-                        "const": "low",
-                        "type": "string"
-                      },
-                      {
-                        "const": "medium",
-                        "type": "string"
-                      },
-                      {
-                        "const": "high",
-                        "type": "string"
-                      },
-                      {
-                        "const": "xhigh",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "monthlyTokenBudget": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Tokens (input, cached input included, plus output) the Agent may use per calendar month (UTC), on every channel. On WhatsApp, a reply that would start past it does not run: the contact reads `budgetExhaustedMessage` and the team continues; at 80 % the API logs an alert once a month. Null: no limit.",
-                "maximum": 1000000000000,
-                "minimum": 10000,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pauseOnHumanReply": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message proves a person took over. Null: disabled. The recipient stays paused until explicitly resumed.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "policy": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. Limits on each reply: model calls, output, writes per step, repeated reads, cached reads and deferred tools. Null keeps every default.",
-                "additionalProperties": false,
-                "type": "object",
-                "properties": {
-                  "maxOutputTokens": {
-                    "description": "Output tokens per model call, reasoning included. Default 4096.",
-                    "maximum": 16384,
-                    "minimum": 256,
-                    "type": "integer"
-                  },
-                  "maxSteps": {
-                    "description": "Model calls one reply may make: tool rounds plus the answer. The last call never offers tools, so the contact always gets an answer. Default 16.",
-                    "maximum": 32,
-                    "minimum": 2,
-                    "type": "integer"
-                  },
-                  "maxWritesPerStep": {
-                    "description": "Integration tool calls that change data (`effect: write`) one model step may run. A further one is refused with a fixed reason, and the Agent runs it in its next step after reading the first result. 0 forbids writes. Default 1.",
-                    "maximum": 3,
-                    "minimum": 0,
-                    "type": "integer"
-                  },
-                  "repeatedReadLimit": {
-                    "description": "Identical reads (same tool, same arguments) one reply may run; the next is refused with a fixed reason. Omitted: no limit, as an Agent that polls a pending operation repeats one read on purpose.",
-                    "maximum": 10,
-                    "minimum": 1,
-                    "type": "integer"
-                  },
-                  "tools": {
-                    "description": "Per-tool rules, by the name the model sees.",
-                    "maxProperties": 64,
-                    "type": "object",
-                    "patternProperties": {
-                      "^[A-Za-z0-9_-]{1,64}$": {
-                        "additionalProperties": false,
-                        "type": "object",
-                        "properties": {
-                          "cacheSeconds": {
-                            "description": "Reuse this read's last successful result for the same arguments in the same conversation for this many seconds, until a write in the conversation succeeds. Never for availability that other contacts change.",
-                            "maximum": 86400,
-                            "minimum": 1,
-                            "type": "integer"
-                          },
-                          "deferred": {
-                            "description": "`arbolito/advanced` and `arbolito/top`: leave this integration tool's definition out of each request until the model finds it with its tool search, for rarely used tools of an Agent with many. Other tiers offer it as usual.",
-                            "type": "boolean"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pollPendingOperations": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Raíz checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "reasoningEffort": {
-            "anyOf": [
-              {
-                "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID).",
-                "anyOf": [
-                  {
-                    "const": "none",
-                    "type": "string"
-                  },
-                  {
-                    "const": "low",
-                    "type": "string"
-                  },
-                  {
-                    "const": "medium",
-                    "type": "string"
-                  },
-                  {
-                    "const": "high",
-                    "type": "string"
-                  },
-                  {
-                    "const": "xhigh",
-                    "type": "string"
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "replyChoices": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Let the Agent offer tap-to-answer options (WhatsApp buttons and lists, web reply options). Null: allowed.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "sessionCloseAfterMinutes": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Close a conversation after this many minutes without messages. Null: 1440 on WhatsApp, 30 on web.",
-                "maximum": 10080,
-                "minimum": 5,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "temperature": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Sampling temperature of replies. Null: 0.2 (steady answers). `arbolito/advanced` and `arbolito/top` set their own sampling and ignore it.",
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "toolDiscovery": {
-            "anyOf": [
-              {
-                "description": "Retired: changes nothing. WhatsApp replies (the WhatsApp Agent Worker) offer the Agent's tools directly. Accepted so existing clients that send it stay valid.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "voice": {
-            "anyOf": [
-              {
-                "description": "Voice Agents only.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "keywords",
-                  "maxDurationSeconds",
-                  "recordCalls",
-                  "silenceEndCallTimeoutSeconds",
-                  "similarityBoost",
-                  "speed",
-                  "stability",
-                  "turnTimeoutSeconds",
-                  "llm",
-                  "voiceId"
-                ],
-                "properties": {
-                  "keywords": {
-                    "description": "Names and terms the transcriber should favor (people, places, products).",
-                    "maxItems": 50,
-                    "uniqueItems": true,
-                    "type": "array",
-                    "items": {
-                      "maxLength": 64,
-                      "minLength": 1,
-                      "type": "string"
-                    }
-                  },
-                  "maxDurationSeconds": {
-                    "anyOf": [
-                      {
-                        "description": "Hard limit of one call. Null: 600 seconds.",
-                        "maximum": 7200,
-                        "minimum": 30,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "recordCalls": {
-                    "description": "Keep the call recording (copied to Raíz after the call).",
-                    "type": "boolean"
-                  },
-                  "redactKeypadInput": {
-                    "default": false,
-                    "description": "Replace numbers entered on the phone keypad with <REDACTED> in stored transcripts and analysis. False (the default) keeps them visible. Applies to future calls; the Agent still receives the digits during the call.",
-                    "type": "boolean"
-                  },
-                  "silenceEndCallTimeoutSeconds": {
-                    "anyOf": [
-                      {
-                        "description": "Hang up after this much caller silence. Null: the platform default.",
-                        "maximum": 600,
-                        "minimum": 10,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "similarityBoost": {
-                    "anyOf": [
-                      {
-                        "maximum": 1,
-                        "minimum": 0,
-                        "type": "number"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "speed": {
-                    "anyOf": [
-                      {
-                        "maximum": 1.2,
-                        "minimum": 0.7,
-                        "type": "number"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "stability": {
-                    "anyOf": [
-                      {
-                        "maximum": 1,
-                        "minimum": 0,
-                        "type": "number"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "turnTimeoutSeconds": {
-                    "anyOf": [
-                      {
-                        "description": "Seconds to wait for the caller before prompting again. Null: the platform default.",
-                        "maximum": 30,
-                        "minimum": 1,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "llm": {
-                    "anyOf": [
-                      {
-                        "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                        "anyOf": [
-                          {
-                            "const": "arbolito/agile",
-                            "type": "string"
-                          },
-                          {
-                            "const": "arbolito/balanced",
-                            "type": "string"
-                          },
-                          {
-                            "const": "arbolito/advanced",
-                            "type": "string"
-                          },
-                          {
-                            "const": "arbolito/top",
-                            "type": "string"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "voiceId": {
-                    "anyOf": [
-                      {
-                        "description": "A voice from `listVoices`. Null uses the default voice.",
-                        "pattern": "^vce_[A-Za-z0-9_-]{20,156}$",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
+        "$ref": "#/components/schemas/RaizAgentSettingsInput",
+        "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
       },
       "skills": {
         "maxItems": 32,
         "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "name",
-            "description",
-            "instructions",
-            "status",
-            "resources"
-          ],
-          "properties": {
-            "name": {
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            "description": {
-              "minLength": 1,
-              "maxLength": 500,
-              "pattern": "^[^\\r\\n]+$",
-              "type": "string"
-            },
-            "instructions": {
-              "minLength": 1,
-              "maxLength": 30000,
-              "type": "string"
-            },
-            "status": {
-              "anyOf": [
-                {
-                  "const": "active",
-                  "type": "string"
-                },
-                {
-                  "const": "paused",
-                  "type": "string"
-                }
-              ]
-            },
-            "tools": {
-              "description": "WhatsApp: while this skill is active in a reply, the model is offered only these tools plus Raíz's own (choices, attachments, skills, escalation). Omitted: every tool stays offered. Narrowing changes the request's tool list, so the provider's cached prefix restarts for that reply.",
-              "maxItems": 32,
-              "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "pattern": "^[A-Za-z0-9_-]{1,64}$",
-                "type": "string"
-              }
-            },
-            "resources": {
-              "maxItems": 16,
-              "type": "array",
-              "items": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "path",
-                  "content"
-                ],
-                "properties": {
-                  "path": {
-                    "minLength": 1,
-                    "maxLength": 200,
-                    "pattern": "^references/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.(?:md|txt|json|csv)$",
-                    "type": "string"
-                  },
-                  "content": {
-                    "minLength": 1,
-                    "maxLength": 20000,
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentSkill"
         }
       },
       "status": {
@@ -67038,11 +61627,7 @@ export const schemaComponents = {
     }
   },
   "RaizAgentsGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "agentId"
-    ],
     "properties": {
       "agentId": {
         "description": "Agent id.",
@@ -67052,7 +61637,11 @@ export const schemaComponents = {
         "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "agentId"
+    ],
+    "additionalProperties": false
   },
   "RaizAgentsUpdateInput": {
     "additionalProperties": false,
@@ -67103,28 +61692,7 @@ export const schemaComponents = {
         "maxItems": 32,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "connectionId",
-            "skill"
-          ],
-          "properties": {
-            "connectionId": {
-              "description": "A connection's id in Account (`con_…`).",
-              "maxLength": 255,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_-]+$",
-              "type": "string"
-            },
-            "skill": {
-              "description": "The skill's name, as its connection lists it.",
-              "maxLength": 64,
-              "minLength": 1,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
         }
       },
       "integrationTools": {
@@ -67132,28 +61700,7 @@ export const schemaComponents = {
         "maxItems": 200,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "connectionId",
-            "tool"
-          ],
-          "properties": {
-            "connectionId": {
-              "description": "A connection's id in Account (`con_…`).",
-              "maxLength": 255,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_-]+$",
-              "type": "string"
-            },
-            "tool": {
-              "description": "The tool's name, as its connection lists it.",
-              "maxLength": 128,
-              "minLength": 1,
-              "pattern": "^[A-Za-z0-9_.-]+$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         }
       },
       "knowledgeDocumentIds": {
@@ -67179,860 +61726,15 @@ export const schemaComponents = {
         "type": "string"
       },
       "settings": {
-        "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality.",
-        "additionalProperties": false,
-        "type": "object",
-        "properties": {
-          "attachmentReader": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. Who reads an image or PDF when the Agent calls `read_attachment`: `vision` (a vision model describes and transcribes it, with a stronger one when the first reads nothing) or `ocr` (text recognition, which also answers the `fields` the Agent asks for, each null when absent or unclear; the vision model reads the file when recognition cannot). With `ocr` the Agent sees files as markers and reads them with `read_attachment`; with `vision`, tiers that read files themselves see the original. Null: `vision`.",
-                "anyOf": [
-                  {
-                    "const": "vision",
-                    "type": "string"
-                  },
-                  {
-                    "const": "ocr",
-                    "type": "string"
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "budgetExhaustedMessage": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: the escalation's fixed note in the Agent's language.",
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "businessHours": {
-            "anyOf": [
-              {
-                "description": "Retired: business hours belong to the number, `updateChannel`'s `businessHours`. Accepted so existing clients that send it stay valid; it changes nothing.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "closedDates",
-                  "outsideHoursMessage",
-                  "timeZone",
-                  "windows"
-                ],
-                "properties": {
-                  "closedDates": {
-                    "description": "Local dates (`YYYY-MM-DD`) closed all day, such as holidays.",
-                    "maxItems": 100,
-                    "uniqueItems": true,
-                    "type": "array",
-                    "items": {
-                      "format": "date",
-                      "type": "string"
-                    }
-                  },
-                  "closingGraceMinutes": {
-                    "anyOf": [
-                      {
-                        "description": "Minutes after a closing during which a conversation in progress at it is still attended: the AI keeps answering, with its tools, and no notice is sent. In progress: the contact wrote before the closing, and the AI or a person answered within these minutes before it, or since (a notice is not an answer). New conversations get the notice as always. Null or absent: off.",
-                        "anyOf": [
-                          {
-                            "const": 15,
-                            "type": "number"
-                          },
-                          {
-                            "const": 30,
-                            "type": "number"
-                          },
-                          {
-                            "const": 60,
-                            "type": "number"
-                          },
-                          {
-                            "const": 120,
-                            "type": "number"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "outsideHoursMessage": {
-                    "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. It is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
-                    "maxLength": 1000,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "timeZone": {
-                    "anyOf": [
-                      {
-                        "description": "IANA time zone of the windows. Null uses the organization's.",
-                        "examples": [
-                          "America/Bogota"
-                        ],
-                        "maxLength": 64,
-                        "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "windows": {
-                    "description": "Several windows may share a day, for a break at midday or an afternoon shift.",
-                    "maxItems": 28,
-                    "minItems": 1,
-                    "type": "array",
-                    "items": {
-                      "description": "Open on these days from `from` until `to`, local time.",
-                      "additionalProperties": false,
-                      "type": "object",
-                      "required": [
-                        "days",
-                        "from",
-                        "to"
-                      ],
-                      "properties": {
-                        "days": {
-                          "description": "RFC 5545 weekdays the window applies to.",
-                          "maxItems": 7,
-                          "minItems": 1,
-                          "uniqueItems": true,
-                          "type": "array",
-                          "items": {
-                            "anyOf": [
-                              {
-                                "const": "MO",
-                                "type": "string"
-                              },
-                              {
-                                "const": "TU",
-                                "type": "string"
-                              },
-                              {
-                                "const": "WE",
-                                "type": "string"
-                              },
-                              {
-                                "const": "TH",
-                                "type": "string"
-                              },
-                              {
-                                "const": "FR",
-                                "type": "string"
-                              },
-                              {
-                                "const": "SA",
-                                "type": "string"
-                              },
-                              {
-                                "const": "SU",
-                                "type": "string"
-                              }
-                            ]
-                          }
-                        },
-                        "from": {
-                          "description": "Local wall-clock time `HH:MM` (24-hour).",
-                          "examples": [
-                            "08:00"
-                          ],
-                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                          "type": "string"
-                        },
-                        "to": {
-                          "description": "Closing time `HH:MM`, exclusive; `24:00` closes at midnight. Must be after `from`: split a window that crosses midnight in two.",
-                          "examples": [
-                            "18:00"
-                          ],
-                          "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "deprecated": true
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "closingMessage": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. After a reply that completed an action (an integration tool that changes data succeeded) and left nothing pending (no question, no offered choices), a contact message that only thanks or closes («gracias», «ok», «listo», an emoji) gets this text at once, without the model; the Agent still reads both in its next turn. Write it in the Agent's language and ask nothing in it. Null: the Agent answers such messages itself.",
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "evalGate": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. When true, an `updateAgent` that changes what the model reads (instructions, skills, connection skills, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "followUpAfterMinutes": {
-            "anyOf": [
-              {
-                "description": "Text Agents. When the Agent spoke last and asked something, send `followUpMessage` once after this many minutes of silence (WhatsApp only, inside its 24-hour window). Null disables follow-ups.",
-                "maximum": 1440,
-                "minimum": 1,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "followUpMessage": {
-            "anyOf": [
-              {
-                "description": "Text Agents. The follow-up text. Null uses a short default in the Agent's language.",
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "greeting": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. How the Agent answers when a contact opens a conversation and nobody from the business has answered it yet. Null: the Agent answers the first message with its own instructions alone.",
-                "anyOf": [
-                  {
-                    "description": "A fixed message for the openings it answers, sent at once without the model: when the contact only greets or asks in general terms for what it explains, it is their answer, sets aside what they add that it also answers, and the Agent replies from their next message. When they already send files, data, a question or the details of their case, the Agent answers instead, in one reply that introduces itself as the greeting does. A small classifier model decides the cases the rules leave open.",
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "message",
-                      "type"
-                    ],
-                    "properties": {
-                      "always": {
-                        "description": "Send it even when it does not answer the opening, right before the Agent's reply: for a notice everyone must receive. Absent or false: the Agent's reply goes in its place.",
-                        "type": "boolean"
-                      },
-                      "message": {
-                        "description": "Sent exactly as written.",
-                        "maxLength": 1000,
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "message",
-                        "type": "string"
-                      }
-                    }
-                  },
-                  {
-                    "description": "The WhatsApp Business app sharing the number sends this greeting itself. It is not a person taking over and the Agent never sends another: when the contact only greeted or asked in a few words without data, the Agent waits for it and replies from their next message; otherwise it answers right after it. A trial, which has no app, receives it from Raíz.",
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "message",
-                      "type"
-                    ],
-                    "properties": {
-                      "message": {
-                        "description": "The greeting as the app sends it. A message from the app that starts with its first line is recognized as the greeting.",
-                        "maxLength": 1000,
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "businessApp",
-                        "type": "string"
-                      }
-                    }
-                  },
-                  {
-                    "description": "The Agent writes the first reply itself, following these instructions on top of its own.",
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "instructions",
-                      "type"
-                    ],
-                    "properties": {
-                      "instructions": {
-                        "description": "What the first reply must do, in a few lines: what to say and which data to ask for.",
-                        "maxLength": 2000,
-                        "minLength": 1,
-                        "type": "string"
-                      },
-                      "type": {
-                        "const": "instructions",
-                        "type": "string"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "humanReplyTimeoutMinutes": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. When automatic replies are paused for a contact (the Agent handed the conversation to a person, or a person took over) and the contact's newest message waits this many minutes without an answer from a person, the Agent answers again. Null: only a person resumes automatic replies.",
-                "maximum": 1440,
-                "minimum": 1,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "model": {
-            "anyOf": [
-              {
-                "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                "anyOf": [
-                  {
-                    "const": "arbolito/agile",
-                    "type": "string"
-                  },
-                  {
-                    "const": "arbolito/balanced",
-                    "type": "string"
-                  },
-                  {
-                    "const": "arbolito/advanced",
-                    "type": "string"
-                  },
-                  {
-                    "const": "arbolito/top",
-                    "type": "string"
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "modelTrial": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. Answer a stable share of the Agent's new conversations with another tier, to compare it with `model` on real traffic. A conversation keeps the tier its first reply used while the trial lasts (one already open when the trial starts stays on `model`); removing the trial returns every conversation to `model`. Null: no trial.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "model",
-                  "percent",
-                  "reasoningEffort"
-                ],
-                "properties": {
-                  "model": {
-                    "description": "The tier the trial's conversations are answered with.",
-                    "anyOf": [
-                      {
-                        "const": "arbolito/agile",
-                        "type": "string"
-                      },
-                      {
-                        "const": "arbolito/balanced",
-                        "type": "string"
-                      },
-                      {
-                        "const": "arbolito/advanced",
-                        "type": "string"
-                      },
-                      {
-                        "const": "arbolito/top",
-                        "type": "string"
-                      }
-                    ]
-                  },
-                  "percent": {
-                    "description": "The share of new conversations in the trial, in percent.",
-                    "maximum": 50,
-                    "minimum": 1,
-                    "type": "integer"
-                  },
-                  "reasoningEffort": {
-                    "description": "The trial tier's reasoning, as `reasoningEffort`. Null: the tier's default.",
-                    "anyOf": [
-                      {
-                        "const": "none",
-                        "type": "string"
-                      },
-                      {
-                        "const": "low",
-                        "type": "string"
-                      },
-                      {
-                        "const": "medium",
-                        "type": "string"
-                      },
-                      {
-                        "const": "high",
-                        "type": "string"
-                      },
-                      {
-                        "const": "xhigh",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "monthlyTokenBudget": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Tokens (input, cached input included, plus output) the Agent may use per calendar month (UTC), on every channel. On WhatsApp, a reply that would start past it does not run: the contact reads `budgetExhaustedMessage` and the team continues; at 80 % the API logs an alert once a month. Null: no limit.",
-                "maximum": 1000000000000,
-                "minimum": 10000,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pauseOnHumanReply": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp: pause automatic replies when a live WhatsApp Business App message proves a person took over. Null: disabled. The recipient stays paused until explicitly resumed.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "policy": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp. Limits on each reply: model calls, output, writes per step, repeated reads, cached reads and deferred tools. Null keeps every default.",
-                "additionalProperties": false,
-                "type": "object",
-                "properties": {
-                  "maxOutputTokens": {
-                    "description": "Output tokens per model call, reasoning included. Default 4096.",
-                    "maximum": 16384,
-                    "minimum": 256,
-                    "type": "integer"
-                  },
-                  "maxSteps": {
-                    "description": "Model calls one reply may make: tool rounds plus the answer. The last call never offers tools, so the contact always gets an answer. Default 16.",
-                    "maximum": 32,
-                    "minimum": 2,
-                    "type": "integer"
-                  },
-                  "maxWritesPerStep": {
-                    "description": "Integration tool calls that change data (`effect: write`) one model step may run. A further one is refused with a fixed reason, and the Agent runs it in its next step after reading the first result. 0 forbids writes. Default 1.",
-                    "maximum": 3,
-                    "minimum": 0,
-                    "type": "integer"
-                  },
-                  "repeatedReadLimit": {
-                    "description": "Identical reads (same tool, same arguments) one reply may run; the next is refused with a fixed reason. Omitted: no limit, as an Agent that polls a pending operation repeats one read on purpose.",
-                    "maximum": 10,
-                    "minimum": 1,
-                    "type": "integer"
-                  },
-                  "tools": {
-                    "description": "Per-tool rules, by the name the model sees.",
-                    "maxProperties": 64,
-                    "type": "object",
-                    "patternProperties": {
-                      "^[A-Za-z0-9_-]{1,64}$": {
-                        "additionalProperties": false,
-                        "type": "object",
-                        "properties": {
-                          "cacheSeconds": {
-                            "description": "Reuse this read's last successful result for the same arguments in the same conversation for this many seconds, until a write in the conversation succeeds. Never for availability that other contacts change.",
-                            "maximum": 86400,
-                            "minimum": 1,
-                            "type": "integer"
-                          },
-                          "deferred": {
-                            "description": "`arbolito/advanced` and `arbolito/top`: leave this integration tool's definition out of each request until the model finds it with its tool search, for rarely used tools of an Agent with many. Other tiers offer it as usual.",
-                            "type": "boolean"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pollPendingOperations": {
-            "anyOf": [
-              {
-                "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Raíz checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "reasoningEffort": {
-            "anyOf": [
-              {
-                "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID).",
-                "anyOf": [
-                  {
-                    "const": "none",
-                    "type": "string"
-                  },
-                  {
-                    "const": "low",
-                    "type": "string"
-                  },
-                  {
-                    "const": "medium",
-                    "type": "string"
-                  },
-                  {
-                    "const": "high",
-                    "type": "string"
-                  },
-                  {
-                    "const": "xhigh",
-                    "type": "string"
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "replyChoices": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Let the Agent offer tap-to-answer options (WhatsApp buttons and lists, web reply options). Null: allowed.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "sessionCloseAfterMinutes": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Close a conversation after this many minutes without messages. Null: 1440 on WhatsApp, 30 on web.",
-                "maximum": 10080,
-                "minimum": 5,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "temperature": {
-            "anyOf": [
-              {
-                "description": "Text Agents. Sampling temperature of replies. Null: 0.2 (steady answers). `arbolito/advanced` and `arbolito/top` set their own sampling and ignore it.",
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "toolDiscovery": {
-            "anyOf": [
-              {
-                "description": "Retired: changes nothing. WhatsApp replies (the WhatsApp Agent Worker) offer the Agent's tools directly. Accepted so existing clients that send it stay valid.",
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "voice": {
-            "anyOf": [
-              {
-                "description": "Voice Agents only.",
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "keywords",
-                  "maxDurationSeconds",
-                  "recordCalls",
-                  "silenceEndCallTimeoutSeconds",
-                  "similarityBoost",
-                  "speed",
-                  "stability",
-                  "turnTimeoutSeconds",
-                  "llm",
-                  "voiceId"
-                ],
-                "properties": {
-                  "keywords": {
-                    "description": "Names and terms the transcriber should favor (people, places, products).",
-                    "maxItems": 50,
-                    "uniqueItems": true,
-                    "type": "array",
-                    "items": {
-                      "maxLength": 64,
-                      "minLength": 1,
-                      "type": "string"
-                    }
-                  },
-                  "maxDurationSeconds": {
-                    "anyOf": [
-                      {
-                        "description": "Hard limit of one call. Null: 600 seconds.",
-                        "maximum": 7200,
-                        "minimum": 30,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "recordCalls": {
-                    "description": "Keep the call recording (copied to Raíz after the call).",
-                    "type": "boolean"
-                  },
-                  "redactKeypadInput": {
-                    "default": false,
-                    "description": "Replace numbers entered on the phone keypad with <REDACTED> in stored transcripts and analysis. False (the default) keeps them visible. Applies to future calls; the Agent still receives the digits during the call.",
-                    "type": "boolean"
-                  },
-                  "silenceEndCallTimeoutSeconds": {
-                    "anyOf": [
-                      {
-                        "description": "Hang up after this much caller silence. Null: the platform default.",
-                        "maximum": 600,
-                        "minimum": 10,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "similarityBoost": {
-                    "anyOf": [
-                      {
-                        "maximum": 1,
-                        "minimum": 0,
-                        "type": "number"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "speed": {
-                    "anyOf": [
-                      {
-                        "maximum": 1.2,
-                        "minimum": 0.7,
-                        "type": "number"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "stability": {
-                    "anyOf": [
-                      {
-                        "maximum": 1,
-                        "minimum": 0,
-                        "type": "number"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "turnTimeoutSeconds": {
-                    "anyOf": [
-                      {
-                        "description": "Seconds to wait for the caller before prompting again. Null: the platform default.",
-                        "maximum": 30,
-                        "minimum": 1,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "llm": {
-                    "anyOf": [
-                      {
-                        "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`.",
-                        "anyOf": [
-                          {
-                            "const": "arbolito/agile",
-                            "type": "string"
-                          },
-                          {
-                            "const": "arbolito/balanced",
-                            "type": "string"
-                          },
-                          {
-                            "const": "arbolito/advanced",
-                            "type": "string"
-                          },
-                          {
-                            "const": "arbolito/top",
-                            "type": "string"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "voiceId": {
-                    "anyOf": [
-                      {
-                        "description": "A voice from `listVoices`. Null uses the default voice.",
-                        "pattern": "^vce_[A-Za-z0-9_-]{20,156}$",
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
+        "$ref": "#/components/schemas/RaizAgentSettingsInput",
+        "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
       },
       "skills": {
         "maxItems": 32,
         "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "name",
-            "description",
-            "instructions",
-            "status",
-            "resources"
-          ],
-          "properties": {
-            "name": {
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            "description": {
-              "minLength": 1,
-              "maxLength": 500,
-              "pattern": "^[^\\r\\n]+$",
-              "type": "string"
-            },
-            "instructions": {
-              "minLength": 1,
-              "maxLength": 30000,
-              "type": "string"
-            },
-            "status": {
-              "anyOf": [
-                {
-                  "const": "active",
-                  "type": "string"
-                },
-                {
-                  "const": "paused",
-                  "type": "string"
-                }
-              ]
-            },
-            "tools": {
-              "description": "WhatsApp: while this skill is active in a reply, the model is offered only these tools plus Raíz's own (choices, attachments, skills, escalation). Omitted: every tool stays offered. Narrowing changes the request's tool list, so the provider's cached prefix restarts for that reply.",
-              "maxItems": 32,
-              "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "pattern": "^[A-Za-z0-9_-]{1,64}$",
-                "type": "string"
-              }
-            },
-            "resources": {
-              "maxItems": 16,
-              "type": "array",
-              "items": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "path",
-                  "content"
-                ],
-                "properties": {
-                  "path": {
-                    "minLength": 1,
-                    "maxLength": 200,
-                    "pattern": "^references/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.(?:md|txt|json|csv)$",
-                    "type": "string"
-                  },
-                  "content": {
-                    "minLength": 1,
-                    "maxLength": 20000,
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
+          "$ref": "#/components/schemas/RaizAgentSkill"
         }
       },
       "status": {
@@ -68105,10 +61807,205 @@ export const schemaComponents = {
       }
     }
   },
-  "RaizCampaignsListInput": {
+  "RaizBulletinsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentId": {
+        "description": "Only the bulletins this Agent applies: its own and those for every Agent.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "q": {
+        "description": "Text in the bulletin, ignoring case.",
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string"
+      },
+      "status": {
+        "default": "scheduled,active",
+        "description": "Comma-separated statuses to list. Default `scheduled,active`; ended bulletins appear only when asked for.",
+        "pattern": "^(scheduled|active|ended)(,(scheduled|active|ended))*$",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizBulletinsCreateInput": {
     "additionalProperties": false,
     "type": "object",
-    "required": [],
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "agentId": {
+        "anyOf": [
+          {
+            "description": "The one Agent that applies it; null for every Agent of the organization.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "endsAt": {
+        "anyOf": [
+          {
+            "description": "When Agents stop applying it, later than its start. Null keeps it until it is deleted.",
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When Agents stop applying it, later than its start and than now. Omit it or send null to keep it until it is deleted."
+      },
+      "startsAt": {
+        "description": "When Agents start applying it; default now. No Agent reads it before. For Agents to know ahead (so they book no appointment on a closed day), start it now and write the dates in the text.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "text": {
+        "description": "What is happening and what the Agents should do about it, written as you would tell them. One situation per bulletin; long reference material belongs in Knowledge.",
+        "examples": [
+          "There is no nutrition service this week. If someone asks for it, offer general medicine."
+        ],
+        "maxLength": 1000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      }
+    }
+  },
+  "RaizBulletinsDeleteInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "bulletinId"
+    ],
+    "properties": {
+      "bulletinId": {
+        "description": "Bulletin id.",
+        "examples": [
+          "bul_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^bul_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      }
+    }
+  },
+  "RaizBulletinsGetInput": {
+    "type": "object",
+    "properties": {
+      "bulletinId": {
+        "description": "Bulletin id.",
+        "examples": [
+          "bul_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^bul_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "bulletinId"
+    ],
+    "additionalProperties": false
+  },
+  "RaizBulletinsUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "bulletinId"
+    ],
+    "properties": {
+      "agentId": {
+        "anyOf": [
+          {
+            "description": "The one Agent that applies it; null for every Agent of the organization.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "bulletinId": {
+        "description": "Bulletin id.",
+        "examples": [
+          "bul_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^bul_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "endsAt": {
+        "anyOf": [
+          {
+            "description": "When Agents stop applying it, later than its start. Null keeps it until it is deleted.",
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When Agents stop applying it, later than its start; send the current instant to end it now, or null to keep it until it is deleted."
+      },
+      "startsAt": {
+        "description": "When Agents start applying it.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "text": {
+        "description": "What is happening and what the Agents should do about it, written as you would tell them. One situation per bulletin; long reference material belongs in Knowledge.",
+        "examples": [
+          "There is no nutrition service this week. If someone asks for it, offer general medicine."
+        ],
+        "maxLength": 1000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      }
+    }
+  },
+  "RaizCampaignsListInput": {
+    "type": "object",
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -68172,7 +62069,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizCampaignsCreateInput": {
     "additionalProperties": false,
@@ -68202,71 +62100,8 @@ export const schemaComponents = {
         "maxItems": 14,
         "type": "array",
         "items": {
-          "description": "On these days, calls start between `from` and `to`.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "days",
-            "from",
-            "to"
-          ],
-          "properties": {
-            "days": {
-              "maxItems": 7,
-              "minItems": 1,
-              "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "description": "RFC 5545 weekday.",
-                "anyOf": [
-                  {
-                    "const": "MO",
-                    "type": "string"
-                  },
-                  {
-                    "const": "TU",
-                    "type": "string"
-                  },
-                  {
-                    "const": "WE",
-                    "type": "string"
-                  },
-                  {
-                    "const": "TH",
-                    "type": "string"
-                  },
-                  {
-                    "const": "FR",
-                    "type": "string"
-                  },
-                  {
-                    "const": "SA",
-                    "type": "string"
-                  },
-                  {
-                    "const": "SU",
-                    "type": "string"
-                  }
-                ]
-              }
-            },
-            "from": {
-              "description": "Local start time, `HH:MM`, inclusive.",
-              "examples": [
-                "09:00"
-              ],
-              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-              "type": "string"
-            },
-            "to": {
-              "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-              "examples": [
-                "18:00"
-              ],
-              "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizContactHoursWindow",
+          "description": "On these days, calls start between `from` and `to`."
         }
       },
       "firstMessage": {
@@ -68387,77 +62222,14 @@ export const schemaComponents = {
         "maxItems": 10000,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "address"
-          ],
-          "properties": {
-            "address": {
-              "description": "Phone number in E.164 format.",
-              "examples": [
-                "+573001234567"
-              ],
-              "pattern": "^\\+[1-9][0-9]{1,14}$",
-              "type": "string"
-            },
-            "contactId": {
-              "description": "The contact the call is about. Omitted: the contact that owns `address`, created when the organization has none.",
-              "examples": [
-                "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
-              ],
-              "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-              "type": "string"
-            },
-            "firstMessage": {
-              "anyOf": [
-                {
-                  "maxLength": 2000,
-                  "minLength": 1,
-                  "type": "string",
-                  "description": "What the Agent says first to this recipient, instead of the campaign's."
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "instructions": {
-              "anyOf": [
-                {
-                  "maxLength": 8000,
-                  "minLength": 1,
-                  "type": "string",
-                  "description": "Extra instructions for this call, after the campaign's."
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "variables": {
-              "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone` and `conversation_id`.",
-              "maxProperties": 30,
-              "type": "object",
-              "patternProperties": {
-                "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
-                  "maxLength": 1000,
-                  "type": "string"
-                }
-              }
-            }
-          }
+          "$ref": "#/components/schemas/RaizCampaignRecipientInput"
         },
         "description": "Who to call, unique by `address`. A recipient's contact is `contactId`, or else the contact that owns its number (created when the organization has none)."
       }
     }
   },
   "RaizCampaignsGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "campaignId"
-    ],
     "properties": {
       "campaignId": {
         "description": "Campaign id.",
@@ -68501,7 +62273,11 @@ export const schemaComponents = {
         "type": "integer",
         "default": 100
       }
-    }
+    },
+    "required": [
+      "campaignId"
+    ],
+    "additionalProperties": false
   },
   "RaizCampaignsUpdateInput": {
     "additionalProperties": false,
@@ -68530,71 +62306,8 @@ export const schemaComponents = {
         "maxItems": 14,
         "type": "array",
         "items": {
-          "description": "On these days, calls start between `from` and `to`.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "days",
-            "from",
-            "to"
-          ],
-          "properties": {
-            "days": {
-              "maxItems": 7,
-              "minItems": 1,
-              "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "description": "RFC 5545 weekday.",
-                "anyOf": [
-                  {
-                    "const": "MO",
-                    "type": "string"
-                  },
-                  {
-                    "const": "TU",
-                    "type": "string"
-                  },
-                  {
-                    "const": "WE",
-                    "type": "string"
-                  },
-                  {
-                    "const": "TH",
-                    "type": "string"
-                  },
-                  {
-                    "const": "FR",
-                    "type": "string"
-                  },
-                  {
-                    "const": "SA",
-                    "type": "string"
-                  },
-                  {
-                    "const": "SU",
-                    "type": "string"
-                  }
-                ]
-              }
-            },
-            "from": {
-              "description": "Local start time, `HH:MM`, inclusive.",
-              "examples": [
-                "09:00"
-              ],
-              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-              "type": "string"
-            },
-            "to": {
-              "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-              "examples": [
-                "18:00"
-              ],
-              "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizContactHoursWindow",
+          "description": "On these days, calls start between `from` and `to`."
         }
       },
       "firstMessage": {
@@ -68732,75 +62445,14 @@ export const schemaComponents = {
         "maxItems": 10000,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "address"
-          ],
-          "properties": {
-            "address": {
-              "description": "Phone number in E.164 format.",
-              "examples": [
-                "+573001234567"
-              ],
-              "pattern": "^\\+[1-9][0-9]{1,14}$",
-              "type": "string"
-            },
-            "contactId": {
-              "description": "The contact the call is about. Omitted: the contact that owns `address`, created when the organization has none.",
-              "examples": [
-                "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
-              ],
-              "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-              "type": "string"
-            },
-            "firstMessage": {
-              "anyOf": [
-                {
-                  "maxLength": 2000,
-                  "minLength": 1,
-                  "type": "string",
-                  "description": "What the Agent says first to this recipient, instead of the campaign's."
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "instructions": {
-              "anyOf": [
-                {
-                  "maxLength": 8000,
-                  "minLength": 1,
-                  "type": "string",
-                  "description": "Extra instructions for this call, after the campaign's."
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "variables": {
-              "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone` and `conversation_id`.",
-              "maxProperties": 30,
-              "type": "object",
-              "patternProperties": {
-                "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
-                  "maxLength": 1000,
-                  "type": "string"
-                }
-              }
-            }
-          }
+          "$ref": "#/components/schemas/RaizCampaignRecipientInput"
         },
         "description": "Before the campaign starts: the complete set, matched by `address` (listed recipients get these values, new ones are added, missing ones are removed). Once it started: only additions, so a long list can be sent in batches; addresses already in the campaign are left as they are, listed or not."
       }
     }
   },
   "RaizChangesListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -68861,12 +62513,11 @@ export const schemaComponents = {
         "pattern": "^[a-z_]{1,40}$",
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizChannelsListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -68935,14 +62586,11 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizChannelsGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "channelId"
-    ],
     "properties": {
       "channelId": {
         "description": "Channel id.",
@@ -68960,7 +62608,11 @@ export const schemaComponents = {
         "pattern": "^(profile)(,(profile))*$",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "channelId"
+    ],
+    "additionalProperties": false
   },
   "RaizChannelsUpdateInput": {
     "additionalProperties": false,
@@ -68977,150 +62629,8 @@ export const schemaComponents = {
       "businessHours": {
         "anyOf": [
           {
-            "description": "WhatsApp channels only: the number's business hours, complete. Omitted, they stay as they are, whatever else the update changes; null removes them (it attends at all hours). Every window must close after it opens.",
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "closedDates",
-              "outsideHoursMessage",
-              "timeZone",
-              "windows"
-            ],
-            "properties": {
-              "closedDates": {
-                "description": "Local dates (`YYYY-MM-DD`) closed all day, such as holidays.",
-                "maxItems": 100,
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "format": "date",
-                  "type": "string"
-                }
-              },
-              "closingGraceMinutes": {
-                "anyOf": [
-                  {
-                    "description": "Minutes after a closing during which a conversation in progress at it is still attended: the AI keeps answering, with its tools, and no notice is sent. In progress: the contact wrote before the closing, and the AI or a person answered within these minutes before it, or since (a notice is not an answer). New conversations get the notice as always. Null or absent: off.",
-                    "anyOf": [
-                      {
-                        "const": 15,
-                        "type": "number"
-                      },
-                      {
-                        "const": 30,
-                        "type": "number"
-                      },
-                      {
-                        "const": 60,
-                        "type": "number"
-                      },
-                      {
-                        "const": 120,
-                        "type": "number"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "outsideHoursMessage": {
-                "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. It is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              "timeZone": {
-                "anyOf": [
-                  {
-                    "description": "IANA time zone of the windows. Null uses the organization's.",
-                    "examples": [
-                      "America/Bogota"
-                    ],
-                    "maxLength": 64,
-                    "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "windows": {
-                "description": "Several windows may share a day, for a break at midday or an afternoon shift.",
-                "maxItems": 28,
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "description": "Open on these days from `from` until `to`, local time.",
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "days",
-                    "from",
-                    "to"
-                  ],
-                  "properties": {
-                    "days": {
-                      "description": "RFC 5545 weekdays the window applies to.",
-                      "maxItems": 7,
-                      "minItems": 1,
-                      "uniqueItems": true,
-                      "type": "array",
-                      "items": {
-                        "anyOf": [
-                          {
-                            "const": "MO",
-                            "type": "string"
-                          },
-                          {
-                            "const": "TU",
-                            "type": "string"
-                          },
-                          {
-                            "const": "WE",
-                            "type": "string"
-                          },
-                          {
-                            "const": "TH",
-                            "type": "string"
-                          },
-                          {
-                            "const": "FR",
-                            "type": "string"
-                          },
-                          {
-                            "const": "SA",
-                            "type": "string"
-                          },
-                          {
-                            "const": "SU",
-                            "type": "string"
-                          }
-                        ]
-                      }
-                    },
-                    "from": {
-                      "description": "Local wall-clock time `HH:MM` (24-hour).",
-                      "examples": [
-                        "08:00"
-                      ],
-                      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                      "type": "string"
-                    },
-                    "to": {
-                      "description": "Closing time `HH:MM`, exclusive; `24:00` closes at midnight. Must be after `from`: split a window that crosses midnight in two.",
-                      "examples": [
-                        "18:00"
-                      ],
-                      "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/schemas/RaizBusinessHours",
+            "description": "WhatsApp channels only: the number's business hours, complete. Omitted, they stay as they are, whatever else the update changes; null removes them (it attends at all hours). Every window must close after it opens."
           },
           {
             "type": "null"
@@ -69299,779 +62809,8 @@ export const schemaComponents = {
         }
       },
       "widget": {
-        "additionalProperties": false,
-        "description": "The web chat widget's configuration.",
-        "type": "object",
-        "required": [
-          "allowedOrigins",
-          "title"
-        ],
-        "properties": {
-          "agents": {
-            "default": [],
-            "description": "Up to 6 more Agents the visitor may pick; each Agent at most once.",
-            "maxItems": 6,
-            "type": "array",
-            "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "agentId",
-                "label"
-              ],
-              "properties": {
-                "agentId": {
-                  "description": "A text Agent of the same organization.",
-                  "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-                  "type": "string"
-                },
-                "description": {
-                  "default": "",
-                  "maxLength": 120,
-                  "type": "string"
-                },
-                "label": {
-                  "maxLength": 60,
-                  "minLength": 1,
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "allowBusinessTools": {
-            "default": false,
-            "description": "Let the Agent use its business tools (its integration tools) with anonymous visitors.",
-            "type": "boolean"
-          },
-          "allowedOrigins": {
-            "description": "Exact origins allowed to embed the widget. The Dashboard may always preview it.",
-            "maxItems": 20,
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "description": "An exact origin where the widget may be embedded, for example `https://www.example.com`. `http://localhost` and `http://127.0.0.1` are accepted for development.",
-              "maxLength": 256,
-              "pattern": "^(https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*|http://(localhost|127\\.0\\.0\\.1))(:[0-9]{1,5})?$",
-              "type": "string"
-            }
-          },
-          "animation": {
-            "default": "slide",
-            "anyOf": [
-              {
-                "const": "slide",
-                "type": "string"
-              },
-              {
-                "const": "fade",
-                "type": "string"
-              },
-              {
-                "const": "scale",
-                "type": "string"
-              },
-              {
-                "const": "none",
-                "type": "string"
-              }
-            ]
-          },
-          "askFirstMessage": {
-            "default": true,
-            "description": "The pre-chat form asks for the first message, which opens the conversation.",
-            "type": "boolean"
-          },
-          "assistantColor": {
-            "default": "#FFFFFF",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "attachmentsEnabled": {
-            "default": false,
-            "type": "boolean"
-          },
-          "attachmentTypes": {
-            "default": [
-              "image/png",
-              "image/jpeg",
-              "application/pdf",
-              "text/plain"
-            ],
-            "maxItems": 4,
-            "minItems": 1,
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "anyOf": [
-                {
-                  "const": "image/png",
-                  "type": "string"
-                },
-                {
-                  "const": "image/jpeg",
-                  "type": "string"
-                },
-                {
-                  "const": "application/pdf",
-                  "type": "string"
-                },
-                {
-                  "const": "text/plain",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "avatarUrl": {
-            "default": null,
-            "anyOf": [
-              {
-                "format": "uri",
-                "maxLength": 2048,
-                "pattern": "^https://",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "backgroundColor": {
-            "default": "#F6F8F5",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "borderColor": {
-            "default": "#CAD4CD",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "borderWidth": {
-            "default": 1,
-            "maximum": 4,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "clientTools": {
-            "default": [],
-            "description": "Up to 8 browser tools with unique names.",
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "description",
-                "name",
-                "parameters"
-              ],
-              "properties": {
-                "description": {
-                  "maxLength": 400,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "name": {
-                  "pattern": "^[a-z][a-z0-9_]{0,39}$",
-                  "type": "string"
-                },
-                "parameters": {
-                  "maxItems": 8,
-                  "type": "array",
-                  "items": {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "name",
-                      "required",
-                      "type"
-                    ],
-                    "properties": {
-                      "name": {
-                        "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$",
-                        "type": "string"
-                      },
-                      "required": {
-                        "type": "boolean"
-                      },
-                      "type": {
-                        "anyOf": [
-                          {
-                            "const": "string",
-                            "type": "string"
-                          },
-                          {
-                            "const": "number",
-                            "type": "string"
-                          },
-                          {
-                            "const": "boolean",
-                            "type": "string"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "consentText": {
-            "default": "Acepto compartir estos datos y esta conversación con esta organización.",
-            "maxLength": 500,
-            "minLength": 1,
-            "type": "string"
-          },
-          "customCss": {
-            "default": "",
-            "description": "A stylesheet applied inside the panel only; the launcher uses the style fields.",
-            "maxLength": 8000,
-            "type": "string"
-          },
-          "fields": {
-            "default": [],
-            "description": "Up to 12 pre-chat form fields with unique names.",
-            "maxItems": 12,
-            "type": "array",
-            "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "label",
-                "name",
-                "required",
-                "type"
-              ],
-              "properties": {
-                "label": {
-                  "maxLength": 80,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "name": {
-                  "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$",
-                  "type": "string"
-                },
-                "options": {
-                  "default": [],
-                  "maxItems": 12,
-                  "type": "array",
-                  "items": {
-                    "maxLength": 80,
-                    "minLength": 1,
-                    "type": "string"
-                  }
-                },
-                "placeholder": {
-                  "default": "",
-                  "maxLength": 120,
-                  "type": "string"
-                },
-                "required": {
-                  "type": "boolean"
-                },
-                "type": {
-                  "anyOf": [
-                    {
-                      "const": "text",
-                      "type": "string"
-                    },
-                    {
-                      "const": "textarea",
-                      "type": "string"
-                    },
-                    {
-                      "const": "email",
-                      "type": "string"
-                    },
-                    {
-                      "const": "tel",
-                      "type": "string"
-                    },
-                    {
-                      "const": "number",
-                      "type": "string"
-                    },
-                    {
-                      "const": "date",
-                      "type": "string"
-                    },
-                    {
-                      "const": "select",
-                      "type": "string"
-                    },
-                    {
-                      "const": "checkbox",
-                      "type": "string"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "firstMessageLabel": {
-            "default": "Mensaje",
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "font": {
-            "default": "arbol",
-            "anyOf": [
-              {
-                "const": "arbol",
-                "type": "string"
-              },
-              {
-                "const": "system",
-                "type": "string"
-              },
-              {
-                "const": "serif",
-                "type": "string"
-              },
-              {
-                "const": "rounded",
-                "type": "string"
-              },
-              {
-                "const": "page",
-                "type": "string"
-              },
-              {
-                "const": "custom",
-                "type": "string"
-              }
-            ]
-          },
-          "fontFamily": {
-            "default": "",
-            "maxLength": 200,
-            "pattern": "^[a-zA-Z0-9 ,\"'_-]*$",
-            "type": "string"
-          },
-          "fontSize": {
-            "default": 15,
-            "maximum": 20,
-            "minimum": 12,
-            "type": "integer"
-          },
-          "fontUrl": {
-            "default": null,
-            "anyOf": [
-              {
-                "format": "uri",
-                "maxLength": 2048,
-                "pattern": "^https://",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "formTitle": {
-            "default": "Antes de empezar",
-            "maxLength": 120,
-            "type": "string"
-          },
-          "greeting": {
-            "default": "¡Hola! ¿En qué te podemos ayudar?",
-            "maxLength": 500,
-            "type": "string"
-          },
-          "headerColor": {
-            "default": "#F6F8F5",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "headerTextColor": {
-            "default": "#182D24",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "language": {
-            "default": "es",
-            "description": "The visitor interface language when the browser asks for none of the translated ones.",
-            "anyOf": [
-              {
-                "const": "es",
-                "type": "string"
-              },
-              {
-                "const": "en",
-                "type": "string"
-              }
-            ]
-          },
-          "launcherIcon": {
-            "default": "chat",
-            "anyOf": [
-              {
-                "const": "chat",
-                "type": "string"
-              },
-              {
-                "const": "sparkle",
-                "type": "string"
-              },
-              {
-                "const": "question",
-                "type": "string"
-              },
-              {
-                "const": "logo",
-                "type": "string"
-              }
-            ]
-          },
-          "launcherLabel": {
-            "default": "Escríbenos",
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "launcherStyle": {
-            "default": "icon",
-            "description": "`label` shows the launcher text next to the icon; `icon` keeps it as the accessible name.",
-            "anyOf": [
-              {
-                "const": "icon",
-                "type": "string"
-              },
-              {
-                "const": "label",
-                "type": "string"
-              }
-            ]
-          },
-          "logoObjectKey": {
-            "default": null,
-            "anyOf": [
-              {
-                "description": "The stored logo, managed by Raíz: `updateChannel`'s `widgetLogo` sets it. Send back the value you read, or null to remove the logo; any other key is refused.",
-                "maxLength": 512,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9/_.-]{0,511}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "maxTurns": {
-            "default": 30,
-            "description": "Visitor messages per session.",
-            "maximum": 100,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "mobileMode": {
-            "default": "fullscreen",
-            "anyOf": [
-              {
-                "const": "sheet",
-                "type": "string"
-              },
-              {
-                "const": "fullscreen",
-                "type": "string"
-              }
-            ]
-          },
-          "mode": {
-            "default": "chat",
-            "description": "`chat`: conversation only. `form`: the form only, no conversation. `form-chat`: the form, then the conversation.",
-            "anyOf": [
-              {
-                "const": "chat",
-                "type": "string"
-              },
-              {
-                "const": "form",
-                "type": "string"
-              },
-              {
-                "const": "form-chat",
-                "type": "string"
-              }
-            ]
-          },
-          "position": {
-            "default": "right",
-            "anyOf": [
-              {
-                "const": "left",
-                "type": "string"
-              },
-              {
-                "const": "right",
-                "type": "string"
-              }
-            ]
-          },
-          "primaryColor": {
-            "default": "#24664C",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "privacyUrl": {
-            "default": null,
-            "anyOf": [
-              {
-                "format": "uri",
-                "maxLength": 2048,
-                "pattern": "^https://",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "publicLink": {
-            "default": false,
-            "description": "Also serve the widget on its own hosted page, outside any embedding site.",
-            "type": "boolean"
-          },
-          "radius": {
-            "default": 20,
-            "maximum": 28,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "sessionMinutes": {
-            "default": 30,
-            "maximum": 60,
-            "minimum": 5,
-            "type": "integer"
-          },
-          "sessionsPerDay": {
-            "default": 100,
-            "maximum": 10000,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "sharePageContext": {
-            "default": false,
-            "description": "Send the embedding page's title, URL and visible text with each message.",
-            "type": "boolean"
-          },
-          "showBranding": {
-            "default": true,
-            "type": "boolean"
-          },
-          "speakReplies": {
-            "default": false,
-            "type": "boolean"
-          },
-          "speechInput": {
-            "default": false,
-            "type": "boolean"
-          },
-          "streaming": {
-            "default": true,
-            "type": "boolean"
-          },
-          "style": {
-            "default": "soft",
-            "description": "`flat` removes shadows and tightens corners for minimal sites.",
-            "anyOf": [
-              {
-                "const": "soft",
-                "type": "string"
-              },
-              {
-                "const": "flat",
-                "type": "string"
-              }
-            ]
-          },
-          "submitLabel": {
-            "default": "Continuar",
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "subtitle": {
-            "default": "¿Cómo te podemos ayudar?",
-            "maxLength": 180,
-            "type": "string"
-          },
-          "suggestions": {
-            "default": [],
-            "description": "Starter questions offered before the first message.",
-            "maxItems": 6,
-            "type": "array",
-            "items": {
-              "maxLength": 80,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "textColor": {
-            "default": "#182D24",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "thankYou": {
-            "default": "Gracias. Recibimos tu información.",
-            "maxLength": 500,
-            "type": "string"
-          },
-          "title": {
-            "maxLength": 80,
-            "minLength": 1,
-            "type": "string"
-          },
-          "translations": {
-            "additionalProperties": false,
-            "default": {},
-            "description": "Copy overrides per language.",
-            "type": "object",
-            "properties": {
-              "en": {
-                "additionalProperties": false,
-                "type": "object",
-                "properties": {
-                  "consentText": {
-                    "maxLength": 500,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "firstMessageLabel": {
-                    "maxLength": 60,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "formTitle": {
-                    "maxLength": 120,
-                    "type": "string"
-                  },
-                  "greeting": {
-                    "maxLength": 500,
-                    "type": "string"
-                  },
-                  "launcherLabel": {
-                    "maxLength": 60,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "submitLabel": {
-                    "maxLength": 60,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "subtitle": {
-                    "maxLength": 180,
-                    "type": "string"
-                  },
-                  "thankYou": {
-                    "maxLength": 500,
-                    "type": "string"
-                  },
-                  "title": {
-                    "maxLength": 80,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "welcomeText": {
-                    "maxLength": 300,
-                    "type": "string"
-                  },
-                  "welcomeTitle": {
-                    "maxLength": 80,
-                    "type": "string"
-                  }
-                }
-              },
-              "es": {
-                "additionalProperties": false,
-                "type": "object",
-                "properties": {
-                  "consentText": {
-                    "maxLength": 500,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "firstMessageLabel": {
-                    "maxLength": 60,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "formTitle": {
-                    "maxLength": 120,
-                    "type": "string"
-                  },
-                  "greeting": {
-                    "maxLength": 500,
-                    "type": "string"
-                  },
-                  "launcherLabel": {
-                    "maxLength": 60,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "submitLabel": {
-                    "maxLength": 60,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "subtitle": {
-                    "maxLength": 180,
-                    "type": "string"
-                  },
-                  "thankYou": {
-                    "maxLength": 500,
-                    "type": "string"
-                  },
-                  "title": {
-                    "maxLength": 80,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "welcomeText": {
-                    "maxLength": 300,
-                    "type": "string"
-                  },
-                  "welcomeTitle": {
-                    "maxLength": 80,
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          },
-          "turnsPerDay": {
-            "default": 1000,
-            "maximum": 100000,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "userTextColor": {
-            "default": "#FFFFFF",
-            "description": "A color in `#RRGGBB` form.",
-            "pattern": "^#[0-9a-fA-F]{6}$",
-            "type": "string"
-          },
-          "welcomeText": {
-            "default": "Pregúntanos lo que necesites. Solemos responder en minutos.",
-            "maxLength": 300,
-            "type": "string"
-          },
-          "welcomeTitle": {
-            "default": "¡Hola! 👋",
-            "maxLength": 80,
-            "type": "string"
-          }
-        }
+        "$ref": "#/components/schemas/RaizWidgetSettingsInput",
+        "description": "The web chat widget's configuration."
       },
       "widgetLogo": {
         "anyOf": [
@@ -70132,19 +62871,13 @@ export const schemaComponents = {
         "type": "string"
       },
       "phoneNumber": {
-        "description": "Phone number in E.164 format.",
-        "examples": [
-          "+573001234567"
-        ],
-        "pattern": "^\\+[1-9][0-9]{1,14}$",
-        "type": "string"
+        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "description": "Phone number in E.164 format."
       }
     }
   },
   "RaizContactsListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -70226,10 +62959,10 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizContactsCountInput": {
-    "additionalProperties": false,
     "type": "object",
     "properties": {
       "agentId": {
@@ -70269,7 +63002,8 @@ export const schemaComponents = {
         "minLength": 1,
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizContactsCreateInput": {
     "additionalProperties": false,
@@ -70304,30 +63038,7 @@ export const schemaComponents = {
         "maxItems": 5,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "number",
-            "type"
-          ],
-          "properties": {
-            "countryCode": {
-              "default": "CO",
-              "description": "Issuing country, ISO 3166-1 alpha-2.",
-              "pattern": "^[A-Z]{2}$",
-              "type": "string"
-            },
-            "number": {
-              "description": "Document number, upper case letters and digits only.",
-              "pattern": "^[A-Z0-9]{3,20}$",
-              "type": "string"
-            },
-            "type": {
-              "description": "Document type code, for example `CC`, `CE`, `PA`, `TI`.",
-              "pattern": "^[A-Z]{2,4}$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizContactIdentifierInput"
         }
       },
       "metadata": {
@@ -70346,180 +63057,14 @@ export const schemaComponents = {
         "maxItems": 20,
         "type": "array",
         "items": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "address",
-                "kind"
-              ],
-              "properties": {
-                "address": {
-                  "description": "Phone number in E.164 format.",
-                  "examples": [
-                    "+573001234567"
-                  ],
-                  "pattern": "^\\+[1-9][0-9]{1,14}$",
-                  "type": "string"
-                },
-                "kind": {
-                  "const": "phone",
-                  "type": "string"
-                },
-                "label": {
-                  "anyOf": [
-                    {
-                      "description": "Free label, for example `Office`.",
-                      "maxLength": 200,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "preferred": {
-                  "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                  "type": "boolean"
-                }
-              }
-            },
-            {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "address",
-                "kind"
-              ],
-              "properties": {
-                "address": {
-                  "description": "Email address. Stored in lower case.",
-                  "format": "email",
-                  "maxLength": 254,
-                  "type": "string"
-                },
-                "kind": {
-                  "const": "email",
-                  "type": "string"
-                },
-                "label": {
-                  "anyOf": [
-                    {
-                      "description": "Free label, for example `Office`.",
-                      "maxLength": 200,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "preferred": {
-                  "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                  "type": "boolean"
-                }
-              }
-            },
-            {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "address",
-                "kind"
-              ],
-              "properties": {
-                "address": {
-                  "maxLength": 200,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "kind": {
-                  "anyOf": [
-                    {
-                      "const": "whatsapp",
-                      "type": "string"
-                    },
-                    {
-                      "const": "telegram",
-                      "type": "string"
-                    },
-                    {
-                      "const": "slack",
-                      "type": "string"
-                    },
-                    {
-                      "const": "web",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "label": {
-                  "anyOf": [
-                    {
-                      "description": "Free label, for example `Office`.",
-                      "maxLength": 200,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "preferred": {
-                  "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                  "type": "boolean"
-                }
-              }
-            }
-          ]
+          "$ref": "#/components/schemas/RaizContactPointInput"
         }
       },
       "postalAddresses": {
         "maxItems": 5,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "city": {
-              "maxLength": 120,
-              "type": "string"
-            },
-            "countryCode": {
-              "description": "ISO 3166-1 alpha-2.",
-              "pattern": "^[A-Z]{2}$",
-              "type": "string"
-            },
-            "line": {
-              "maxItems": 4,
-              "type": "array",
-              "items": {
-                "maxLength": 200,
-                "type": "string"
-              }
-            },
-            "postalCode": {
-              "maxLength": 20,
-              "type": "string"
-            },
-            "state": {
-              "maxLength": 120,
-              "type": "string"
-            },
-            "use": {
-              "anyOf": [
-                {
-                  "const": "home",
-                  "type": "string"
-                },
-                {
-                  "const": "work",
-                  "type": "string"
-                }
-              ]
-            }
-          }
+          "$ref": "#/components/schemas/RaizPostalAddress"
         }
       },
       "summary": {
@@ -70536,11 +63081,7 @@ export const schemaComponents = {
     }
   },
   "RaizContactsGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "contactId"
-    ],
     "properties": {
       "contactId": {
         "description": "Contact id.",
@@ -70584,7 +63125,11 @@ export const schemaComponents = {
         "type": "integer",
         "default": 50
       }
-    }
+    },
+    "required": [
+      "contactId"
+    ],
+    "additionalProperties": false
   },
   "RaizContactsImportInput": {
     "additionalProperties": false,
@@ -70657,30 +63202,7 @@ export const schemaComponents = {
         "maxItems": 5,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "number",
-            "type"
-          ],
-          "properties": {
-            "countryCode": {
-              "default": "CO",
-              "description": "Issuing country, ISO 3166-1 alpha-2.",
-              "pattern": "^[A-Z]{2}$",
-              "type": "string"
-            },
-            "number": {
-              "description": "Document number, upper case letters and digits only.",
-              "pattern": "^[A-Z0-9]{3,20}$",
-              "type": "string"
-            },
-            "type": {
-              "description": "Document type code, for example `CC`, `CE`, `PA`, `TI`.",
-              "pattern": "^[A-Z]{2,4}$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizContactIdentifierInput"
         }
       },
       "metadata": {
@@ -70699,180 +63221,14 @@ export const schemaComponents = {
         "maxItems": 20,
         "type": "array",
         "items": {
-          "anyOf": [
-            {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "address",
-                "kind"
-              ],
-              "properties": {
-                "address": {
-                  "description": "Phone number in E.164 format.",
-                  "examples": [
-                    "+573001234567"
-                  ],
-                  "pattern": "^\\+[1-9][0-9]{1,14}$",
-                  "type": "string"
-                },
-                "kind": {
-                  "const": "phone",
-                  "type": "string"
-                },
-                "label": {
-                  "anyOf": [
-                    {
-                      "description": "Free label, for example `Office`.",
-                      "maxLength": 200,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "preferred": {
-                  "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                  "type": "boolean"
-                }
-              }
-            },
-            {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "address",
-                "kind"
-              ],
-              "properties": {
-                "address": {
-                  "description": "Email address. Stored in lower case.",
-                  "format": "email",
-                  "maxLength": 254,
-                  "type": "string"
-                },
-                "kind": {
-                  "const": "email",
-                  "type": "string"
-                },
-                "label": {
-                  "anyOf": [
-                    {
-                      "description": "Free label, for example `Office`.",
-                      "maxLength": 200,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "preferred": {
-                  "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                  "type": "boolean"
-                }
-              }
-            },
-            {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "address",
-                "kind"
-              ],
-              "properties": {
-                "address": {
-                  "maxLength": 200,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                "kind": {
-                  "anyOf": [
-                    {
-                      "const": "whatsapp",
-                      "type": "string"
-                    },
-                    {
-                      "const": "telegram",
-                      "type": "string"
-                    },
-                    {
-                      "const": "slack",
-                      "type": "string"
-                    },
-                    {
-                      "const": "web",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "label": {
-                  "anyOf": [
-                    {
-                      "description": "Free label, for example `Office`.",
-                      "maxLength": 200,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "preferred": {
-                  "description": "The address to use for this kind. When no point of a kind is marked, the first one is preferred.",
-                  "type": "boolean"
-                }
-              }
-            }
-          ]
+          "$ref": "#/components/schemas/RaizContactPointInput"
         }
       },
       "postalAddresses": {
         "maxItems": 5,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "city": {
-              "maxLength": 120,
-              "type": "string"
-            },
-            "countryCode": {
-              "description": "ISO 3166-1 alpha-2.",
-              "pattern": "^[A-Z]{2}$",
-              "type": "string"
-            },
-            "line": {
-              "maxItems": 4,
-              "type": "array",
-              "items": {
-                "maxLength": 200,
-                "type": "string"
-              }
-            },
-            "postalCode": {
-              "maxLength": 20,
-              "type": "string"
-            },
-            "state": {
-              "maxLength": 120,
-              "type": "string"
-            },
-            "use": {
-              "anyOf": [
-                {
-                  "const": "home",
-                  "type": "string"
-                },
-                {
-                  "const": "work",
-                  "type": "string"
-                }
-              ]
-            }
-          }
+          "$ref": "#/components/schemas/RaizPostalAddress"
         }
       },
       "summary": {
@@ -70902,9 +63258,7 @@ export const schemaComponents = {
     }
   },
   "RaizConversationsListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -70982,7 +63336,7 @@ export const schemaComponents = {
         ]
       },
       "handling": {
-        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team, still paused (an escalation or a requested transfer).",
+        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team (a request it could not resolve, a contact who asked for a person, or a spent budget), also once the team gave them back to the AI; the ones `conversations_daily` counts in `escalatedCount`. A trial is not one, nor a conversation that opens while the AI is still paused for the number after an earlier handoff.",
         "anyOf": [
           {
             "const": "ai",
@@ -71087,7 +63441,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizConversationsContinueInput": {
     "additionalProperties": false,
@@ -71112,7 +63467,6 @@ export const schemaComponents = {
     }
   },
   "RaizConversationsCountInput": {
-    "additionalProperties": false,
     "type": "object",
     "properties": {
       "agentId": {
@@ -71166,7 +63520,7 @@ export const schemaComponents = {
         ]
       },
       "handling": {
-        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team, still paused (an escalation or a requested transfer).",
+        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team (a request it could not resolve, a contact who asked for a person, or a spent budget), also once the team gave them back to the AI; the ones `conversations_daily` counts in `escalatedCount`. A trial is not one, nor a conversation that opens while the AI is still paused for the number after an earlier handoff.",
         "anyOf": [
           {
             "const": "ai",
@@ -71253,14 +63607,11 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizConversationsGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "conversationId"
-    ],
     "properties": {
       "conversationId": {
         "description": "Conversation id.",
@@ -71304,7 +63655,11 @@ export const schemaComponents = {
         "type": "integer",
         "default": 100
       }
-    }
+    },
+    "required": [
+      "conversationId"
+    ],
+    "additionalProperties": false
   },
   "RaizConversationsUpdateInput": {
     "additionalProperties": false,
@@ -71318,7 +63673,7 @@ export const schemaComponents = {
         "type": "boolean"
       },
       "aiPaused": {
-        "description": "WhatsApp only: pause or resume automatic replies for this recipient. Resuming answers what the contact wrote in this conversation after the last real answer.",
+        "description": "WhatsApp only: pause or resume automatic replies for this recipient until their open conversation closes. Resuming answers what the contact wrote in this conversation after the last real answer.",
         "type": "boolean"
       },
       "contactId": {
@@ -71407,9 +63762,7 @@ export const schemaComponents = {
     }
   },
   "RaizDefinitionsListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -71476,7 +63829,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizDefinitionsCreateInput": {
     "additionalProperties": false,
@@ -71530,35 +63884,7 @@ export const schemaComponents = {
         "maxItems": 100,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "key",
-            "label"
-          ],
-          "properties": {
-            "description": {
-              "anyOf": [
-                {
-                  "maxLength": 1000,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "key": {
-              "description": "Stable machine name of the option; a fact's value is this key.",
-              "pattern": "^[a-z][a-z0-9_]{0,63}$",
-              "type": "string"
-            },
-            "label": {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizDefinitionOptionInput"
         }
       },
       "status": {
@@ -71661,11 +63987,7 @@ export const schemaComponents = {
     }
   },
   "RaizDefinitionsGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "definitionId"
-    ],
     "properties": {
       "definitionId": {
         "description": "Definition id.",
@@ -71675,7 +63997,11 @@ export const schemaComponents = {
         "pattern": "^def_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "definitionId"
+    ],
+    "additionalProperties": false
   },
   "RaizDefinitionsUpdateInput": {
     "additionalProperties": false,
@@ -71725,35 +64051,7 @@ export const schemaComponents = {
         "maxItems": 100,
         "type": "array",
         "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "key",
-            "label"
-          ],
-          "properties": {
-            "description": {
-              "anyOf": [
-                {
-                  "maxLength": 1000,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "key": {
-              "description": "Stable machine name of the option; a fact's value is this key.",
-              "pattern": "^[a-z][a-z0-9_]{0,63}$",
-              "type": "string"
-            },
-            "label": {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizDefinitionOptionInput"
         }
       },
       "status": {
@@ -71869,9 +64167,7 @@ export const schemaComponents = {
     }
   },
   "RaizEvalCasesListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -71923,7 +64219,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizEvalCasesUpdateInput": {
     "additionalProperties": false,
@@ -72011,28 +64308,7 @@ export const schemaComponents = {
             "maxItems": 32,
             "type": "array",
             "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "connectionId",
-                "skill"
-              ],
-              "properties": {
-                "connectionId": {
-                  "description": "A connection's id in Account (`con_…`).",
-                  "maxLength": 255,
-                  "minLength": 1,
-                  "pattern": "^[A-Za-z0-9_-]+$",
-                  "type": "string"
-                },
-                "skill": {
-                  "description": "The skill's name, as its connection lists it.",
-                  "maxLength": 64,
-                  "minLength": 1,
-                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                  "type": "string"
-                }
-              }
+              "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
             }
           },
           "model": {
@@ -72100,81 +64376,7 @@ export const schemaComponents = {
             "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
             "type": "array",
             "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "name",
-                "description",
-                "instructions",
-                "status",
-                "resources"
-              ],
-              "properties": {
-                "name": {
-                  "minLength": 1,
-                  "maxLength": 64,
-                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                  "type": "string"
-                },
-                "description": {
-                  "minLength": 1,
-                  "maxLength": 500,
-                  "pattern": "^[^\\r\\n]+$",
-                  "type": "string"
-                },
-                "instructions": {
-                  "minLength": 1,
-                  "maxLength": 30000,
-                  "type": "string"
-                },
-                "status": {
-                  "anyOf": [
-                    {
-                      "const": "active",
-                      "type": "string"
-                    },
-                    {
-                      "const": "paused",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "tools": {
-                  "description": "WhatsApp: while this skill is active in a reply, the model is offered only these tools plus Raíz's own (choices, attachments, skills, escalation). Omitted: every tool stays offered. Narrowing changes the request's tool list, so the provider's cached prefix restarts for that reply.",
-                  "maxItems": 32,
-                  "uniqueItems": true,
-                  "type": "array",
-                  "items": {
-                    "pattern": "^[A-Za-z0-9_-]{1,64}$",
-                    "type": "string"
-                  }
-                },
-                "resources": {
-                  "maxItems": 16,
-                  "type": "array",
-                  "items": {
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "path",
-                      "content"
-                    ],
-                    "properties": {
-                      "path": {
-                        "minLength": 1,
-                        "maxLength": 200,
-                        "pattern": "^references/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.(?:md|txt|json|csv)$",
-                        "type": "string"
-                      },
-                      "content": {
-                        "minLength": 1,
-                        "maxLength": 20000,
-                        "type": "string"
-                      }
-                    }
-                  }
-                }
-              }
+              "$ref": "#/components/schemas/RaizAgentSkill"
             }
           }
         }
@@ -72202,11 +64404,7 @@ export const schemaComponents = {
     }
   },
   "RaizEvalRunsGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "evalRunId"
-    ],
     "properties": {
       "evalRunId": {
         "description": "Evaluation run id.",
@@ -72216,7 +64414,11 @@ export const schemaComponents = {
         "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "evalRunId"
+    ],
+    "additionalProperties": false
   },
   "RaizFactsCreateInput": {
     "additionalProperties": false,
@@ -72346,9 +64548,7 @@ export const schemaComponents = {
     }
   },
   "RaizKnowledgeListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -72432,7 +64632,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizKnowledgeCreateInput": {
     "additionalProperties": false,
@@ -72443,27 +64644,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "crawl": {
-        "description": "Website documents only. Default: 20 pages, depth 2.",
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "maxDepth",
-          "maxPages"
-        ],
-        "properties": {
-          "maxDepth": {
-            "description": "Path depth below the source URL to follow; 0 imports only that page.",
-            "maximum": 5,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "maxPages": {
-            "description": "Pages to import at most.",
-            "maximum": 50,
-            "minimum": 1,
-            "type": "integer"
-          }
-        }
+        "$ref": "#/components/schemas/RaizCrawlSettings",
+        "description": "Website documents only. Default: 20 pages, depth 2."
       },
       "description": {
         "anyOf": [
@@ -72477,63 +64659,8 @@ export const schemaComponents = {
         ]
       },
       "file": {
-        "description": "File documents only.",
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "data",
-          "mediaType",
-          "name"
-        ],
-        "properties": {
-          "data": {
-            "contentEncoding": "base64",
-            "description": "The file's bytes in standard base64, at most 8 MiB decoded.",
-            "maxLength": 11184812,
-            "minLength": 4,
-            "type": "string"
-          },
-          "mediaType": {
-            "description": "The file's media type; it must match its content.",
-            "anyOf": [
-              {
-                "const": "application/pdf",
-                "type": "string"
-              },
-              {
-                "const": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                "type": "string"
-              },
-              {
-                "const": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "type": "string"
-              },
-              {
-                "const": "text/csv",
-                "type": "string"
-              },
-              {
-                "const": "text/html",
-                "type": "string"
-              },
-              {
-                "const": "text/markdown",
-                "type": "string"
-              },
-              {
-                "const": "text/plain",
-                "type": "string"
-              }
-            ]
-          },
-          "name": {
-            "description": "File name, for people (`Tarifas 2026.pdf`).",
-            "maxLength": 200,
-            "minLength": 1,
-            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
-            "type": "string"
-          }
-        }
+        "$ref": "#/components/schemas/RaizKnowledgeFileInput",
+        "description": "File documents only."
       },
       "kind": {
         "description": "`text`: written inline. `file`: an uploaded document (PDF, Word, Excel, HTML, CSV, plain text or Markdown). `website`: a snapshot of approved web pages.",
@@ -72553,11 +64680,8 @@ export const schemaComponents = {
         ]
       },
       "sourceUrl": {
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected.",
-        "format": "uri",
-        "maxLength": 2048,
-        "pattern": "^https://",
-        "type": "string"
+        "$ref": "#/components/schemas/RaizHttpsUrl",
+        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
       },
       "status": {
         "description": "A paused document is never searched; its index is kept.",
@@ -72586,11 +64710,7 @@ export const schemaComponents = {
     }
   },
   "RaizKnowledgeGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "knowledgeDocumentId"
-    ],
     "properties": {
       "expand": {
         "description": "Related data to include, comma-separated: `content`.",
@@ -72608,7 +64728,11 @@ export const schemaComponents = {
         "pattern": "^(?:kdc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:con)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "knowledgeDocumentId"
+    ],
+    "additionalProperties": false
   },
   "RaizKnowledgeSearchInput": {
     "additionalProperties": false,
@@ -72681,27 +64805,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "crawl": {
-        "description": "Website documents only. Default: 20 pages, depth 2.",
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "maxDepth",
-          "maxPages"
-        ],
-        "properties": {
-          "maxDepth": {
-            "description": "Path depth below the source URL to follow; 0 imports only that page.",
-            "maximum": 5,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "maxPages": {
-            "description": "Pages to import at most.",
-            "maximum": 50,
-            "minimum": 1,
-            "type": "integer"
-          }
-        }
+        "$ref": "#/components/schemas/RaizCrawlSettings",
+        "description": "Website documents only. Default: 20 pages, depth 2."
       },
       "description": {
         "anyOf": [
@@ -72720,63 +64825,8 @@ export const schemaComponents = {
         "type": "integer"
       },
       "file": {
-        "description": "File documents only.",
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "data",
-          "mediaType",
-          "name"
-        ],
-        "properties": {
-          "data": {
-            "contentEncoding": "base64",
-            "description": "The file's bytes in standard base64, at most 8 MiB decoded.",
-            "maxLength": 11184812,
-            "minLength": 4,
-            "type": "string"
-          },
-          "mediaType": {
-            "description": "The file's media type; it must match its content.",
-            "anyOf": [
-              {
-                "const": "application/pdf",
-                "type": "string"
-              },
-              {
-                "const": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                "type": "string"
-              },
-              {
-                "const": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "type": "string"
-              },
-              {
-                "const": "text/csv",
-                "type": "string"
-              },
-              {
-                "const": "text/html",
-                "type": "string"
-              },
-              {
-                "const": "text/markdown",
-                "type": "string"
-              },
-              {
-                "const": "text/plain",
-                "type": "string"
-              }
-            ]
-          },
-          "name": {
-            "description": "File name, for people (`Tarifas 2026.pdf`).",
-            "maxLength": 200,
-            "minLength": 1,
-            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$",
-            "type": "string"
-          }
-        }
+        "$ref": "#/components/schemas/RaizKnowledgeFileInput",
+        "description": "File documents only."
       },
       "knowledgeDocumentId": {
         "description": "Knowledge document id.",
@@ -72787,11 +64837,8 @@ export const schemaComponents = {
         "type": "string"
       },
       "sourceUrl": {
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected.",
-        "format": "uri",
-        "maxLength": 2048,
-        "pattern": "^https://",
-        "type": "string"
+        "$ref": "#/components/schemas/RaizHttpsUrl",
+        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
       },
       "status": {
         "description": "A paused document is never searched; its index is kept.",
@@ -72820,9 +64867,7 @@ export const schemaComponents = {
     }
   },
   "RaizMembersListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -72862,7 +64907,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizMembersCreateInput": {
     "additionalProperties": false,
@@ -72873,10 +64919,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "email": {
-        "description": "Email address. Stored in lower case.",
-        "format": "email",
-        "maxLength": 254,
-        "type": "string"
+        "$ref": "#/components/schemas/RaizEmailAddress",
+        "description": "Email address."
       },
       "roles": {
         "description": "The Raíz roles to give, from `listRoles` (`assignable`).",
@@ -72929,7 +64973,6 @@ export const schemaComponents = {
     }
   },
   "RaizOrganizationCurrentInput": {
-    "additionalProperties": false,
     "type": "object",
     "properties": {
       "expand": {
@@ -72940,7 +64983,8 @@ export const schemaComponents = {
         "pattern": "^(applications)(,(applications))*$",
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizOrganizationSendDailyReportInput": {
     "additionalProperties": false,
@@ -73022,10 +65066,8 @@ export const schemaComponents = {
                     "uniqueItems": true,
                     "type": "array",
                     "items": {
-                      "description": "Email address. Stored in lower case.",
-                      "format": "email",
-                      "maxLength": 254,
-                      "type": "string"
+                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "description": "Email address."
                     }
                   },
                   {
@@ -73057,7 +65099,7 @@ export const schemaComponents = {
               "escalations": {
                 "anyOf": [
                   {
-                    "description": "Email the recipients when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
+                    "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
                     "type": "boolean"
                   },
                   {
@@ -73087,6 +65129,24 @@ export const schemaComponents = {
                   }
                 ]
               },
+              "phones": {
+                "anyOf": [
+                  {
+                    "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "type": "array",
+                    "items": {
+                      "description": "A number in E.164, with its country code.",
+                      "pattern": "^\\+[1-9][0-9]{7,14}$",
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "recipients": {
                 "anyOf": [
                   {
@@ -73095,10 +65155,8 @@ export const schemaComponents = {
                     "uniqueItems": true,
                     "type": "array",
                     "items": {
-                      "description": "Email address. Stored in lower case.",
-                      "format": "email",
-                      "maxLength": 254,
-                      "type": "string"
+                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "description": "Email address."
                     }
                   },
                   {
@@ -73141,9 +65199,7 @@ export const schemaComponents = {
     }
   },
   "RaizProfilesListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -73191,7 +65247,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizProfilesCreateInput": {
     "anyOf": [
@@ -73233,71 +65290,8 @@ export const schemaComponents = {
             "maxItems": 14,
             "type": "array",
             "items": {
-              "description": "On these days, calls start between `from` and `to`.",
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "days",
-                "from",
-                "to"
-              ],
-              "properties": {
-                "days": {
-                  "maxItems": 7,
-                  "minItems": 1,
-                  "uniqueItems": true,
-                  "type": "array",
-                  "items": {
-                    "description": "RFC 5545 weekday.",
-                    "anyOf": [
-                      {
-                        "const": "MO",
-                        "type": "string"
-                      },
-                      {
-                        "const": "TU",
-                        "type": "string"
-                      },
-                      {
-                        "const": "WE",
-                        "type": "string"
-                      },
-                      {
-                        "const": "TH",
-                        "type": "string"
-                      },
-                      {
-                        "const": "FR",
-                        "type": "string"
-                      },
-                      {
-                        "const": "SA",
-                        "type": "string"
-                      },
-                      {
-                        "const": "SU",
-                        "type": "string"
-                      }
-                    ]
-                  }
-                },
-                "from": {
-                  "description": "Local start time, `HH:MM`, inclusive.",
-                  "examples": [
-                    "09:00"
-                  ],
-                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                  "type": "string"
-                },
-                "to": {
-                  "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-                  "examples": [
-                    "18:00"
-                  ],
-                  "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                  "type": "string"
-                }
-              }
+              "$ref": "#/components/schemas/RaizContactHoursWindow",
+              "description": "On these days, calls start between `from` and `to`."
             }
           },
           "metadata": {
@@ -73404,71 +65398,8 @@ export const schemaComponents = {
             "maxItems": 14,
             "type": "array",
             "items": {
-              "description": "On these days, calls start between `from` and `to`.",
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "days",
-                "from",
-                "to"
-              ],
-              "properties": {
-                "days": {
-                  "maxItems": 7,
-                  "minItems": 1,
-                  "uniqueItems": true,
-                  "type": "array",
-                  "items": {
-                    "description": "RFC 5545 weekday.",
-                    "anyOf": [
-                      {
-                        "const": "MO",
-                        "type": "string"
-                      },
-                      {
-                        "const": "TU",
-                        "type": "string"
-                      },
-                      {
-                        "const": "WE",
-                        "type": "string"
-                      },
-                      {
-                        "const": "TH",
-                        "type": "string"
-                      },
-                      {
-                        "const": "FR",
-                        "type": "string"
-                      },
-                      {
-                        "const": "SA",
-                        "type": "string"
-                      },
-                      {
-                        "const": "SU",
-                        "type": "string"
-                      }
-                    ]
-                  }
-                },
-                "from": {
-                  "description": "Local start time, `HH:MM`, inclusive.",
-                  "examples": [
-                    "09:00"
-                  ],
-                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                  "type": "string"
-                },
-                "to": {
-                  "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-                  "examples": [
-                    "18:00"
-                  ],
-                  "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-                  "type": "string"
-                }
-              }
+              "$ref": "#/components/schemas/RaizContactHoursWindow",
+              "description": "On these days, calls start between `from` and `to`."
             }
           },
           "metadata": {
@@ -73509,47 +65440,15 @@ export const schemaComponents = {
             "type": "string"
           },
           "template": {
-            "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one.",
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "language",
-              "name"
-            ],
-            "properties": {
-              "language": {
-                "description": "The template's language: WhatsApp's code (`es`, `es_MX`) or a BCP 47 tag (`es-MX`).",
-                "maxLength": 15,
-                "minLength": 2,
-                "type": "string"
-              },
-              "name": {
-                "description": "An approved template of the channel's WhatsApp Business Account. Its body may have variables; header media and button parameters are not supported.",
-                "maxLength": 512,
-                "minLength": 1,
-                "type": "string"
-              },
-              "parameters": {
-                "description": "The template's body parameters, in order. Each is a text that may reference the request's `variables` as `{{name}}`, for example `{{patient_name}}` or `Dr. {{doctor}}`.",
-                "maxItems": 20,
-                "type": "array",
-                "items": {
-                  "maxLength": 1024,
-                  "type": "string"
-                }
-              }
-            }
+            "$ref": "#/components/schemas/RaizProfileTemplateInput",
+            "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one."
           }
         }
       }
     ]
   },
   "RaizProfilesGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "profileId"
-    ],
     "properties": {
       "profileId": {
         "description": "Communication profile id.",
@@ -73559,7 +65458,11 @@ export const schemaComponents = {
         "pattern": "^prf_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "profileId"
+    ],
+    "additionalProperties": false
   },
   "RaizProfilesUpdateInput": {
     "additionalProperties": false,
@@ -73596,71 +65499,8 @@ export const schemaComponents = {
         "maxItems": 14,
         "type": "array",
         "items": {
-          "description": "On these days, calls start between `from` and `to`.",
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "days",
-            "from",
-            "to"
-          ],
-          "properties": {
-            "days": {
-              "maxItems": 7,
-              "minItems": 1,
-              "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "description": "RFC 5545 weekday.",
-                "anyOf": [
-                  {
-                    "const": "MO",
-                    "type": "string"
-                  },
-                  {
-                    "const": "TU",
-                    "type": "string"
-                  },
-                  {
-                    "const": "WE",
-                    "type": "string"
-                  },
-                  {
-                    "const": "TH",
-                    "type": "string"
-                  },
-                  {
-                    "const": "FR",
-                    "type": "string"
-                  },
-                  {
-                    "const": "SA",
-                    "type": "string"
-                  },
-                  {
-                    "const": "SU",
-                    "type": "string"
-                  }
-                ]
-              }
-            },
-            "from": {
-              "description": "Local start time, `HH:MM`, inclusive.",
-              "examples": [
-                "09:00"
-              ],
-              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-              "type": "string"
-            },
-            "to": {
-              "description": "Local end time, `HH:MM`, exclusive (`24:00` for midnight).",
-              "examples": [
-                "18:00"
-              ],
-              "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
-              "type": "string"
-            }
-          }
+          "$ref": "#/components/schemas/RaizContactHoursWindow",
+          "description": "On these days, calls start between `from` and `to`."
         }
       },
       "expectedVersion": {
@@ -73720,36 +65560,8 @@ export const schemaComponents = {
         "type": "string"
       },
       "template": {
-        "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one.",
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "language",
-          "name"
-        ],
-        "properties": {
-          "language": {
-            "description": "The template's language: WhatsApp's code (`es`, `es_MX`) or a BCP 47 tag (`es-MX`).",
-            "maxLength": 15,
-            "minLength": 2,
-            "type": "string"
-          },
-          "name": {
-            "description": "An approved template of the channel's WhatsApp Business Account. Its body may have variables; header media and button parameters are not supported.",
-            "maxLength": 512,
-            "minLength": 1,
-            "type": "string"
-          },
-          "parameters": {
-            "description": "The template's body parameters, in order. Each is a text that may reference the request's `variables` as `{{name}}`, for example `{{patient_name}}` or `Dr. {{doctor}}`.",
-            "maxItems": 20,
-            "type": "array",
-            "items": {
-              "maxLength": 1024,
-              "type": "string"
-            }
-          }
-        }
+        "$ref": "#/components/schemas/RaizProfileTemplateInput",
+        "description": "The approved template that opens every conversation. WhatsApp allows a business to start a conversation only with one."
       },
       "timeZone": {
         "anyOf": [
@@ -73770,11 +65582,7 @@ export const schemaComponents = {
     }
   },
   "RaizReportsCurrentInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "name"
-    ],
     "properties": {
       "agentId": {
         "description": "Agent id.",
@@ -73822,7 +65630,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "name": {
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes, escalations to the team and the conversations to review (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
         "anyOf": [
           {
             "const": "conversations_daily",
@@ -73851,12 +65659,14 @@ export const schemaComponents = {
         "format": "date",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
   },
   "RaizRolesListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -73883,12 +65693,11 @@ export const schemaComponents = {
         "type": "integer",
         "default": 25
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizSuppressionsListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -73934,7 +65743,8 @@ export const schemaComponents = {
         "minLength": 1,
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizSuppressionsCreateInput": {
     "anyOf": [
@@ -73953,12 +65763,8 @@ export const schemaComponents = {
             "type": "string"
           },
           "phone": {
-            "description": "Phone number in E.164 format.",
-            "examples": [
-              "+573001234567"
-            ],
-            "pattern": "^\\+[1-9][0-9]{1,14}$",
-            "type": "string"
+            "$ref": "#/components/schemas/RaizPhoneNumber",
+            "description": "Phone number in E.164 format."
           },
           "reason": {
             "description": "Why contacting is forbidden, for the people who review rules.",
@@ -74059,9 +65865,7 @@ export const schemaComponents = {
     ]
   },
   "RaizTasksListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -74129,7 +65933,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "RaizTasksCancelInput": {
     "additionalProperties": false,
@@ -74149,11 +65954,7 @@ export const schemaComponents = {
     }
   },
   "RaizTasksGetInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "taskId"
-    ],
     "properties": {
       "taskId": {
         "description": "Task id.",
@@ -74163,7 +65964,11 @@ export const schemaComponents = {
         "pattern": "^job_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       }
-    }
+    },
+    "required": [
+      "taskId"
+    ],
+    "additionalProperties": false
   },
   "RaizTasksRetryInput": {
     "additionalProperties": false,
@@ -74183,11 +65988,7 @@ export const schemaComponents = {
     }
   },
   "RaizTemplatesListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [
-      "channelId"
-    ],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -74238,7 +66039,11 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "required": [
+      "channelId"
+    ],
+    "additionalProperties": false
   },
   "RaizTemplatesCreateInput": {
     "additionalProperties": false,
@@ -74337,12 +66142,8 @@ export const schemaComponents = {
               ],
               "properties": {
                 "phoneNumber": {
-                  "description": "Phone number in E.164 format.",
-                  "examples": [
-                    "+573001234567"
-                  ],
-                  "pattern": "^\\+[1-9][0-9]{1,14}$",
-                  "type": "string"
+                  "$ref": "#/components/schemas/RaizPhoneNumber",
+                  "description": "Phone number in E.164 format."
                 },
                 "text": {
                   "maxLength": 25,
@@ -74549,9 +66350,7 @@ export const schemaComponents = {
     }
   },
   "RaizVoicesListInput": {
-    "additionalProperties": false,
     "type": "object",
-    "required": [],
     "properties": {
       "cursor": {
         "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
@@ -74589,7 +66388,8 @@ export const schemaComponents = {
         "minLength": 1,
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAffiliationsLookupInput": {
     "additionalProperties": false,
