@@ -2496,122 +2496,7 @@ export const commands = {
         "intake": {
           "anyOf": [
             {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [],
-              "properties": {
-                "authorization": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Payer authorization reference recorded with this appointment; null when absent."
-                },
-                "conversationUrl": {
-                  "anyOf": [
-                    {
-                      "format": "uri",
-                      "maxLength": 500,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
-                },
-                "email": {
-                  "description": "Patient email address for enabled appointment notices; null when unknown.",
-                  "anyOf": [
-                    {
-                      "format": "email",
-                      "maxLength": 254,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                },
-                "entity": {
-                  "anyOf": [
-                    {
-                      "description": "Patient payer or insurer named by the clinic; unrelated to the verified organization identity.",
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Patient payer or insurer as named by the clinic; null when unknown. It is unrelated to the authenticated organization."
-                },
-                "fields": {
-                  "type": "object",
-                  "patternProperties": {
-                    "^[a-z][a-z0-9_]{0,39}$": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "boolean"
-                        }
-                      ]
-                    }
-                  },
-                  "default": {},
-                  "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type."
-                },
-                "notes": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Appointment-specific free-text notes; null when none are recorded."
-                },
-                "phone": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Patient contact phone, preserving its entered formatting; null when unknown."
-                },
-                "priority": {
-                  "anyOf": [
-                    {
-                      "const": "normal",
-                      "type": "string"
-                    },
-                    {
-                      "const": "urgent",
-                      "type": "string"
-                    }
-                  ],
-                  "default": "normal",
-                  "description": "Appointment priority: normal by default or urgent when explicitly requested."
-                }
-              }
+              "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
             },
             {
               "type": "null"
@@ -2622,42 +2507,7 @@ export const commands = {
         "patient": {
           "anyOf": [
             {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "document",
-                "name"
-              ],
-              "properties": {
-                "document": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "Normalized patient document number; null when no document is recorded. Identity combines its type and number."
-                },
-                "documentType": {
-                  "anyOf": [
-                    {
-                      "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-                },
-                "name": {
-                  "type": "string",
-                  "description": "Patient display name with surrounding whitespace removed."
-                }
-              }
+              "$ref": "#/components/schemas/AgendaPatientIdentityInput"
             },
             {
               "type": "null"
@@ -2777,6 +2627,20 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": "Principal reference of whoever booked it."
+      },
+      {
+        "name": "createdAfter",
+        "flag": "created-after",
+        "kind": "string",
+        "required": false,
+        "description": "Inclusive creation instant, independent of the appointment date. Pair with createdBefore; at most 93 days."
+      },
+      {
+        "name": "createdBefore",
+        "flag": "created-before",
+        "kind": "string",
+        "required": false,
+        "description": "Exclusive creation instant. Use for appointments generated during a period, including future appointments."
       },
       {
         "name": "from",
@@ -2952,6 +2816,16 @@ export const commands = {
               "type": "null"
             }
           ]
+        },
+        "createdAfter": {
+          "format": "date-time",
+          "description": "Inclusive creation instant, independent of the appointment date. Pair with createdBefore; at most 93 days.",
+          "type": "string"
+        },
+        "createdBefore": {
+          "format": "date-time",
+          "description": "Exclusive creation instant. Use for appointments generated during a period, including future appointments.",
+          "type": "string"
         },
         "from": {
           "format": "date-time",
@@ -3861,122 +3735,7 @@ export const commands = {
         "intake": {
           "anyOf": [
             {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [],
-              "properties": {
-                "authorization": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Payer authorization reference recorded with this appointment; null when absent."
-                },
-                "conversationUrl": {
-                  "anyOf": [
-                    {
-                      "format": "uri",
-                      "maxLength": 500,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
-                },
-                "email": {
-                  "description": "Patient email address for enabled appointment notices; null when unknown.",
-                  "anyOf": [
-                    {
-                      "format": "email",
-                      "maxLength": 254,
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                },
-                "entity": {
-                  "anyOf": [
-                    {
-                      "description": "Patient payer or insurer named by the clinic; unrelated to the verified organization identity.",
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Patient payer or insurer as named by the clinic; null when unknown. It is unrelated to the authenticated organization."
-                },
-                "fields": {
-                  "type": "object",
-                  "patternProperties": {
-                    "^[a-z][a-z0-9_]{0,39}$": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "boolean"
-                        }
-                      ]
-                    }
-                  },
-                  "default": {},
-                  "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type."
-                },
-                "notes": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Appointment-specific free-text notes; null when none are recorded."
-                },
-                "phone": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Patient contact phone, preserving its entered formatting; null when unknown."
-                },
-                "priority": {
-                  "anyOf": [
-                    {
-                      "const": "normal",
-                      "type": "string"
-                    },
-                    {
-                      "const": "urgent",
-                      "type": "string"
-                    }
-                  ],
-                  "default": "normal",
-                  "description": "Appointment priority: normal by default or urgent when explicitly requested."
-                }
-              }
+              "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
             },
             {
               "type": "null"
@@ -3987,42 +3746,7 @@ export const commands = {
         "patient": {
           "anyOf": [
             {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "document",
-                "name"
-              ],
-              "properties": {
-                "document": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "Normalized patient document number; null when no document is recorded. Identity combines its type and number."
-                },
-                "documentType": {
-                  "anyOf": [
-                    {
-                      "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-                },
-                "name": {
-                  "type": "string",
-                  "description": "Patient display name with surrounding whitespace removed."
-                }
-              }
+              "$ref": "#/components/schemas/AgendaPatientIdentityInput"
             },
             {
               "type": "null"
@@ -5137,6 +4861,271 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "agenda offerings create": {
+    "operation": "agenda.offerings.create",
+    "sdkPath": [
+      "agenda",
+      "offerings",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "bookingHorizonDays",
+        "flag": "booking-horizon-days",
+        "kind": "integer",
+        "required": false,
+        "description": "Farthest number of days ahead that this offering can be booked.",
+        "default": 90
+      },
+      {
+        "name": "bufferAfterMinutes",
+        "flag": "buffer-after-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Resource occupation added after the visible appointment, in minutes.",
+        "default": 0
+      },
+      {
+        "name": "bufferBeforeMinutes",
+        "flag": "buffer-before-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Resource occupation added before the visible appointment, in minutes.",
+        "default": 0
+      },
+      {
+        "name": "capacity",
+        "flag": "capacity",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum concurrent units this resource or offering can accept.",
+        "default": 1
+      },
+      {
+        "name": "durationMinutes",
+        "flag": "duration-minutes",
+        "kind": "integer",
+        "required": true,
+        "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
+      },
+      {
+        "name": "minNoticeMinutes",
+        "flag": "min-notice-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Minimum advance notice in minutes before this offering can be booked.",
+        "default": 0
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "Display name of this catalog or configuration record."
+      },
+      {
+        "name": "slotIntervalMinutes",
+        "flag": "slot-interval-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Minute spacing between candidate appointment start times.",
+        "default": 15
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+        "choices": [
+          "active",
+          "inactive"
+        ],
+        "default": "active"
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "durationMinutes",
+        "name",
+        "serviceId"
+      ],
+      "properties": {
+        "bookingHorizonDays": {
+          "minimum": 1,
+          "maximum": 730,
+          "type": "integer",
+          "description": "Farthest number of days ahead that this offering can be booked.",
+          "default": 90
+        },
+        "bufferAfterMinutes": {
+          "minimum": 0,
+          "maximum": 1440,
+          "type": "integer",
+          "description": "Resource occupation added after the visible appointment, in minutes.",
+          "default": 0
+        },
+        "bufferBeforeMinutes": {
+          "minimum": 0,
+          "maximum": 1440,
+          "type": "integer",
+          "description": "Resource occupation added before the visible appointment, in minutes.",
+          "default": 0
+        },
+        "capacity": {
+          "minimum": 1,
+          "maximum": 10000,
+          "type": "integer",
+          "description": "Maximum concurrent units this resource or offering can accept.",
+          "default": 1
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "default": {}
+        },
+        "durationMinutes": {
+          "minimum": 1,
+          "maximum": 1440,
+          "type": "integer",
+          "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
+        },
+        "minNoticeMinutes": {
+          "minimum": 0,
+          "maximum": 525600,
+          "type": "integer",
+          "description": "Minimum advance notice in minutes before this offering can be booked.",
+          "default": 0
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of this catalog or configuration record."
+        },
+        "slotIntervalMinutes": {
+          "minimum": 5,
+          "maximum": 240,
+          "type": "integer",
+          "description": "Minute spacing between candidate appointment start times.",
+          "default": 15
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "active",
+              "type": "string"
+            },
+            {
+              "const": "inactive",
+              "type": "string"
+            }
+          ],
+          "default": "active",
+          "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+        },
+        "resourceRequirements": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "alternatives": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+                  "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                  "type": "string"
+                },
+                "default": [],
+                "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "practitioner",
+                    "type": "string"
+                  },
+                  {
+                    "const": "assistant",
+                    "type": "string"
+                  },
+                  {
+                    "const": "room",
+                    "type": "string"
+                  },
+                  {
+                    "const": "chair",
+                    "type": "string"
+                  },
+                  {
+                    "const": "equipment",
+                    "type": "string"
+                  },
+                  {
+                    "const": "location",
+                    "type": "string"
+                  },
+                  {
+                    "const": "team",
+                    "type": "string"
+                  },
+                  {
+                    "const": "generic",
+                    "type": "string"
+                  }
+                ],
+                "description": "Declared domain kind of this record or configuration element."
+              },
+              "quantity": {
+                "minimum": 1,
+                "maximum": 100,
+                "type": "integer",
+                "default": 1,
+                "description": "Number of resources of this kind required by one booking."
+              },
+              "required": {
+                "type": "boolean",
+                "default": true,
+                "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+              }
+            }
+          },
+          "description": "Resource kinds, quantities and explicit alternatives needed by this offering.",
+          "default": []
+        },
+        "serviceId": {
+          "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Create Offering",
+    "description": "Attach a service to an agenda with its scheduling requirements, duration, eligibility and intake policy.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "agenda offerings list": {
     "operation": "agenda.offerings.list",
     "sdkPath": [
@@ -5245,6 +5234,362 @@ export const commands = {
     "title": "List Offerings",
     "description": "List service offerings using tenant-qualified agenda, service and active-state filters.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda offerings update": {
+    "operation": "agenda.offerings.update",
+    "sdkPath": [
+      "agenda",
+      "offerings",
+      "update"
+    ],
+    "pathField": "id",
+    "fields": [
+      {
+        "name": "bookingHorizonDays",
+        "flag": "booking-horizon-days",
+        "kind": "integer",
+        "required": false,
+        "description": "Farthest number of days ahead that this offering can be booked."
+      },
+      {
+        "name": "bufferAfterMinutes",
+        "flag": "buffer-after-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Resource occupation added after the visible appointment, in minutes."
+      },
+      {
+        "name": "bufferBeforeMinutes",
+        "flag": "buffer-before-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Resource occupation added before the visible appointment, in minutes."
+      },
+      {
+        "name": "capacity",
+        "flag": "capacity",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum concurrent units this resource or offering can accept."
+      },
+      {
+        "name": "durationMinutes",
+        "flag": "duration-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
+      },
+      {
+        "name": "minNoticeMinutes",
+        "flag": "min-notice-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Minimum advance notice in minutes before this offering can be booked."
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": "Display name of this catalog or configuration record."
+      },
+      {
+        "name": "slotIntervalMinutes",
+        "flag": "slot-interval-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Minute spacing between candidate appointment start times."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+        "choices": [
+          "active",
+          "inactive"
+        ]
+      },
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": true,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "expectedVersion",
+        "id"
+      ],
+      "properties": {
+        "bookingHorizonDays": {
+          "minimum": 1,
+          "maximum": 730,
+          "type": "integer",
+          "description": "Farthest number of days ahead that this offering can be booked."
+        },
+        "bufferAfterMinutes": {
+          "minimum": 0,
+          "maximum": 1440,
+          "type": "integer",
+          "description": "Resource occupation added after the visible appointment, in minutes."
+        },
+        "bufferBeforeMinutes": {
+          "minimum": 0,
+          "maximum": 1440,
+          "type": "integer",
+          "description": "Resource occupation added before the visible appointment, in minutes."
+        },
+        "capacity": {
+          "minimum": 1,
+          "maximum": 10000,
+          "type": "integer",
+          "description": "Maximum concurrent units this resource or offering can accept."
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        },
+        "durationMinutes": {
+          "minimum": 1,
+          "maximum": 1440,
+          "type": "integer",
+          "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
+        },
+        "minNoticeMinutes": {
+          "minimum": 0,
+          "maximum": 525600,
+          "type": "integer",
+          "description": "Minimum advance notice in minutes before this offering can be booked."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of this catalog or configuration record."
+        },
+        "slotIntervalMinutes": {
+          "minimum": 5,
+          "maximum": 240,
+          "type": "integer",
+          "description": "Minute spacing between candidate appointment start times."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "active",
+              "type": "string"
+            },
+            {
+              "const": "inactive",
+              "type": "string"
+            }
+          ],
+          "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+        },
+        "expectedVersion": {
+          "exclusiveMinimum": 0,
+          "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Stable off-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update Offering",
+    "description": "Update the offering named in the path using its expected version.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda resources create": {
+    "operation": "agenda.resources.create",
+    "sdkPath": [
+      "agenda",
+      "resources",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "capacity",
+        "flag": "capacity",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
+        "default": 1
+      },
+      {
+        "name": "kind",
+        "flag": "kind",
+        "kind": "string",
+        "required": true,
+        "description": "Resource category used to match booking requirements, such as practitioner, room or equipment.",
+        "choices": [
+          "practitioner",
+          "assistant",
+          "room",
+          "chair",
+          "equipment",
+          "location",
+          "team",
+          "generic"
+        ]
+      },
+      {
+        "name": "locationId",
+        "flag": "location-id",
+        "kind": "string",
+        "required": false,
+        "description": "Clinic site associated with this record; null means it is not tied to a site.",
+        "default": null
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "Display name of this catalog or configuration record."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+        "choices": [
+          "active",
+          "inactive"
+        ],
+        "default": "active"
+      },
+      {
+        "name": "timezone",
+        "flag": "timezone",
+        "kind": "string",
+        "required": true,
+        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "kind",
+        "name",
+        "timezone"
+      ],
+      "properties": {
+        "capacity": {
+          "exclusiveMinimum": 0,
+          "type": "integer",
+          "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
+          "maximum": 10000,
+          "default": 1
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "default": {}
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "const": "practitioner",
+              "type": "string"
+            },
+            {
+              "const": "assistant",
+              "type": "string"
+            },
+            {
+              "const": "room",
+              "type": "string"
+            },
+            {
+              "const": "chair",
+              "type": "string"
+            },
+            {
+              "const": "equipment",
+              "type": "string"
+            },
+            {
+              "const": "location",
+              "type": "string"
+            },
+            {
+              "const": "team",
+              "type": "string"
+            },
+            {
+              "const": "generic",
+              "type": "string"
+            }
+          ],
+          "description": "Resource category used to match booking requirements, such as practitioner, room or equipment."
+        },
+        "locationId": {
+          "anyOf": [
+            {
+              "description": "Stable loc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clinic site associated with this record; null means it is not tied to a site.",
+          "default": null
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of this catalog or configuration record."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "active",
+              "type": "string"
+            },
+            {
+              "const": "inactive",
+              "type": "string"
+            }
+          ],
+          "default": "active",
+          "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+        },
+        "timezone": {
+          "description": "IANA timezone used to interpret the record’s local dates and time bands.",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Create Resource",
+    "description": "Create a professional, room or equipment agenda with its capacity and booking policy.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -5401,6 +5746,667 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "agenda resources update": {
+    "operation": "agenda.resources.update",
+    "sdkPath": [
+      "agenda",
+      "resources",
+      "update"
+    ],
+    "pathField": "id",
+    "fields": [
+      {
+        "name": "capacity",
+        "flag": "capacity",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share."
+      },
+      {
+        "name": "kind",
+        "flag": "kind",
+        "kind": "string",
+        "required": false,
+        "description": "Resource category used to match booking requirements, such as practitioner, room or equipment.",
+        "choices": [
+          "practitioner",
+          "assistant",
+          "room",
+          "chair",
+          "equipment",
+          "location",
+          "team",
+          "generic"
+        ]
+      },
+      {
+        "name": "locationId",
+        "flag": "location-id",
+        "kind": "string",
+        "required": false,
+        "description": "Clinic site associated with this record; null means it is not tied to a site."
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": "Display name of this catalog or configuration record."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+        "choices": [
+          "active",
+          "inactive"
+        ]
+      },
+      {
+        "name": "timezone",
+        "flag": "timezone",
+        "kind": "string",
+        "required": false,
+        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+      },
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": true,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "expectedVersion",
+        "id"
+      ],
+      "properties": {
+        "capacity": {
+          "exclusiveMinimum": 0,
+          "type": "integer",
+          "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
+          "maximum": 10000
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "const": "practitioner",
+              "type": "string"
+            },
+            {
+              "const": "assistant",
+              "type": "string"
+            },
+            {
+              "const": "room",
+              "type": "string"
+            },
+            {
+              "const": "chair",
+              "type": "string"
+            },
+            {
+              "const": "equipment",
+              "type": "string"
+            },
+            {
+              "const": "location",
+              "type": "string"
+            },
+            {
+              "const": "team",
+              "type": "string"
+            },
+            {
+              "const": "generic",
+              "type": "string"
+            }
+          ],
+          "description": "Resource category used to match booking requirements, such as practitioner, room or equipment."
+        },
+        "locationId": {
+          "anyOf": [
+            {
+              "description": "Stable loc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clinic site associated with this record; null means it is not tied to a site."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of this catalog or configuration record."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "active",
+              "type": "string"
+            },
+            {
+              "const": "inactive",
+              "type": "string"
+            }
+          ],
+          "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+        },
+        "timezone": {
+          "description": "IANA timezone used to interpret the record’s local dates and time bands.",
+          "type": "string"
+        },
+        "expectedVersion": {
+          "exclusiveMinimum": 0,
+          "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update Resource",
+    "description": "Update the agenda named in the path using its expected version.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda schedule-rules list": {
+    "operation": "agenda.scheduleRules.list",
+    "sdkPath": [
+      "agenda",
+      "scheduleRules",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "resourceId",
+        "flag": "resource-id",
+        "kind": "string",
+        "required": false,
+        "description": "Scheduling resource addressed by this request or associated with this record."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "resourceId": {
+          "description": "Scheduling resource addressed by this request or associated with this record.",
+          "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List Schedule Rules",
+    "description": "Read the agenda’s weekly bands and dated overrides in its local timezone.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda schedule-rules replace": {
+    "operation": "agenda.scheduleRules.replace",
+    "sdkPath": [
+      "agenda",
+      "scheduleRules",
+      "replace"
+    ],
+    "pathField": "resourceId",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "expectedRules",
+        "resourceId",
+        "rules"
+      ],
+      "properties": {
+        "expectedRules": {
+          "maxItems": 400,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "description": "Stable sch-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+                "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "type": "string"
+              },
+              "version": {
+                "exclusiveMinimum": 0,
+                "description": "Version last read by the caller. The mutation fails when another writer has changed this record.",
+                "type": "integer"
+              }
+            }
+          },
+          "description": "Identifiers and versions of the complete schedule loaded by the editor; concurrent changes reject the replacement."
+        },
+        "resourceId": {
+          "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        },
+        "rules": {
+          "maxItems": 400,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "endTime",
+              "kind",
+              "startTime"
+            ],
+            "properties": {
+              "date": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Specific local calendar date for a dated band or closure; null for a weekly band.",
+                "default": null
+              },
+              "effectiveFrom": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "First local date on which this weekly band applies; null means no lower date bound.",
+                "default": null
+              },
+              "effectiveTo": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Last local date on which this weekly band applies; null means no upper date bound.",
+                "default": null
+              },
+              "endTime": {
+                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone.",
+                "type": "string"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "weekly",
+                    "type": "string"
+                  },
+                  {
+                    "const": "date_override",
+                    "type": "string"
+                  },
+                  {
+                    "const": "time_off",
+                    "type": "string"
+                  },
+                  {
+                    "const": "block",
+                    "type": "string"
+                  }
+                ],
+                "description": "Declared domain kind of this record or configuration element."
+              },
+              "startTime": {
+                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone.",
+                "type": "string"
+              },
+              "weekdays": {
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "minimum": 0,
+                  "maximum": 6,
+                  "type": "integer"
+                },
+                "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+                "default": []
+              }
+            }
+          },
+          "description": "Schedule bands or profile policy rules owned by this configuration."
+        }
+      }
+    },
+    "title": "Replace Schedule Rules",
+    "description": "Replace the agenda’s complete working-rule set atomically using its expected resource version.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda schedule-rules upsert": {
+    "operation": "agenda.scheduleRules.upsert",
+    "sdkPath": [
+      "agenda",
+      "scheduleRules",
+      "upsert"
+    ],
+    "pathField": "resourceId",
+    "fields": [
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": false,
+        "description": "Specific local calendar date for a dated band or closure; null for a weekly band.",
+        "default": null
+      },
+      {
+        "name": "effectiveFrom",
+        "flag": "effective-from",
+        "kind": "string",
+        "required": false,
+        "description": "First local date on which this weekly band applies; null means no lower date bound.",
+        "default": null
+      },
+      {
+        "name": "effectiveTo",
+        "flag": "effective-to",
+        "kind": "string",
+        "required": false,
+        "description": "Last local date on which this weekly band applies; null means no upper date bound.",
+        "default": null
+      },
+      {
+        "name": "endTime",
+        "flag": "end-time",
+        "kind": "string",
+        "required": true,
+        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
+      },
+      {
+        "name": "kind",
+        "flag": "kind",
+        "kind": "string",
+        "required": true,
+        "description": "Declared domain kind of this record or configuration element.",
+        "choices": [
+          "weekly",
+          "date_override",
+          "time_off",
+          "block"
+        ]
+      },
+      {
+        "name": "startTime",
+        "flag": "start-time",
+        "kind": "string",
+        "required": true,
+        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+      },
+      {
+        "name": "timezone",
+        "flag": "timezone",
+        "kind": "string",
+        "required": true,
+        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+      },
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": false,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": "Identifier of the record addressed or returned by this schema."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "endTime",
+        "kind",
+        "resourceId",
+        "startTime",
+        "timezone"
+      ],
+      "properties": {
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Specific local calendar date for a dated band or closure; null for a weekly band.",
+          "default": null
+        },
+        "effectiveFrom": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "First local date on which this weekly band applies; null means no lower date bound.",
+          "default": null
+        },
+        "effectiveTo": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Last local date on which this weekly band applies; null means no upper date bound.",
+          "default": null
+        },
+        "endTime": {
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone.",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "const": "weekly",
+              "type": "string"
+            },
+            {
+              "const": "date_override",
+              "type": "string"
+            },
+            {
+              "const": "time_off",
+              "type": "string"
+            },
+            {
+              "const": "block",
+              "type": "string"
+            }
+          ],
+          "description": "Declared domain kind of this record or configuration element."
+        },
+        "resourceId": {
+          "description": "Scheduling resource addressed by this request or associated with this record.",
+          "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        },
+        "startTime": {
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone.",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "IANA timezone used to interpret the record’s local dates and time bands.",
+          "type": "string"
+        },
+        "weekdays": {
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+            "minimum": 0,
+            "maximum": 6,
+            "type": "integer"
+          },
+          "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+          "default": []
+        },
+        "expectedVersion": {
+          "exclusiveMinimum": 0,
+          "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Identifier of the record addressed or returned by this schema.",
+          "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Upsert Schedule Rule",
+    "description": "Write one working rule for the agenda using the expected resource version.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda services create": {
+    "operation": "agenda.services.create",
+    "sdkPath": [
+      "agenda",
+      "services",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "defaultDurationMinutes",
+        "flag": "default-duration-minutes",
+        "kind": "integer",
+        "required": true,
+        "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration."
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "Display name of this catalog or configuration record."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+        "choices": [
+          "active",
+          "inactive"
+        ],
+        "default": "active"
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "defaultDurationMinutes",
+        "name"
+      ],
+      "properties": {
+        "defaultDurationMinutes": {
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration.",
+          "type": "integer"
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "default": {}
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of this catalog or configuration record."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "active",
+              "type": "string"
+            },
+            {
+              "const": "inactive",
+              "type": "string"
+            }
+          ],
+          "default": "active",
+          "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+        }
+      }
+    },
+    "title": "Create Service",
+    "description": "Create a bookable service with its intake, eligibility and duration policy.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "agenda services list": {
     "operation": "agenda.services.list",
     "sdkPath": [
@@ -5497,6 +6503,107 @@ export const commands = {
     "title": "List Services",
     "description": "List services using tenant-qualified filters and stable keyset pagination.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda services update": {
+    "operation": "agenda.services.update",
+    "sdkPath": [
+      "agenda",
+      "services",
+      "update"
+    ],
+    "pathField": "id",
+    "fields": [
+      {
+        "name": "defaultDurationMinutes",
+        "flag": "default-duration-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration."
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": "Display name of this catalog or configuration record."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+        "choices": [
+          "active",
+          "inactive"
+        ]
+      },
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": true,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "expectedVersion",
+        "id"
+      ],
+      "properties": {
+        "defaultDurationMinutes": {
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration.",
+          "type": "integer"
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of this catalog or configuration record."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "active",
+              "type": "string"
+            },
+            {
+              "const": "inactive",
+              "type": "string"
+            }
+          ],
+          "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+        },
+        "expectedVersion": {
+          "exclusiveMinimum": 0,
+          "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update Service",
+    "description": "Update the service named in the path using its expected version.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -5646,42 +6753,7 @@ export const commands = {
           "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
         },
         "patient": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "document",
-            "name"
-          ],
-          "properties": {
-            "document": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Normalized patient document number; null when no document is recorded. Identity combines its type and number."
-            },
-            "documentType": {
-              "anyOf": [
-                {
-                  "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-            },
-            "name": {
-              "type": "string",
-              "description": "Patient display name with surrounding whitespace removed."
-            }
-          },
+          "$ref": "#/components/schemas/AgendaPatientIdentityInput",
           "description": "Patient identity copied into the booking; null when no patient identity was supplied."
         },
         "payer": {
@@ -11823,6 +12895,279 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz channels create": {
+    "operation": "raiz.channels.create",
+    "sdkPath": [
+      "raiz",
+      "channels",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "anyOf": [
+        {
+          "description": "A pending WhatsApp channel and the setup link where the customer connects their number. Call `verifyChannel` once they finish.",
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "channelType"
+          ],
+          "properties": {
+            "agentId": {
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "type": "string"
+            },
+            "inboundEnabled": {
+              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+              "type": "boolean"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "outboundEnabled": {
+              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+              "type": "boolean"
+            },
+            "channelType": {
+              "const": "whatsapp",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "A voice number, connected at once.",
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "channelType",
+            "endpoint"
+          ],
+          "properties": {
+            "agentId": {
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "type": "string"
+            },
+            "inboundEnabled": {
+              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+              "type": "boolean"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "outboundEnabled": {
+              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+              "type": "boolean"
+            },
+            "channelType": {
+              "const": "voice",
+              "type": "string"
+            },
+            "endpoint": {
+              "anyOf": [
+                {
+                  "description": "A phone number the platform already owns.",
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "phoneNumber"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "platform_number",
+                      "type": "string"
+                    },
+                    "label": {
+                      "maxLength": 120,
+                      "type": "string"
+                    },
+                    "phoneNumber": {
+                      "$ref": "#/components/schemas/RaizPhoneNumber",
+                      "description": "Phone number in E.164 format."
+                    }
+                  }
+                },
+                {
+                  "description": "The organization's own carrier, reached over SIP.",
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "address",
+                    "kind",
+                    "phoneNumber"
+                  ],
+                  "properties": {
+                    "address": {
+                      "description": "The SIP host or IP the carrier receives calls at, with an optional port.",
+                      "maxLength": 253,
+                      "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "const": "sip_trunk",
+                      "type": "string"
+                    },
+                    "label": {
+                      "maxLength": 120,
+                      "type": "string"
+                    },
+                    "mediaEncryption": {
+                      "anyOf": [
+                        {
+                          "const": "disabled",
+                          "type": "string"
+                        },
+                        {
+                          "const": "allowed",
+                          "type": "string"
+                        },
+                        {
+                          "const": "required",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "password": {
+                      "description": "Digest credentials, used once to connect the carrier and never stored.",
+                      "maxLength": 256,
+                      "writeOnly": true,
+                      "type": "string"
+                    },
+                    "phoneNumber": {
+                      "$ref": "#/components/schemas/RaizPhoneNumber",
+                      "description": "Phone number in E.164 format."
+                    },
+                    "transport": {
+                      "anyOf": [
+                        {
+                          "const": "auto",
+                          "type": "string"
+                        },
+                        {
+                          "const": "udp",
+                          "type": "string"
+                        },
+                        {
+                          "const": "tcp",
+                          "type": "string"
+                        },
+                        {
+                          "const": "tls",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "username": {
+                      "maxLength": 256,
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "description": "The chat widget, with its configuration.",
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "channelType",
+            "widget"
+          ],
+          "properties": {
+            "agentId": {
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "type": "string"
+            },
+            "inboundEnabled": {
+              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+              "type": "boolean"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "outboundEnabled": {
+              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+              "type": "boolean"
+            },
+            "channelType": {
+              "const": "web",
+              "type": "string"
+            },
+            "widget": {
+              "$ref": "#/components/schemas/RaizWidgetSettingsInput",
+              "description": "The web chat widget's configuration."
+            }
+          }
+        }
+      ]
+    },
+    "title": "Add a channel",
+    "description": "Add a channel. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `verify_channel` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). `web` creates the chat widget with its configuration. With an Agent, traffic is on by default. Done in Settings → Channels or the REST API; not an AI tool.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz channels delete": {
+    "operation": "raiz.channels.delete",
+    "sdkPath": [
+      "raiz",
+      "channels",
+      "delete"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "channelId",
+        "flag": "channel-id",
+        "kind": "string",
+        "required": true,
+        "description": "Channel id."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "channelId"
+      ],
+      "properties": {
+        "channelId": {
+          "description": "Channel id.",
+          "examples": [
+            "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Delete a channel",
+    "description": "Remove a channel; its conversations remain. A phone number stops receiving and placing calls (the number stays in the platform account, where Arbol staff can release it); a WhatsApp number stops sending messages to Raíz. To pause traffic instead, switch it off with `update_channel`. Not an AI tool.",
+    "effect": "delete",
+    "confirmation": "Delete a channel. This cannot be undone.",
+    "hidden": false
+  },
   "raiz channels get": {
     "operation": "raiz.channels.get",
     "sdkPath": [
@@ -12022,6 +13367,46 @@ export const commands = {
     "title": "List channels",
     "description": "List the organization's WhatsApp numbers, phone numbers and web chat widgets, newest first. Filter by `agentId` (an Agent's channels), `channelType` (`whatsapp`, `voice`, `web`) or `status` (`pending`, `active`, `degraded`). Each shows its optional Agent, traffic switches and whether it is `ready`. WhatsApp notifications can send without an Agent. Next: `get_channel` for details, or `update_channel` to configure traffic and assignment.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz channels renew-setup": {
+    "operation": "raiz.channels.renewSetup",
+    "sdkPath": [
+      "raiz",
+      "channels",
+      "renewSetup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "channelId",
+        "flag": "channel-id",
+        "kind": "string",
+        "required": true,
+        "description": "Channel id."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "channelId"
+      ],
+      "properties": {
+        "channelId": {
+          "description": "Channel id.",
+          "examples": [
+            "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Renew a WhatsApp setup link",
+    "description": "Issue a new setup link for a pending WhatsApp channel, returned in `setup`, when the previous one was lost or must go to someone else; the previous link stops working. The setup is checked first: if the business already connected its number, the channel is completed as `verify_channel` does and no link is returned. A channel that is not a pending WhatsApp number fails with INVALID_STATE or CHANNEL_TYPE_MISMATCH. Not an AI tool.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -17261,11 +18646,12 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes, escalations to the team and the conversations to review (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
         "choices": [
           "conversations_daily",
           "tool_calls_daily",
           "tool_calls",
+          "booking_outcomes",
           "assessment_results_daily",
           "campaign_progress"
         ]
@@ -17327,7 +18713,7 @@ export const commands = {
           "type": "string"
         },
         "name": {
-          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes, escalations to the team and the conversations to review (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
+          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
           "anyOf": [
             {
               "const": "conversations_daily",
@@ -17339,6 +18725,10 @@ export const commands = {
             },
             {
               "const": "tool_calls",
+              "type": "string"
+            },
+            {
+              "const": "booking_outcomes",
               "type": "string"
             },
             {
@@ -17363,7 +18753,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a report",
-    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; a filter that does not apply to the report fails with REPORT_FILTER_UNSUPPORTED. At most 1000 rows: `hasMore` means narrow the range. The `reports-and-charts` skill turns results into a chart or table.",
+    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; new bookings, reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -31425,10 +32815,6 @@ export const schemaComponents = {
       }
     }
   },
-  "AgendaOrganizationId": {
-    "pattern": "^org_[A-Za-z0-9]{16}$",
-    "type": "string"
-  },
   "AgendaPatientIdentity": {
     "additionalProperties": false,
     "type": "object",
@@ -38251,6 +39637,10 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
+  },
+  "OrganizationId": {
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+    "type": "string"
   },
   "PageInfo": {
     "additionalProperties": false,
@@ -48828,7 +50218,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "id": {
-        "$ref": "#/components/schemas/RaizOrganizationId",
+        "$ref": "#/components/schemas/OrganizationId",
         "description": "Verified organization identifier."
       },
       "language": {
@@ -48972,10 +50362,6 @@ export const schemaComponents = {
         "type": "string"
       }
     }
-  },
-  "RaizOrganizationId": {
-    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
-    "type": "string"
   },
   "RaizPhoneNumber": {
     "pattern": "^\\+[1-9][0-9]{1,14}$",
@@ -49829,6 +51215,122 @@ export const schemaComponents = {
             "type": "string"
           },
           "name": {
+            "const": "booking_outcomes",
+            "type": "string"
+          },
+          "rows": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "agentId",
+                "agentName",
+                "day",
+                "source",
+                "confirmedCount",
+                "rescheduledCount",
+                "cancelledCount",
+                "failedCount",
+                "pendingCount",
+                "unverifiedCount",
+                "duplicateCount"
+              ],
+              "properties": {
+                "agentId": {
+                  "anyOf": [
+                    {
+                      "description": "Agent id.",
+                      "examples": [
+                        "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+                      ],
+                      "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "agentName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "day": {
+                  "description": "A calendar day in the organization's time zone.",
+                  "format": "date",
+                  "type": "string"
+                },
+                "source": {
+                  "description": "Integration recorded in the booking receipt; unknown when absent.",
+                  "type": "string"
+                },
+                "confirmedCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "rescheduledCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "cancelledCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "failedCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "pendingCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "unverifiedCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "duplicateCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "hasMore",
+          "to",
+          "name",
+          "rows"
+        ],
+        "properties": {
+          "from": {
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date",
+            "type": "string"
+          },
+          "hasMore": {
+            "description": "More than 1000 rows matched: narrow the range or the filters.",
+            "type": "boolean"
+          },
+          "to": {
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date",
+            "type": "string"
+          },
+          "name": {
             "const": "assessment_results_daily",
             "type": "string"
           },
@@ -50080,7 +51582,7 @@ export const schemaComponents = {
         ]
       },
       "organizationId": {
-        "$ref": "#/components/schemas/RaizOrganizationId",
+        "$ref": "#/components/schemas/OrganizationId",
         "description": "Verified organization identifier."
       },
       "permissions": {
@@ -50901,7 +52403,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "id": {
-        "description": "The person's trial.",
+        "description": "The authenticated caller's trial.",
         "examples": [
           "wts_01m45h8q2rf3t9w6y7z0b1c2d3"
         ],
@@ -57373,122 +58875,7 @@ export const schemaComponents = {
       "intake": {
         "anyOf": [
           {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [],
-            "properties": {
-              "authorization": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Payer authorization reference recorded with this appointment; null when absent."
-              },
-              "conversationUrl": {
-                "anyOf": [
-                  {
-                    "format": "uri",
-                    "maxLength": 500,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
-              },
-              "email": {
-                "description": "Patient email address for enabled appointment notices; null when unknown.",
-                "anyOf": [
-                  {
-                    "format": "email",
-                    "maxLength": 254,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "entity": {
-                "anyOf": [
-                  {
-                    "description": "Patient payer or insurer named by the clinic; unrelated to the verified organization identity.",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Patient payer or insurer as named by the clinic; null when unknown. It is unrelated to the authenticated organization."
-              },
-              "fields": {
-                "type": "object",
-                "patternProperties": {
-                  "^[a-z][a-z0-9_]{0,39}$": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  }
-                },
-                "default": {},
-                "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type."
-              },
-              "notes": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Appointment-specific free-text notes; null when none are recorded."
-              },
-              "phone": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Patient contact phone, preserving its entered formatting; null when unknown."
-              },
-              "priority": {
-                "anyOf": [
-                  {
-                    "const": "normal",
-                    "type": "string"
-                  },
-                  {
-                    "const": "urgent",
-                    "type": "string"
-                  }
-                ],
-                "default": "normal",
-                "description": "Appointment priority: normal by default or urgent when explicitly requested."
-              }
-            }
+            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
           },
           {
             "type": "null"
@@ -57499,42 +58886,7 @@ export const schemaComponents = {
       "patient": {
         "anyOf": [
           {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "document",
-              "name"
-            ],
-            "properties": {
-              "document": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Normalized patient document number; null when no document is recorded. Identity combines its type and number."
-              },
-              "documentType": {
-                "anyOf": [
-                  {
-                    "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-              },
-              "name": {
-                "type": "string",
-                "description": "Patient display name with surrounding whitespace removed."
-              }
-            }
+            "$ref": "#/components/schemas/AgendaPatientIdentityInput"
           },
           {
             "type": "null"
@@ -57739,6 +59091,16 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "createdAfter": {
+        "format": "date-time",
+        "description": "Inclusive creation instant, independent of the appointment date. Pair with createdBefore; at most 93 days.",
+        "type": "string"
+      },
+      "createdBefore": {
+        "format": "date-time",
+        "description": "Exclusive creation instant. Use for appointments generated during a period, including future appointments.",
+        "type": "string"
       },
       "from": {
         "format": "date-time",
@@ -57961,122 +59323,7 @@ export const schemaComponents = {
       "intake": {
         "anyOf": [
           {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [],
-            "properties": {
-              "authorization": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Payer authorization reference recorded with this appointment; null when absent."
-              },
-              "conversationUrl": {
-                "anyOf": [
-                  {
-                    "format": "uri",
-                    "maxLength": 500,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
-              },
-              "email": {
-                "description": "Patient email address for enabled appointment notices; null when unknown.",
-                "anyOf": [
-                  {
-                    "format": "email",
-                    "maxLength": 254,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "entity": {
-                "anyOf": [
-                  {
-                    "description": "Patient payer or insurer named by the clinic; unrelated to the verified organization identity.",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Patient payer or insurer as named by the clinic; null when unknown. It is unrelated to the authenticated organization."
-              },
-              "fields": {
-                "type": "object",
-                "patternProperties": {
-                  "^[a-z][a-z0-9_]{0,39}$": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  }
-                },
-                "default": {},
-                "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type."
-              },
-              "notes": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Appointment-specific free-text notes; null when none are recorded."
-              },
-              "phone": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Patient contact phone, preserving its entered formatting; null when unknown."
-              },
-              "priority": {
-                "anyOf": [
-                  {
-                    "const": "normal",
-                    "type": "string"
-                  },
-                  {
-                    "const": "urgent",
-                    "type": "string"
-                  }
-                ],
-                "default": "normal",
-                "description": "Appointment priority: normal by default or urgent when explicitly requested."
-              }
-            }
+            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
           },
           {
             "type": "null"
@@ -58087,42 +59334,7 @@ export const schemaComponents = {
       "patient": {
         "anyOf": [
           {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "document",
-              "name"
-            ],
-            "properties": {
-              "document": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Normalized patient document number; null when no document is recorded. Identity combines its type and number."
-              },
-              "documentType": {
-                "anyOf": [
-                  {
-                    "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-              },
-              "name": {
-                "type": "string",
-                "description": "Patient display name with surrounding whitespace removed."
-              }
-            }
+            "$ref": "#/components/schemas/AgendaPatientIdentityInput"
           },
           {
             "type": "null"
@@ -58716,6 +59928,174 @@ export const schemaComponents = {
       }
     }
   },
+  "AgendaOfferingsCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "durationMinutes",
+      "name",
+      "serviceId"
+    ],
+    "properties": {
+      "bookingHorizonDays": {
+        "minimum": 1,
+        "maximum": 730,
+        "type": "integer",
+        "description": "Farthest number of days ahead that this offering can be booked.",
+        "default": 90
+      },
+      "bufferAfterMinutes": {
+        "minimum": 0,
+        "maximum": 1440,
+        "type": "integer",
+        "description": "Resource occupation added after the visible appointment, in minutes.",
+        "default": 0
+      },
+      "bufferBeforeMinutes": {
+        "minimum": 0,
+        "maximum": 1440,
+        "type": "integer",
+        "description": "Resource occupation added before the visible appointment, in minutes.",
+        "default": 0
+      },
+      "capacity": {
+        "minimum": 1,
+        "maximum": 10000,
+        "type": "integer",
+        "description": "Maximum concurrent units this resource or offering can accept.",
+        "default": 1
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "default": {}
+      },
+      "durationMinutes": {
+        "minimum": 1,
+        "maximum": 1440,
+        "type": "integer",
+        "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
+      },
+      "minNoticeMinutes": {
+        "minimum": 0,
+        "maximum": 525600,
+        "type": "integer",
+        "description": "Minimum advance notice in minutes before this offering can be booked.",
+        "default": 0
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "slotIntervalMinutes": {
+        "minimum": 5,
+        "maximum": 240,
+        "type": "integer",
+        "description": "Minute spacing between candidate appointment start times.",
+        "default": 15
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "inactive",
+            "type": "string"
+          }
+        ],
+        "default": "active",
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      },
+      "resourceRequirements": {
+        "maxItems": 30,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "alternatives": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+                "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "type": "string"
+              },
+              "default": [],
+              "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "const": "practitioner",
+                  "type": "string"
+                },
+                {
+                  "const": "assistant",
+                  "type": "string"
+                },
+                {
+                  "const": "room",
+                  "type": "string"
+                },
+                {
+                  "const": "chair",
+                  "type": "string"
+                },
+                {
+                  "const": "equipment",
+                  "type": "string"
+                },
+                {
+                  "const": "location",
+                  "type": "string"
+                },
+                {
+                  "const": "team",
+                  "type": "string"
+                },
+                {
+                  "const": "generic",
+                  "type": "string"
+                }
+              ],
+              "description": "Declared domain kind of this record or configuration element."
+            },
+            "quantity": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "integer",
+              "default": 1,
+              "description": "Number of resources of this kind required by one booking."
+            },
+            "required": {
+              "type": "boolean",
+              "default": true,
+              "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+            }
+          }
+        },
+        "description": "Resource kinds, quantities and explicit alternatives needed by this offering.",
+        "default": []
+      },
+      "serviceId": {
+        "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      }
+    }
+  },
   "AgendaOfferingsListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -58763,6 +60143,95 @@ export const schemaComponents = {
           }
         ],
         "description": "Filter the collection by the stored active or inactive lifecycle state; omit it to include both."
+      }
+    }
+  },
+  "AgendaOfferingsUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expectedVersion",
+      "id"
+    ],
+    "properties": {
+      "bookingHorizonDays": {
+        "minimum": 1,
+        "maximum": 730,
+        "type": "integer",
+        "description": "Farthest number of days ahead that this offering can be booked."
+      },
+      "bufferAfterMinutes": {
+        "minimum": 0,
+        "maximum": 1440,
+        "type": "integer",
+        "description": "Resource occupation added after the visible appointment, in minutes."
+      },
+      "bufferBeforeMinutes": {
+        "minimum": 0,
+        "maximum": 1440,
+        "type": "integer",
+        "description": "Resource occupation added before the visible appointment, in minutes."
+      },
+      "capacity": {
+        "minimum": 1,
+        "maximum": 10000,
+        "type": "integer",
+        "description": "Maximum concurrent units this resource or offering can accept."
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+      },
+      "durationMinutes": {
+        "minimum": 1,
+        "maximum": 1440,
+        "type": "integer",
+        "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
+      },
+      "minNoticeMinutes": {
+        "minimum": 0,
+        "maximum": 525600,
+        "type": "integer",
+        "description": "Minimum advance notice in minutes before this offering can be booked."
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "slotIntervalMinutes": {
+        "minimum": 5,
+        "maximum": 240,
+        "type": "integer",
+        "description": "Minute spacing between candidate appointment start times."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "inactive",
+            "type": "string"
+          }
+        ],
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      },
+      "expectedVersion": {
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+        "type": "integer"
+      },
+      "id": {
+        "description": "Stable off-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
       }
     }
   },
@@ -58850,6 +60319,108 @@ export const schemaComponents = {
       }
     }
   },
+  "AgendaResourcesCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "kind",
+      "name",
+      "timezone"
+    ],
+    "properties": {
+      "capacity": {
+        "exclusiveMinimum": 0,
+        "type": "integer",
+        "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
+        "maximum": 10000,
+        "default": 1
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "default": {}
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "const": "practitioner",
+            "type": "string"
+          },
+          {
+            "const": "assistant",
+            "type": "string"
+          },
+          {
+            "const": "room",
+            "type": "string"
+          },
+          {
+            "const": "chair",
+            "type": "string"
+          },
+          {
+            "const": "equipment",
+            "type": "string"
+          },
+          {
+            "const": "location",
+            "type": "string"
+          },
+          {
+            "const": "team",
+            "type": "string"
+          },
+          {
+            "const": "generic",
+            "type": "string"
+          }
+        ],
+        "description": "Resource category used to match booking requirements, such as practitioner, room or equipment."
+      },
+      "locationId": {
+        "anyOf": [
+          {
+            "description": "Stable loc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Clinic site associated with this record; null means it is not tied to a site.",
+        "default": null
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "inactive",
+            "type": "string"
+          }
+        ],
+        "default": "active",
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      },
+      "timezone": {
+        "description": "IANA timezone used to interpret the record’s local dates and time bands.",
+        "type": "string"
+      }
+    }
+  },
   "AgendaResourcesListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -58932,6 +60503,420 @@ export const schemaComponents = {
       }
     }
   },
+  "AgendaResourcesUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expectedVersion",
+      "id"
+    ],
+    "properties": {
+      "capacity": {
+        "exclusiveMinimum": 0,
+        "type": "integer",
+        "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
+        "maximum": 10000
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "const": "practitioner",
+            "type": "string"
+          },
+          {
+            "const": "assistant",
+            "type": "string"
+          },
+          {
+            "const": "room",
+            "type": "string"
+          },
+          {
+            "const": "chair",
+            "type": "string"
+          },
+          {
+            "const": "equipment",
+            "type": "string"
+          },
+          {
+            "const": "location",
+            "type": "string"
+          },
+          {
+            "const": "team",
+            "type": "string"
+          },
+          {
+            "const": "generic",
+            "type": "string"
+          }
+        ],
+        "description": "Resource category used to match booking requirements, such as practitioner, room or equipment."
+      },
+      "locationId": {
+        "anyOf": [
+          {
+            "description": "Stable loc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Clinic site associated with this record; null means it is not tied to a site."
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "inactive",
+            "type": "string"
+          }
+        ],
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      },
+      "timezone": {
+        "description": "IANA timezone used to interpret the record’s local dates and time bands.",
+        "type": "string"
+      },
+      "expectedVersion": {
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+        "type": "integer"
+      },
+      "id": {
+        "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      }
+    }
+  },
+  "AgendaScheduleRulesUpsertInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "endTime",
+      "kind",
+      "resourceId",
+      "startTime",
+      "timezone"
+    ],
+    "properties": {
+      "date": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Specific local calendar date for a dated band or closure; null for a weekly band.",
+        "default": null
+      },
+      "effectiveFrom": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "First local date on which this weekly band applies; null means no lower date bound.",
+        "default": null
+      },
+      "effectiveTo": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Last local date on which this weekly band applies; null means no upper date bound.",
+        "default": null
+      },
+      "endTime": {
+        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone.",
+        "type": "string"
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "const": "weekly",
+            "type": "string"
+          },
+          {
+            "const": "date_override",
+            "type": "string"
+          },
+          {
+            "const": "time_off",
+            "type": "string"
+          },
+          {
+            "const": "block",
+            "type": "string"
+          }
+        ],
+        "description": "Declared domain kind of this record or configuration element."
+      },
+      "resourceId": {
+        "description": "Scheduling resource addressed by this request or associated with this record.",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      },
+      "startTime": {
+        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone.",
+        "type": "string"
+      },
+      "timezone": {
+        "description": "IANA timezone used to interpret the record’s local dates and time bands.",
+        "type": "string"
+      },
+      "weekdays": {
+        "maxItems": 7,
+        "type": "array",
+        "items": {
+          "minimum": 0,
+          "maximum": 6,
+          "type": "integer"
+        },
+        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+        "default": []
+      },
+      "expectedVersion": {
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+        "type": "integer"
+      },
+      "id": {
+        "description": "Identifier of the record addressed or returned by this schema.",
+        "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      }
+    }
+  },
+  "AgendaScheduleRulesReplaceInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expectedRules",
+      "resourceId",
+      "rules"
+    ],
+    "properties": {
+      "expectedRules": {
+        "maxItems": 400,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "description": "Stable sch-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            "version": {
+              "exclusiveMinimum": 0,
+              "description": "Version last read by the caller. The mutation fails when another writer has changed this record.",
+              "type": "integer"
+            }
+          }
+        },
+        "description": "Identifiers and versions of the complete schedule loaded by the editor; concurrent changes reject the replacement."
+      },
+      "resourceId": {
+        "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      },
+      "rules": {
+        "maxItems": 400,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "endTime",
+            "kind",
+            "startTime"
+          ],
+          "properties": {
+            "date": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Specific local calendar date for a dated band or closure; null for a weekly band.",
+              "default": null
+            },
+            "effectiveFrom": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First local date on which this weekly band applies; null means no lower date bound.",
+              "default": null
+            },
+            "effectiveTo": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last local date on which this weekly band applies; null means no upper date bound.",
+              "default": null
+            },
+            "endTime": {
+              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+              "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone.",
+              "type": "string"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "const": "weekly",
+                  "type": "string"
+                },
+                {
+                  "const": "date_override",
+                  "type": "string"
+                },
+                {
+                  "const": "time_off",
+                  "type": "string"
+                },
+                {
+                  "const": "block",
+                  "type": "string"
+                }
+              ],
+              "description": "Declared domain kind of this record or configuration element."
+            },
+            "startTime": {
+              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+              "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone.",
+              "type": "string"
+            },
+            "weekdays": {
+              "maxItems": 7,
+              "type": "array",
+              "items": {
+                "minimum": 0,
+                "maximum": 6,
+                "type": "integer"
+              },
+              "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+              "default": []
+            }
+          }
+        },
+        "description": "Schedule bands or profile policy rules owned by this configuration."
+      }
+    }
+  },
+  "AgendaScheduleRulesListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "properties": {
+      "resourceId": {
+        "description": "Scheduling resource addressed by this request or associated with this record.",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      }
+    }
+  },
+  "AgendaServicesCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "defaultDurationMinutes",
+      "name"
+    ],
+    "properties": {
+      "defaultDurationMinutes": {
+        "minimum": 1,
+        "maximum": 1440,
+        "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration.",
+        "type": "integer"
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "default": {}
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "inactive",
+            "type": "string"
+          }
+        ],
+        "default": "active",
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      }
+    }
+  },
   "AgendaServicesListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -58974,6 +60959,59 @@ export const schemaComponents = {
           }
         ],
         "description": "Filter the collection by the stored active or inactive lifecycle state; omit it to include both."
+      }
+    }
+  },
+  "AgendaServicesUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expectedVersion",
+      "id"
+    ],
+    "properties": {
+      "defaultDurationMinutes": {
+        "minimum": 1,
+        "maximum": 1440,
+        "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration.",
+        "type": "integer"
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "inactive",
+            "type": "string"
+          }
+        ],
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      },
+      "expectedVersion": {
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+        "type": "integer"
+      },
+      "id": {
+        "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
       }
     }
   },
@@ -59096,42 +61134,7 @@ export const schemaComponents = {
         "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
       },
       "patient": {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "document",
-          "name"
-        ],
-        "properties": {
-          "document": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Normalized patient document number; null when no document is recorded. Identity combines its type and number."
-          },
-          "documentType": {
-            "anyOf": [
-              {
-                "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-          },
-          "name": {
-            "type": "string",
-            "description": "Patient display name with surrounding whitespace removed."
-          }
-        },
+        "$ref": "#/components/schemas/AgendaPatientIdentityInput",
         "description": "Patient identity copied into the booking; null when no patient identity was supplied."
       },
       "payer": {
@@ -62589,6 +64592,241 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "RaizChannelsCreateInput": {
+    "anyOf": [
+      {
+        "description": "A pending WhatsApp channel and the setup link where the customer connects their number. Call `verifyChannel` once they finish.",
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channelType"
+        ],
+        "properties": {
+          "agentId": {
+            "description": "Agent id.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          "inboundEnabled": {
+            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "outboundEnabled": {
+            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+            "type": "boolean"
+          },
+          "channelType": {
+            "const": "whatsapp",
+            "type": "string"
+          }
+        }
+      },
+      {
+        "description": "A voice number, connected at once.",
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channelType",
+          "endpoint"
+        ],
+        "properties": {
+          "agentId": {
+            "description": "Agent id.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          "inboundEnabled": {
+            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "outboundEnabled": {
+            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+            "type": "boolean"
+          },
+          "channelType": {
+            "const": "voice",
+            "type": "string"
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "description": "A phone number the platform already owns.",
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "kind",
+                  "phoneNumber"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "platform_number",
+                    "type": "string"
+                  },
+                  "label": {
+                    "maxLength": 120,
+                    "type": "string"
+                  },
+                  "phoneNumber": {
+                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "description": "Phone number in E.164 format."
+                  }
+                }
+              },
+              {
+                "description": "The organization's own carrier, reached over SIP.",
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "address",
+                  "kind",
+                  "phoneNumber"
+                ],
+                "properties": {
+                  "address": {
+                    "description": "The SIP host or IP the carrier receives calls at, with an optional port.",
+                    "maxLength": 253,
+                    "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "sip_trunk",
+                    "type": "string"
+                  },
+                  "label": {
+                    "maxLength": 120,
+                    "type": "string"
+                  },
+                  "mediaEncryption": {
+                    "anyOf": [
+                      {
+                        "const": "disabled",
+                        "type": "string"
+                      },
+                      {
+                        "const": "allowed",
+                        "type": "string"
+                      },
+                      {
+                        "const": "required",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "password": {
+                    "description": "Digest credentials, used once to connect the carrier and never stored.",
+                    "maxLength": 256,
+                    "writeOnly": true,
+                    "type": "string"
+                  },
+                  "phoneNumber": {
+                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "description": "Phone number in E.164 format."
+                  },
+                  "transport": {
+                    "anyOf": [
+                      {
+                        "const": "auto",
+                        "type": "string"
+                      },
+                      {
+                        "const": "udp",
+                        "type": "string"
+                      },
+                      {
+                        "const": "tcp",
+                        "type": "string"
+                      },
+                      {
+                        "const": "tls",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "username": {
+                    "maxLength": 256,
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "description": "The chat widget, with its configuration.",
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channelType",
+          "widget"
+        ],
+        "properties": {
+          "agentId": {
+            "description": "Agent id.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          "inboundEnabled": {
+            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "outboundEnabled": {
+            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent.",
+            "type": "boolean"
+          },
+          "channelType": {
+            "const": "web",
+            "type": "string"
+          },
+          "widget": {
+            "$ref": "#/components/schemas/RaizWidgetSettingsInput",
+            "description": "The web chat widget's configuration."
+          }
+        }
+      }
+    ]
+  },
+  "RaizChannelsDeleteInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "channelId"
+    ],
+    "properties": {
+      "channelId": {
+        "description": "Channel id.",
+        "examples": [
+          "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      }
+    }
+  },
   "RaizChannelsGetInput": {
     "type": "object",
     "properties": {
@@ -62613,6 +64851,23 @@ export const schemaComponents = {
       "channelId"
     ],
     "additionalProperties": false
+  },
+  "RaizChannelsRenewSetupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "channelId"
+    ],
+    "properties": {
+      "channelId": {
+        "description": "Channel id.",
+        "examples": [
+          "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      }
+    }
   },
   "RaizChannelsUpdateInput": {
     "additionalProperties": false,
@@ -65630,7 +67885,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "name": {
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes, escalations to the team and the conversations to review (filters `agentId`, `channelType`); WhatsApp conversations the organization's people handled on their own are left out. `tool_calls_daily`: AI tool calls per day, Agent and tool, with failures and durations (filter `agentId`). `tool_calls`: the same calls one by one, newest first, each with its conversation, status, duration and error code, never its input or output (filter `agentId`). `assessment_results_daily`: yes/no assessments per day and definition (filter `definitionId`). `campaign_progress`: recipients per campaign by status (filter `campaignId`; no date range).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
         "anyOf": [
           {
             "const": "conversations_daily",
@@ -65642,6 +67897,10 @@ export const schemaComponents = {
           },
           {
             "const": "tool_calls",
+            "type": "string"
+          },
+          {
+            "const": "booking_outcomes",
             "type": "string"
           },
           {
@@ -68972,4 +71231,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:resources:read","agenda:services:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:members:read","raiz:members:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:members:read","raiz:members:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;

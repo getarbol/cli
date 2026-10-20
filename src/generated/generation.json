@@ -1,8 +1,8 @@
 {
   "formatVersion": 6,
-  "release": "1.20261019.214511",
-  "openapiSha256": "7074f19dfc5c4078da43165defb4b208d5680a0ce3b7d8d80719974b9bb02618",
-  "openapiContentSha256": "84dc23076d7f8fcdd9fc8ff13bb53ba4093f93613e32d3097f43fecf50e4f0d3",
+  "release": "1.20261020.162831",
+  "openapiSha256": "d684366d945dec0cfe5900fed4e51473963873db416e99cfd182b99561d82454",
+  "openapiContentSha256": "3c0996ddbfb92924b8d8bc8f0ccaef401eb19e2f6168ec412558a37cf0709240",
   "forge": {
     "repository": "https://github.com/cloudflare/forge",
     "commit": "7f86447210b7bea3779bfdab3cd5655eade0eadb",
@@ -15,7 +15,7 @@
   "outputs": [
     {
       "path": "src/generated/commands.ts",
-      "sha256": "1d28abb5d7863563d51223ec5d0fc681c28eb26dd9d252f705ccfe26962dc4cc"
+      "sha256": "47d6deb6fa4529adfd2f12cf375336fbd77960017760f56c7ea51abb8f08d216"
     }
   ]
 }
