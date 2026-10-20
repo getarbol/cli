@@ -104,11 +104,11 @@ jobs:
           SDK: ${{ steps.openapi.outputs.sdk }}
         run: |
           bun run generate
-          # The registry can lag the publish by a minute or two.
-          for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            npm view "@arbol-ai/sdk@$SDK" version > /dev/null 2>&1 && break
-            if [ "$attempt" = 10 ]; then
-              echo "::error::@arbol-ai/sdk@$SDK is not on npm"
+          # Accepted npm uploads may remain in processing before the exact dependency is readable.
+          for attempt in $(seq 1 40); do
+            npm view "@arbol-ai/sdk@$SDK" version --prefer-online > /dev/null 2>&1 && break
+            if [ "$attempt" = 40 ]; then
+              echo "::error::@arbol-ai/sdk@$SDK is not readable on npm yet; retry Generate after registry processing."
               exit 1
             fi
             sleep 30
