@@ -181,7 +181,8 @@ Versions are semver, computed by Publish from the highest version on npm
 
 The published `package.json` records the OpenAPI the commands were generated from:
 `"arbol": { "openapi": { "release": "<info.version>", "sha256": "<content hash>" } }`. npm receives the
-package with the organization's `NPM_TOKEN` and a provenance statement.
+package with the organization's `NPM_TOKEN`. Package access stays public while the source repository
+is private. Provenance is disabled because npm does not support it for private source repositories.
 
 ## License
 

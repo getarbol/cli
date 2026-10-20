@@ -32,7 +32,7 @@
   },
   "publishConfig": {
     "access": "public",
-    "provenance": true
+    "provenance": false
   },
   "scripts": {
     "forge": "bun scripts/forge.ts",

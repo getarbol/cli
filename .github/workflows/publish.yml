@@ -1,6 +1,6 @@
 name: Publish
 
-# Publishes @arbol-ai/cli to npm with a provenance statement. Its version is semver, set here before the
+# Publishes @arbol-ai/cli publicly on npm from this private repository. Its version is semver, set before the
 # build from the highest version on npm (scripts/release.ts): `bump` raises its patch, minor or major,
 # and the first 2.x release is 2.1.0. The published package.json also records the OpenAPI the commands
 # were generated from, as `"arbol": { "openapi": { "release", "sha256" } }` (src/generated/generation.json's
@@ -44,8 +44,6 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      # Signs the provenance statement npm publishes with the package.
-      id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
