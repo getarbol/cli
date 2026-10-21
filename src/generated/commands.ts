@@ -10181,11 +10181,50 @@ export const commands = {
         "default": 25
       },
       {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set true for voice/AI agents: compact Spanish text, at most 10 matches, complete catalog search and a tenant-isolated catalog cache of at most 60 seconds."
+      },
+      {
+        "name": "refresh",
+        "flag": "refresh",
+        "kind": "boolean",
+        "required": false,
+        "description": "Bypass the agent catalog cache and read the provider now."
+      },
+      {
         "name": "id",
         "flag": "id",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "Exact catalog id. Use q for a service name or code."
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Search name, code and description across the catalog, ignoring accents and case. Use a distinctive word such as lavado. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure."
+      },
+      {
+        "name": "active",
+        "flag": "active",
+        "kind": "boolean",
+        "required": false,
+        "description": "Filter by the explicit catalog active flag. Omit to include unknown states."
+      },
+      {
+        "name": "kind",
+        "flag": "kind",
+        "kind": "string",
+        "required": false,
+        "description": "Filter services or products. Use SERVICE for clinical service information.",
+        "choices": [
+          "SERVICE",
+          "PRODUCT"
+        ]
       },
       {
         "name": "connectionId",
@@ -10225,9 +10264,42 @@ export const commands = {
           "type": "integer",
           "default": 25
         },
+        "agentMode": {
+          "description": "Set true for voice/AI agents: compact Spanish text, at most 10 matches, complete catalog search and a tenant-isolated catalog cache of at most 60 seconds.",
+          "type": "boolean"
+        },
+        "refresh": {
+          "description": "Bypass the agent catalog cache and read the provider now.",
+          "type": "boolean"
+        },
         "id": {
           "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "Exact catalog id. Use q for a service name or code.",
           "type": "string"
+        },
+        "q": {
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "\\S",
+          "description": "Search name, code and description across the catalog, ignoring accents and case. Use a distinctive word such as lavado. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure.",
+          "type": "string"
+        },
+        "active": {
+          "description": "Filter by the explicit catalog active flag. Omit to include unknown states.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "Filter services or products. Use SERVICE for clinical service information.",
+          "anyOf": [
+            {
+              "const": "SERVICE",
+              "type": "string"
+            },
+            {
+              "const": "PRODUCT",
+              "type": "string"
+            }
+          ]
         },
         "connectionId": {
           "pattern": "^con_[0-9A-Za-z]{26}$",
@@ -10236,7 +10308,7 @@ export const commands = {
       }
     },
     "title": "List services",
-    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "description": "For voice/AI agents set agentMode=true: concise Spanish text, up to 10 matches and a complete catalog cache of at most 60 seconds. Use q (name/code, accent-insensitive), active and kind filters; use a short distinctive term and limit 5 for a caller question. Filtered searches inspect all provider pages before returning matching entries. Incomplete scans fail explicitly. Without filters, returns one catalog page: follow pageInfo.nextCursor while hasNextPage is true before concluding an entry is absent. A generic procedure or missing price does not establish the requested service or tariff.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -34981,6 +35053,19 @@ export const schemaComponents = {
       }
     }
   },
+  "GmedicAgentServicesText": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "maxLength": 16000,
+        "type": "string"
+      }
+    }
+  },
   "GmedicAppointmentsPage": {
     "additionalProperties": false,
     "type": "object",
@@ -36873,6 +36958,35 @@ export const schemaComponents = {
               },
               "message": {
                 "const": "This organization has no verified gMedic connection.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CATALOG_SEARCH_INCOMPLETE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The service catalog search could not be completed within its limits. Service absence cannot be concluded.",
                 "type": "string"
               },
               "retryable": {
@@ -63573,9 +63687,42 @@ export const schemaComponents = {
         "type": "integer",
         "default": 25
       },
+      "agentMode": {
+        "description": "Set true for voice/AI agents: compact Spanish text, at most 10 matches, complete catalog search and a tenant-isolated catalog cache of at most 60 seconds.",
+        "type": "boolean"
+      },
+      "refresh": {
+        "description": "Bypass the agent catalog cache and read the provider now.",
+        "type": "boolean"
+      },
       "id": {
         "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "Exact catalog id. Use q for a service name or code.",
         "type": "string"
+      },
+      "q": {
+        "minLength": 2,
+        "maxLength": 120,
+        "pattern": "\\S",
+        "description": "Search name, code and description across the catalog, ignoring accents and case. Use a distinctive word such as lavado. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure.",
+        "type": "string"
+      },
+      "active": {
+        "description": "Filter by the explicit catalog active flag. Omit to include unknown states.",
+        "type": "boolean"
+      },
+      "kind": {
+        "description": "Filter services or products. Use SERVICE for clinical service information.",
+        "anyOf": [
+          {
+            "const": "SERVICE",
+            "type": "string"
+          },
+          {
+            "const": "PRODUCT",
+            "type": "string"
+          }
+        ]
       },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
