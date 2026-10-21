@@ -13123,7 +13123,7 @@ export const commands = {
       ]
     },
     "title": "Add a channel",
-    "description": "Add a channel. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `verify_channel` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). `web` creates the chat widget with its configuration. With an Agent, traffic is on by default. Done in Settings → Channels or the REST API; not an AI tool.",
+    "description": "Add a channel. `web` creates a website chat or form (the widget) from its complete configuration (`widget`: mode, texts, fields, colors and fonts, allowed origins, `publicLink` for its own hosted page); it is the one kind an AI tool creates. Create it with `inboundEnabled: false` to review it before publishing, then publish or pause it with `update_channel`; `publication` says whether visitors can reach it and where. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `verify_channel` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). A person adds WhatsApp and voice channels in Settings → Channels or with the REST API: over MCP they fail with CHANNEL_CREATION_IN_APP. With an Agent, traffic is on by default. Not idempotent: after an unknown outcome, `list_channels` before trying again.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -18753,7 +18753,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a report",
-    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; new bookings, reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
+    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; createdCount counts new appointments created by the AI, not confirmations of existing appointments; confirmedCount is its compatibility alias and must not be added again; reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -42210,6 +42210,7 @@ export const schemaComponents = {
       "status",
       "updatedAt",
       "version",
+      "publication",
       "widget"
     ],
     "properties": {
@@ -42464,6 +42465,17 @@ export const schemaComponents = {
                 }
               }
             }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "publication": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizWidgetPublication",
+            "description": "Web channels only; null for every other channel."
           },
           {
             "type": "null"
@@ -46860,6 +46872,35 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
+                "const": "CHANNEL_CREATION_IN_APP",
+                "type": "string"
+              },
+              "message": {
+                "const": "An AI tool creates website chats and forms only. A person adds WhatsApp numbers and phone numbers in Settings → Channels, or through the REST API.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
                 "const": "CHANNEL_AGENT_REQUIRED",
                 "type": "string"
               },
@@ -48315,6 +48356,35 @@ export const schemaComponents = {
               },
               "message": {
                 "const": "This widget session is unavailable.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "WIDGET_VOICE_UNHEARD",
+                "type": "string"
+              },
+              "message": {
+                "const": "The voice message could not be understood. Record it again or write the message.",
                 "type": "string"
               },
               "retryable": {
@@ -51229,6 +51299,7 @@ export const schemaComponents = {
                 "agentName",
                 "day",
                 "source",
+                "createdCount",
                 "confirmedCount",
                 "rescheduledCount",
                 "cancelledCount",
@@ -51272,9 +51343,16 @@ export const schemaComponents = {
                   "description": "Integration recorded in the booking receipt; unknown when absent.",
                   "type": "string"
                 },
+                "createdCount": {
+                  "minimum": 0,
+                  "description": "New appointments created by the AI, supported by successful booking receipts on the operation's completion day. Not confirmations of pre-existing appointments or appointment attendance.",
+                  "type": "integer"
+                },
                 "confirmedCount": {
                   "minimum": 0,
-                  "type": "integer"
+                  "type": "integer",
+                  "deprecated": true,
+                  "description": "Compatibility alias of createdCount: the same new bookings, not another category. Never add the two fields or label this as confirmations of existing appointments."
                 },
                 "rescheduledCount": {
                   "minimum": 0,
@@ -52597,6 +52675,12 @@ export const schemaComponents = {
       "type"
     ],
     "properties": {
+      "description": {
+        "default": "",
+        "description": "Help shown under the label.",
+        "maxLength": 300,
+        "type": "string"
+      },
       "label": {
         "maxLength": 80,
         "minLength": 1,
@@ -52608,7 +52692,7 @@ export const schemaComponents = {
       },
       "options": {
         "default": [],
-        "maxItems": 12,
+        "maxItems": 30,
         "type": "array",
         "items": {
           "maxLength": 80,
@@ -52655,8 +52739,84 @@ export const schemaComponents = {
             "type": "string"
           },
           {
+            "const": "radio",
+            "type": "string"
+          },
+          {
             "const": "checkbox",
             "type": "string"
+          },
+          {
+            "const": "url",
+            "type": "string"
+          }
+        ]
+      },
+      "width": {
+        "default": "full",
+        "description": "`half` sets two consecutive half fields side by side on wide screens.",
+        "anyOf": [
+          {
+            "const": "full",
+            "type": "string"
+          },
+          {
+            "const": "half",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  "RaizWidgetPublication": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "live",
+      "problems",
+      "url"
+    ],
+    "properties": {
+      "live": {
+        "description": "Visitors can start now: no `problems`. The hosted page answers at `url`, and the widget runs on its `allowedOrigins`.",
+        "type": "boolean"
+      },
+      "problems": {
+        "description": "Why it is not live: `CHANNEL_INACTIVE` (the channel is not active), `PAUSED` (`inboundEnabled` is off), `AGENT_REQUIRED` (no Agent assigned), `AGENT_PAUSED` (its Agent is paused), `NOT_PLACED` (no hosted page and no https site may embed it).",
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "const": "CHANNEL_INACTIVE",
+              "type": "string"
+            },
+            {
+              "const": "PAUSED",
+              "type": "string"
+            },
+            {
+              "const": "AGENT_REQUIRED",
+              "type": "string"
+            },
+            {
+              "const": "AGENT_PAUSED",
+              "type": "string"
+            },
+            {
+              "const": "NOT_PLACED",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "url": {
+        "anyOf": [
+          {
+            "description": "The widget's own hosted page (`publicLink` on), live or not; null when it runs only on the allowed sites.",
+            "type": "string"
+          },
+          {
+            "type": "null"
           }
         ]
       }
@@ -52725,9 +52885,22 @@ export const schemaComponents = {
       },
       "assistantColor": {
         "default": "#FFFFFF",
-        "description": "A color in `#RRGGBB` form.",
+        "description": "Background behind the Agent's messages; the background color shows them as plain text. A color in `#RRGGBB` form.",
         "pattern": "^#[0-9a-fA-F]{6}$",
         "type": "string"
+      },
+      "assistantTextColor": {
+        "default": null,
+        "description": "Text of the Agent's messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "attachmentsEnabled": {
         "default": false,
@@ -52804,6 +52977,20 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/RaizWidgetClientTool"
         }
       },
+      "controlRadius": {
+        "default": null,
+        "description": "Corner radius of fields and buttons, in pixels; 24 makes pill-shaped buttons. Null: derived from `radius`.",
+        "anyOf": [
+          {
+            "maximum": 24,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "consentText": {
         "default": "Acepto compartir estos datos y esta conversación con esta organización.",
         "maxLength": 500,
@@ -52816,10 +53003,16 @@ export const schemaComponents = {
         "maxLength": 8000,
         "type": "string"
       },
+      "errorColor": {
+        "default": "#B42318",
+        "description": "Field errors and failures the visitor must see. A color in `#RRGGBB` form.",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "type": "string"
+      },
       "fields": {
         "default": [],
-        "description": "Up to 12 pre-chat form fields with unique names.",
-        "maxItems": 12,
+        "description": "Up to 40 form fields with unique names, asked before the conversation (or alone, in `form` mode).",
+        "maxItems": 40,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RaizWidgetField"
@@ -52833,6 +53026,7 @@ export const schemaComponents = {
       },
       "font": {
         "default": "arbol",
+        "description": "The text typeface: `arbol` (bundled), `system` (the device's), `serif`, `rounded`, `page` (the embedding page's) or `custom` (`fontFamily`, with an optional `fontUrl`).",
         "anyOf": [
           {
             "const": "arbol",
@@ -52862,6 +53056,7 @@ export const schemaComponents = {
       },
       "fontFamily": {
         "default": "",
+        "description": "The CSS font-family of `font: custom`.",
         "maxLength": 200,
         "pattern": "^[a-zA-Z0-9 ,\"'_-]*$",
         "type": "string"
@@ -52905,6 +53100,93 @@ export const schemaComponents = {
         "description": "A color in `#RRGGBB` form.",
         "pattern": "^#[0-9a-fA-F]{6}$",
         "type": "string"
+      },
+      "headingFont": {
+        "default": "text",
+        "description": "The headings' typeface: `text` (the same as `font`) or one of `font`'s choices, with `headingFontFamily` and `headingFontUrl` for `custom`.",
+        "anyOf": [
+          {
+            "const": "text",
+            "type": "string"
+          },
+          {
+            "const": "arbol",
+            "type": "string"
+          },
+          {
+            "const": "system",
+            "type": "string"
+          },
+          {
+            "const": "serif",
+            "type": "string"
+          },
+          {
+            "const": "rounded",
+            "type": "string"
+          },
+          {
+            "const": "page",
+            "type": "string"
+          },
+          {
+            "const": "custom",
+            "type": "string"
+          }
+        ]
+      },
+      "headingFontFamily": {
+        "default": "",
+        "description": "The CSS font-family of `headingFont: custom`.",
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9 ,\"'_-]*$",
+        "type": "string"
+      },
+      "headingFontUrl": {
+        "default": null,
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "headingWeight": {
+        "default": 500,
+        "description": "The headings' weight, from 300 (light) to 800 (heavy).",
+        "maximum": 800,
+        "minimum": 300,
+        "multipleOf": 100,
+        "type": "integer"
+      },
+      "inputBorderColor": {
+        "default": null,
+        "description": "The border of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "inputColor": {
+        "default": null,
+        "description": "The background of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "language": {
         "default": "es",
@@ -52961,6 +53243,19 @@ export const schemaComponents = {
           }
         ]
       },
+      "linkColor": {
+        "default": null,
+        "description": "Links; null: `primaryColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "logoObjectKey": {
         "default": null,
         "anyOf": [
@@ -52981,6 +53276,19 @@ export const schemaComponents = {
         "maximum": 100,
         "minimum": 1,
         "type": "integer"
+      },
+      "mutedTextColor": {
+        "default": null,
+        "description": "Secondary text: descriptions, hints and times. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "mobileMode": {
         "default": "fullscreen",
@@ -53153,9 +53461,40 @@ export const schemaComponents = {
       },
       "userTextColor": {
         "default": "#FFFFFF",
-        "description": "A color in `#RRGGBB` form.",
+        "description": "Text on `primaryColor`: buttons and the launcher. A color in `#RRGGBB` form.",
         "pattern": "^#[0-9a-fA-F]{6}$",
         "type": "string"
+      },
+      "visitorColor": {
+        "default": null,
+        "description": "Background of the visitor's own messages; null: a light tint of `textColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "visitorTextColor": {
+        "default": null,
+        "description": "Text of the visitor's own messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "voiceMessages": {
+        "default": false,
+        "description": "Let visitors record a voice message; Raíz transcribes it and the Agent answers the transcript.",
+        "type": "boolean"
       },
       "welcomeText": {
         "default": "Pregúntanos lo que necesites. Solemos responder en minutos.",
@@ -53236,9 +53575,22 @@ export const schemaComponents = {
       },
       "assistantColor": {
         "default": "#FFFFFF",
-        "description": "A color in `#RRGGBB` form.",
+        "description": "Background behind the Agent's messages; the background color shows them as plain text. A color in `#RRGGBB` form.",
         "pattern": "^#[0-9a-fA-F]{6}$",
         "type": "string"
+      },
+      "assistantTextColor": {
+        "default": null,
+        "description": "Text of the Agent's messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "attachmentsEnabled": {
         "default": false,
@@ -53315,6 +53667,20 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/RaizWidgetClientTool"
         }
       },
+      "controlRadius": {
+        "default": null,
+        "description": "Corner radius of fields and buttons, in pixels; 24 makes pill-shaped buttons. Null: derived from `radius`.",
+        "anyOf": [
+          {
+            "maximum": 24,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "consentText": {
         "default": "Acepto compartir estos datos y esta conversación con esta organización.",
         "maxLength": 500,
@@ -53327,10 +53693,16 @@ export const schemaComponents = {
         "maxLength": 8000,
         "type": "string"
       },
+      "errorColor": {
+        "default": "#B42318",
+        "description": "Field errors and failures the visitor must see. A color in `#RRGGBB` form.",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "type": "string"
+      },
       "fields": {
         "default": [],
-        "description": "Up to 12 pre-chat form fields with unique names.",
-        "maxItems": 12,
+        "description": "Up to 40 form fields with unique names, asked before the conversation (or alone, in `form` mode).",
+        "maxItems": 40,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RaizWidgetField"
@@ -53344,6 +53716,7 @@ export const schemaComponents = {
       },
       "font": {
         "default": "arbol",
+        "description": "The text typeface: `arbol` (bundled), `system` (the device's), `serif`, `rounded`, `page` (the embedding page's) or `custom` (`fontFamily`, with an optional `fontUrl`).",
         "anyOf": [
           {
             "const": "arbol",
@@ -53373,6 +53746,7 @@ export const schemaComponents = {
       },
       "fontFamily": {
         "default": "",
+        "description": "The CSS font-family of `font: custom`.",
         "maxLength": 200,
         "pattern": "^[a-zA-Z0-9 ,\"'_-]*$",
         "type": "string"
@@ -53416,6 +53790,93 @@ export const schemaComponents = {
         "description": "A color in `#RRGGBB` form.",
         "pattern": "^#[0-9a-fA-F]{6}$",
         "type": "string"
+      },
+      "headingFont": {
+        "default": "text",
+        "description": "The headings' typeface: `text` (the same as `font`) or one of `font`'s choices, with `headingFontFamily` and `headingFontUrl` for `custom`.",
+        "anyOf": [
+          {
+            "const": "text",
+            "type": "string"
+          },
+          {
+            "const": "arbol",
+            "type": "string"
+          },
+          {
+            "const": "system",
+            "type": "string"
+          },
+          {
+            "const": "serif",
+            "type": "string"
+          },
+          {
+            "const": "rounded",
+            "type": "string"
+          },
+          {
+            "const": "page",
+            "type": "string"
+          },
+          {
+            "const": "custom",
+            "type": "string"
+          }
+        ]
+      },
+      "headingFontFamily": {
+        "default": "",
+        "description": "The CSS font-family of `headingFont: custom`.",
+        "maxLength": 200,
+        "pattern": "^[a-zA-Z0-9 ,\"'_-]*$",
+        "type": "string"
+      },
+      "headingFontUrl": {
+        "default": null,
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "description": "An HTTPS URL."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "headingWeight": {
+        "default": 500,
+        "description": "The headings' weight, from 300 (light) to 800 (heavy).",
+        "maximum": 800,
+        "minimum": 300,
+        "multipleOf": 100,
+        "type": "integer"
+      },
+      "inputBorderColor": {
+        "default": null,
+        "description": "The border of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "inputColor": {
+        "default": null,
+        "description": "The background of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "language": {
         "default": "es",
@@ -53472,6 +53933,19 @@ export const schemaComponents = {
           }
         ]
       },
+      "linkColor": {
+        "default": null,
+        "description": "Links; null: `primaryColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "logoObjectKey": {
         "default": null,
         "anyOf": [
@@ -53492,6 +53966,19 @@ export const schemaComponents = {
         "maximum": 100,
         "minimum": 1,
         "type": "integer"
+      },
+      "mutedTextColor": {
+        "default": null,
+        "description": "Secondary text: descriptions, hints and times. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "mobileMode": {
         "default": "fullscreen",
@@ -53664,9 +54151,40 @@ export const schemaComponents = {
       },
       "userTextColor": {
         "default": "#FFFFFF",
-        "description": "A color in `#RRGGBB` form.",
+        "description": "Text on `primaryColor`: buttons and the launcher. A color in `#RRGGBB` form.",
         "pattern": "^#[0-9a-fA-F]{6}$",
         "type": "string"
+      },
+      "visitorColor": {
+        "default": null,
+        "description": "Background of the visitor's own messages; null: a light tint of `textColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "visitorTextColor": {
+        "default": null,
+        "description": "Text of the visitor's own messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it.",
+        "anyOf": [
+          {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "voiceMessages": {
+        "default": false,
+        "description": "Let visitors record a voice message; Raíz transcribes it and the Agent answers the transcript.",
+        "type": "boolean"
       },
       "welcomeText": {
         "default": "Pregúntanos lo que necesites. Solemos responder en minutos.",
