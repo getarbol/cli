@@ -20017,6 +20017,14 @@ export const commands = {
         ]
       },
       {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -20058,6 +20066,11 @@ export const commands = {
               "type": "null"
             }
           ]
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -20169,6 +20182,14 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "The appointment's hour as HH:MM, exactly as list_appointments returned it."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       },
       {
         "name": "connectionId",
@@ -20336,6 +20357,11 @@ export const commands = {
           "description": "The appointment's hour as HH:MM, exactly as list_appointments returned it.",
           "type": "string"
         },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
+        },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
@@ -20455,6 +20481,14 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "The hour the caller agreed to, as HH:MM on a 24-hour clock, exactly as it appeared in find_availability's times[]."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       },
       {
         "name": "connectionId",
@@ -20629,6 +20663,11 @@ export const commands = {
           "description": "The hour the caller agreed to, as HH:MM on a 24-hour clock, exactly as it appeared in find_availability's times[].",
           "type": "string"
         },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
+        },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
@@ -20733,6 +20772,14 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       },
       {
         "name": "connectionId",
@@ -20884,6 +20931,11 @@ export const commands = {
           "type": "integer",
           "default": 25
         },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
+        },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
@@ -20936,7 +20988,7 @@ export const commands = {
         "flag": "date",
         "kind": "string",
         "required": false,
-        "description": "A day to look at, as YYYY-MM-DD. Omit it for the soonest day with room. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
+        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
       },
       {
         "name": "documentNumber",
@@ -20981,7 +21033,7 @@ export const commands = {
         "flag": "allow-other-professionals",
         "kind": "string",
         "required": false,
-        "description": "When true, a requested doctor with no openings falls back automatically to other doctors of the same service. Present their names and obtain consent before booking.",
+        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
         "choices": [
           "true",
           "false"
@@ -20992,7 +21044,7 @@ export const commands = {
         "flag": "from-date",
         "kind": "string",
         "required": false,
-        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date only for an exact day."
+        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
       },
       {
         "name": "timeFrom",
@@ -21043,7 +21095,7 @@ export const commands = {
         "flag": "professional",
         "kind": "string",
         "required": false,
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Omit it to see whoever has room soonest."
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
       },
       {
         "name": "serviceId",
@@ -21051,6 +21103,14 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       },
       {
         "name": "connectionId",
@@ -21093,7 +21153,7 @@ export const commands = {
           ]
         },
         "date": {
-          "description": "A day to look at, as YYYY-MM-DD. Omit it for the soonest day with room. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
+          "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
           "anyOf": [
             {
               "type": "string"
@@ -21201,7 +21261,7 @@ export const commands = {
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "allowOtherProfessionals": {
-          "description": "When true, a requested doctor with no openings falls back automatically to other doctors of the same service. Present their names and obtain consent before booking.",
+          "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
           "anyOf": [
             {
               "const": "true",
@@ -21217,7 +21277,7 @@ export const commands = {
           ]
         },
         "fromDate": {
-          "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date only for an exact day.",
+          "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day.",
           "anyOf": [
             {
               "type": "string"
@@ -21297,7 +21357,7 @@ export const commands = {
           ]
         },
         "professional": {
-          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Omit it to see whoever has room soonest.",
+          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
           "anyOf": [
             {
               "type": "string"
@@ -21310,6 +21370,11 @@ export const commands = {
         "serviceId": {
           "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers.",
           "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -21383,6 +21448,14 @@ export const commands = {
         "description": "Issuer code before the hyphen in the authorization identifier."
       },
       {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -21434,6 +21507,11 @@ export const commands = {
         "issuerCode": {
           "description": "Issuer code before the hyphen in the authorization identifier.",
           "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -21532,7 +21610,7 @@ export const commands = {
         "flag": "professional",
         "kind": "string",
         "required": false,
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Omit it to see whoever has room soonest."
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
       },
       {
         "name": "serviceId",
@@ -21540,6 +21618,14 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       },
       {
         "name": "connectionId",
@@ -21690,7 +21776,7 @@ export const commands = {
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "professional": {
-          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Omit it to see whoever has room soonest.",
+          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
           "anyOf": [
             {
               "type": "string"
@@ -21703,6 +21789,11 @@ export const commands = {
         "serviceId": {
           "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
           "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -21743,7 +21834,16 @@ export const commands = {
       "delete"
     ],
     "pathField": "id",
-    "fields": [],
+    "fields": [
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      }
+    ],
     "inputSchema": {
       "additionalProperties": false,
       "type": "object",
@@ -21757,6 +21857,11 @@ export const commands = {
           "pattern": "^[A-Za-z0-9_-]+$",
           "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
           "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         }
       }
     },
@@ -21774,7 +21879,16 @@ export const commands = {
       "get"
     ],
     "pathField": "id",
-    "fields": [],
+    "fields": [
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      }
+    ],
     "inputSchema": {
       "additionalProperties": false,
       "type": "object",
@@ -21788,6 +21902,11 @@ export const commands = {
           "pattern": "^[A-Za-z0-9_-]+$",
           "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
           "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         }
       }
     },
@@ -21832,6 +21951,14 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       }
     ],
     "inputSchema": {
@@ -21863,6 +21990,11 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "type": "integer",
           "default": 25
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         }
       }
     },
@@ -21881,6 +22013,14 @@ export const commands = {
     ],
     "pathField": "connectionId",
     "fields": [
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
       {
         "name": "name",
         "flag": "name",
@@ -21916,6 +22056,11 @@ export const commands = {
         "logins"
       ],
       "properties": {
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
+        },
         "connectionId": {
           "minLength": 1,
           "maxLength": 128,
@@ -22027,6 +22172,14 @@ export const commands = {
         "description": "Explicit four-digit year for copay history, from 2000 to 2099."
       },
       {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -22074,6 +22227,11 @@ export const commands = {
           "description": "Explicit four-digit year for copay history, from 2000 to 2099.",
           "type": "string"
         },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
+        },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
@@ -22115,6 +22273,14 @@ export const commands = {
     "pathField": "operationId",
     "fields": [
       {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -22144,6 +22310,11 @@ export const commands = {
         "operationId": {
           "description": "The operationId of the pending answer, exactly as it was returned.",
           "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -22222,6 +22393,14 @@ export const commands = {
           "TE",
           "TI"
         ]
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       },
       {
         "name": "connectionId",
@@ -22348,6 +22527,11 @@ export const commands = {
           ],
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
+        },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
@@ -22375,6 +22559,168 @@ export const commands = {
     },
     "title": "Look up a patient",
     "description": "Find one patient by exact document type and number. The match is exact: there is no partial or name search. found:false is an expected result, not an error — confirm the document type and the number with the caller and try again. Returns the patient's names, age, sex, city, entitlement status, and primaryIps: the primary-care IPS SURA has assigned to this person, read from the portal so the caller never has to know it. The health plan is never a question for the caller: the portal assigns the coverage itself and the appointment tools read it from the live form, so do not ask which plan or coverage to use and do not pass one anywhere.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "sura professionals list": {
+    "operation": "sura.professionals.list",
+    "sdkPath": [
+      "sura",
+      "professionals",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "areaId",
+        "flag": "area-id",
+        "kind": "string",
+        "required": false,
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "serviceId"
+      ],
+      "properties": {
+        "areaId": {
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "serviceId": {
+          "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments.",
+          "pattern": "^[0-9]{1,20}$",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
+        },
+        "connectionId": {
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "const": "voice",
+              "type": "string"
+            },
+            {
+              "const": "whatsapp",
+              "type": "string"
+            },
+            {
+              "const": "web",
+              "type": "string"
+            }
+          ],
+          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        }
+      }
+    },
+    "title": "List registered professionals",
+    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain serviceId and optionally areaId from list_services. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use prepare_appointment with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -22421,6 +22767,14 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
       },
       {
         "name": "connectionId",
@@ -22482,6 +22836,11 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "type": "integer",
           "default": 25
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+          "type": "boolean"
         },
         "connectionId": {
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -56338,6 +56697,14 @@ export const schemaComponents = {
         "description": "False when the bounded search stopped before establishing the requested nearest options.",
         "type": "boolean"
       },
+      "requestedProfessionalAvailable": {
+        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service.",
+        "type": "boolean"
+      },
+      "requestedDateAvailable": {
+        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it.",
+        "type": "boolean"
+      },
       "appointments": {
         "description": "The patient's pending appointments of the requested service.",
         "type": "array",
@@ -56637,6 +57004,14 @@ export const schemaComponents = {
         "description": "False when the bounded search stopped before establishing the requested nearest options.",
         "type": "boolean"
       },
+      "requestedProfessionalAvailable": {
+        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service.",
+        "type": "boolean"
+      },
+      "requestedDateAvailable": {
+        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it.",
+        "type": "boolean"
+      },
       "appointments": {
         "description": "The patient's pending appointments of the requested service.",
         "type": "array",
@@ -56689,6 +57064,72 @@ export const schemaComponents = {
       "status": {
         "const": "patient_not_found",
         "type": "string"
+      }
+    }
+  },
+  "SuraProfessional": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "areaId",
+      "serviceId",
+      "serviceName",
+      "registered",
+      "availabilityChecked"
+    ],
+    "properties": {
+      "id": {
+        "description": "Opaque directory identity. Use name, not this id, when requesting availability.",
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "areaId": {
+        "type": "string"
+      },
+      "serviceId": {
+        "type": "string"
+      },
+      "serviceName": {
+        "type": "string"
+      },
+      "registered": {
+        "const": true,
+        "type": "boolean"
+      },
+      "availabilityChecked": {
+        "const": false,
+        "type": "boolean"
+      }
+    }
+  },
+  "SuraProfessionalPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraProfessional"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
   },
@@ -69338,6 +69779,11 @@ export const schemaComponents = {
           }
         ]
       },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
+      },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
@@ -69516,6 +69962,11 @@ export const schemaComponents = {
         "description": "The hour the caller agreed to, as HH:MM on a 24-hour clock, exactly as it appeared in find_availability's times[].",
         "type": "string"
       },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
+      },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
@@ -69670,6 +70121,11 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -69842,6 +70298,11 @@ export const schemaComponents = {
         "description": "The appointment's hour as HH:MM, exactly as list_appointments returned it.",
         "type": "string"
       },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
+      },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
@@ -69888,7 +70349,7 @@ export const schemaComponents = {
         ]
       },
       "date": {
-        "description": "A day to look at, as YYYY-MM-DD. Omit it for the soonest day with room. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
+        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
         "anyOf": [
           {
             "type": "string"
@@ -69996,7 +70457,7 @@ export const schemaComponents = {
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "allowOtherProfessionals": {
-        "description": "When true, a requested doctor with no openings falls back automatically to other doctors of the same service. Present their names and obtain consent before booking.",
+        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
         "anyOf": [
           {
             "const": "true",
@@ -70012,7 +70473,7 @@ export const schemaComponents = {
         ]
       },
       "fromDate": {
-        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date only for an exact day.",
+        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day.",
         "anyOf": [
           {
             "type": "string"
@@ -70092,7 +70553,7 @@ export const schemaComponents = {
         ]
       },
       "professional": {
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Omit it to see whoever has room soonest.",
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
         "anyOf": [
           {
             "type": "string"
@@ -70105,6 +70566,11 @@ export const schemaComponents = {
       "serviceId": {
         "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -70163,6 +70629,11 @@ export const schemaComponents = {
       "issuerCode": {
         "description": "Issuer code before the hyphen in the authorization identifier.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -70318,7 +70789,7 @@ export const schemaComponents = {
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "professional": {
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Omit it to see whoever has room soonest.",
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
         "anyOf": [
           {
             "type": "string"
@@ -70331,6 +70802,11 @@ export const schemaComponents = {
       "serviceId": {
         "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -70386,6 +70862,11 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       }
     }
   },
@@ -70398,6 +70879,11 @@ export const schemaComponents = {
       "logins"
     ],
     "properties": {
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
+      },
       "connectionId": {
         "minLength": 1,
         "maxLength": 128,
@@ -70482,6 +70968,11 @@ export const schemaComponents = {
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       }
     }
   },
@@ -70498,6 +70989,11 @@ export const schemaComponents = {
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       }
     }
   },
@@ -70528,6 +71024,11 @@ export const schemaComponents = {
       "year": {
         "description": "Explicit four-digit year for copay history, from 2000 to 2099.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -70564,6 +71065,11 @@ export const schemaComponents = {
       "operationId": {
         "description": "The operationId of the pending answer, exactly as it was returned.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
@@ -70695,6 +71201,89 @@ export const schemaComponents = {
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
+      },
+      "connectionId": {
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "const": "voice",
+            "type": "string"
+          },
+          {
+            "const": "whatsapp",
+            "type": "string"
+          },
+          {
+            "const": "web",
+            "type": "string"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    }
+  },
+  "SuraProfessionalsListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "serviceId"
+    ],
+    "properties": {
+      "areaId": {
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "serviceId": {
+        "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments.",
+        "pattern": "^[0-9]{1,20}$",
+        "type": "string"
+      },
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
+      },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
@@ -70760,6 +71349,11 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "type": "boolean"
       },
       "connectionId": {
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
