@@ -16334,6 +16334,121 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz eval-cases create": {
+    "operation": "raiz.evalCases.create",
+    "sdkPath": [
+      "raiz",
+      "evalCases",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "conversationId",
+        "flag": "conversation-id",
+        "kind": "string",
+        "required": true,
+        "description": "Conversation id."
+      },
+      {
+        "name": "replyMessageId",
+        "flag": "reply-message-id",
+        "kind": "string",
+        "required": true,
+        "description": "Message id."
+      },
+      {
+        "name": "expectation",
+        "flag": "expectation",
+        "kind": "string",
+        "required": true,
+        "description": "What the Agent should have done instead, for whoever replays the case: a short rubric, never the contact's personal data."
+      },
+      {
+        "name": "preferredResponse",
+        "flag": "preferred-response",
+        "kind": "string",
+        "required": true,
+        "description": "The team's preferred reply or procedure. Private evidence, never automatically instructions."
+      },
+      {
+        "name": "feedbackKind",
+        "flag": "feedback-kind",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "incorrect",
+          "simpler",
+          "incomplete"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conversationId",
+        "replyMessageId",
+        "expectation",
+        "preferredResponse",
+        "feedbackKind"
+      ],
+      "properties": {
+        "conversationId": {
+          "description": "Conversation id.",
+          "examples": [
+            "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        },
+        "replyMessageId": {
+          "description": "Message id.",
+          "examples": [
+            "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        },
+        "expectation": {
+          "description": "What the Agent should have done instead, for whoever replays the case: a short rubric, never the contact's personal data.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "preferredResponse": {
+          "minLength": 1,
+          "maxLength": 4000,
+          "pattern": "\\S",
+          "description": "The team's preferred reply or procedure. Private evidence, never automatically instructions.",
+          "type": "string"
+        },
+        "feedbackKind": {
+          "anyOf": [
+            {
+              "const": "incorrect",
+              "type": "string"
+            },
+            {
+              "const": "simpler",
+              "type": "string"
+            },
+            {
+              "const": "incomplete",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "title": "Record Agent feedback",
+    "description": "Record internal feedback on one completed WhatsApp Agent reply: what should be preserved or changed, a preferred response, and whether it was incorrect, incomplete or could be simpler. Requires conversation write and Agent read access. Does not contact anyone or change live instructions. Repeating creation returns the existing authored case; edit it with updateEvalCase and expectedVersion.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz eval-cases list": {
     "operation": "raiz.evalCases.list",
     "sdkPath": [
@@ -16387,6 +16502,25 @@ export const commands = {
           "open",
           "kept",
           "dismissed"
+        ]
+      },
+      {
+        "name": "replyMessageId",
+        "flag": "reply-message-id",
+        "kind": "string",
+        "required": false,
+        "description": "Message id."
+      },
+      {
+        "name": "source",
+        "flag": "source",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "correction",
+          "sample",
+          "authored"
         ]
       }
     ],
@@ -16442,12 +16576,36 @@ export const commands = {
               "type": "string"
             }
           ]
+        },
+        "replyMessageId": {
+          "description": "Message id.",
+          "examples": [
+            "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "const": "correction",
+              "type": "string"
+            },
+            {
+              "const": "sample",
+              "type": "string"
+            },
+            {
+              "const": "authored",
+              "type": "string"
+            }
+          ]
         }
       },
       "additionalProperties": false
     },
     "title": "List evaluation cases",
-    "description": "The Agents' evaluation cases, newest first: each is a WhatsApp reply the model wrote after which a person from the business wrote in the conversation (`correction`), with the Agent version that wrote it. Filter by `agentId` or `status` (`open` not reviewed yet, `kept`, `dismissed`). Read the conversation with its own operations to judge a case. Not an AI tool.",
+    "description": "The Agents' evaluation cases, newest first: completed WhatsApp replies with explicit internal team feedback (`authored`) or a following team message (`correction`), and the Agent version that wrote each reply. Filter by agentId, replyMessageId, source or status (`open`, `kept`, `dismissed`). Requires conversation read authority as well as Agent read authority. Read the conversation with its own operations to judge a case. Not an AI tool.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -16467,6 +16625,32 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "Evaluation case id."
+      },
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": false,
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT."
+      },
+      {
+        "name": "preferredResponse",
+        "flag": "preferred-response",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "feedbackKind",
+        "flag": "feedback-kind",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "incorrect",
+          "simpler",
+          "incomplete"
+        ]
       },
       {
         "name": "expectation",
@@ -16503,12 +16687,48 @@ export const commands = {
           "pattern": "^evc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         },
+        "expectedVersion": {
+          "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "preferredResponse": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "maxLength": 4000,
+              "pattern": "\\S",
+              "description": "The team's preferred reply or procedure. Private evidence, never automatically instructions.",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "feedbackKind": {
+          "anyOf": [
+            {
+              "const": "incorrect",
+              "type": "string"
+            },
+            {
+              "const": "simpler",
+              "type": "string"
+            },
+            {
+              "const": "incomplete",
+              "type": "string"
+            }
+          ]
+        },
         "expectation": {
           "anyOf": [
             {
               "description": "What the Agent should have done instead, for whoever replays the case: a short rubric, never the contact's personal data.",
               "maxLength": 4000,
               "minLength": 1,
+              "pattern": "\\S",
               "type": "string"
             },
             {
@@ -16556,6 +16776,13 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "Agent id."
+      },
+      {
+        "name": "feedbackCaseId",
+        "flag": "feedback-case-id",
+        "kind": "string",
+        "required": false,
+        "description": "Evaluation case id."
       },
       {
         "name": "caseIds",
@@ -16687,6 +16914,14 @@ export const commands = {
             }
           }
         },
+        "feedbackCaseId": {
+          "description": "Evaluation case id.",
+          "examples": [
+            "evc_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^evc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        },
         "caseIds": {
           "description": "The Agent's kept cases to replay. Omitted: its 50 newest kept cases.",
           "maxItems": 50,
@@ -16710,7 +16945,7 @@ export const commands = {
       }
     },
     "title": "Replay evaluation cases on a candidate",
-    "description": "Measure a candidate version of a text Agent on its kept evaluation cases before publishing it: the WhatsApp Agent rewrites each case's reply with the candidate's `instructions`, `skills`, `integrationSkills`, `model` and `reasoningEffort` (omitted ones stay as the live Agent has them), without running any integration tool (each answers with what it answered in the original conversation) and without sending anything; then a judge model compares each new reply with what the team expects. Replays every kept case, or `caseIds`, at most 50. It calls paid models, so it needs `confirmCost: true`. Follow it with `getEvalRun`; with the Agent's `settings.evalGate`, `updateAgent` publishes exactly this content with `evalRunId`. EVAL_CASES_UNAVAILABLE: no kept case to replay. Not an AI tool.",
+    "description": "With feedbackCaseId, prepare conditional guidance from that kept correction and test it with the Agent’s newest kept cases, always including the source. Do not combine feedbackCaseId with candidate or caseIds. This does not publish. Requires conversation read access. Otherwise measure a candidate version of a text Agent on its kept evaluation cases before publishing it: the WhatsApp Agent rewrites each case's reply with the candidate's `instructions`, `skills`, `integrationSkills`, `model` and `reasoningEffort` (omitted ones stay as the live Agent has them), without running any integration tool (each answers with what it answered in the original conversation) and without sending anything; then a judge model compares each new reply with what the team expects. Replays every kept case, or `caseIds`, at most 50. It calls paid models, so it needs `confirmCost: true`. Follow it with `getEvalRun`; with the Agent's `settings.evalGate`, `updateAgent` publishes exactly this content with `evalRunId`. EVAL_CASES_UNAVAILABLE: no kept case to replay. Not an AI tool.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -45376,6 +45611,10 @@ export const schemaComponents = {
       "correctionMessageId",
       "createdAt",
       "expectation",
+      "preferredResponse",
+      "feedbackKind",
+      "version",
+      "latestRunId",
       "id",
       "replyMessageId",
       "source",
@@ -45440,6 +45679,58 @@ export const schemaComponents = {
           }
         ]
       },
+      "preferredResponse": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "feedbackKind": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "const": "incorrect",
+                "type": "string"
+              },
+              {
+                "const": "simpler",
+                "type": "string"
+              },
+              {
+                "const": "incomplete",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "version": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "latestRunId": {
+        "anyOf": [
+          {
+            "description": "The latest candidate prepared from this correction.",
+            "examples": [
+              "evr_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "id": {
         "description": "Evaluation case id.",
         "examples": [
@@ -45457,7 +45748,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "source": {
-        "description": "`correction`: a person wrote right after the reply. `sample` and `authored` are reserved for sampled and hand-written cases.",
+        "description": "`correction`: a person wrote right after the reply. `authored`: explicit internal team feedback. `sample`: a sampled reply.",
         "anyOf": [
           {
             "const": "correction",
@@ -45529,8 +45820,13 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "agentId",
+      "baseVersion",
+      "feedbackCaseVersion",
       "baseVersionId",
       "caseIds",
+      "feedbackCaseId",
+      "proposal",
+      "proposedInstructions",
       "contentSha256",
       "createdAt",
       "endedAt",
@@ -45551,6 +45847,28 @@ export const schemaComponents = {
         ],
         "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
+      },
+      "baseVersion": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "feedbackCaseVersion": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "baseVersionId": {
         "anyOf": [
@@ -45574,6 +45892,77 @@ export const schemaComponents = {
           "pattern": "^evc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         }
+      },
+      "feedbackCaseId": {
+        "anyOf": [
+          {
+            "description": "Evaluation case id.",
+            "examples": [
+              "evc_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^evc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "proposal": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "appliesWhen",
+              "guidance",
+              "exceptions"
+            ],
+            "properties": {
+              "replaceText": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "appliesWhen": {
+                "minLength": 1,
+                "maxLength": 600,
+                "type": "string"
+              },
+              "guidance": {
+                "minLength": 1,
+                "maxLength": 1200,
+                "type": "string"
+              },
+              "exceptions": {
+                "minLength": 1,
+                "maxLength": 600,
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "proposedInstructions": {
+        "anyOf": [
+          {
+            "description": "For a feedback proposal, the exact candidate instructions to review and send to updateAgent with evalRunId and expectedVersion. No live Agent has changed.",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "contentSha256": {
         "description": "SHA-256 of the candidate's content (instructions, skills, connection skills, model, reasoning effort): what `settings.evalGate` compares with an update's.",
@@ -48536,6 +48925,35 @@ export const schemaComponents = {
               },
               "retryable": {
                 "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "FEEDBACK_PROPOSAL_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "A usable improvement could not be prepared. The Agent has not changed. Try again later.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
                 "type": "boolean"
               },
               "data": {
@@ -67806,9 +68224,92 @@ export const schemaComponents = {
             "type": "string"
           }
         ]
+      },
+      "replyMessageId": {
+        "description": "Message id.",
+        "examples": [
+          "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "source": {
+        "anyOf": [
+          {
+            "const": "correction",
+            "type": "string"
+          },
+          {
+            "const": "sample",
+            "type": "string"
+          },
+          {
+            "const": "authored",
+            "type": "string"
+          }
+        ]
       }
     },
     "additionalProperties": false
+  },
+  "RaizEvalCasesCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "conversationId",
+      "replyMessageId",
+      "expectation",
+      "preferredResponse",
+      "feedbackKind"
+    ],
+    "properties": {
+      "conversationId": {
+        "description": "Conversation id.",
+        "examples": [
+          "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "replyMessageId": {
+        "description": "Message id.",
+        "examples": [
+          "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "expectation": {
+        "description": "What the Agent should have done instead, for whoever replays the case: a short rubric, never the contact's personal data.",
+        "maxLength": 4000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "preferredResponse": {
+        "minLength": 1,
+        "maxLength": 4000,
+        "pattern": "\\S",
+        "description": "The team's preferred reply or procedure. Private evidence, never automatically instructions.",
+        "type": "string"
+      },
+      "feedbackKind": {
+        "anyOf": [
+          {
+            "const": "incorrect",
+            "type": "string"
+          },
+          {
+            "const": "simpler",
+            "type": "string"
+          },
+          {
+            "const": "incomplete",
+            "type": "string"
+          }
+        ]
+      }
+    }
   },
   "RaizEvalCasesUpdateInput": {
     "additionalProperties": false,
@@ -67825,12 +68326,48 @@ export const schemaComponents = {
         "pattern": "^evc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       },
+      "expectedVersion": {
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1,
+        "type": "integer"
+      },
+      "preferredResponse": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "maxLength": 4000,
+            "pattern": "\\S",
+            "description": "The team's preferred reply or procedure. Private evidence, never automatically instructions.",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "feedbackKind": {
+        "anyOf": [
+          {
+            "const": "incorrect",
+            "type": "string"
+          },
+          {
+            "const": "simpler",
+            "type": "string"
+          },
+          {
+            "const": "incomplete",
+            "type": "string"
+          }
+        ]
+      },
       "expectation": {
         "anyOf": [
           {
             "description": "What the Agent should have done instead, for whoever replays the case: a short rubric, never the contact's personal data.",
             "maxLength": 4000,
             "minLength": 1,
+            "pattern": "\\S",
             "type": "string"
           },
           {
@@ -67968,6 +68505,14 @@ export const schemaComponents = {
             }
           }
         }
+      },
+      "feedbackCaseId": {
+        "description": "Evaluation case id.",
+        "examples": [
+          "evc_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^evc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
       },
       "caseIds": {
         "description": "The Agent's kept cases to replay. Omitted: its 50 newest kept cases.",
