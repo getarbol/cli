@@ -18718,9 +18718,10 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
         "choices": [
           "conversations_daily",
+          "pqrsf_daily",
           "tool_calls_daily",
           "tool_calls",
           "booking_outcomes",
@@ -18785,10 +18786,14 @@ export const commands = {
           "type": "string"
         },
         "name": {
-          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
           "anyOf": [
             {
               "const": "conversations_daily",
+              "type": "string"
+            },
+            {
+              "const": "pqrsf_daily",
               "type": "string"
             },
             {
@@ -18825,7 +18830,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a report",
-    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; createdCount counts new appointments created by the AI, not confirmations of existing appointments; confirmedCount is its compatibility alias and must not be added again; reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
+    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; createdCount counts new appointments created by the AI, not confirmations of existing appointments; confirmedCount is its compatibility alias and must not be added again; reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), `pqrsf_daily` (PQRSF classification, confirmed informational resolution and correct referrals from current pqrsf_* facts; unknown and pending analysis remain visible; excludes tests/imports/deleted records), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -40721,6 +40726,7 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "required": [
+      "automaticKnowledge",
       "attachmentReader",
       "budgetExhaustedMessage",
       "closingMessage",
@@ -40743,6 +40749,17 @@ export const schemaComponents = {
       "voice"
     ],
     "properties": {
+      "automaticKnowledge": {
+        "anyOf": [
+          {
+            "description": "Text Agents. Retrieve relevant passages from this Agent's active Knowledge before a substantive contact message, without a model tool call. Null or false: on-demand search only. Does not store contact memories or learn unreviewed answers.",
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "attachmentReader": {
         "anyOf": [
           {
@@ -41032,6 +41049,17 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "properties": {
+      "automaticKnowledge": {
+        "anyOf": [
+          {
+            "description": "Text Agents. Retrieve relevant passages from this Agent's active Knowledge before a substantive contact message, without a model tool call. Null or false: on-demand search only. Does not store contact memories or learn unreviewed answers.",
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "attachmentReader": {
         "anyOf": [
           {
@@ -41792,7 +41820,7 @@ export const schemaComponents = {
         ]
       },
       "outsideHoursMessage": {
-        "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. It is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
+        "description": "What whoever writes outside the hours receives, once per number and closed period (until the hours open again), whether the conversation's AI is on, off or paused. With `outsideHoursTemplate`, the template goes instead, and this text only when WhatsApp refuses the template. The notice is never taken as an answer: the AI answers what the contact wrote when a person turns it on or resumes it in business hours.",
         "maxLength": 1000,
         "minLength": 1,
         "type": "string"
@@ -41822,6 +41850,18 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/RaizBusinessHoursWindow",
           "description": "Open on these days from `from` until `to`, local time."
         }
+      },
+      "outsideHoursTemplate": {
+        "description": "Send the notice as this approved WhatsApp template instead of `outsideHoursMessage`: a template of the number's account with no variables and no document, image or video header (in `list_templates`: `sendable`, with `parameterCount` 0). WhatsApp's approval is checked when the hours are saved. If WhatsApp refuses the template when a notice goes (deleted, paused or disabled since), `outsideHoursMessage` goes instead. Null or absent: the notice is `outsideHoursMessage`.",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizOutsideHoursTemplate",
+            "description": "An approved template of the number's WhatsApp Business Account, by name and language."
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     }
   },
@@ -50906,6 +50946,32 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizOutsideHoursTemplate": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "language",
+      "name"
+    ],
+    "properties": {
+      "language": {
+        "description": "The template's language in WhatsApp's code, for example `es` or `es_MX`.",
+        "examples": [
+          "es"
+        ],
+        "pattern": "^[a-z]{2,3}(_[A-Z]{2})?$",
+        "type": "string"
+      },
+      "name": {
+        "description": "The template's name.",
+        "examples": [
+          "outside_hours_notice"
+        ],
+        "pattern": "^[a-z0-9_]{1,512}$",
+        "type": "string"
+      }
+    }
+  },
   "RaizPhoneNumber": {
     "pattern": "^\\+[1-9][0-9]{1,14}$",
     "type": "string"
@@ -51394,6 +51460,110 @@ export const schemaComponents = {
                 },
                 "toReviewCount": {
                   "description": "Conversations to review: escalated to the team or evaluated as a failure, each counted once.",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "hasMore",
+          "to",
+          "name",
+          "rows"
+        ],
+        "properties": {
+          "from": {
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date",
+            "type": "string"
+          },
+          "hasMore": {
+            "description": "More than 1000 rows matched: narrow the range or the filters.",
+            "type": "boolean"
+          },
+          "to": {
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date",
+            "type": "string"
+          },
+          "name": {
+            "const": "pqrsf_daily",
+            "type": "string"
+          },
+          "rows": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "day",
+                "conversationCount",
+                "analyzedCount",
+                "informativeResolvedCount",
+                "informativeUnresolvedCount",
+                "formalPqrsfCount",
+                "unclassifiedCount",
+                "confirmedResolutionCount",
+                "referralRequiredCount",
+                "referralCorrectCount",
+                "referralIncorrectCount",
+                "referralPendingCount"
+              ],
+              "properties": {
+                "day": {
+                  "description": "A calendar day in the organization's time zone.",
+                  "format": "date",
+                  "type": "string"
+                },
+                "conversationCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "analyzedCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "informativeResolvedCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "informativeUnresolvedCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "formalPqrsfCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "unclassifiedCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "confirmedResolutionCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "referralRequiredCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "referralCorrectCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "referralIncorrectCount": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "referralPendingCount": {
                   "minimum": 0,
                   "type": "integer"
                 }
@@ -68991,10 +69161,14 @@ export const schemaComponents = {
         "type": "string"
       },
       "name": {
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
         "anyOf": [
           {
             "const": "conversations_daily",
+            "type": "string"
+          },
+          {
+            "const": "pqrsf_daily",
             "type": "string"
           },
           {
