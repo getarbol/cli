@@ -14894,6 +14894,46 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz conversations delete": {
+    "operation": "raiz.conversations.delete",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "delete"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "conversationId",
+        "flag": "conversation-id",
+        "kind": "string",
+        "required": true,
+        "description": "Conversation id."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "conversationId"
+      ],
+      "properties": {
+        "conversationId": {
+          "description": "Conversation id.",
+          "examples": [
+            "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Delete a conversation",
+    "description": "Delete a closed conversation: it leaves every list and report, its transcript and facts are kept, and the history records who deleted it. Not an AI tool.",
+    "effect": "delete",
+    "confirmation": "Delete a conversation. This cannot be undone.",
+    "hidden": false
+  },
   "raiz conversations get": {
     "operation": "raiz.conversations.get",
     "sdkPath": [
@@ -67140,6 +67180,23 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "RaizConversationsDeleteInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "conversationId"
+    ],
+    "properties": {
+      "conversationId": {
+        "description": "Conversation id.",
+        "examples": [
+          "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      }
+    }
   },
   "RaizConversationsGetInput": {
     "type": "object",
