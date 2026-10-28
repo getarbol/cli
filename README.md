@@ -140,7 +140,7 @@ bun install
 bun run forge       # build the pinned Cloudflare Forge with cargo into .forge/ (once; needs Rust)
 bun run openapi     # download https://api.getarbol.com/openapi.json
 bun run generate    # src/generated/ from openapi.json with the plugin in generation/plugins/cli.ts
-bun run verify      # typecheck, tests and dist/
+bun run verify      # typecheck and dist/; tests require an explicit human request
 ```
 
 `src/generated/` is the plugin's output, unedited; everything else in `src/` is the CLI itself.

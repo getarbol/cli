@@ -4899,7 +4899,7 @@ export const commands = {
         "flag": "capacity",
         "kind": "integer",
         "required": false,
-        "description": "Maximum concurrent units this resource or offering can accept.",
+        "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity.",
         "default": 1
       },
       {
@@ -4986,7 +4986,7 @@ export const commands = {
           "minimum": 1,
           "maximum": 10000,
           "type": "integer",
-          "description": "Maximum concurrent units this resource or offering can accept.",
+          "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity.",
           "default": 1
         },
         "details": {
@@ -5272,7 +5272,7 @@ export const commands = {
         "flag": "capacity",
         "kind": "integer",
         "required": false,
-        "description": "Maximum concurrent units this resource or offering can accept."
+        "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
       },
       {
         "name": "durationMinutes",
@@ -5351,7 +5351,7 @@ export const commands = {
           "minimum": 1,
           "maximum": 10000,
           "type": "integer",
-          "description": "Maximum concurrent units this resource or offering can accept."
+          "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
         },
         "details": {
           "type": "object",
@@ -5397,6 +5397,80 @@ export const commands = {
             }
           ],
           "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+        },
+        "resourceRequirements": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "alternatives": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+                  "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                  "type": "string"
+                },
+                "default": [],
+                "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "practitioner",
+                    "type": "string"
+                  },
+                  {
+                    "const": "assistant",
+                    "type": "string"
+                  },
+                  {
+                    "const": "room",
+                    "type": "string"
+                  },
+                  {
+                    "const": "chair",
+                    "type": "string"
+                  },
+                  {
+                    "const": "equipment",
+                    "type": "string"
+                  },
+                  {
+                    "const": "location",
+                    "type": "string"
+                  },
+                  {
+                    "const": "team",
+                    "type": "string"
+                  },
+                  {
+                    "const": "generic",
+                    "type": "string"
+                  }
+                ],
+                "description": "Declared domain kind of this record or configuration element."
+              },
+              "quantity": {
+                "minimum": 1,
+                "maximum": 100,
+                "type": "integer",
+                "default": 1,
+                "description": "Number of resources of this kind required by one booking."
+              },
+              "required": {
+                "type": "boolean",
+                "default": true,
+                "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+              }
+            }
+          },
+          "description": "Complete replacement for future bookings. Existing appointment and hold allocations stay unchanged."
         },
         "expectedVersion": {
           "exclusiveMinimum": 0,
@@ -6621,40 +6695,35 @@ export const commands = {
         "flag": "appointment-id",
         "kind": "string",
         "required": false,
-        "description": "The appointment it relates to: a priority to bring forward.",
-        "default": null
+        "description": "The appointment it relates to: a priority to bring forward."
       },
       {
         "name": "conversationUrl",
         "flag": "conversation-url",
         "kind": "string",
         "required": false,
-        "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation.",
-        "default": null
+        "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation."
       },
       {
         "name": "note",
         "flag": "note",
         "kind": "string",
         "required": false,
-        "description": "Desk note attached to the waiting-list entry; null means no note is recorded.",
-        "default": null
+        "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
       },
       {
         "name": "payer",
         "flag": "payer",
         "kind": "string",
         "required": false,
-        "description": "The payer the patient named, as said.",
-        "default": null
+        "description": "The payer the patient named, as said."
       },
       {
         "name": "phone",
         "flag": "phone",
         "kind": "string",
         "required": false,
-        "description": "Patient contact telephone number; null when no number was recorded.",
-        "default": null
+        "description": "The contact phone supplied or confirmed by the person for this request. Replaces their stored contact phone; omitted or null preserves it."
       },
       {
         "name": "reason",
@@ -6673,8 +6742,7 @@ export const commands = {
         "flag": "resource-id",
         "kind": "string",
         "required": false,
-        "description": "One professional or agenda; null = any that offers the service.",
-        "default": null
+        "description": "One professional or agenda; null = any that offers the service."
       },
       {
         "name": "serviceId",
@@ -6723,8 +6791,7 @@ export const commands = {
             {
               "type": "null"
             }
-          ],
-          "default": null
+          ]
         },
         "conversationUrl": {
           "anyOf": [
@@ -6737,7 +6804,6 @@ export const commands = {
               "type": "null"
             }
           ],
-          "default": null,
           "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation."
         },
         "note": {
@@ -6749,7 +6815,6 @@ export const commands = {
               "type": "null"
             }
           ],
-          "default": null,
           "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
         },
         "patient": {
@@ -6765,8 +6830,7 @@ export const commands = {
             {
               "type": "null"
             }
-          ],
-          "default": null
+          ]
         },
         "phone": {
           "anyOf": [
@@ -6777,8 +6841,53 @@ export const commands = {
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "Patient contact telephone number; null when no number was recorded."
+          "description": "The contact phone supplied or confirmed by the person for this request. Replaces their stored contact phone; omitted or null preserves it."
+        },
+        "preferences": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [],
+          "properties": {
+            "from": {
+              "description": "From this local date (YYYY-MM-DD).",
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "times": {
+              "description": "\"Martes y jueves en la mañana\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "to": {
+              "description": "Until this local date (YYYY-MM-DD).",
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "description": "Patient availability preferences retained with the waiting-list entry."
         },
         "reason": {
           "anyOf": [
@@ -6808,8 +6917,7 @@ export const commands = {
             {
               "type": "null"
             }
-          ],
-          "default": null
+          ]
         },
         "serviceId": {
           "description": "Service identifier within the authenticated organization.",
@@ -6843,8 +6951,66 @@ export const commands = {
       }
     },
     "title": "Add a patient to the waiting list",
-    "description": "Put a patient on the clinic's waiting list for the team to act on. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (create_appointment refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after create_appointment when the patient asked for a priority (urgent) appointment: pass that appointment's id as appointmentId so the team can bring it forward. Always pass conversationUrl: this conversation's link in Arbol's Contactabilidad (https://raiz.getarbol.com/conversations/…), so the team opens it there. Pass the patient's name, document and documentType, phone, serviceId (and resourceId only when the patient asked for one professional) and the payer as the patient said it. Calling again for the same patient, service and reason returns the same entry. Then tell the patient the clinic's team will contact them.",
+    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (create_appointment refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after create_appointment when the patient asked for a priority (urgent) appointment: pass that appointment's id as appointmentId so the team can bring it forward. Always pass conversationUrl: this conversation's link in Arbol's Contactabilidad (https://raiz.getarbol.com/conversations/…), so the team opens it there. Pass the patient's name, document and documentType, phone, serviceId and the payer as the patient said it. Use resourceId only for the professional the person requested. Calling again for the same patient, service and reason returns the same open entry and updates supplied consented preferences, note, payer, conversation or appointment association. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null explicitly accepts any professional. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
     "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda waitlist list": {
+    "operation": "agenda.waitlist.list",
+    "sdkPath": [
+      "agenda",
+      "waitlist",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "offeringId",
+        "flag": "offering-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only entries recorded for this exact offering, which only entries from before services and agendas were chosen separately have; newer entries carry serviceId and resourceId instead."
+      },
+      {
+        "name": "resourceId",
+        "flag": "resource-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only entries that asked for this professional or agenda; entries open to any agenda (resourceId null) are left out."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only entries for this service, whichever agenda they asked for."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "offeringId": {
+          "description": "Only entries recorded for this exact offering, which only entries from before services and agendas were chosen separately have; newer entries carry serviceId and resourceId instead.",
+          "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        },
+        "resourceId": {
+          "description": "Only entries that asked for this professional or agenda; entries open to any agenda (resourceId null) are left out.",
+          "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        },
+        "serviceId": {
+          "description": "Only entries for this service, whichever agenda they asked for.",
+          "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "List Waitlist",
+    "description": "List the organization’s waitlist entries: open ones first (urgent, then the longest waiting), then closed ones, most recently changed first, up to 500. Narrow them by serviceId and resourceId (the agenda an entry asked for); offeringId finds only entries from before services and agendas were chosen separately.",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -29786,6 +29952,8 @@ export const schemaComponents = {
       "locations",
       "name",
       "occupationMinutes",
+      "scheduleSummary",
+      "scheduleTimezones",
       "service",
       "serviceId",
       "truncatedAgendas"
@@ -29913,6 +30081,17 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "scheduleSummary": {
+        "description": "Human-readable service hours and closures. Availability remains authoritative.",
+        "type": "string"
+      },
+      "scheduleTimezones": {
+        "description": "IANA timezones of the agendas in this bounded projection; hours are interpreted locally.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       },
       "service": {
         "additionalProperties": false,
@@ -30504,7 +30683,7 @@ export const schemaComponents = {
                 "type": "string"
               },
               "message": {
-                "const": "The requested operation does not exist.",
+                "const": "The requested resource does not exist.",
                 "type": "string"
               },
               "retryable": {
@@ -31169,35 +31348,6 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
-                "const": "AUTHORIZATION_FAILED",
-                "type": "string"
-              },
-              "message": {
-                "const": "The identity provider could not authorize this action.",
-                "type": "string"
-              },
-              "retryable": {
-                "const": false,
-                "type": "boolean"
-              },
-              "data": {
-                "additionalProperties": false,
-                "type": "object",
-                "properties": {}
-              }
-            }
-          },
-          {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "code",
-              "message",
-              "retryable",
-              "data"
-            ],
-            "properties": {
-              "code": {
                 "const": "DURATION_CHANGE_OFF",
                 "type": "string"
               },
@@ -31638,35 +31788,6 @@ export const schemaComponents = {
               },
               "message": {
                 "const": "Configure the required organization role before inviting a member.",
-                "type": "string"
-              },
-              "retryable": {
-                "const": false,
-                "type": "boolean"
-              },
-              "data": {
-                "additionalProperties": false,
-                "type": "object",
-                "properties": {}
-              }
-            }
-          },
-          {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "code",
-              "message",
-              "retryable",
-              "data"
-            ],
-            "properties": {
-              "code": {
-                "const": "SCHEDULING_CONFLICT",
-                "type": "string"
-              },
-              "message": {
-                "const": "The schedule changed or this action conflicts with its current state. Refresh before retrying.",
                 "type": "string"
               },
               "retryable": {
@@ -33112,6 +33233,64 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
+                "const": "REMOVAL_WORKFLOW_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "Durable removal is unavailable here; use the bounded manual removal operations.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "REMOVAL_JOB_CONFLICT",
+                "type": "string"
+              },
+              "message": {
+                "const": "A removal is already active, or this idempotency key belongs to another decision.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
                 "const": "INVALID_BODY",
                 "type": "string"
               },
@@ -33438,7 +33617,7 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 10000,
         "type": "integer",
-        "description": "Maximum concurrent units this resource or offering can accept."
+        "description": "Legacy offering concurrency limit when above one and details.maxConcurrent is absent; one defers to resource capacity."
       },
       "details": {
         "type": "object",
@@ -64270,7 +64449,7 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 10000,
         "type": "integer",
-        "description": "Maximum concurrent units this resource or offering can accept.",
+        "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity.",
         "default": 1
       },
       "details": {
@@ -64484,7 +64663,7 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 10000,
         "type": "integer",
-        "description": "Maximum concurrent units this resource or offering can accept."
+        "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
       },
       "details": {
         "type": "object",
@@ -64530,6 +64709,80 @@ export const schemaComponents = {
           }
         ],
         "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      },
+      "resourceRequirements": {
+        "maxItems": 30,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "alternatives": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+                "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "type": "string"
+              },
+              "default": [],
+              "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "const": "practitioner",
+                  "type": "string"
+                },
+                {
+                  "const": "assistant",
+                  "type": "string"
+                },
+                {
+                  "const": "room",
+                  "type": "string"
+                },
+                {
+                  "const": "chair",
+                  "type": "string"
+                },
+                {
+                  "const": "equipment",
+                  "type": "string"
+                },
+                {
+                  "const": "location",
+                  "type": "string"
+                },
+                {
+                  "const": "team",
+                  "type": "string"
+                },
+                {
+                  "const": "generic",
+                  "type": "string"
+                }
+              ],
+              "description": "Declared domain kind of this record or configuration element."
+            },
+            "quantity": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "integer",
+              "default": 1,
+              "description": "Number of resources of this kind required by one booking."
+            },
+            "required": {
+              "type": "boolean",
+              "default": true,
+              "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+            }
+          }
+        },
+        "description": "Complete replacement for future bookings. Existing appointment and hold allocations stay unchanged."
       },
       "expectedVersion": {
         "exclusiveMinimum": 0,
@@ -65392,6 +65645,27 @@ export const schemaComponents = {
       }
     }
   },
+  "AgendaWaitlistListInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "properties": {
+      "offeringId": {
+        "description": "Only entries recorded for this exact offering, which only entries from before services and agendas were chosen separately have; newer entries carry serviceId and resourceId instead.",
+        "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      },
+      "resourceId": {
+        "description": "Only entries that asked for this professional or agenda; entries open to any agenda (resourceId null) are left out.",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      },
+      "serviceId": {
+        "description": "Only entries for this service, whichever agenda they asked for.",
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      }
+    }
+  },
   "AgendaWaitlistJoinInput": {
     "additionalProperties": false,
     "type": "object",
@@ -65412,8 +65686,7 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ],
-        "default": null
+        ]
       },
       "conversationUrl": {
         "anyOf": [
@@ -65426,7 +65699,6 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "default": null,
         "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation."
       },
       "note": {
@@ -65438,7 +65710,6 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "default": null,
         "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
       },
       "patient": {
@@ -65454,8 +65725,7 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ],
-        "default": null
+        ]
       },
       "phone": {
         "anyOf": [
@@ -65466,8 +65736,53 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "default": null,
-        "description": "Patient contact telephone number; null when no number was recorded."
+        "description": "The contact phone supplied or confirmed by the person for this request. Replaces their stored contact phone; omitted or null preserves it."
+      },
+      "preferences": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [],
+        "properties": {
+          "from": {
+            "description": "From this local date (YYYY-MM-DD).",
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "times": {
+            "description": "\"Martes y jueves en la mañana\".",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "to": {
+            "description": "Until this local date (YYYY-MM-DD).",
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "description": "Patient availability preferences retained with the waiting-list entry."
       },
       "reason": {
         "anyOf": [
@@ -65497,8 +65812,7 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ],
-        "default": null
+        ]
       },
       "serviceId": {
         "description": "Service identifier within the authenticated organization.",
@@ -75934,4 +76248,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:members:read","raiz:members:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:members:read","raiz:members:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
