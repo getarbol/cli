@@ -43310,7 +43310,7 @@ export const schemaComponents = {
       "recoveryManager": {
         "anyOf": [
           {
-            "description": "Optional WhatsApp recovery advisor. Null or enabled=false disables it. One tool-free model call per turn before autonomous escalation or after terminal provider failure; unresolved terminal recovery hands off. Completed handoffs and conservatively recognized human requests bypass generation. Model selects the existing provider route. Prices must be conservative upper bounds including provider overhead; missing or invalid prices disable recovery. The cost bound covers only the advisor. No tools or automatic provider retries.",
+            "description": "Optional WhatsApp recovery advisor. Null or enabled=false disables it. A journaled evidence check precedes any paid review. One tool-free model call per turn before autonomous escalation or after terminal provider failure; unresolved terminal recovery hands off. Completed handoffs and conservatively recognized human requests bypass generation. Model selects the existing provider route. Prices must be conservative upper bounds including provider overhead; missing or invalid prices disable recovery. The cost bound covers only the advisor. No tools or automatic provider retries.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -43387,7 +43387,7 @@ export const schemaComponents = {
               },
               "maxInputTokens": {
                 "minimum": 4096,
-                "maximum": 32768,
+                "maximum": 131072,
                 "type": "integer"
               },
               "maxOutputTokens": {
@@ -43760,7 +43760,7 @@ export const schemaComponents = {
       "recoveryManager": {
         "anyOf": [
           {
-            "description": "Optional WhatsApp recovery advisor. Null or enabled=false disables it. One tool-free model call per turn before autonomous escalation or after terminal provider failure; unresolved terminal recovery hands off. Completed handoffs and conservatively recognized human requests bypass generation. Model selects the existing provider route. Prices must be conservative upper bounds including provider overhead; missing or invalid prices disable recovery. The cost bound covers only the advisor. No tools or automatic provider retries.",
+            "description": "Optional WhatsApp recovery advisor. Null or enabled=false disables it. A journaled evidence check precedes any paid review. One tool-free model call per turn before autonomous escalation or after terminal provider failure; unresolved terminal recovery hands off. Completed handoffs and conservatively recognized human requests bypass generation. Model selects the existing provider route. Prices must be conservative upper bounds including provider overhead; missing or invalid prices disable recovery. The cost bound covers only the advisor. No tools or automatic provider retries.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -43837,7 +43837,7 @@ export const schemaComponents = {
               },
               "maxInputTokens": {
                 "minimum": 4096,
-                "maximum": 32768,
+                "maximum": 131072,
                 "type": "integer"
               },
               "maxOutputTokens": {
@@ -56137,12 +56137,13 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "agentId",
-      "conversationId",
       "expiresAt",
       "id",
-      "joinExpiresAt",
       "joinUrl",
       "phoneNumber",
+      "sessionDurationHours",
+      "participantCount",
+      "activeParticipantCount",
       "status"
     ],
     "properties": {
@@ -56154,37 +56155,17 @@ export const schemaComponents = {
         "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       },
-      "conversationId": {
-        "anyOf": [
-          {
-            "description": "The trial transcript, once the sender joins.",
-            "examples": [
-              "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
       "expiresAt": {
         "description": "An instant in RFC 3339 format, in UTC.",
         "format": "date-time",
         "type": "string"
       },
       "id": {
-        "description": "The authenticated caller's trial.",
+        "description": "The organization's shareable Agent trial link.",
         "examples": [
           "wts_01m45h8q2rf3t9w6y7z0b1c2d3"
         ],
         "pattern": "^wts_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "joinExpiresAt": {
-        "description": "An instant in RFC 3339 format, in UTC.",
-        "format": "date-time",
         "type": "string"
       },
       "joinUrl": {
@@ -56203,12 +56184,20 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizPhoneNumber",
         "description": "Phone number in E.164 format."
       },
+      "sessionDurationHours": {
+        "const": 12,
+        "type": "number"
+      },
+      "participantCount": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "activeParticipantCount": {
+        "minimum": 0,
+        "type": "integer"
+      },
       "status": {
         "anyOf": [
-          {
-            "const": "waiting",
-            "type": "string"
-          },
           {
             "const": "active",
             "type": "string"
