@@ -10564,6 +10564,42 @@ export const commands = {
         "description": "Member document number as a string; preserve leading zeros. Never an organization selector."
       },
       {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission.",
+        "default": false
+      },
+      {
+        "name": "fields",
+        "flag": "fields",
+        "kind": "list",
+        "required": false,
+        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
+        "choices": [
+          "documentType",
+          "documentNumber",
+          "affiliated",
+          "callerIsPrimaryProvider",
+          "state",
+          "kind",
+          "category",
+          "primaryProvider",
+          "messages",
+          "member",
+          "timings"
+        ]
+      },
+      {
+        "name": "includeTimings",
+        "flag": "include-timings",
+        "kind": "boolean",
+        "required": false,
+        "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees.",
+        "default": false
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -10649,6 +10685,71 @@ export const commands = {
           "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
           "type": "string"
         },
+        "agentMode": {
+          "default": false,
+          "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission.",
+          "type": "boolean"
+        },
+        "fields": {
+          "minItems": 1,
+          "maxItems": 11,
+          "uniqueItems": true,
+          "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "const": "documentType",
+                "type": "string"
+              },
+              {
+                "const": "documentNumber",
+                "type": "string"
+              },
+              {
+                "const": "affiliated",
+                "type": "string"
+              },
+              {
+                "const": "callerIsPrimaryProvider",
+                "type": "string"
+              },
+              {
+                "const": "state",
+                "type": "string"
+              },
+              {
+                "const": "kind",
+                "type": "string"
+              },
+              {
+                "const": "category",
+                "type": "string"
+              },
+              {
+                "const": "primaryProvider",
+                "type": "string"
+              },
+              {
+                "const": "messages",
+                "type": "string"
+              },
+              {
+                "const": "member",
+                "type": "string"
+              },
+              {
+                "const": "timings",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "includeTimings": {
+          "default": false,
+          "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees.",
+          "type": "boolean"
+        },
         "connectionId": {
           "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string"
@@ -10656,7 +10757,7 @@ export const commands = {
       }
     },
     "title": "Look up member affiliation",
-    "description": "Read affiliation and the provider capitation warning. A provider failure is never an absent member. No clinical writes are performed.",
+    "description": "Read member affiliation and primary-provider warnings. Default: structured JSON. Set agentMode=true for concise Spanish text; fields selects top-level output properties. Request member explicitly for additional personal data and timings for measured durations. A provider failure is never an absent member; active affiliation never authorizes a procedure or confirms a clinic contract. No clinical writes are performed.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -40952,6 +41053,71 @@ export const schemaComponents = {
         "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
         "type": "string"
       },
+      "agentMode": {
+        "default": false,
+        "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission.",
+        "type": "boolean"
+      },
+      "fields": {
+        "minItems": 1,
+        "maxItems": 11,
+        "uniqueItems": true,
+        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "const": "documentType",
+              "type": "string"
+            },
+            {
+              "const": "documentNumber",
+              "type": "string"
+            },
+            {
+              "const": "affiliated",
+              "type": "string"
+            },
+            {
+              "const": "callerIsPrimaryProvider",
+              "type": "string"
+            },
+            {
+              "const": "state",
+              "type": "string"
+            },
+            {
+              "const": "kind",
+              "type": "string"
+            },
+            {
+              "const": "category",
+              "type": "string"
+            },
+            {
+              "const": "primaryProvider",
+              "type": "string"
+            },
+            {
+              "const": "messages",
+              "type": "string"
+            },
+            {
+              "const": "member",
+              "type": "string"
+            },
+            {
+              "const": "timings",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "includeTimings": {
+        "default": false,
+        "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees.",
+        "type": "boolean"
+      },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string"
@@ -41053,141 +41219,341 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsLookupAffiliationResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentType",
-      "documentNumber",
-      "affiliated",
-      "callerIsPrimaryProvider",
-      "messages"
-    ],
-    "properties": {
-      "documentType": {
-        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-        "anyOf": [
-          {
-            "const": "AS",
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
+            "anyOf": [
+              {
+                "const": "AS",
+                "type": "string"
+              },
+              {
+                "const": "CC",
+                "type": "string"
+              },
+              {
+                "const": "CD",
+                "type": "string"
+              },
+              {
+                "const": "CE",
+                "type": "string"
+              },
+              {
+                "const": "CN",
+                "type": "string"
+              },
+              {
+                "const": "ME",
+                "type": "string"
+              },
+              {
+                "const": "NT",
+                "type": "string"
+              },
+              {
+                "const": "NU",
+                "type": "string"
+              },
+              {
+                "const": "PC",
+                "type": "string"
+              },
+              {
+                "const": "PE",
+                "type": "string"
+              },
+              {
+                "const": "PS",
+                "type": "string"
+              },
+              {
+                "const": "PT",
+                "type": "string"
+              },
+              {
+                "const": "RC",
+                "type": "string"
+              },
+              {
+                "const": "SC",
+                "type": "string"
+              },
+              {
+                "const": "TI",
+                "type": "string"
+              }
+            ]
+          },
+          "documentNumber": {
+            "pattern": "^[A-Za-z0-9]{1,25}$",
+            "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
             "type": "string"
           },
-          {
-            "const": "CC",
+          "affiliated": {
+            "description": "True only when the portal returns ACTIVO. A provider failure is an error, never false.",
+            "type": "boolean"
+          },
+          "callerIsPrimaryProvider": {
+            "description": "Whether the portal identifies the authenticated provider as the assigned primary provider. This is not a medical authorization.",
+            "type": "boolean"
+          },
+          "state": {
+            "description": "Original affiliation status reported by Nueva EPS, for example ACTIVO; not connection status.",
             "type": "string"
           },
-          {
-            "const": "CD",
+          "kind": {
+            "description": "Original affiliate type reported by Nueva EPS; preserve the provider value.",
             "type": "string"
           },
-          {
-            "const": "CE",
+          "category": {
+            "description": "Original affiliate category reported by Nueva EPS; preserve the provider value.",
             "type": "string"
           },
-          {
-            "const": "CN",
+          "primaryProvider": {
+            "description": "Name of the assigned primary provider, when present; not an Arbol provider identifier.",
             "type": "string"
           },
-          {
-            "const": "ME",
-            "type": "string"
-          },
-          {
-            "const": "NT",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PC",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PS",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
-        ]
-      },
-      "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{1,25}$",
-        "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
-        "type": "string"
-      },
-      "affiliated": {
-        "description": "True only when the portal returns ACTIVO. A provider failure is an error, never false.",
-        "type": "boolean"
-      },
-      "callerIsPrimaryProvider": {
-        "description": "Whether the portal identifies the authenticated provider as the assigned primary provider. This is not a medical authorization.",
-        "type": "boolean"
-      },
-      "state": {
-        "description": "Original affiliation status reported by Nueva EPS, for example ACTIVO; not connection status.",
-        "type": "string"
-      },
-      "kind": {
-        "description": "Original affiliate type reported by Nueva EPS; preserve the provider value.",
-        "type": "string"
-      },
-      "category": {
-        "description": "Original affiliate category reported by Nueva EPS; preserve the provider value.",
-        "type": "string"
-      },
-      "primaryProvider": {
-        "description": "Name of the assigned primary provider, when present; not an Arbol provider identifier.",
-        "type": "string"
-      },
-      "messages": {
-        "maxItems": 100,
-        "type": "array",
-        "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "level",
-            "text"
-          ],
-          "properties": {
-            "level": {
-              "anyOf": [
-                {
-                  "const": "error",
-                  "type": "string"
+          "messages": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "level",
+                "text"
+              ],
+              "properties": {
+                "level": {
+                  "anyOf": [
+                    {
+                      "const": "error",
+                      "type": "string"
+                    },
+                    {
+                      "const": "info",
+                      "type": "string"
+                    }
+                  ]
                 },
-                {
-                  "const": "info",
+                "text": {
+                  "maxLength": 4000,
                   "type": "string"
                 }
-              ]
-            },
-            "text": {
-              "maxLength": 4000,
-              "type": "string"
+              }
             }
+          },
+          "member": {
+            "additionalProperties": false,
+            "description": "Additional member data. Returned only when fields explicitly includes member; null means the portal omitted that field.",
+            "type": "object",
+            "required": [
+              "address",
+              "age",
+              "birthDate",
+              "city",
+              "contributedWeeks",
+              "queriedAt",
+              "sex",
+              "stateProvince",
+              "telephone"
+            ],
+            "properties": {
+              "address": {
+                "description": "Dirección Residencia, exactly as supplied by the portal.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "age": {
+                "description": "Edad in completed years; never calculated from another field.",
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "birthDate": {
+                "description": "Fecha Nacimiento in the original portal format; no inferred time zone.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "city": {
+                "description": "Municipio.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contributedWeeks": {
+                "description": "Semanas Cotizadas.",
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "queriedAt": {
+                "description": "Fecha/Hora Consulta as reported by the portal, with its original format.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sex": {
+                "description": "Sexo, unchanged provider value.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "stateProvince": {
+                "description": "Departamento.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "telephone": {
+                "description": "Teléfono, preserved as text.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "timings": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "connectionMs",
+              "accountMs",
+              "sessionMs",
+              "lookupMs",
+              "mappingMs",
+              "totalMs",
+              "sessionReused"
+            ],
+            "properties": {
+              "connectionMs": {
+                "minimum": 0,
+                "description": "Account directory selection in this Worker.",
+                "type": "number"
+              },
+              "accountMs": {
+                "minimum": 0,
+                "description": "Inclusive Account DO call: vault, queue, container admission and provider execution.",
+                "type": "number"
+              },
+              "sessionMs": {
+                "description": "Provider session check or login inside the container; included in accountMs.",
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lookupMs": {
+                "description": "Fresh portal view plus affiliation query and bounded retries; included in accountMs.",
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mappingMs": {
+                "minimum": 0,
+                "description": "Parse and map the provider response in this Worker.",
+                "type": "number"
+              },
+              "totalMs": {
+                "minimum": 0,
+                "description": "Operation handler through result mapping; excludes outer Gateway/network and representation encoding. Do not sum overlapping measurements.",
+                "type": "number"
+              },
+              "sessionReused": {
+                "description": "Whether a session was already available when provider execution began.",
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "description": "Structured affiliation; fields may project its top-level properties."
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "description": "Concise Spanish affiliation answer when agentMode=true.",
+            "type": "string"
           }
         }
       }
-    }
+    ]
   },
   "NuevaEpsLookupAffiliationResultResponse": {
     "type": "object",
@@ -67219,6 +67585,71 @@ export const schemaComponents = {
         "pattern": "^[A-Za-z0-9]{1,25}$",
         "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission.",
+        "type": "boolean"
+      },
+      "fields": {
+        "minItems": 1,
+        "maxItems": 11,
+        "uniqueItems": true,
+        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "const": "documentType",
+              "type": "string"
+            },
+            {
+              "const": "documentNumber",
+              "type": "string"
+            },
+            {
+              "const": "affiliated",
+              "type": "string"
+            },
+            {
+              "const": "callerIsPrimaryProvider",
+              "type": "string"
+            },
+            {
+              "const": "state",
+              "type": "string"
+            },
+            {
+              "const": "kind",
+              "type": "string"
+            },
+            {
+              "const": "category",
+              "type": "string"
+            },
+            {
+              "const": "primaryProvider",
+              "type": "string"
+            },
+            {
+              "const": "messages",
+              "type": "string"
+            },
+            {
+              "const": "member",
+              "type": "string"
+            },
+            {
+              "const": "timings",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "includeTimings": {
+        "default": false,
+        "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees.",
+        "type": "boolean"
       },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
