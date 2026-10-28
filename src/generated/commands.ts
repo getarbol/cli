@@ -43262,6 +43262,7 @@ export const schemaComponents = {
       "followUpAfterMinutes",
       "followUpMessage",
       "greeting",
+      "handoffMessage",
       "humanReplyTimeoutMinutes",
       "investigationsEnabled",
       "model",
@@ -43451,7 +43452,7 @@ export const schemaComponents = {
       "budgetExhaustedMessage": {
         "anyOf": [
           {
-            "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: the escalation's fixed note in the Agent's language.",
+            "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: `handoffMessage`, including an empty notice when disabled.",
             "maxLength": 1000,
             "minLength": 1,
             "type": "string"
@@ -43516,6 +43517,18 @@ export const schemaComponents = {
           {
             "$ref": "#/components/schemas/RaizAgentGreeting",
             "description": "Text Agents on WhatsApp. How the Agent answers when a contact opens a conversation and nobody from the business has answered it yet. Null: the Agent answers the first message with its own instructions alone."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "handoffMessage": {
+        "anyOf": [
+          {
+            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. Null: the current localized review notice or the case-specific notice supplied under the Agent's instructions. An empty string disables the notice; the handoff and pause still happen. The model does not write this notice.",
+            "maxLength": 1000,
+            "type": "string"
           },
           {
             "type": "null"
@@ -43901,7 +43914,7 @@ export const schemaComponents = {
       "budgetExhaustedMessage": {
         "anyOf": [
           {
-            "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: the escalation's fixed note in the Agent's language.",
+            "description": "Text Agents on WhatsApp. What the contact reads when the Agent has used its `monthlyTokenBudget`: the conversation then goes to the team, as an escalation does, and the Agent writes nothing until the budget is raised or the month ends. Null: `handoffMessage`, including an empty notice when disabled.",
             "maxLength": 1000,
             "minLength": 1,
             "type": "string"
@@ -43978,6 +43991,18 @@ export const schemaComponents = {
           {
             "$ref": "#/components/schemas/RaizAgentGreeting",
             "description": "Text Agents on WhatsApp. How the Agent answers when a contact opens a conversation and nobody from the business has answered it yet. Null: the Agent answers the first message with its own instructions alone."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "handoffMessage": {
+        "anyOf": [
+          {
+            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. Null: the current localized review notice or the case-specific notice supplied under the Agent's instructions. An empty string disables the notice; the handoff and pause still happen. The model does not write this notice.",
+            "maxLength": 1000,
+            "type": "string"
           },
           {
             "type": "null"
