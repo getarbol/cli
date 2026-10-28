@@ -187,3 +187,9 @@ is private. Provenance is disabled because npm does not support it for private s
 ## License
 
 [Apache License 2.0](LICENSE)
+
+## Validation
+
+`bun run verify` checks types and builds the CLI without executing tests. Tests are
+manual: run `bun run test` or `bun run verify:with-tests` only when a human requests
+that run. Automatic verification, generation and publication use the static path.
