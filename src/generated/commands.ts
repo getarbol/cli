@@ -7612,7 +7612,7 @@ export const commands = {
         "flag": "branch-office-id",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
       },
       {
         "name": "id",
@@ -7668,6 +7668,7 @@ export const commands = {
         },
         "branchOfficeId": {
           "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1.",
           "type": "string"
         },
         "id": {
@@ -8273,7 +8274,7 @@ export const commands = {
         "flag": "cursor",
         "kind": "string",
         "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        "description": "Omit on the first lookup. For continuation, copy only a nextCursor returned by this exact query. Never supply an empty string, quotes, braces, a page number or an invented token."
       },
       {
         "name": "direction",
@@ -8334,7 +8335,10 @@ export const commands = {
       ],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "minLength": 1,
+          "maxLength": 32768,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Omit on the first lookup. For continuation, copy only a nextCursor returned by this exact query. Never supply an empty string, quotes, braces, a page number or an invented token.",
           "type": "string"
         },
         "direction": {
@@ -36205,6 +36209,59 @@ export const schemaComponents = {
                 }
               ]
             },
+            "mainAttendantDocumentType": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "pattern": "^[1-9][0-9]{0,14}$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "maxLength": 20000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "mainAttendantPhone": {
               "anyOf": [
                 {
@@ -36589,6 +36646,17 @@ export const schemaComponents = {
               ]
             },
             "invoice": {
+              "anyOf": [
+                {
+                  "maxLength": 20000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "userType": {
               "anyOf": [
                 {
                   "maxLength": 20000,
@@ -66172,6 +66240,7 @@ export const schemaComponents = {
       },
       "branchOfficeId": {
         "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1.",
         "type": "string"
       },
       "id": {
@@ -66562,7 +66631,10 @@ export const schemaComponents = {
     ],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "minLength": 1,
+        "maxLength": 32768,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Omit on the first lookup. For continuation, copy only a nextCursor returned by this exact query. Never supply an empty string, quotes, braces, a page number or an invented token.",
         "type": "string"
       },
       "direction": {
