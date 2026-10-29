@@ -25082,6 +25082,13 @@ export const commands = {
         "description": "As the connection's clinic defines it: visoft.tools.list answers its meaning, accepted values and whether it is required."
       },
       {
+        "name": "sex",
+        "flag": "sex",
+        "kind": "string",
+        "required": false,
+        "description": "As the connection's clinic defines it: visoft.tools.list answers its meaning, accepted values and whether it is required."
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -25150,6 +25157,10 @@ export const commands = {
           "type": "string"
         },
         "birthDate": {
+          "description": "As the connection's clinic defines it: visoft.tools.list answers its meaning, accepted values and whether it is required.",
+          "type": "string"
+        },
+        "sex": {
           "description": "As the connection's clinic defines it: visoft.tools.list answers its meaning, accepted values and whether it is required.",
           "type": "string"
         },
@@ -60888,6 +60899,69 @@ export const schemaComponents = {
       }
     }
   },
+  "VisoftAvailabilityBookingInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "agency",
+      "contract",
+      "service",
+      "date",
+      "time",
+      "medicName"
+    ],
+    "properties": {
+      "agency": {
+        "type": "string"
+      },
+      "contract": {
+        "type": "string"
+      },
+      "service": {
+        "type": "string"
+      },
+      "date": {
+        "format": "date",
+        "type": "string"
+      },
+      "time": {
+        "type": "string"
+      },
+      "medicName": {
+        "type": "string"
+      },
+      "specialty": {
+        "type": "string"
+      },
+      "intent": {
+        "type": "string"
+      },
+      "sala": {
+        "type": "string"
+      },
+      "fonoGroup": {
+        "type": "string"
+      },
+      "toGroup": {
+        "type": "string"
+      },
+      "patientAgeMonths": {
+        "type": "string"
+      },
+      "modality": {
+        "type": "string"
+      },
+      "authorizationService": {
+        "type": "string"
+      },
+      "professionalChangeConfirmed": {
+        "type": "boolean"
+      },
+      "pairWithNext": {
+        "type": "boolean"
+      }
+    }
+  },
   "VisoftAvailabilitySlot": {
     "additionalProperties": false,
     "type": "object",
@@ -60903,6 +60977,10 @@ export const schemaComponents = {
       "window"
     ],
     "properties": {
+      "bookingInput": {
+        "$ref": "#/components/schemas/VisoftAvailabilityBookingInput",
+        "description": "Copy these exact arguments to visoft.appointments.create only after the person confirms this slot and service; add the confirmed documentNumber. Retain separately confirmed consent. Never replace the service or contract with a fresh EPS guess."
+      },
       "token": {
         "description": "The booking reference visoft.appointments.create takes, unchanged; null when the slot cannot be booked by reference.",
         "anyOf": [
@@ -76094,6 +76172,10 @@ export const schemaComponents = {
         "type": "string"
       },
       "birthDate": {
+        "description": "As the connection's clinic defines it: visoft.tools.list answers its meaning, accepted values and whether it is required.",
+        "type": "string"
+      },
+      "sex": {
         "description": "As the connection's clinic defines it: visoft.tools.list answers its meaning, accepted values and whether it is required.",
         "type": "string"
       },
