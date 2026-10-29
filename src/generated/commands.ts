@@ -1147,7 +1147,7 @@ export const commands = {
         "flag": "email",
         "kind": "string",
         "required": true,
-        "description": "Who to invite: someone not yet in the organization."
+        "description": "Who to invite: someone who does not have an Arbol account yet."
       },
       {
         "name": "product",
@@ -1182,7 +1182,7 @@ export const commands = {
         "email": {
           "format": "email",
           "maxLength": 320,
-          "description": "Who to invite: someone not yet in the organization.",
+          "description": "Who to invite: someone who does not have an Arbol account yet.",
           "type": "string"
         },
         "product": {
@@ -1215,7 +1215,7 @@ export const commands = {
       }
     },
     "title": "Invite someone to a product",
-    "description": "Invites someone not yet in the organization by email with a role in Raíz, Agenda, Ámbar or Account. The invitation email comes from the product's own application, so its link opens that product. Someone already in the organization is given the role with `members.create`.",
+    "description": "Invites someone without an Arbol account by email with a role in Raíz, Agenda, Ámbar or Account. The invitation email comes from the product's own application. Existing accounts receive access with `members.create` and sign in with their current password.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1471,7 +1471,7 @@ export const commands = {
         "flag": "email",
         "kind": "string",
         "required": true,
-        "description": "The email of someone already in the organization."
+        "description": "The email of someone with an existing Arbol account, in this organization or another."
       },
       {
         "name": "product",
@@ -1506,7 +1506,7 @@ export const commands = {
         "email": {
           "format": "email",
           "maxLength": 320,
-          "description": "The email of someone already in the organization.",
+          "description": "The email of someone with an existing Arbol account, in this organization or another.",
           "type": "string"
         },
         "product": {
@@ -1539,7 +1539,7 @@ export const commands = {
       }
     },
     "title": "Give a member a role in a product",
-    "description": "Gives someone already in the organization a role in Raíz, Agenda, Ámbar or Account, by their email. Anyone else is invited with `invitations.create`.",
+    "description": "Gives someone with an existing Arbol account a role in Raíz, Agenda, Ámbar or Account, joining them to this organization when needed. They sign in with their current password. Someone without an account is invited with `invitations.create`.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -6804,7 +6804,8 @@ export const commands = {
               "type": "null"
             }
           ],
-          "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation."
+          "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation.",
+          "x-arbol-runtime-input": "conversationUrl"
         },
         "note": {
           "anyOf": [
@@ -6951,7 +6952,7 @@ export const commands = {
       }
     },
     "title": "Add a patient to the waiting list",
-    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (create_appointment refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after create_appointment when the patient asked for a priority (urgent) appointment: pass that appointment's id as appointmentId so the team can bring it forward. Always pass conversationUrl: this conversation's link in Arbol's Contactabilidad (https://raiz.getarbol.com/conversations/…), so the team opens it there. Pass the patient's name, document and documentType, phone, serviceId and the payer as the patient said it. Use resourceId only for the professional the person requested. Calling again for the same patient, service and reason returns the same open entry and updates supplied consented preferences, note, payer, conversation or appointment association. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null explicitly accepts any professional. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
+    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (create_appointment refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after create_appointment when the patient asked for a priority (urgent) appointment: pass that appointment's id as appointmentId so the team can bring it forward. For agent calls, the platform supplies conversationUrl from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, document and documentType, phone, serviceId and the payer as the patient said it. Use resourceId only for the professional the person requested. Calling again for the same patient, service and reason returns the same open entry and updates supplied consented preferences, note, payer, conversation or appointment association. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null explicitly accepts any professional. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -26585,7 +26586,7 @@ export const schemaComponents = {
           ],
           "properties": {
             "runtimeInputs": {
-              "maxItems": 2,
+              "maxItems": 3,
               "type": "array",
               "items": {
                 "anyOf": [
@@ -26595,6 +26596,10 @@ export const schemaComponents = {
                   },
                   {
                     "const": "channel",
+                    "type": "string"
+                  },
+                  {
+                    "const": "conversationUrl",
                     "type": "string"
                   }
                 ]
@@ -27709,6 +27714,35 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
+                "const": "ACCOUNT_EXISTS",
+                "type": "string"
+              },
+              "message": {
+                "const": "This person already has an Arbol account. Give them access with members.create.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
                 "const": "INVITATION_EXISTS",
                 "type": "string"
               },
@@ -27771,7 +27805,7 @@ export const schemaComponents = {
                 "type": "string"
               },
               "message": {
-                "const": "This person is not a member.",
+                "const": "No existing Arbol account was found.",
                 "type": "string"
               },
               "retryable": {
@@ -28930,6 +28964,10 @@ export const schemaComponents = {
           },
           {
             "const": "visoft",
+            "type": "string"
+          },
+          {
+            "const": "nueva-eps",
             "type": "string"
           },
           {
@@ -62787,7 +62825,7 @@ export const schemaComponents = {
       "email": {
         "format": "email",
         "maxLength": 320,
-        "description": "Who to invite: someone not yet in the organization.",
+        "description": "Who to invite: someone who does not have an Arbol account yet.",
         "type": "string"
       },
       "product": {
@@ -62937,7 +62975,7 @@ export const schemaComponents = {
       "email": {
         "format": "email",
         "maxLength": 320,
-        "description": "The email of someone already in the organization.",
+        "description": "The email of someone with an existing Arbol account, in this organization or another.",
         "type": "string"
       },
       "product": {
@@ -65699,7 +65737,8 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation."
+        "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation.",
+        "x-arbol-runtime-input": "conversationUrl"
       },
       "note": {
         "anyOf": [
