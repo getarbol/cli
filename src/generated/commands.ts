@@ -15223,7 +15223,7 @@ export const commands = {
         "flag": "expand",
         "kind": "string",
         "required": false,
-        "description": "Related data to include, comma-separated: `messages`, `recording`."
+        "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`."
       },
       {
         "name": "messagesCursor",
@@ -15265,11 +15265,11 @@ export const commands = {
           "type": "string"
         },
         "expand": {
-          "description": "Related data to include, comma-separated: `messages`, `recording`.",
+          "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`.",
           "examples": [
-            "messages,recording"
+            "messages,recording,diagnostics"
           ],
-          "pattern": "^(messages|recording)(,(messages|recording))*$",
+          "pattern": "^(messages|recording|diagnostics)(,(messages|recording|diagnostics))*$",
           "type": "string"
         },
         "messagesCursor": {
@@ -15305,7 +15305,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a conversation",
-    "description": "Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), and `expand=recording` for a short-lived link to the call recording. The `review-conversation` skill explains how to read and summarize one.",
+    "description": "Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), and `expand=recording` for a short-lived link to the call recording. Staff may also request `expand=diagnostics` for bounded live call-termination evidence; this additionally requires raiz:staff:operate and never changes the conversation. The `review-conversation` skill explains how to read and summarize one.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -44686,6 +44686,46 @@ export const schemaComponents = {
         "description": "Replace numbers entered on the phone keypad with <REDACTED> in stored transcripts and analysis. False (the default) keeps them visible. Applies to future calls; the Agent still receives the digits during the call.",
         "type": "boolean"
       },
+      "reasoningEffort": {
+        "anyOf": [
+          {
+            "description": "Reasoning effort on calls, when supported by the selected model. Null uses the model default.",
+            "anyOf": [
+              {
+                "const": "none",
+                "type": "string"
+              },
+              {
+                "const": "minimal",
+                "type": "string"
+              },
+              {
+                "const": "low",
+                "type": "string"
+              },
+              {
+                "const": "medium",
+                "type": "string"
+              },
+              {
+                "const": "high",
+                "type": "string"
+              },
+              {
+                "const": "xhigh",
+                "type": "string"
+              },
+              {
+                "const": "max",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "responseDelayMessages": {
         "description": "Speak a short contextual message while preparing a slow response. False disables automatic delay messages. Omitted preserves the current runtime setting.",
         "type": "boolean"
@@ -47983,6 +48023,10 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/RaizFact"
         }
       },
+      "diagnostics": {
+        "$ref": "#/components/schemas/RaizConversationDiagnostics",
+        "description": "Staff-only, live read of a call's provider termination evidence. Never includes provider identifiers, credentials, transcript content or free-form error text. Unavailable evidence is explicit and does not change the stored conversation."
+      },
       "messages": {
         "$ref": "#/components/schemas/RaizMessagePage",
         "description": "The transcript, oldest first, with tool calls and quoted replies. Present only when expanded."
@@ -47997,6 +48041,153 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      }
+    }
+  },
+  "RaizConversationDiagnostics": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "errorCode",
+      "providerErrorCode",
+      "providerErrorPresent",
+      "providerStatus",
+      "signals",
+      "status",
+      "terminationReasonPresent"
+    ],
+    "properties": {
+      "errorCode": {
+        "anyOf": [
+          {
+            "maxLength": 80,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "providerErrorCode": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "providerErrorPresent": {
+        "type": "boolean"
+      },
+      "providerStatus": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "const": "initiated",
+                "type": "string"
+              },
+              {
+                "const": "active",
+                "type": "string"
+              },
+              {
+                "const": "processing",
+                "type": "string"
+              },
+              {
+                "const": "completed",
+                "type": "string"
+              },
+              {
+                "const": "failed",
+                "type": "string"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "signals": {
+        "maxItems": 10,
+        "uniqueItems": true,
+        "description": "Words explicitly present in the provider's termination/error evidence, normalized to a fixed vocabulary. They are diagnostic signals, not proof of a business outcome or an exhaustive root cause; an empty list preserves an unclassified failure.",
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "const": "model",
+              "type": "string"
+            },
+            {
+              "const": "speech",
+              "type": "string"
+            },
+            {
+              "const": "tool",
+              "type": "string"
+            },
+            {
+              "const": "timeout",
+              "type": "string"
+            },
+            {
+              "const": "quota",
+              "type": "string"
+            },
+            {
+              "const": "transport",
+              "type": "string"
+            },
+            {
+              "const": "client_disconnected",
+              "type": "string"
+            },
+            {
+              "const": "inactivity",
+              "type": "string"
+            },
+            {
+              "const": "duration_limit",
+              "type": "string"
+            },
+            {
+              "const": "normal_end",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "available",
+            "type": "string"
+          },
+          {
+            "const": "unavailable",
+            "type": "string"
+          },
+          {
+            "const": "not_recorded",
+            "type": "string"
+          },
+          {
+            "const": "not_applicable",
+            "type": "string"
+          }
+        ]
+      },
+      "terminationReasonPresent": {
+        "type": "boolean"
       }
     }
   },
@@ -70799,11 +70990,11 @@ export const schemaComponents = {
         "type": "string"
       },
       "expand": {
-        "description": "Related data to include, comma-separated: `messages`, `recording`.",
+        "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`.",
         "examples": [
-          "messages,recording"
+          "messages,recording,diagnostics"
         ],
-        "pattern": "^(messages|recording)(,(messages|recording))*$",
+        "pattern": "^(messages|recording|diagnostics)(,(messages|recording|diagnostics))*$",
         "type": "string"
       },
       "messagesCursor": {
