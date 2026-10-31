@@ -22383,6 +22383,72 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "salud-total affiliations lookup": {
+    "operation": "salud-total.affiliations.lookup",
+    "sdkPath": [
+      "saludTotal",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact authorized member document. Send it only in the request body."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "connectionId",
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string"
+        },
+        "documentType": {
+          "const": "CC",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^[0-9]{6,15}$",
+          "writeOnly": true,
+          "x-sensitive": true,
+          "description": "Exact authorized member document. Send it only in the request body.",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Look up one member’s IPS affiliation",
+    "description": "Consult current affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "salud-total connections delete": {
     "operation": "salud-total.connections.delete",
     "sdkPath": [
@@ -22661,6 +22727,185 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "salud-total portal-operations list": {
+    "operation": "salud-total.portalOperations.list",
+    "sdkPath": [
+      "saludTotal",
+      "portalOperations",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "client",
+        "flag": "client",
+        "kind": "string",
+        "required": false,
+        "description": "The client.",
+        "choices": [
+          "OficinaVirtual",
+          "OFVPerfilIPS"
+        ]
+      },
+      {
+        "name": "method",
+        "flag": "method",
+        "kind": "string",
+        "required": false,
+        "description": "The method.",
+        "choices": [
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE",
+          "HEAD"
+        ]
+      },
+      {
+        "name": "evidence",
+        "flag": "evidence",
+        "kind": "string",
+        "required": false,
+        "description": "The evidence.",
+        "choices": [
+          "client",
+          "observed"
+        ]
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "The q."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "client": {
+          "anyOf": [
+            {
+              "const": "OficinaVirtual",
+              "type": "string"
+            },
+            {
+              "const": "OFVPerfilIPS",
+              "type": "string"
+            }
+          ],
+          "description": "The client."
+        },
+        "method": {
+          "anyOf": [
+            {
+              "const": "GET",
+              "type": "string"
+            },
+            {
+              "const": "POST",
+              "type": "string"
+            },
+            {
+              "const": "PUT",
+              "type": "string"
+            },
+            {
+              "const": "PATCH",
+              "type": "string"
+            },
+            {
+              "const": "DELETE",
+              "type": "string"
+            },
+            {
+              "const": "HEAD",
+              "type": "string"
+            }
+          ],
+          "description": "The method."
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "const": "client",
+              "type": "string"
+            },
+            {
+              "const": "observed",
+              "type": "string"
+            }
+          ],
+          "description": "The evidence."
+        },
+        "q": {
+          "minLength": 1,
+          "maxLength": 100,
+          "type": "string",
+          "description": "The q."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Explore Salud Total portal operations",
+    "description": "Search the dated public client inventory by controller, path, HTTP method and evidence. Observed means verified through this module; client means a static reference. Entries are discovery metadata and confer no clinical or billing permission.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "salud-total portals list": {
     "operation": "salud-total.portals.list",
     "sdkPath": [
@@ -22731,6 +22976,255 @@ export const commands = {
     },
     "title": "List portals",
     "description": "List the IPS portal entry points and the workflow tags accepted by Account connections.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "salud-total sessions delete": {
+    "operation": "salud-total.sessions.delete",
+    "sdkPath": [
+      "saludTotal",
+      "sessions",
+      "delete"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "connectionId"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Delete sessions",
+    "description": "Discard the local IPS access token and any pending session acquisition for this connection. A subsequent authorized read may open a new session. This does not disable the Account connection.",
+    "effect": "delete",
+    "confirmation": "Delete sessions. This cannot be undone.",
+    "hidden": false
+  },
+  "salud-total sessions get": {
+    "operation": "salud-total.sessions.get",
+    "sdkPath": [
+      "saludTotal",
+      "sessions",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": "The connection id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List sessions",
+    "description": "Inspect the local IPS session lease. Closed is normal after expiry or Worker eviction. Never returns a provider token, member identifier or guarantee of authorization.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "salud-total workflow-previews get": {
+    "operation": "salud-total.workflowPreviews.get",
+    "sdkPath": [
+      "saludTotal",
+      "workflowPreviews",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "workflow",
+        "flag": "workflow",
+        "kind": "string",
+        "required": true,
+        "description": "The workflow.",
+        "choices": [
+          "afiliacion",
+          "autorizacion",
+          "radicacion",
+          "seguimiento",
+          "facturacion",
+          "glosas",
+          "direccionamiento",
+          "remisiones",
+          "programaciones",
+          "rips",
+          "mipres",
+          "diagnostico"
+        ]
+      },
+      {
+        "name": "scenario",
+        "flag": "scenario",
+        "kind": "string",
+        "required": false,
+        "description": "The scenario.",
+        "choices": [
+          "normal",
+          "sin_registro",
+          "ambiguo",
+          "sin_permiso",
+          "sesion_expirada",
+          "falta_soporte",
+          "respuesta_perdida"
+        ],
+        "default": "normal"
+      },
+      {
+        "name": "view",
+        "flag": "view",
+        "kind": "string",
+        "required": false,
+        "description": "The view.",
+        "choices": [
+          "brief",
+          "trace"
+        ],
+        "default": "brief"
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workflow": {
+          "anyOf": [
+            {
+              "const": "afiliacion",
+              "type": "string"
+            },
+            {
+              "const": "autorizacion",
+              "type": "string"
+            },
+            {
+              "const": "radicacion",
+              "type": "string"
+            },
+            {
+              "const": "seguimiento",
+              "type": "string"
+            },
+            {
+              "const": "facturacion",
+              "type": "string"
+            },
+            {
+              "const": "glosas",
+              "type": "string"
+            },
+            {
+              "const": "direccionamiento",
+              "type": "string"
+            },
+            {
+              "const": "remisiones",
+              "type": "string"
+            },
+            {
+              "const": "programaciones",
+              "type": "string"
+            },
+            {
+              "const": "rips",
+              "type": "string"
+            },
+            {
+              "const": "mipres",
+              "type": "string"
+            },
+            {
+              "const": "diagnostico",
+              "type": "string"
+            }
+          ],
+          "description": "The workflow."
+        },
+        "scenario": {
+          "default": "normal",
+          "anyOf": [
+            {
+              "const": "normal",
+              "type": "string"
+            },
+            {
+              "const": "sin_registro",
+              "type": "string"
+            },
+            {
+              "const": "ambiguo",
+              "type": "string"
+            },
+            {
+              "const": "sin_permiso",
+              "type": "string"
+            },
+            {
+              "const": "sesion_expirada",
+              "type": "string"
+            },
+            {
+              "const": "falta_soporte",
+              "type": "string"
+            },
+            {
+              "const": "respuesta_perdida",
+              "type": "string"
+            }
+          ],
+          "description": "The scenario."
+        },
+        "view": {
+          "default": "brief",
+          "anyOf": [
+            {
+              "const": "brief",
+              "type": "string"
+            },
+            {
+              "const": "trace",
+              "type": "string"
+            }
+          ],
+          "description": "The view."
+        }
+      },
+      "required": [
+        "workflow"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List workflow previews",
+    "description": "Simulate an IPS workflow using only enums and local fixtures. One workflow parameter returns one line in Spanish. Optional scenarios include missing records, missing documents, ambiguous matches, permissions, expiry and uncertain responses. No connection or member is contacted.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -81590,6 +82084,364 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalAccountUnavailableFailure": {
+    "type": "object",
+    "description": "The connection directory or vault is unavailable.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "ACCOUNT_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalAffiliationLookup": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "providerStatus"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "const": "matched",
+            "type": "string"
+          },
+          {
+            "const": "no_match",
+            "type": "string"
+          },
+          {
+            "const": "ambiguous",
+            "type": "string"
+          }
+        ]
+      },
+      "providerStatus": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "maxLength": 160,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "SaludTotalAffiliationLookupResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalAffiliationLookup"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCloseConnectionSessionConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCloseConnectionSessionForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "closed"
+    ],
+    "properties": {
+      "closed": {
+        "const": true,
+        "type": "boolean"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalCloseConnectionSessionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCloseConnectionSessionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCloseConnectionSessionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCloseConnectionSessionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
   "SaludTotalConnectionNotFoundError": {
     "type": "object",
     "description": "A failed answer.",
@@ -81652,6 +82504,180 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalConnectionUnavailableFailure": {
+    "type": "object",
+    "description": "An active postconsultation connection in this organization is required.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The provider rejected the connection credentials.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalDeleteConnectionConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalDeleteConnectionForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
   "SaludTotalDeleteConnectionResult": {
     "additionalProperties": false,
     "type": "object",
@@ -81695,6 +82721,104 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalDeleteConnectionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalDeleteConnectionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
       }
     }
   },
@@ -81752,6 +82876,177 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalGetConnectionSessionResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "expiresAt"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "const": "open",
+            "type": "string"
+          },
+          {
+            "const": "opening",
+            "type": "string"
+          },
+          {
+            "const": "closed",
+            "type": "string"
+          }
+        ]
+      },
+      "expiresAt": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "SaludTotalGetConnectionSessionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalGetConnectionSessionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetGreetingConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalGetGreetingConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetGreetingConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalGetGreetingForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalGetGreetingForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetGreetingForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
   "SaludTotalGetGreetingResult": {
     "additionalProperties": false,
     "type": "object",
@@ -81783,6 +83078,1256 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/SaludTotalGetGreetingResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetGreetingServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalGetGreetingServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetGreetingServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalGetGreetingTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalGetGreetingTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetGreetingTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalInteractiveVerificationRequiredFailure": {
+    "type": "object",
+    "description": "The IPS operator must complete an interactive portal step.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "INTERACTIVE_VERIFICATION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalIpsIdentityMismatchFailure": {
+    "type": "object",
+    "description": "The provider returned a different IPS identity.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "IPS_IDENTITY_MISMATCH"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalListConnectionsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListConnectionsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListConnectionsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalListConnectionsForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListConnectionsForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListConnectionsForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
+  "SaludTotalListConnectionsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListConnectionsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListConnectionsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalListConnectionsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListConnectionsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListConnectionsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalOperationsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalOperationsForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalOperationsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalOperationsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalOperationsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalsForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalsForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalsForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalListPortalsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListPortalsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListPortalsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalLoginCoolingDownFailure": {
+    "type": "object",
+    "description": "The IPS login attempt limit has been reached. Wait before trying again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "LOGIN_COOLING_DOWN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "documentType": {
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{6,15}$",
+        "writeOnly": true,
+        "x-sensitive": true,
+        "description": "Exact authorized member document. Send it only in the request body.",
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupAffiliationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupAffiliationForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupAffiliationServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupAffiliationTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupAffiliationTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalModuleForbiddenFailure": {
+    "type": "object",
+    "description": "The account cannot access the required module.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MODULE_FORBIDDEN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalPortalAccessUnverifiedFailure": {
+    "type": "object",
+    "description": "The selected portal did not confirm access.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PORTAL_ACCESS_UNVERIFIED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalPortalOperation": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "client",
+      "method",
+      "path",
+      "evidence",
+      "queryFields",
+      "bodyFields"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "client": {
+        "anyOf": [
+          {
+            "const": "OficinaVirtual",
+            "type": "string"
+          },
+          {
+            "const": "OFVPerfilIPS",
+            "type": "string"
+          }
+        ]
+      },
+      "method": {
+        "anyOf": [
+          {
+            "const": "GET",
+            "type": "string"
+          },
+          {
+            "const": "POST",
+            "type": "string"
+          },
+          {
+            "const": "PUT",
+            "type": "string"
+          },
+          {
+            "const": "PATCH",
+            "type": "string"
+          },
+          {
+            "const": "DELETE",
+            "type": "string"
+          },
+          {
+            "const": "HEAD",
+            "type": "string"
+          }
+        ]
+      },
+      "path": {
+        "type": "string"
+      },
+      "evidence": {
+        "anyOf": [
+          {
+            "const": "client",
+            "type": "string"
+          },
+          {
+            "const": "observed",
+            "type": "string"
+          }
+        ]
+      },
+      "queryFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "bodyFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "SaludTotalPortalOperationPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SaludTotalPortalOperation"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "SaludTotalPortalOperationPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalPortalOperationPage"
       },
       "error": {
         "const": null
@@ -81867,6 +84412,353 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalPreviewWorkflowConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalPreviewWorkflowForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "maxLength": 1800,
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalPreviewWorkflowResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalPreviewWorkflowServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalPreviewWorkflowTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalPreviewWorkflowTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The provider response is unavailable or unrecognized.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalSessionClosedFailure": {
+    "type": "object",
+    "description": "The session changed while this read was in progress.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SESSION_CLOSED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalSessionExpiredFailure": {
+    "type": "object",
+    "description": "The provider session expired.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SESSION_EXPIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -82006,6 +84898,112 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalVerifyConnectionConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalVerifyConnectionConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalVerifyConnectionForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      }
+    }
+  },
   "SaludTotalVerifyConnectionResult": {
     "anyOf": [
       {
@@ -82070,6 +85068,104 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalVerifyConnectionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalVerifyConnectionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
       }
     }
   },
@@ -108269,6 +111365,32 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "SaludTotalAffiliationsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "documentType": {
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{6,15}$",
+        "writeOnly": true,
+        "x-sensitive": true,
+        "description": "Exact authorized member document. Send it only in the request body.",
+        "type": "string"
+      }
+    }
+  },
   "SaludTotalConnectionsListInput": {
     "type": "object",
     "properties": {
@@ -108398,6 +111520,98 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalPortalOperationsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "client": {
+        "anyOf": [
+          {
+            "const": "OficinaVirtual",
+            "type": "string"
+          },
+          {
+            "const": "OFVPerfilIPS",
+            "type": "string"
+          }
+        ],
+        "description": "The client."
+      },
+      "method": {
+        "anyOf": [
+          {
+            "const": "GET",
+            "type": "string"
+          },
+          {
+            "const": "POST",
+            "type": "string"
+          },
+          {
+            "const": "PUT",
+            "type": "string"
+          },
+          {
+            "const": "PATCH",
+            "type": "string"
+          },
+          {
+            "const": "DELETE",
+            "type": "string"
+          },
+          {
+            "const": "HEAD",
+            "type": "string"
+          }
+        ],
+        "description": "The method."
+      },
+      "evidence": {
+        "anyOf": [
+          {
+            "const": "client",
+            "type": "string"
+          },
+          {
+            "const": "observed",
+            "type": "string"
+          }
+        ],
+        "description": "The evidence."
+      },
+      "q": {
+        "minLength": 1,
+        "maxLength": 100,
+        "type": "string",
+        "description": "The q."
+      }
+    },
+    "additionalProperties": false
+  },
   "SaludTotalPortalsListInput": {
     "type": "object",
     "properties": {
@@ -108427,6 +111641,143 @@ export const schemaComponents = {
         "default": 25
       }
     },
+    "additionalProperties": false
+  },
+  "SaludTotalSessionsDeleteInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalSessionsGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "SaludTotalWorkflowPreviewsGetInput": {
+    "type": "object",
+    "properties": {
+      "workflow": {
+        "anyOf": [
+          {
+            "const": "afiliacion",
+            "type": "string"
+          },
+          {
+            "const": "autorizacion",
+            "type": "string"
+          },
+          {
+            "const": "radicacion",
+            "type": "string"
+          },
+          {
+            "const": "seguimiento",
+            "type": "string"
+          },
+          {
+            "const": "facturacion",
+            "type": "string"
+          },
+          {
+            "const": "glosas",
+            "type": "string"
+          },
+          {
+            "const": "direccionamiento",
+            "type": "string"
+          },
+          {
+            "const": "remisiones",
+            "type": "string"
+          },
+          {
+            "const": "programaciones",
+            "type": "string"
+          },
+          {
+            "const": "rips",
+            "type": "string"
+          },
+          {
+            "const": "mipres",
+            "type": "string"
+          },
+          {
+            "const": "diagnostico",
+            "type": "string"
+          }
+        ],
+        "description": "The workflow."
+      },
+      "scenario": {
+        "default": "normal",
+        "anyOf": [
+          {
+            "const": "normal",
+            "type": "string"
+          },
+          {
+            "const": "sin_registro",
+            "type": "string"
+          },
+          {
+            "const": "ambiguo",
+            "type": "string"
+          },
+          {
+            "const": "sin_permiso",
+            "type": "string"
+          },
+          {
+            "const": "sesion_expirada",
+            "type": "string"
+          },
+          {
+            "const": "falta_soporte",
+            "type": "string"
+          },
+          {
+            "const": "respuesta_perdida",
+            "type": "string"
+          }
+        ],
+        "description": "The scenario."
+      },
+      "view": {
+        "default": "brief",
+        "anyOf": [
+          {
+            "const": "brief",
+            "type": "string"
+          },
+          {
+            "const": "trace",
+            "type": "string"
+          }
+        ],
+        "description": "The view."
+      }
+    },
+    "required": [
+      "workflow"
+    ],
     "additionalProperties": false
   },
   "SomosAppointmentsCreateInput": {
@@ -112074,4 +115425,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","orsovision:appointments:read","orsovision:appointments:write","orsovision:patients:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:connections:read","salud-total:connections:write","salud-total:portals:read","somos:appointments:read","somos:appointments:write","somos:patients:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","orsovision:appointments:read","orsovision:appointments:write","orsovision:patients:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:connections:read","salud-total:connections:write","salud-total:portals:read","somos:appointments:read","somos:appointments:write","somos:patients:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
