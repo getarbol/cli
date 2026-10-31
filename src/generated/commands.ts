@@ -22926,7 +22926,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Find a lookup request and sample response",
-    "description": "Return synthetic examples for the published IPS lookups, filtered by resource or response status. Each gives the REST path, JSON request body and unwrapped response data. No provider is contacted. Replace the example identifiers before making an authorized live call.",
+    "description": "Return synthetic examples for the published IPS lookups, filtered by resource or response status. Resolve each sample path against its baseUrl. It includes the JSON request body and unwrapped response data. No provider is contacted. Replace the example identifiers before making an authorized live call.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -83618,6 +83618,7 @@ export const schemaComponents = {
           "synthetic",
           "resource",
           "method",
+          "baseUrl",
           "path",
           "requestBody",
           "responseData",
@@ -83639,8 +83640,12 @@ export const schemaComponents = {
             "const": "POST",
             "type": "string"
           },
+          "baseUrl": {
+            "const": "https://saludtotal.getarbol.app",
+            "type": "string"
+          },
           "path": {
-            "const": "/v1/salud-total/affiliations/lookup",
+            "const": "/v1/affiliations/lookup",
             "type": "string"
           },
           "requestBody": {
@@ -83693,6 +83698,7 @@ export const schemaComponents = {
           "synthetic",
           "resource",
           "method",
+          "baseUrl",
           "path",
           "requestBody",
           "responseData",
@@ -83714,8 +83720,12 @@ export const schemaComponents = {
             "const": "POST",
             "type": "string"
           },
+          "baseUrl": {
+            "const": "https://saludtotal.getarbol.app",
+            "type": "string"
+          },
           "path": {
-            "const": "/v1/salud-total/authorizations/lookup",
+            "const": "/v1/authorizations/lookup",
             "type": "string"
           },
           "requestBody": {
@@ -83790,6 +83800,7 @@ export const schemaComponents = {
           "synthetic",
           "resource",
           "method",
+          "baseUrl",
           "path",
           "requestBody",
           "responseData",
@@ -83811,8 +83822,12 @@ export const schemaComponents = {
             "const": "POST",
             "type": "string"
           },
+          "baseUrl": {
+            "const": "https://saludtotal.getarbol.app",
+            "type": "string"
+          },
           "path": {
-            "const": "/v1/salud-total/filings/lookup",
+            "const": "/v1/filings/lookup",
             "type": "string"
           },
           "requestBody": {
@@ -83887,6 +83902,7 @@ export const schemaComponents = {
           "synthetic",
           "resource",
           "method",
+          "baseUrl",
           "path",
           "requestBody",
           "responseData",
@@ -83908,8 +83924,12 @@ export const schemaComponents = {
             "const": "POST",
             "type": "string"
           },
+          "baseUrl": {
+            "const": "https://saludtotal.getarbol.app",
+            "type": "string"
+          },
           "path": {
-            "const": "/v1/salud-total/invoices/lookup",
+            "const": "/v1/invoices/lookup",
             "type": "string"
           },
           "requestBody": {
