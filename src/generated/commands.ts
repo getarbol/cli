@@ -22476,15 +22476,22 @@ export const commands = {
         "name": "branchId",
         "flag": "branch-id",
         "kind": "integer",
-        "required": true,
+        "required": false,
         "description": ""
       },
       {
         "name": "siteId",
         "flag": "site-id",
         "kind": "integer",
-        "required": true,
+        "required": false,
         "description": ""
+      },
+      {
+        "name": "choiceCursor",
+        "flag": "choice-cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
       },
       {
         "name": "documentType",
@@ -22516,8 +22523,6 @@ export const commands = {
       "type": "object",
       "required": [
         "connectionId",
-        "branchId",
-        "siteId",
         "documentType",
         "documentNumber",
         "day"
@@ -22536,6 +22541,11 @@ export const commands = {
           "minimum": 1,
           "maximum": 2147483647,
           "type": "integer"
+        },
+        "choiceCursor": {
+          "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+          "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
+          "type": "string"
         },
         "documentType": {
           "const": "CC",
@@ -22560,293 +22570,13 @@ export const commands = {
           "connectionId": "con_00000000000000000000000000",
           "documentType": "CC",
           "documentNumber": "000000",
-          "branchId": 1,
-          "siteId": 1,
           "day": "2026-09-01"
         }
       ]
     },
     "title": "Look up authorization records for one member, site and day",
-    "description": "Availability of authorization records for the matched member and selected site on one calendar day. A missing row is not a denial. Returns counts, never a decision, clinical documents or authorization to act.",
+    "description": "Availability of authorization records for the matched member and selected site on one calendar day. A missing row is not a denial. Returns a count or location_required with permitted choices. Start without branchId or siteId. For location_required, repeat with the chosen ID in field, or pass nextChoiceCursor as choiceCursor for more choices.",
     "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "salud-total connections delete": {
-    "operation": "salud-total.connections.delete",
-    "sdkPath": [
-      "saludTotal",
-      "connections",
-      "delete"
-    ],
-    "pathField": "connectionId",
-    "fields": [],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string",
-          "description": "The connection id."
-        }
-      },
-      "required": [
-        "connectionId"
-      ],
-      "additionalProperties": false
-    },
-    "title": "Delete an IPS connection",
-    "description": "Forget verification for a connection of the signed-in organization.",
-    "effect": "delete",
-    "confirmation": "Delete an IPS connection. This cannot be undone.",
-    "hidden": false
-  },
-  "salud-total connections get": {
-    "operation": "salud-total.connections.get",
-    "sdkPath": [
-      "saludTotal",
-      "connections",
-      "get"
-    ],
-    "pathField": "connectionId",
-    "fields": [],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string",
-          "description": "The connection id."
-        }
-      },
-      "required": [
-        "connectionId"
-      ],
-      "additionalProperties": false
-    },
-    "title": "Get a verified IPS connection",
-    "description": "Read the workflow tag and time of the last successful IPS portal verification.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "salud-total connections list": {
-    "operation": "salud-total.connections.list",
-    "sdkPath": [
-      "saludTotal",
-      "connections",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "The cursor."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "tag",
-        "flag": "tag",
-        "kind": "string",
-        "required": false,
-        "description": "The tag.",
-        "choices": [
-          "postconsulta",
-          "facturacion"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string",
-          "description": "The cursor."
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "tag": {
-          "anyOf": [
-            {
-              "const": "postconsulta",
-              "type": "string"
-            },
-            {
-              "const": "facturacion",
-              "type": "string"
-            }
-          ],
-          "description": "The tag."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List verified IPS connections",
-    "description": "Find IPS connections verified for this organization. Filter by workflow tag. verifiedAt records a past portal login and does not indicate whether Account has enabled a connection for agents.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "salud-total connections verify": {
-    "operation": "salud-total.connections.verify",
-    "sdkPath": [
-      "saludTotal",
-      "connections",
-      "verify"
-    ],
-    "pathField": "connectionId",
-    "fields": [
-      {
-        "name": "name",
-        "flag": "name",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "tag",
-        "flag": "tag",
-        "kind": "string",
-        "required": true,
-        "description": "",
-        "choices": [
-          "postconsulta",
-          "facturacion"
-        ]
-      },
-      {
-        "name": "nit",
-        "flag": "nit",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": true,
-        "description": "",
-        "choices": [
-          "CC"
-        ]
-      },
-      {
-        "name": "username",
-        "flag": "username",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "password",
-        "flag": "password",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "inputSchema": {
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "name",
-        "tag",
-        "nit",
-        "documentType",
-        "username",
-        "password",
-        "connectionId"
-      ],
-      "properties": {
-        "name": {
-          "minLength": 1,
-          "maxLength": 80,
-          "type": "string"
-        },
-        "tag": {
-          "anyOf": [
-            {
-              "const": "postconsulta",
-              "type": "string"
-            },
-            {
-              "const": "facturacion",
-              "type": "string"
-            }
-          ]
-        },
-        "nit": {
-          "pattern": "^[0-9]{5,15}$",
-          "type": "string"
-        },
-        "documentType": {
-          "const": "CC",
-          "type": "string"
-        },
-        "username": {
-          "pattern": "^[0-9]{4,20}$",
-          "writeOnly": true,
-          "type": "string"
-        },
-        "password": {
-          "minLength": 1,
-          "maxLength": 200,
-          "writeOnly": true,
-          "type": "string"
-        },
-        "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string",
-          "description": "The connection id."
-        }
-      }
-    },
-    "title": "Verify an IPS connection",
-    "description": "Verify one IPS login and its tagged portal with a protected menu read. Interactive verification stops the attempt.",
-    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -22870,15 +22600,22 @@ export const commands = {
         "name": "branchId",
         "flag": "branch-id",
         "kind": "integer",
-        "required": true,
+        "required": false,
         "description": ""
       },
       {
         "name": "siteId",
         "flag": "site-id",
         "kind": "integer",
-        "required": true,
+        "required": false,
         "description": ""
+      },
+      {
+        "name": "choiceCursor",
+        "flag": "choice-cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
       },
       {
         "name": "documentType",
@@ -22910,8 +22647,6 @@ export const commands = {
       "type": "object",
       "required": [
         "connectionId",
-        "branchId",
-        "siteId",
         "documentType",
         "documentNumber",
         "day"
@@ -22930,6 +22665,11 @@ export const commands = {
           "minimum": 1,
           "maximum": 2147483647,
           "type": "integer"
+        },
+        "choiceCursor": {
+          "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+          "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
+          "type": "string"
         },
         "documentType": {
           "const": "CC",
@@ -22954,14 +22694,12 @@ export const commands = {
           "connectionId": "con_00000000000000000000000000",
           "documentType": "CC",
           "documentNumber": "000000",
-          "branchId": 1,
-          "siteId": 1,
           "day": "2026-09-01"
         }
       ]
     },
     "title": "Look up filing records for one member and day",
-    "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns counts, never a decision, clinical documents or authorization to act.",
+    "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns a count or location_required with permitted choices. Start without branchId or siteId. For location_required, repeat with the chosen ID in field, or pass nextChoiceCursor as choiceCursor for more choices.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -23068,497 +22806,6 @@ export const commands = {
     },
     "title": "Count IPS objection and devolution notices",
     "description": "Read the IPS objection/devolution notification total from the billing connection. Returns only a count. Never opens or acknowledges a notification.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "salud-total portal-operations list": {
-    "operation": "salud-total.portalOperations.list",
-    "sdkPath": [
-      "saludTotal",
-      "portalOperations",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "client",
-        "flag": "client",
-        "kind": "string",
-        "required": false,
-        "description": "The client.",
-        "choices": [
-          "OficinaVirtual",
-          "OFVPerfilIPS"
-        ]
-      },
-      {
-        "name": "coverage",
-        "flag": "coverage",
-        "kind": "string",
-        "required": false,
-        "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
-        "choices": [
-          "read",
-          "support",
-          "session",
-          "preview",
-          "inventory"
-        ]
-      },
-      {
-        "name": "method",
-        "flag": "method",
-        "kind": "string",
-        "required": false,
-        "description": "The method.",
-        "choices": [
-          "GET",
-          "POST",
-          "PUT",
-          "PATCH",
-          "DELETE",
-          "HEAD"
-        ]
-      },
-      {
-        "name": "evidence",
-        "flag": "evidence",
-        "kind": "string",
-        "required": false,
-        "description": "The evidence.",
-        "choices": [
-          "client",
-          "observed"
-        ]
-      },
-      {
-        "name": "signal",
-        "flag": "signal",
-        "kind": "string",
-        "required": false,
-        "description": "The signal.",
-        "choices": [
-          "checks_401_and_refreshes",
-          "contains_self_retry",
-          "catch_returns_empty_array",
-          "catch_returns_null"
-        ]
-      },
-      {
-        "name": "q",
-        "flag": "q",
-        "kind": "string",
-        "required": false,
-        "description": "The q."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "client": {
-          "anyOf": [
-            {
-              "const": "OficinaVirtual",
-              "type": "string"
-            },
-            {
-              "const": "OFVPerfilIPS",
-              "type": "string"
-            }
-          ],
-          "description": "The client."
-        },
-        "coverage": {
-          "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
-          "anyOf": [
-            {
-              "const": "read",
-              "type": "string"
-            },
-            {
-              "const": "support",
-              "type": "string"
-            },
-            {
-              "const": "session",
-              "type": "string"
-            },
-            {
-              "const": "preview",
-              "type": "string"
-            },
-            {
-              "const": "inventory",
-              "type": "string"
-            }
-          ]
-        },
-        "method": {
-          "anyOf": [
-            {
-              "const": "GET",
-              "type": "string"
-            },
-            {
-              "const": "POST",
-              "type": "string"
-            },
-            {
-              "const": "PUT",
-              "type": "string"
-            },
-            {
-              "const": "PATCH",
-              "type": "string"
-            },
-            {
-              "const": "DELETE",
-              "type": "string"
-            },
-            {
-              "const": "HEAD",
-              "type": "string"
-            }
-          ],
-          "description": "The method."
-        },
-        "evidence": {
-          "anyOf": [
-            {
-              "const": "client",
-              "type": "string"
-            },
-            {
-              "const": "observed",
-              "type": "string"
-            }
-          ],
-          "description": "The evidence."
-        },
-        "signal": {
-          "anyOf": [
-            {
-              "const": "checks_401_and_refreshes",
-              "type": "string"
-            },
-            {
-              "const": "contains_self_retry",
-              "type": "string"
-            },
-            {
-              "const": "catch_returns_empty_array",
-              "type": "string"
-            },
-            {
-              "const": "catch_returns_null",
-              "type": "string"
-            }
-          ],
-          "description": "The signal."
-        },
-        "q": {
-          "minLength": 1,
-          "maxLength": 100,
-          "type": "string",
-          "description": "The q."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "Explore Salud Total portal operations",
-    "description": "Find provider references by upstream path, public Gateway operation or English preview workflow. Filter coverage to read, support, session, preview or inventory. Observed evidence means a call was verified for this client at the listed base. Discovery does not grant permission to call the provider.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "salud-total portals list": {
-    "operation": "salud-total.portals.list",
-    "sdkPath": [
-      "saludTotal",
-      "portals",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List portals",
-    "description": "List the IPS portal entry points and the workflow tags accepted by Account connections.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "salud-total reference-options list": {
-    "operation": "salud-total.referenceOptions.list",
-    "sdkPath": [
-      "saludTotal",
-      "referenceOptions",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": true,
-        "description": "The connection id."
-      },
-      {
-        "name": "catalog",
-        "flag": "catalog",
-        "kind": "string",
-        "required": true,
-        "description": "The catalog.",
-        "choices": [
-          "branches",
-          "sites",
-          "document_types",
-          "affiliation_states",
-          "attachment_groups",
-          "attachment_types",
-          "agreements"
-        ]
-      },
-      {
-        "name": "attachmentGroupId",
-        "flag": "attachment-group-id",
-        "kind": "integer",
-        "required": false,
-        "description": "The attachment group id."
-      },
-      {
-        "name": "branchId",
-        "flag": "branch-id",
-        "kind": "integer",
-        "required": false,
-        "description": "The branch id."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string",
-          "description": "The connection id."
-        },
-        "catalog": {
-          "anyOf": [
-            {
-              "const": "branches",
-              "type": "string"
-            },
-            {
-              "const": "sites",
-              "type": "string"
-            },
-            {
-              "const": "document_types",
-              "type": "string"
-            },
-            {
-              "const": "affiliation_states",
-              "type": "string"
-            },
-            {
-              "const": "attachment_groups",
-              "type": "string"
-            },
-            {
-              "const": "attachment_types",
-              "type": "string"
-            },
-            {
-              "const": "agreements",
-              "type": "string"
-            }
-          ],
-          "description": "The catalog."
-        },
-        "attachmentGroupId": {
-          "minimum": 1,
-          "maximum": 2147483647,
-          "type": "integer",
-          "description": "The attachment group id."
-        },
-        "branchId": {
-          "minimum": 1,
-          "maximum": 2147483647,
-          "type": "integer",
-          "description": "The branch id."
-        }
-      },
-      "required": [
-        "connectionId",
-        "catalog"
-      ],
-      "additionalProperties": false
-    },
-    "title": "List permitted IPS reference options",
-    "description": "List live administrative choices for one active IPS connection. Query branches first, then sites with branchId. Select attachment_groups before attachment_types with attachmentGroupId. The provider labels may mark types with an asterisk. These catalogs never load documents and do not establish what a given order requires.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -23684,115 +22931,6 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "salud-total sessions delete": {
-    "operation": "salud-total.sessions.delete",
-    "sdkPath": [
-      "saludTotal",
-      "sessions",
-      "delete"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "inputSchema": {
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "connectionId"
-      ],
-      "properties": {
-        "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string"
-        }
-      }
-    },
-    "title": "Close all IPS leases for a connection",
-    "description": "Discard the local IPS access token and any pending session acquisition for this connection. A subsequent authorized read may open a new session. This does not disable the Account connection.",
-    "effect": "delete",
-    "confirmation": "Close all IPS leases for a connection. This cannot be undone.",
-    "hidden": false
-  },
-  "salud-total sessions get": {
-    "operation": "salud-total.sessions.get",
-    "sdkPath": [
-      "saludTotal",
-      "sessions",
-      "get"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": true,
-        "description": "The connection id."
-      },
-      {
-        "name": "module",
-        "flag": "module",
-        "kind": "string",
-        "required": false,
-        "description": "The module.",
-        "choices": [
-          "affiliation",
-          "filing",
-          "invoice",
-          "notices"
-        ],
-        "default": "affiliation"
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string",
-          "description": "The connection id."
-        },
-        "module": {
-          "default": "affiliation",
-          "anyOf": [
-            {
-              "const": "affiliation",
-              "type": "string"
-            },
-            {
-              "const": "filing",
-              "type": "string"
-            },
-            {
-              "const": "invoice",
-              "type": "string"
-            },
-            {
-              "const": "notices",
-              "type": "string"
-            }
-          ],
-          "description": "The module."
-        }
-      },
-      "required": [
-        "connectionId"
-      ],
-      "additionalProperties": false
-    },
-    "title": "Get the local lease for one IPS module",
-    "description": "Inspect the local IPS session lease. Closed is normal after expiry or Worker eviction. Never returns a provider token, member identifier or guarantee of authorization.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
   "salud-total workflow-previews get": {
     "operation": "salud-total.workflowPreviews.get",
     "sdkPath": [
@@ -23807,11 +22945,10 @@ export const commands = {
         "flag": "workflow",
         "kind": "string",
         "required": true,
-        "description": "IPS workflow, for example affiliation, authorization, filing, billing or session. Earlier Spanish identifiers are also accepted.",
+        "description": "IPS workflow, for example affiliation, authorization, filing or billing. Earlier Spanish identifiers are also accepted.",
         "choices": [
           "affiliation",
           "clarification",
-          "session",
           "authorization",
           "filing",
           "tracking",
@@ -23825,7 +22962,6 @@ export const commands = {
           "diagnostics",
           "afiliacion",
           "aclaracion",
-          "sesion",
           "autorizacion",
           "radicacion",
           "seguimiento",
@@ -23896,7 +23032,7 @@ export const commands = {
       "type": "object",
       "properties": {
         "workflow": {
-          "description": "IPS workflow, for example affiliation, authorization, filing, billing or session. Earlier Spanish identifiers are also accepted.",
+          "description": "IPS workflow, for example affiliation, authorization, filing or billing. Earlier Spanish identifiers are also accepted.",
           "anyOf": [
             {
               "anyOf": [
@@ -23906,10 +23042,6 @@ export const commands = {
                 },
                 {
                   "const": "clarification",
-                  "type": "string"
-                },
-                {
-                  "const": "session",
                   "type": "string"
                 },
                 {
@@ -23966,10 +23098,6 @@ export const commands = {
                 },
                 {
                   "const": "aclaracion",
-                  "type": "string"
-                },
-                {
-                  "const": "sesion",
                   "type": "string"
                 },
                 {
@@ -83117,156 +82245,6 @@ export const schemaComponents = {
       }
     }
   },
-  "SaludTotalAttachmentGroupUnavailableFailure": {
-    "type": "object",
-    "description": "This attachment group is not available to the selected IPS filing connection.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "ATTACHMENT_GROUP_UNAVAILABLE"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SaludTotalCloseConnectionSessionBody": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "connectionId"
-    ],
-    "properties": {
-      "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
-      }
-    }
-  },
-  "SaludTotalCloseConnectionSessionResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "closed"
-    ],
-    "properties": {
-      "closed": {
-        "const": true,
-        "type": "boolean"
-      }
-    }
-  },
-  "SaludTotalCloseConnectionSessionResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalCloseConnectionSessionResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalConnectionNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SaludTotalConnectionNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalConnectionNotFoundFailure": {
-    "type": "object",
-    "description": "This organization has no verified connection with this id.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CONNECTION_NOT_FOUND"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
   "SaludTotalConnectionUnavailableFailure": {
     "type": "object",
     "description": "This operation requires an active IPS connection in this organization with the matching workflow tag.",
@@ -83584,211 +82562,6 @@ export const schemaComponents = {
       }
     }
   },
-  "SaludTotalDeleteConnectionResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "id",
-      "deleted"
-    ],
-    "properties": {
-      "id": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
-      },
-      "deleted": {
-        "const": true,
-        "type": "boolean"
-      }
-    }
-  },
-  "SaludTotalDeleteConnectionResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalDeleteConnectionResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalGetConnectionResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "tag",
-      "verifiedAt"
-    ],
-    "properties": {
-      "tag": {
-        "anyOf": [
-          {
-            "const": "postconsulta",
-            "type": "string"
-          },
-          {
-            "const": "facturacion",
-            "type": "string"
-          }
-        ]
-      },
-      "verifiedAt": {
-        "format": "date-time",
-        "type": "string"
-      }
-    }
-  },
-  "SaludTotalGetConnectionResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalGetConnectionResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalGetConnectionSessionResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "status",
-      "expiresAt"
-    ],
-    "properties": {
-      "status": {
-        "anyOf": [
-          {
-            "const": "open",
-            "type": "string"
-          },
-          {
-            "const": "opening",
-            "type": "string"
-          },
-          {
-            "const": "closed",
-            "type": "string"
-          }
-        ]
-      },
-      "expiresAt": {
-        "anyOf": [
-          {
-            "format": "date-time",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      }
-    }
-  },
-  "SaludTotalGetConnectionSessionResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalGetConnectionSessionResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalGetGreetingResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "message"
-    ],
-    "properties": {
-      "message": {
-        "type": "string"
-      }
-    }
-  },
-  "SaludTotalGetGreetingResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalGetGreetingResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "SaludTotalInteractiveVerificationRequiredFailure": {
     "type": "object",
     "description": "The IPS operator must complete an interactive portal step.",
@@ -83933,289 +82706,6 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SaludTotalIpsReference": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "id",
-      "name"
-    ],
-    "properties": {
-      "id": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      }
-    }
-  },
-  "SaludTotalIpsReferencePage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SaludTotalIpsReference"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SaludTotalIpsReferencePageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalIpsReferencePage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SaludTotalListReferenceOptionsConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
-        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
-        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
-        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
-        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsForbiddenError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SaludTotalListReferenceOptionsForbiddenFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsForbiddenFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ForbiddenFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalAttachmentGroupUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalSiteUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
-        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
-        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure",
-        "ATTACHMENT_GROUP_UNAVAILABLE": "#/components/schemas/SaludTotalAttachmentGroupUnavailableFailure",
-        "SITE_UNAVAILABLE": "#/components/schemas/SaludTotalSiteUnavailableFailure"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SaludTotalListReferenceOptionsServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsTooManyRequestsError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SaludTotalListReferenceOptionsTooManyRequestsFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalListReferenceOptionsTooManyRequestsFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/RateLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
-        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
       }
     }
   },
@@ -85233,8 +83723,6 @@ export const schemaComponents = {
             "type": "object",
             "required": [
               "connectionId",
-              "branchId",
-              "siteId",
               "documentType",
               "documentNumber",
               "day"
@@ -85253,6 +83741,11 @@ export const schemaComponents = {
                 "minimum": 1,
                 "maximum": 2147483647,
                 "type": "integer"
+              },
+              "choiceCursor": {
+                "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+                "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
+                "type": "string"
               },
               "documentType": {
                 "const": "CC",
@@ -85327,8 +83820,6 @@ export const schemaComponents = {
             "type": "object",
             "required": [
               "connectionId",
-              "branchId",
-              "siteId",
               "documentType",
               "documentNumber",
               "day"
@@ -85347,6 +83838,11 @@ export const schemaComponents = {
                 "minimum": 1,
                 "maximum": 2147483647,
                 "type": "integer"
+              },
+              "choiceCursor": {
+                "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+                "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
+                "type": "string"
               },
               "documentType": {
                 "const": "CC",
@@ -85569,304 +84065,6 @@ export const schemaComponents = {
       }
     }
   },
-  "SaludTotalPortalOperation": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "id",
-      "client",
-      "method",
-      "path",
-      "evidence",
-      "coverage",
-      "operations",
-      "workflows",
-      "apiBases",
-      "observedBases",
-      "clientSignals",
-      "queryFields",
-      "bodyFields"
-    ],
-    "properties": {
-      "id": {
-        "type": "string"
-      },
-      "client": {
-        "anyOf": [
-          {
-            "const": "OficinaVirtual",
-            "type": "string"
-          },
-          {
-            "const": "OFVPerfilIPS",
-            "type": "string"
-          }
-        ]
-      },
-      "method": {
-        "anyOf": [
-          {
-            "const": "GET",
-            "type": "string"
-          },
-          {
-            "const": "POST",
-            "type": "string"
-          },
-          {
-            "const": "PUT",
-            "type": "string"
-          },
-          {
-            "const": "PATCH",
-            "type": "string"
-          },
-          {
-            "const": "DELETE",
-            "type": "string"
-          },
-          {
-            "const": "HEAD",
-            "type": "string"
-          }
-        ]
-      },
-      "path": {
-        "type": "string"
-      },
-      "evidence": {
-        "anyOf": [
-          {
-            "const": "client",
-            "type": "string"
-          },
-          {
-            "const": "observed",
-            "type": "string"
-          }
-        ]
-      },
-      "coverage": {
-        "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
-        "anyOf": [
-          {
-            "const": "read",
-            "type": "string"
-          },
-          {
-            "const": "support",
-            "type": "string"
-          },
-          {
-            "const": "session",
-            "type": "string"
-          },
-          {
-            "const": "preview",
-            "type": "string"
-          },
-          {
-            "const": "inventory",
-            "type": "string"
-          }
-        ]
-      },
-      "operations": {
-        "description": "Gateway operations that expose this primary read or use this distinct supporting lookup.",
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "workflows": {
-        "description": "English workflow identifiers for previews referencing this exact provider route.",
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "apiBases": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "observedBases": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "clientSignals": {
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "const": "checks_401_and_refreshes",
-              "type": "string"
-            },
-            {
-              "const": "contains_self_retry",
-              "type": "string"
-            },
-            {
-              "const": "catch_returns_empty_array",
-              "type": "string"
-            },
-            {
-              "const": "catch_returns_null",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "queryFields": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "bodyFields": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      }
-    }
-  },
-  "SaludTotalPortalOperationPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SaludTotalPortalOperation"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SaludTotalPortalOperationPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalPortalOperationPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalPortalPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "tag",
-            "url"
-          ],
-          "properties": {
-            "tag": {
-              "anyOf": [
-                {
-                  "const": "postconsulta",
-                  "type": "string"
-                },
-                {
-                  "const": "facturacion",
-                  "type": "string"
-                }
-              ]
-            },
-            "url": {
-              "format": "uri",
-              "type": "string"
-            }
-          }
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SaludTotalPortalPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalPortalPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "SaludTotalPreviewWorkflowResult": {
     "additionalProperties": false,
     "type": "object",
@@ -85943,58 +84141,142 @@ export const schemaComponents = {
     }
   },
   "SaludTotalRecordAvailability": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "status",
-      "recordCount",
-      "scope"
-    ],
-    "properties": {
-      "status": {
-        "anyOf": [
-          {
-            "const": "member_no_match",
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount",
+          "scope",
+          "field",
+          "choices",
+          "nextChoiceCursor"
+        ],
+        "properties": {
+          "status": {
+            "const": "location_required",
             "type": "string"
           },
-          {
-            "const": "member_ambiguous",
-            "type": "string"
-          },
-          {
-            "const": "no_records",
-            "type": "string"
-          },
-          {
-            "const": "records_found",
-            "type": "string"
-          }
-        ]
-      },
-      "recordCount": {
-        "anyOf": [
-          {
-            "minimum": 0,
-            "type": "integer"
-          },
-          {
+          "recordCount": {
             "type": "null"
-          }
-        ]
-      },
-      "scope": {
-        "anyOf": [
-          {
-            "const": "institution",
-            "type": "string"
           },
-          {
-            "const": "site",
-            "type": "string"
+          "scope": {
+            "anyOf": [
+              {
+                "const": "institution",
+                "type": "string"
+              },
+              {
+                "const": "site",
+                "type": "string"
+              }
+            ]
+          },
+          "field": {
+            "anyOf": [
+              {
+                "const": "branchId",
+                "type": "string"
+              },
+              {
+                "const": "siteId",
+                "type": "string"
+              }
+            ]
+          },
+          "choices": {
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "minimum": 1,
+                  "maximum": 2147483647,
+                  "type": "integer"
+                },
+                "name": {
+                  "minLength": 1,
+                  "maxLength": 250,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "nextChoiceCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
-        ]
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount",
+          "scope"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "const": "member_no_match",
+                "type": "string"
+              },
+              {
+                "const": "member_ambiguous",
+                "type": "string"
+              },
+              {
+                "const": "no_records",
+                "type": "string"
+              },
+              {
+                "const": "records_found",
+                "type": "string"
+              }
+            ]
+          },
+          "recordCount": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "const": "institution",
+                "type": "string"
+              },
+              {
+                "const": "site",
+                "type": "string"
+              }
+            ]
+          }
+        }
       }
-    }
+    ]
   },
   "SaludTotalRecordAvailabilityResponse": {
     "type": "object",
@@ -86029,8 +84311,6 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "connectionId",
-      "branchId",
-      "siteId",
       "documentType",
       "documentNumber",
       "day"
@@ -86049,6 +84329,11 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 2147483647,
         "type": "integer"
+      },
+      "choiceCursor": {
+        "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
+        "type": "string"
       },
       "documentType": {
         "const": "CC",
@@ -86168,209 +84453,6 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SaludTotalVerifiedConnection": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "id",
-      "tag",
-      "verifiedAt"
-    ],
-    "properties": {
-      "id": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
-      },
-      "tag": {
-        "anyOf": [
-          {
-            "const": "postconsulta",
-            "type": "string"
-          },
-          {
-            "const": "facturacion",
-            "type": "string"
-          }
-        ]
-      },
-      "verifiedAt": {
-        "format": "date-time",
-        "type": "string"
-      }
-    }
-  },
-  "SaludTotalVerifiedConnectionPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SaludTotalVerifiedConnection"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SaludTotalVerifiedConnectionPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalVerifiedConnectionPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SaludTotalVerifyConnectionBody": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "tag",
-      "nit",
-      "documentType",
-      "username",
-      "password"
-    ],
-    "properties": {
-      "name": {
-        "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
-      },
-      "tag": {
-        "anyOf": [
-          {
-            "const": "postconsulta",
-            "type": "string"
-          },
-          {
-            "const": "facturacion",
-            "type": "string"
-          }
-        ]
-      },
-      "nit": {
-        "pattern": "^[0-9]{5,15}$",
-        "type": "string"
-      },
-      "documentType": {
-        "const": "CC",
-        "type": "string"
-      },
-      "username": {
-        "pattern": "^[0-9]{4,20}$",
-        "writeOnly": true,
-        "type": "string"
-      },
-      "password": {
-        "minLength": 1,
-        "maxLength": 200,
-        "writeOnly": true,
-        "type": "string"
-      }
-    }
-  },
-  "SaludTotalVerifyConnectionResult": {
-    "anyOf": [
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "status",
-          "stateRef"
-        ],
-        "properties": {
-          "status": {
-            "const": "active",
-            "type": "string"
-          },
-          "stateRef": {
-            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
-          }
-        }
-      },
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "status",
-          "errorCode"
-        ],
-        "properties": {
-          "status": {
-            "const": "rejected",
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          }
-        }
-      }
-    ]
-  },
-  "SaludTotalVerifyConnectionResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SaludTotalVerifyConnectionResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -112608,8 +110690,6 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "connectionId",
-      "branchId",
-      "siteId",
       "documentType",
       "documentNumber",
       "day"
@@ -112628,6 +110708,11 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 2147483647,
         "type": "integer"
+      },
+      "choiceCursor": {
+        "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
+        "type": "string"
       },
       "documentType": {
         "const": "CC",
@@ -112652,148 +110737,15 @@ export const schemaComponents = {
         "connectionId": "con_00000000000000000000000000",
         "documentType": "CC",
         "documentNumber": "000000",
-        "branchId": 1,
-        "siteId": 1,
         "day": "2026-09-01"
       }
     ]
-  },
-  "SaludTotalConnectionsListInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string",
-        "description": "The cursor."
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "tag": {
-        "anyOf": [
-          {
-            "const": "postconsulta",
-            "type": "string"
-          },
-          {
-            "const": "facturacion",
-            "type": "string"
-          }
-        ],
-        "description": "The tag."
-      }
-    },
-    "additionalProperties": false
-  },
-  "SaludTotalConnectionsDeleteInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string",
-        "description": "The connection id."
-      }
-    },
-    "required": [
-      "connectionId"
-    ],
-    "additionalProperties": false
-  },
-  "SaludTotalConnectionsGetInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string",
-        "description": "The connection id."
-      }
-    },
-    "required": [
-      "connectionId"
-    ],
-    "additionalProperties": false
-  },
-  "SaludTotalConnectionsVerifyInput": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "tag",
-      "nit",
-      "documentType",
-      "username",
-      "password",
-      "connectionId"
-    ],
-    "properties": {
-      "name": {
-        "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
-      },
-      "tag": {
-        "anyOf": [
-          {
-            "const": "postconsulta",
-            "type": "string"
-          },
-          {
-            "const": "facturacion",
-            "type": "string"
-          }
-        ]
-      },
-      "nit": {
-        "pattern": "^[0-9]{5,15}$",
-        "type": "string"
-      },
-      "documentType": {
-        "const": "CC",
-        "type": "string"
-      },
-      "username": {
-        "pattern": "^[0-9]{4,20}$",
-        "writeOnly": true,
-        "type": "string"
-      },
-      "password": {
-        "minLength": 1,
-        "maxLength": 200,
-        "writeOnly": true,
-        "type": "string"
-      },
-      "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string",
-        "description": "The connection id."
-      }
-    }
   },
   "SaludTotalFilingsLookupInput": {
     "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
-      "branchId",
-      "siteId",
       "documentType",
       "documentNumber",
       "day"
@@ -112812,6 +110764,11 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 2147483647,
         "type": "integer"
+      },
+      "choiceCursor": {
+        "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
+        "type": "string"
       },
       "documentType": {
         "const": "CC",
@@ -112836,8 +110793,6 @@ export const schemaComponents = {
         "connectionId": "con_00000000000000000000000000",
         "documentType": "CC",
         "documentNumber": "000000",
-        "branchId": 1,
-        "siteId": 1,
         "day": "2026-09-01"
       }
     ]
@@ -112885,260 +110840,6 @@ export const schemaComponents = {
     },
     "required": [
       "connectionId"
-    ],
-    "additionalProperties": false
-  },
-  "SaludTotalPortalOperationsListInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "client": {
-        "anyOf": [
-          {
-            "const": "OficinaVirtual",
-            "type": "string"
-          },
-          {
-            "const": "OFVPerfilIPS",
-            "type": "string"
-          }
-        ],
-        "description": "The client."
-      },
-      "coverage": {
-        "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
-        "anyOf": [
-          {
-            "const": "read",
-            "type": "string"
-          },
-          {
-            "const": "support",
-            "type": "string"
-          },
-          {
-            "const": "session",
-            "type": "string"
-          },
-          {
-            "const": "preview",
-            "type": "string"
-          },
-          {
-            "const": "inventory",
-            "type": "string"
-          }
-        ]
-      },
-      "method": {
-        "anyOf": [
-          {
-            "const": "GET",
-            "type": "string"
-          },
-          {
-            "const": "POST",
-            "type": "string"
-          },
-          {
-            "const": "PUT",
-            "type": "string"
-          },
-          {
-            "const": "PATCH",
-            "type": "string"
-          },
-          {
-            "const": "DELETE",
-            "type": "string"
-          },
-          {
-            "const": "HEAD",
-            "type": "string"
-          }
-        ],
-        "description": "The method."
-      },
-      "evidence": {
-        "anyOf": [
-          {
-            "const": "client",
-            "type": "string"
-          },
-          {
-            "const": "observed",
-            "type": "string"
-          }
-        ],
-        "description": "The evidence."
-      },
-      "signal": {
-        "anyOf": [
-          {
-            "const": "checks_401_and_refreshes",
-            "type": "string"
-          },
-          {
-            "const": "contains_self_retry",
-            "type": "string"
-          },
-          {
-            "const": "catch_returns_empty_array",
-            "type": "string"
-          },
-          {
-            "const": "catch_returns_null",
-            "type": "string"
-          }
-        ],
-        "description": "The signal."
-      },
-      "q": {
-        "minLength": 1,
-        "maxLength": 100,
-        "type": "string",
-        "description": "The q."
-      }
-    },
-    "additionalProperties": false
-  },
-  "SaludTotalPortalsListInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      }
-    },
-    "additionalProperties": false
-  },
-  "SaludTotalReferenceOptionsListInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string",
-        "description": "The connection id."
-      },
-      "catalog": {
-        "anyOf": [
-          {
-            "const": "branches",
-            "type": "string"
-          },
-          {
-            "const": "sites",
-            "type": "string"
-          },
-          {
-            "const": "document_types",
-            "type": "string"
-          },
-          {
-            "const": "affiliation_states",
-            "type": "string"
-          },
-          {
-            "const": "attachment_groups",
-            "type": "string"
-          },
-          {
-            "const": "attachment_types",
-            "type": "string"
-          },
-          {
-            "const": "agreements",
-            "type": "string"
-          }
-        ],
-        "description": "The catalog."
-      },
-      "attachmentGroupId": {
-        "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer",
-        "description": "The attachment group id."
-      },
-      "branchId": {
-        "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer",
-        "description": "The branch id."
-      }
-    },
-    "required": [
-      "connectionId",
-      "catalog"
     ],
     "additionalProperties": false
   },
@@ -113200,60 +110901,11 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "SaludTotalSessionsDeleteInput": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "connectionId"
-    ],
-    "properties": {
-      "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
-      }
-    }
-  },
-  "SaludTotalSessionsGetInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string",
-        "description": "The connection id."
-      },
-      "module": {
-        "default": "affiliation",
-        "anyOf": [
-          {
-            "const": "affiliation",
-            "type": "string"
-          },
-          {
-            "const": "filing",
-            "type": "string"
-          },
-          {
-            "const": "invoice",
-            "type": "string"
-          },
-          {
-            "const": "notices",
-            "type": "string"
-          }
-        ],
-        "description": "The module."
-      }
-    },
-    "required": [
-      "connectionId"
-    ],
-    "additionalProperties": false
-  },
   "SaludTotalWorkflowPreviewsGetInput": {
     "type": "object",
     "properties": {
       "workflow": {
-        "description": "IPS workflow, for example affiliation, authorization, filing, billing or session. Earlier Spanish identifiers are also accepted.",
+        "description": "IPS workflow, for example affiliation, authorization, filing or billing. Earlier Spanish identifiers are also accepted.",
         "anyOf": [
           {
             "anyOf": [
@@ -113263,10 +110915,6 @@ export const schemaComponents = {
               },
               {
                 "const": "clarification",
-                "type": "string"
-              },
-              {
-                "const": "session",
                 "type": "string"
               },
               {
@@ -113323,10 +110971,6 @@ export const schemaComponents = {
               },
               {
                 "const": "aclaracion",
-                "type": "string"
-              },
-              {
-                "const": "sesion",
                 "type": "string"
               },
               {
