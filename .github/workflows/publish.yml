@@ -12,6 +12,10 @@ name: Publish
 on:
   workflow_dispatch:
     inputs:
+      ref:
+        description: The prepared main-branch commit to publish
+        type: string
+        default: ''
       bump:
         description: The part of the version to raise
         type: choice

@@ -28,8 +28,8 @@ arbol auth login --profile clinic                 # another login, for another a
 arbol auth api-key --profile ci < /secure/path/arbol-key
 arbol auth profiles                               # * marks the default
 arbol auth use ci
-arbol visoft clinics list --profile clinic
-ARBOL_PROFILE=ci arbol sura appointments list
+arbol visoft connections list --profile clinic
+ARBOL_PROFILE=ci arbol sura appointments lookup
 ```
 
 An API key given to one command, through `--api-key-stdin` or `ARBOL_API_KEY`, wins over every
@@ -48,8 +48,8 @@ is revoked in Arbol Account).
 
 ```sh
 arbol auth login
-arbol sura appointments list --help
-arbol agenda appointments list --from 2026-10-12T00:00:00Z
+arbol sura appointments lookup --help
+arbol agenda appointments list --limit 25
 arbol auth switch [<name|org_…>]
 arbol auth status
 arbol auth logout
@@ -112,8 +112,8 @@ it), checks it against the API and seals it; `--api-key-stdin` and `ARBOL_API_KE
 single command without saving it. A refused key never falls back to a login.
 
 ```sh
-ARBOL_API_KEY="$(cat /secure/path/arbol-key)" arbol visoft clinics list
-arbol sura appointments list --api-key-stdin < /secure/path/arbol-key
+ARBOL_API_KEY="$(cat /secure/path/arbol-key)" arbol visoft connections list
+arbol sura appointments lookup --api-key-stdin < /secure/path/arbol-key
 ```
 
 Commands are `arbol <service> <resource> <verb> [id]`, the operation's public name. `arbol <service>`
@@ -183,6 +183,19 @@ The published `package.json` records the OpenAPI the commands were generated fro
 `"arbol": { "openapi": { "release": "<info.version>", "sha256": "<content hash>" } }`. npm receives the
 package with the organization's `NPM_TOKEN`. Package access stays public while the source repository
 is private. Provenance is disabled because npm does not support it for private source repositories.
+
+## Migrating to CLI 3
+
+CLI 3 uses SDK 5 and the current public owner contracts. SURA appointment reads use
+`arbol sura appointments lookup`; Agenda booking discovery has separate
+`booking-locations`, `booking-offerings`, `booking-requirements`, `booking-slots`
+and `nearest-booking-slots` resources. Account uses `account organization get`
+and `account organization update`. Named resource identifiers and JSON request
+fields follow each command’s help.
+
+This is a deliberate major release for incompatible command and request changes.
+Automatic generation does not detect compatibility or choose a major version;
+review the owner contract changes before publishing.
 
 ## License
 

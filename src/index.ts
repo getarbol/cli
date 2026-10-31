@@ -66,10 +66,10 @@ Flags
 
 Examples
   arbol auth login
-  arbol agenda appointments list --from 2026-10-12T00:00:00Z
+  arbol agenda appointments list --limit 25
   arbol auth api-key --profile ci < /secure/path/arbol-key
-  arbol visoft clinics list --profile ci
-  ARBOL_API_KEY=… arbol sura appointments list --help
+  arbol visoft connections list --profile ci
+  ARBOL_API_KEY=… arbol sura appointments lookup --help
 
 Credentials, in order: an API key from --api-key-stdin or ARBOL_API_KEY (scripts, servers, CI), then
 the profile --profile or ARBOL_PROFILE names, then the default profile. A login's session and a saved
@@ -808,7 +808,7 @@ async function placement(
 
 /** The organization's name as Account shows it, so a login can be named. */
 async function nameOrganization(api: string, token: string): Promise<string | null> {
-  const { data } = await createClient({ baseUrl: api, token }).account.organizations.current({});
+  const { data } = await createClient({ baseUrl: api, token }).account.organization.get({});
   return typeof data.name === 'string' ? data.name : null;
 }
 
@@ -818,7 +818,7 @@ async function nameOrganization(api: string, token: string): Promise<string | nu
  */
 async function keyOrganization(api: string, key: string): Promise<{ id: string; name: string } | null> {
   try {
-    const { data } = await createClient({ baseUrl: api, token: key }).account.organizations.current({});
+    const { data } = await createClient({ baseUrl: api, token: key }).account.organization.get({});
     return { id: data.id, name: data.name };
   } catch (error) {
     if (!(error instanceof ApiError)) {
