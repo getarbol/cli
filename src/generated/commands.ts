@@ -22419,6 +22419,13 @@ export const commands = {
     ],
     "inputSchema": {
       "additionalProperties": false,
+      "examples": [
+        {
+          "connectionId": "con_00000000000000000000000000",
+          "documentType": "CC",
+          "documentNumber": "000000"
+        }
+      ],
       "type": "object",
       "required": [
         "connectionId",
@@ -22547,7 +22554,17 @@ export const commands = {
           "description": "One local calendar day; the request never traverses an open-ended date range.",
           "type": "string"
         }
-      }
+      },
+      "examples": [
+        {
+          "connectionId": "con_00000000000000000000000000",
+          "documentType": "CC",
+          "documentNumber": "000000",
+          "branchId": 1,
+          "siteId": 1,
+          "day": "2026-09-01"
+        }
+      ]
     },
     "title": "Look up authorization records for one member, site and day",
     "description": "Availability of authorization records for the matched member and selected site on one calendar day. A missing row is not a denial. Returns counts, never a decision, clinical documents or authorization to act.",
@@ -22931,7 +22948,17 @@ export const commands = {
           "description": "One local calendar day; the request never traverses an open-ended date range.",
           "type": "string"
         }
-      }
+      },
+      "examples": [
+        {
+          "connectionId": "con_00000000000000000000000000",
+          "documentType": "CC",
+          "documentNumber": "000000",
+          "branchId": 1,
+          "siteId": 1,
+          "day": "2026-09-01"
+        }
+      ]
     },
     "title": "Look up filing records for one member and day",
     "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns counts, never a decision, clinical documents or authorization to act.",
@@ -22993,7 +23020,14 @@ export const commands = {
           "x-sensitive": true,
           "type": "string"
         }
-      }
+      },
+      "examples": [
+        {
+          "connectionId": "con_00000000000000000000000000",
+          "prefix": "SAMPLE",
+          "invoiceNumber": "000001"
+        }
+      ]
     },
     "title": "Look up an exact IPS invoice reference",
     "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns only the number of matching report rows. A successful empty report does not establish rejection, payment or a filing receipt.",
@@ -23472,6 +23506,127 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "salud-total samples list": {
+    "operation": "salud-total.samples.list",
+    "sdkPath": [
+      "saludTotal",
+      "samples",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "resource",
+        "flag": "resource",
+        "kind": "string",
+        "required": false,
+        "description": "The resource.",
+        "choices": [
+          "affiliations",
+          "authorizations",
+          "filings",
+          "invoices"
+        ]
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Exact response status, for example no_match, member_no_match or no_records."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "const": "affiliations",
+              "type": "string"
+            },
+            {
+              "const": "authorizations",
+              "type": "string"
+            },
+            {
+              "const": "filings",
+              "type": "string"
+            },
+            {
+              "const": "invoices",
+              "type": "string"
+            }
+          ],
+          "description": "The resource."
+        },
+        "status": {
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Exact response status, for example no_match, member_no_match or no_records.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Find a lookup request and sample response",
+    "description": "Return synthetic examples for the published IPS lookups, filtered by resource or response status. Each gives the REST path, JSON request body and unwrapped response data. No provider is contacted. Replace the example identifiers before making an authorized live call.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "salud-total sessions delete": {
     "operation": "salud-total.sessions.delete",
     "sdkPath": [
@@ -23595,8 +23750,22 @@ export const commands = {
         "flag": "workflow",
         "kind": "string",
         "required": true,
-        "description": "The workflow.",
+        "description": "IPS workflow, for example affiliation, authorization, filing, billing or session. Earlier Spanish identifiers are also accepted.",
         "choices": [
+          "affiliation",
+          "clarification",
+          "session",
+          "authorization",
+          "filing",
+          "tracking",
+          "billing",
+          "objections",
+          "routing",
+          "referrals",
+          "scheduling",
+          "rips",
+          "mipres",
+          "diagnostics",
           "afiliacion",
           "aclaracion",
           "sesion",
@@ -23608,8 +23777,6 @@ export const commands = {
           "direccionamiento",
           "remisiones",
           "programaciones",
-          "rips",
-          "mipres",
           "diagnostico"
         ]
       },
@@ -23618,9 +23785,18 @@ export const commands = {
         "flag": "scenario",
         "kind": "string",
         "required": false,
-        "description": "The scenario.",
+        "description": "Synthetic outcome, for example no_match, missing_attachment, session_expired or response_lost.",
         "choices": [
           "normal",
+          "no_match",
+          "ambiguous",
+          "forbidden",
+          "session_expired",
+          "missing_attachment",
+          "response_lost",
+          "interactive_challenge",
+          "connection_inactive",
+          "credentials_rejected",
           "sin_registro",
           "ambiguo",
           "sin_permiso",
@@ -23650,111 +23826,224 @@ export const commands = {
       "type": "object",
       "properties": {
         "workflow": {
+          "description": "IPS workflow, for example affiliation, authorization, filing, billing or session. Earlier Spanish identifiers are also accepted.",
           "anyOf": [
             {
-              "const": "afiliacion",
-              "type": "string"
+              "anyOf": [
+                {
+                  "const": "affiliation",
+                  "type": "string"
+                },
+                {
+                  "const": "clarification",
+                  "type": "string"
+                },
+                {
+                  "const": "session",
+                  "type": "string"
+                },
+                {
+                  "const": "authorization",
+                  "type": "string"
+                },
+                {
+                  "const": "filing",
+                  "type": "string"
+                },
+                {
+                  "const": "tracking",
+                  "type": "string"
+                },
+                {
+                  "const": "billing",
+                  "type": "string"
+                },
+                {
+                  "const": "objections",
+                  "type": "string"
+                },
+                {
+                  "const": "routing",
+                  "type": "string"
+                },
+                {
+                  "const": "referrals",
+                  "type": "string"
+                },
+                {
+                  "const": "scheduling",
+                  "type": "string"
+                },
+                {
+                  "const": "rips",
+                  "type": "string"
+                },
+                {
+                  "const": "mipres",
+                  "type": "string"
+                },
+                {
+                  "const": "diagnostics",
+                  "type": "string"
+                }
+              ]
             },
             {
-              "const": "aclaracion",
-              "type": "string"
-            },
-            {
-              "const": "sesion",
-              "type": "string"
-            },
-            {
-              "const": "autorizacion",
-              "type": "string"
-            },
-            {
-              "const": "radicacion",
-              "type": "string"
-            },
-            {
-              "const": "seguimiento",
-              "type": "string"
-            },
-            {
-              "const": "facturacion",
-              "type": "string"
-            },
-            {
-              "const": "glosas",
-              "type": "string"
-            },
-            {
-              "const": "direccionamiento",
-              "type": "string"
-            },
-            {
-              "const": "remisiones",
-              "type": "string"
-            },
-            {
-              "const": "programaciones",
-              "type": "string"
-            },
-            {
-              "const": "rips",
-              "type": "string"
-            },
-            {
-              "const": "mipres",
-              "type": "string"
-            },
-            {
-              "const": "diagnostico",
-              "type": "string"
+              "anyOf": [
+                {
+                  "const": "afiliacion",
+                  "type": "string"
+                },
+                {
+                  "const": "aclaracion",
+                  "type": "string"
+                },
+                {
+                  "const": "sesion",
+                  "type": "string"
+                },
+                {
+                  "const": "autorizacion",
+                  "type": "string"
+                },
+                {
+                  "const": "radicacion",
+                  "type": "string"
+                },
+                {
+                  "const": "seguimiento",
+                  "type": "string"
+                },
+                {
+                  "const": "facturacion",
+                  "type": "string"
+                },
+                {
+                  "const": "glosas",
+                  "type": "string"
+                },
+                {
+                  "const": "direccionamiento",
+                  "type": "string"
+                },
+                {
+                  "const": "remisiones",
+                  "type": "string"
+                },
+                {
+                  "const": "programaciones",
+                  "type": "string"
+                },
+                {
+                  "const": "rips",
+                  "type": "string"
+                },
+                {
+                  "const": "mipres",
+                  "type": "string"
+                },
+                {
+                  "const": "diagnostico",
+                  "type": "string"
+                }
+              ]
             }
-          ],
-          "description": "The workflow."
+          ]
         },
         "scenario": {
           "default": "normal",
+          "description": "Synthetic outcome, for example no_match, missing_attachment, session_expired or response_lost.",
           "anyOf": [
             {
-              "const": "normal",
-              "type": "string"
+              "anyOf": [
+                {
+                  "const": "normal",
+                  "type": "string"
+                },
+                {
+                  "const": "no_match",
+                  "type": "string"
+                },
+                {
+                  "const": "ambiguous",
+                  "type": "string"
+                },
+                {
+                  "const": "forbidden",
+                  "type": "string"
+                },
+                {
+                  "const": "session_expired",
+                  "type": "string"
+                },
+                {
+                  "const": "missing_attachment",
+                  "type": "string"
+                },
+                {
+                  "const": "response_lost",
+                  "type": "string"
+                },
+                {
+                  "const": "interactive_challenge",
+                  "type": "string"
+                },
+                {
+                  "const": "connection_inactive",
+                  "type": "string"
+                },
+                {
+                  "const": "credentials_rejected",
+                  "type": "string"
+                }
+              ]
             },
             {
-              "const": "sin_registro",
-              "type": "string"
-            },
-            {
-              "const": "ambiguo",
-              "type": "string"
-            },
-            {
-              "const": "sin_permiso",
-              "type": "string"
-            },
-            {
-              "const": "sesion_expirada",
-              "type": "string"
-            },
-            {
-              "const": "falta_soporte",
-              "type": "string"
-            },
-            {
-              "const": "respuesta_perdida",
-              "type": "string"
-            },
-            {
-              "const": "desafio_interactivo",
-              "type": "string"
-            },
-            {
-              "const": "conexion_inactiva",
-              "type": "string"
-            },
-            {
-              "const": "credencial_rechazada",
-              "type": "string"
+              "default": "normal",
+              "anyOf": [
+                {
+                  "const": "normal",
+                  "type": "string"
+                },
+                {
+                  "const": "sin_registro",
+                  "type": "string"
+                },
+                {
+                  "const": "ambiguo",
+                  "type": "string"
+                },
+                {
+                  "const": "sin_permiso",
+                  "type": "string"
+                },
+                {
+                  "const": "sesion_expirada",
+                  "type": "string"
+                },
+                {
+                  "const": "falta_soporte",
+                  "type": "string"
+                },
+                {
+                  "const": "respuesta_perdida",
+                  "type": "string"
+                },
+                {
+                  "const": "desafio_interactivo",
+                  "type": "string"
+                },
+                {
+                  "const": "conexion_inactiva",
+                  "type": "string"
+                },
+                {
+                  "const": "credencial_rechazada",
+                  "type": "string"
+                }
+              ]
             }
-          ],
-          "description": "The scenario."
+          ]
         },
         "view": {
           "default": "brief",
@@ -85049,6 +85338,214 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalListSamplesConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListSamplesConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListSamplesConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalListSamplesForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListSamplesForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListSamplesForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSiteUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure",
+        "SITE_UNAVAILABLE": "#/components/schemas/SaludTotalSiteUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalListSamplesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListSamplesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListSamplesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalListSamplesTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalListSamplesTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalListSamplesTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
   "SaludTotalLoginCoolingDownFailure": {
     "type": "object",
     "description": "The IPS login attempt limit has been reached. Wait before trying again.",
@@ -85085,6 +85582,13 @@ export const schemaComponents = {
   },
   "SaludTotalLookupAffiliationBody": {
     "additionalProperties": false,
+    "examples": [
+      {
+        "connectionId": "con_00000000000000000000000000",
+        "documentType": "CC",
+        "documentNumber": "000000"
+      }
+    ],
     "type": "object",
     "required": [
       "connectionId",
@@ -85938,6 +86442,389 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalLookupSample": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "synthetic",
+          "resource",
+          "method",
+          "path",
+          "requestBody",
+          "responseData",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "synthetic": {
+            "const": true,
+            "type": "boolean"
+          },
+          "resource": {
+            "const": "affiliations",
+            "type": "string"
+          },
+          "method": {
+            "const": "POST",
+            "type": "string"
+          },
+          "path": {
+            "const": "/v1/salud-total/affiliations/lookup",
+            "type": "string"
+          },
+          "requestBody": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "connectionId",
+              "documentType",
+              "documentNumber"
+            ],
+            "properties": {
+              "connectionId": {
+                "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                "type": "string"
+              },
+              "documentType": {
+                "const": "CC",
+                "type": "string"
+              },
+              "documentNumber": {
+                "pattern": "^[0-9]{6,15}$",
+                "description": "Fictional document number in the example request.",
+                "type": "string"
+              }
+            }
+          },
+          "responseData": {
+            "$ref": "#/components/schemas/SaludTotalAffiliationLookup"
+          },
+          "evidence": {
+            "description": "Whether this outcome was seen in an authorized provider read. Every example uses fictional values.",
+            "anyOf": [
+              {
+                "const": "observed_shape",
+                "type": "string"
+              },
+              {
+                "const": "contract_only",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "synthetic",
+          "resource",
+          "method",
+          "path",
+          "requestBody",
+          "responseData",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "synthetic": {
+            "const": true,
+            "type": "boolean"
+          },
+          "resource": {
+            "const": "authorizations",
+            "type": "string"
+          },
+          "method": {
+            "const": "POST",
+            "type": "string"
+          },
+          "path": {
+            "const": "/v1/salud-total/authorizations/lookup",
+            "type": "string"
+          },
+          "requestBody": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "connectionId",
+              "branchId",
+              "siteId",
+              "documentType",
+              "documentNumber",
+              "day"
+            ],
+            "properties": {
+              "connectionId": {
+                "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                "type": "string"
+              },
+              "branchId": {
+                "minimum": 1,
+                "maximum": 2147483647,
+                "type": "integer"
+              },
+              "siteId": {
+                "minimum": 1,
+                "maximum": 2147483647,
+                "type": "integer"
+              },
+              "documentType": {
+                "const": "CC",
+                "type": "string"
+              },
+              "documentNumber": {
+                "pattern": "^[0-9]{6,15}$",
+                "description": "Fictional document number in the example request.",
+                "type": "string"
+              },
+              "day": {
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "One local calendar day; the request never traverses an open-ended date range.",
+                "type": "string"
+              }
+            }
+          },
+          "responseData": {
+            "$ref": "#/components/schemas/SaludTotalRecordAvailability"
+          },
+          "evidence": {
+            "description": "Whether this outcome was seen in an authorized provider read. Every example uses fictional values.",
+            "anyOf": [
+              {
+                "const": "observed_shape",
+                "type": "string"
+              },
+              {
+                "const": "contract_only",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "synthetic",
+          "resource",
+          "method",
+          "path",
+          "requestBody",
+          "responseData",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "synthetic": {
+            "const": true,
+            "type": "boolean"
+          },
+          "resource": {
+            "const": "filings",
+            "type": "string"
+          },
+          "method": {
+            "const": "POST",
+            "type": "string"
+          },
+          "path": {
+            "const": "/v1/salud-total/filings/lookup",
+            "type": "string"
+          },
+          "requestBody": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "connectionId",
+              "branchId",
+              "siteId",
+              "documentType",
+              "documentNumber",
+              "day"
+            ],
+            "properties": {
+              "connectionId": {
+                "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                "type": "string"
+              },
+              "branchId": {
+                "minimum": 1,
+                "maximum": 2147483647,
+                "type": "integer"
+              },
+              "siteId": {
+                "minimum": 1,
+                "maximum": 2147483647,
+                "type": "integer"
+              },
+              "documentType": {
+                "const": "CC",
+                "type": "string"
+              },
+              "documentNumber": {
+                "pattern": "^[0-9]{6,15}$",
+                "description": "Fictional document number in the example request.",
+                "type": "string"
+              },
+              "day": {
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "One local calendar day; the request never traverses an open-ended date range.",
+                "type": "string"
+              }
+            }
+          },
+          "responseData": {
+            "$ref": "#/components/schemas/SaludTotalRecordAvailability"
+          },
+          "evidence": {
+            "description": "Whether this outcome was seen in an authorized provider read. Every example uses fictional values.",
+            "anyOf": [
+              {
+                "const": "observed_shape",
+                "type": "string"
+              },
+              {
+                "const": "contract_only",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "synthetic",
+          "resource",
+          "method",
+          "path",
+          "requestBody",
+          "responseData",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "synthetic": {
+            "const": true,
+            "type": "boolean"
+          },
+          "resource": {
+            "const": "invoices",
+            "type": "string"
+          },
+          "method": {
+            "const": "POST",
+            "type": "string"
+          },
+          "path": {
+            "const": "/v1/salud-total/invoices/lookup",
+            "type": "string"
+          },
+          "requestBody": {
+            "$ref": "#/components/schemas/SaludTotalInvoiceLookupInput",
+            "examples": [
+              {
+                "connectionId": "con_00000000000000000000000000",
+                "prefix": "SAMPLE",
+                "invoiceNumber": "000001"
+              }
+            ]
+          },
+          "responseData": {
+            "$ref": "#/components/schemas/SaludTotalInvoiceLookupResult"
+          },
+          "evidence": {
+            "description": "Whether this outcome was seen in an authorized provider read. Every example uses fictional values.",
+            "anyOf": [
+              {
+                "const": "observed_shape",
+                "type": "string"
+              },
+              {
+                "const": "contract_only",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "SaludTotalLookupSamplePage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SaludTotalLookupSample"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "SaludTotalLookupSamplePageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalLookupSamplePage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -113386,6 +114273,13 @@ export const schemaComponents = {
   },
   "SaludTotalAffiliationsLookupInput": {
     "additionalProperties": false,
+    "examples": [
+      {
+        "connectionId": "con_00000000000000000000000000",
+        "documentType": "CC",
+        "documentNumber": "000000"
+      }
+    ],
     "type": "object",
     "required": [
       "connectionId",
@@ -113453,7 +114347,17 @@ export const schemaComponents = {
         "description": "One local calendar day; the request never traverses an open-ended date range.",
         "type": "string"
       }
-    }
+    },
+    "examples": [
+      {
+        "connectionId": "con_00000000000000000000000000",
+        "documentType": "CC",
+        "documentNumber": "000000",
+        "branchId": 1,
+        "siteId": 1,
+        "day": "2026-09-01"
+      }
+    ]
   },
   "SaludTotalConnectionsListInput": {
     "type": "object",
@@ -113627,7 +114531,17 @@ export const schemaComponents = {
         "description": "One local calendar day; the request never traverses an open-ended date range.",
         "type": "string"
       }
-    }
+    },
+    "examples": [
+      {
+        "connectionId": "con_00000000000000000000000000",
+        "documentType": "CC",
+        "documentNumber": "000000",
+        "branchId": 1,
+        "siteId": 1,
+        "day": "2026-09-01"
+      }
+    ]
   },
   "SaludTotalInvoicesLookupInput": {
     "additionalProperties": false,
@@ -113652,7 +114566,14 @@ export const schemaComponents = {
         "x-sensitive": true,
         "type": "string"
       }
-    }
+    },
+    "examples": [
+      {
+        "connectionId": "con_00000000000000000000000000",
+        "prefix": "SAMPLE",
+        "invoiceNumber": "000001"
+      }
+    ]
   },
   "SaludTotalNoticesCountInput": {
     "type": "object",
@@ -113887,6 +114808,64 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
+  "SaludTotalSamplesListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "resource": {
+        "anyOf": [
+          {
+            "const": "affiliations",
+            "type": "string"
+          },
+          {
+            "const": "authorizations",
+            "type": "string"
+          },
+          {
+            "const": "filings",
+            "type": "string"
+          },
+          {
+            "const": "invoices",
+            "type": "string"
+          }
+        ],
+        "description": "The resource."
+      },
+      "status": {
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "Exact response status, for example no_match, member_no_match or no_records.",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
   "SaludTotalSessionsDeleteInput": {
     "additionalProperties": false,
     "type": "object",
@@ -113940,111 +114919,224 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "workflow": {
+        "description": "IPS workflow, for example affiliation, authorization, filing, billing or session. Earlier Spanish identifiers are also accepted.",
         "anyOf": [
           {
-            "const": "afiliacion",
-            "type": "string"
+            "anyOf": [
+              {
+                "const": "affiliation",
+                "type": "string"
+              },
+              {
+                "const": "clarification",
+                "type": "string"
+              },
+              {
+                "const": "session",
+                "type": "string"
+              },
+              {
+                "const": "authorization",
+                "type": "string"
+              },
+              {
+                "const": "filing",
+                "type": "string"
+              },
+              {
+                "const": "tracking",
+                "type": "string"
+              },
+              {
+                "const": "billing",
+                "type": "string"
+              },
+              {
+                "const": "objections",
+                "type": "string"
+              },
+              {
+                "const": "routing",
+                "type": "string"
+              },
+              {
+                "const": "referrals",
+                "type": "string"
+              },
+              {
+                "const": "scheduling",
+                "type": "string"
+              },
+              {
+                "const": "rips",
+                "type": "string"
+              },
+              {
+                "const": "mipres",
+                "type": "string"
+              },
+              {
+                "const": "diagnostics",
+                "type": "string"
+              }
+            ]
           },
           {
-            "const": "aclaracion",
-            "type": "string"
-          },
-          {
-            "const": "sesion",
-            "type": "string"
-          },
-          {
-            "const": "autorizacion",
-            "type": "string"
-          },
-          {
-            "const": "radicacion",
-            "type": "string"
-          },
-          {
-            "const": "seguimiento",
-            "type": "string"
-          },
-          {
-            "const": "facturacion",
-            "type": "string"
-          },
-          {
-            "const": "glosas",
-            "type": "string"
-          },
-          {
-            "const": "direccionamiento",
-            "type": "string"
-          },
-          {
-            "const": "remisiones",
-            "type": "string"
-          },
-          {
-            "const": "programaciones",
-            "type": "string"
-          },
-          {
-            "const": "rips",
-            "type": "string"
-          },
-          {
-            "const": "mipres",
-            "type": "string"
-          },
-          {
-            "const": "diagnostico",
-            "type": "string"
+            "anyOf": [
+              {
+                "const": "afiliacion",
+                "type": "string"
+              },
+              {
+                "const": "aclaracion",
+                "type": "string"
+              },
+              {
+                "const": "sesion",
+                "type": "string"
+              },
+              {
+                "const": "autorizacion",
+                "type": "string"
+              },
+              {
+                "const": "radicacion",
+                "type": "string"
+              },
+              {
+                "const": "seguimiento",
+                "type": "string"
+              },
+              {
+                "const": "facturacion",
+                "type": "string"
+              },
+              {
+                "const": "glosas",
+                "type": "string"
+              },
+              {
+                "const": "direccionamiento",
+                "type": "string"
+              },
+              {
+                "const": "remisiones",
+                "type": "string"
+              },
+              {
+                "const": "programaciones",
+                "type": "string"
+              },
+              {
+                "const": "rips",
+                "type": "string"
+              },
+              {
+                "const": "mipres",
+                "type": "string"
+              },
+              {
+                "const": "diagnostico",
+                "type": "string"
+              }
+            ]
           }
-        ],
-        "description": "The workflow."
+        ]
       },
       "scenario": {
         "default": "normal",
+        "description": "Synthetic outcome, for example no_match, missing_attachment, session_expired or response_lost.",
         "anyOf": [
           {
-            "const": "normal",
-            "type": "string"
+            "anyOf": [
+              {
+                "const": "normal",
+                "type": "string"
+              },
+              {
+                "const": "no_match",
+                "type": "string"
+              },
+              {
+                "const": "ambiguous",
+                "type": "string"
+              },
+              {
+                "const": "forbidden",
+                "type": "string"
+              },
+              {
+                "const": "session_expired",
+                "type": "string"
+              },
+              {
+                "const": "missing_attachment",
+                "type": "string"
+              },
+              {
+                "const": "response_lost",
+                "type": "string"
+              },
+              {
+                "const": "interactive_challenge",
+                "type": "string"
+              },
+              {
+                "const": "connection_inactive",
+                "type": "string"
+              },
+              {
+                "const": "credentials_rejected",
+                "type": "string"
+              }
+            ]
           },
           {
-            "const": "sin_registro",
-            "type": "string"
-          },
-          {
-            "const": "ambiguo",
-            "type": "string"
-          },
-          {
-            "const": "sin_permiso",
-            "type": "string"
-          },
-          {
-            "const": "sesion_expirada",
-            "type": "string"
-          },
-          {
-            "const": "falta_soporte",
-            "type": "string"
-          },
-          {
-            "const": "respuesta_perdida",
-            "type": "string"
-          },
-          {
-            "const": "desafio_interactivo",
-            "type": "string"
-          },
-          {
-            "const": "conexion_inactiva",
-            "type": "string"
-          },
-          {
-            "const": "credencial_rechazada",
-            "type": "string"
+            "default": "normal",
+            "anyOf": [
+              {
+                "const": "normal",
+                "type": "string"
+              },
+              {
+                "const": "sin_registro",
+                "type": "string"
+              },
+              {
+                "const": "ambiguo",
+                "type": "string"
+              },
+              {
+                "const": "sin_permiso",
+                "type": "string"
+              },
+              {
+                "const": "sesion_expirada",
+                "type": "string"
+              },
+              {
+                "const": "falta_soporte",
+                "type": "string"
+              },
+              {
+                "const": "respuesta_perdida",
+                "type": "string"
+              },
+              {
+                "const": "desafio_interactivo",
+                "type": "string"
+              },
+              {
+                "const": "conexion_inactiva",
+                "type": "string"
+              },
+              {
+                "const": "credencial_rechazada",
+                "type": "string"
+              }
+            ]
           }
-        ],
-        "description": "The scenario."
+        ]
       },
       "view": {
         "default": "brief",
