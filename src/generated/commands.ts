@@ -22441,6 +22441,105 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "salud-total connections list": {
+    "operation": "salud-total.connections.list",
+    "sdkPath": [
+      "saludTotal",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "The cursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "tag",
+        "flag": "tag",
+        "kind": "string",
+        "required": false,
+        "description": "The tag.",
+        "choices": [
+          "postconsulta",
+          "facturacion"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string",
+          "description": "The cursor."
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "const": "postconsulta",
+              "type": "string"
+            },
+            {
+              "const": "facturacion",
+              "type": "string"
+            }
+          ],
+          "description": "The tag."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List verified IPS connections",
+    "description": "Find IPS connections verified for this organization. Filter by workflow tag. verifiedAt records a past portal login and does not indicate whether Account has enabled a connection for agents.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "salud-total connections verify": {
     "operation": "salud-total.connections.verify",
     "sdkPath": [
@@ -81771,6 +81870,92 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalVerifiedConnection": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "tag",
+      "verifiedAt"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "const": "postconsulta",
+            "type": "string"
+          },
+          {
+            "const": "facturacion",
+            "type": "string"
+          }
+        ]
+      },
+      "verifiedAt": {
+        "format": "date-time",
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalVerifiedConnectionPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SaludTotalVerifiedConnection"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "SaludTotalVerifiedConnectionPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalVerifiedConnectionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "SaludTotalVerifyConnectionBody": {
     "additionalProperties": false,
     "type": "object",
@@ -108080,6 +108265,51 @@ export const schemaComponents = {
         "maxLength": 100,
         "minLength": 1,
         "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaludTotalConnectionsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string",
+        "description": "The cursor."
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "const": "postconsulta",
+            "type": "string"
+          },
+          {
+            "const": "facturacion",
+            "type": "string"
+          }
+        ],
+        "description": "The tag."
       }
     },
     "additionalProperties": false
