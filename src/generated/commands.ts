@@ -23120,6 +23120,20 @@ export const commands = {
         ]
       },
       {
+        "name": "coverage",
+        "flag": "coverage",
+        "kind": "string",
+        "required": false,
+        "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
+        "choices": [
+          "read",
+          "support",
+          "session",
+          "preview",
+          "inventory"
+        ]
+      },
+      {
         "name": "method",
         "flag": "method",
         "kind": "string",
@@ -23207,6 +23221,31 @@ export const commands = {
           ],
           "description": "The client."
         },
+        "coverage": {
+          "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
+          "anyOf": [
+            {
+              "const": "read",
+              "type": "string"
+            },
+            {
+              "const": "support",
+              "type": "string"
+            },
+            {
+              "const": "session",
+              "type": "string"
+            },
+            {
+              "const": "preview",
+              "type": "string"
+            },
+            {
+              "const": "inventory",
+              "type": "string"
+            }
+          ]
+        },
         "method": {
           "anyOf": [
             {
@@ -23280,7 +23319,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Explore Salud Total portal operations",
-    "description": "Search the dated public client inventory by controller, path, HTTP method and evidence. Observed means verified through this module; client means a static reference. Entries are discovery metadata and confer no clinical or billing permission.",
+    "description": "Find provider references by upstream path, public Gateway operation or English preview workflow. Filter coverage to read, support, session, preview or inventory. Observed evidence means a call was verified for this client at the listed base. Discovery does not grant permission to call the provider.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -86905,6 +86944,9 @@ export const schemaComponents = {
       "method",
       "path",
       "evidence",
+      "coverage",
+      "operations",
+      "workflows",
       "apiBases",
       "observedBases",
       "clientSignals",
@@ -86969,6 +87011,45 @@ export const schemaComponents = {
             "type": "string"
           }
         ]
+      },
+      "coverage": {
+        "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
+        "anyOf": [
+          {
+            "const": "read",
+            "type": "string"
+          },
+          {
+            "const": "support",
+            "type": "string"
+          },
+          {
+            "const": "session",
+            "type": "string"
+          },
+          {
+            "const": "preview",
+            "type": "string"
+          },
+          {
+            "const": "inventory",
+            "type": "string"
+          }
+        ]
+      },
+      "operations": {
+        "description": "Gateway operations that expose this primary read or use this distinct supporting lookup.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "workflows": {
+        "description": "English workflow identifiers for previews referencing this exact provider route.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
       },
       "apiBases": {
         "type": "array",
@@ -114629,6 +114710,31 @@ export const schemaComponents = {
           }
         ],
         "description": "The client."
+      },
+      "coverage": {
+        "description": "How Árbol uses the exact provider client, method and path. Provider evidence is a separate field.",
+        "anyOf": [
+          {
+            "const": "read",
+            "type": "string"
+          },
+          {
+            "const": "support",
+            "type": "string"
+          },
+          {
+            "const": "session",
+            "type": "string"
+          },
+          {
+            "const": "preview",
+            "type": "string"
+          },
+          {
+            "const": "inventory",
+            "type": "string"
+          }
+        ]
       },
       "method": {
         "anyOf": [
