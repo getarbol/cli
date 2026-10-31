@@ -22549,7 +22549,7 @@ export const commands = {
         }
       }
     },
-    "title": "Lookup authorizations",
+    "title": "Look up authorization records for one member, site and day",
     "description": "Availability of authorization records for the matched member and selected site on one calendar day. A missing row is not a denial. Returns counts, never a decision, clinical documents or authorization to act.",
     "effect": "read",
     "confirmation": null,
@@ -22933,7 +22933,7 @@ export const commands = {
         }
       }
     },
-    "title": "Lookup filings",
+    "title": "Look up filing records for one member and day",
     "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns counts, never a decision, clinical documents or authorization to act.",
     "effect": "read",
     "confirmation": null,
@@ -22995,7 +22995,7 @@ export const commands = {
         }
       }
     },
-    "title": "Lookup invoices",
+    "title": "Look up an exact IPS invoice reference",
     "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns only the number of matching report rows. A successful empty report does not establish rejection, payment or a filing receipt.",
     "effect": "read",
     "confirmation": null,
@@ -23032,7 +23032,7 @@ export const commands = {
       ],
       "additionalProperties": false
     },
-    "title": "Get notices count",
+    "title": "Count IPS objection and devolution notices",
     "description": "Read the IPS objection/devolution notification total from the billing connection. Returns only a count. Never opens or acknowledges a notification.",
     "effect": "read",
     "confirmation": null,
@@ -23109,6 +23109,19 @@ export const commands = {
         "choices": [
           "client",
           "observed"
+        ]
+      },
+      {
+        "name": "signal",
+        "flag": "signal",
+        "kind": "string",
+        "required": false,
+        "description": "The signal.",
+        "choices": [
+          "checks_401_and_refreshes",
+          "contains_self_retry",
+          "catch_returns_empty_array",
+          "catch_returns_null"
         ]
       },
       {
@@ -23201,6 +23214,27 @@ export const commands = {
             }
           ],
           "description": "The evidence."
+        },
+        "signal": {
+          "anyOf": [
+            {
+              "const": "checks_401_and_refreshes",
+              "type": "string"
+            },
+            {
+              "const": "contains_self_retry",
+              "type": "string"
+            },
+            {
+              "const": "catch_returns_empty_array",
+              "type": "string"
+            },
+            {
+              "const": "catch_returns_null",
+              "type": "string"
+            }
+          ],
+          "description": "The signal."
         },
         "q": {
           "minLength": 1,
@@ -23432,7 +23466,7 @@ export const commands = {
       ],
       "additionalProperties": false
     },
-    "title": "List reference options",
+    "title": "List permitted IPS reference options",
     "description": "List live administrative choices for one active IPS connection. Query branches first, then sites with branchId. Catalogs include document types, affiliation states, attachment groups and institutional agreement references. Returns IDs and labels only.",
     "effect": "read",
     "confirmation": null,
@@ -23468,10 +23502,10 @@ export const commands = {
         }
       }
     },
-    "title": "Delete sessions",
+    "title": "Close all IPS leases for a connection",
     "description": "Discard the local IPS access token and any pending session acquisition for this connection. A subsequent authorized read may open a new session. This does not disable the Account connection.",
     "effect": "delete",
-    "confirmation": "Delete sessions. This cannot be undone.",
+    "confirmation": "Close all IPS leases for a connection. This cannot be undone.",
     "hidden": false
   },
   "salud-total sessions get": {
@@ -23541,7 +23575,7 @@ export const commands = {
       ],
       "additionalProperties": false
     },
-    "title": "List sessions",
+    "title": "Get the local lease for one IPS module",
     "description": "Inspect the local IPS session lease. Closed is normal after expiry or Worker eviction. Never returns a provider token, member identifier or guarantee of authorization.",
     "effect": "read",
     "confirmation": null,
@@ -23742,7 +23776,7 @@ export const commands = {
       ],
       "additionalProperties": false
     },
-    "title": "List workflow previews",
+    "title": "Preview a synthetic IPS workflow",
     "description": "Simulate an IPS workflow using only enums and local fixtures. One workflow parameter returns one line in Spanish. Optional scenarios include missing records, missing documents, ambiguous matches, permissions, expiry and uncertain responses. No connection or member is contacted.",
     "effect": "read",
     "confirmation": null,
@@ -85986,6 +86020,7 @@ export const schemaComponents = {
       "evidence",
       "apiBases",
       "observedBases",
+      "clientSignals",
       "queryFields",
       "bodyFields"
     ],
@@ -86058,6 +86093,29 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "type": "string"
+        }
+      },
+      "clientSignals": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "const": "checks_401_and_refreshes",
+              "type": "string"
+            },
+            {
+              "const": "contains_self_retry",
+              "type": "string"
+            },
+            {
+              "const": "catch_returns_empty_array",
+              "type": "string"
+            },
+            {
+              "const": "catch_returns_null",
+              "type": "string"
+            }
+          ]
         }
       },
       "queryFields": {
@@ -113692,6 +113750,27 @@ export const schemaComponents = {
           }
         ],
         "description": "The evidence."
+      },
+      "signal": {
+        "anyOf": [
+          {
+            "const": "checks_401_and_refreshes",
+            "type": "string"
+          },
+          {
+            "const": "contains_self_retry",
+            "type": "string"
+          },
+          {
+            "const": "catch_returns_empty_array",
+            "type": "string"
+          },
+          {
+            "const": "catch_returns_null",
+            "type": "string"
+          }
+        ],
+        "description": "The signal."
       },
       "q": {
         "minLength": 1,
