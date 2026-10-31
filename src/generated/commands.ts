@@ -22383,6 +22383,259 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "salud-total connections delete": {
+    "operation": "salud-total.connections.delete",
+    "sdkPath": [
+      "saludTotal",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Delete an IPS connection",
+    "description": "Forget verification for a connection of the signed-in organization.",
+    "effect": "delete",
+    "confirmation": "Delete an IPS connection. This cannot be undone.",
+    "hidden": false
+  },
+  "salud-total connections get": {
+    "operation": "salud-total.connections.get",
+    "sdkPath": [
+      "saludTotal",
+      "connections",
+      "get"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a verified IPS connection",
+    "description": "Read the workflow tag and time of the last successful IPS portal verification.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "salud-total connections verify": {
+    "operation": "salud-total.connections.verify",
+    "sdkPath": [
+      "saludTotal",
+      "connections",
+      "verify"
+    ],
+    "pathField": "connectionId",
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "tag",
+        "flag": "tag",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "postconsulta",
+          "facturacion"
+        ]
+      },
+      {
+        "name": "nit",
+        "flag": "nit",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "username",
+        "flag": "username",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "password",
+        "flag": "password",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "name",
+        "tag",
+        "nit",
+        "documentType",
+        "username",
+        "password",
+        "connectionId"
+      ],
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "maxLength": 80,
+          "type": "string"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "const": "postconsulta",
+              "type": "string"
+            },
+            {
+              "const": "facturacion",
+              "type": "string"
+            }
+          ]
+        },
+        "nit": {
+          "pattern": "^[0-9]{5,15}$",
+          "type": "string"
+        },
+        "documentType": {
+          "const": "CC",
+          "type": "string"
+        },
+        "username": {
+          "pattern": "^[0-9]{4,20}$",
+          "writeOnly": true,
+          "type": "string"
+        },
+        "password": {
+          "minLength": 1,
+          "maxLength": 200,
+          "writeOnly": true,
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      }
+    },
+    "title": "Verify an IPS connection",
+    "description": "Verify one IPS login and its tagged portal with a protected menu read. Interactive verification stops the attempt.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "salud-total portals list": {
+    "operation": "salud-total.portals.list",
+    "sdkPath": [
+      "saludTotal",
+      "portals",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List portals",
+    "description": "List the IPS portal entry points and the workflow tags accepted by Account connections.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "somos appointments cancel": {
     "operation": "somos.appointments.cancel",
     "sdkPath": [
@@ -81238,6 +81491,403 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "This organization has no verified connection with this id.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "deleted"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "deleted": {
+        "const": true,
+        "type": "boolean"
+      }
+    }
+  },
+  "SaludTotalDeleteConnectionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalDeleteConnectionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetConnectionResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "tag",
+      "verifiedAt"
+    ],
+    "properties": {
+      "tag": {
+        "anyOf": [
+          {
+            "const": "postconsulta",
+            "type": "string"
+          },
+          {
+            "const": "facturacion",
+            "type": "string"
+          }
+        ]
+      },
+      "verifiedAt": {
+        "format": "date-time",
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalGetConnectionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalGetConnectionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalGetGreetingResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "message"
+    ],
+    "properties": {
+      "message": {
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalGetGreetingResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalGetGreetingResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalPortalPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "tag",
+            "url"
+          ],
+          "properties": {
+            "tag": {
+              "anyOf": [
+                {
+                  "const": "postconsulta",
+                  "type": "string"
+                },
+                {
+                  "const": "facturacion",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "format": "uri",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "SaludTotalPortalPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalPortalPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "name",
+      "tag",
+      "nit",
+      "documentType",
+      "username",
+      "password"
+    ],
+    "properties": {
+      "name": {
+        "minLength": 1,
+        "maxLength": 80,
+        "type": "string"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "const": "postconsulta",
+            "type": "string"
+          },
+          {
+            "const": "facturacion",
+            "type": "string"
+          }
+        ]
+      },
+      "nit": {
+        "pattern": "^[0-9]{5,15}$",
+        "type": "string"
+      },
+      "documentType": {
+        "const": "CC",
+        "type": "string"
+      },
+      "username": {
+        "pattern": "^[0-9]{4,20}$",
+        "writeOnly": true,
+        "type": "string"
+      },
+      "password": {
+        "minLength": 1,
+        "maxLength": 200,
+        "writeOnly": true,
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalVerifyConnectionResult": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "stateRef"
+        ],
+        "properties": {
+          "status": {
+            "const": "active",
+            "type": "string"
+          },
+          "stateRef": {
+            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "errorCode"
+        ],
+        "properties": {
+          "status": {
+            "const": "rejected",
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  "SaludTotalVerifyConnectionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalVerifyConnectionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "SomosAvailabilitySlot": {
     "additionalProperties": false,
     "type": "object",
@@ -107434,6 +108084,121 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "SaludTotalConnectionsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "SaludTotalConnectionsGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "SaludTotalConnectionsVerifyInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "name",
+      "tag",
+      "nit",
+      "documentType",
+      "username",
+      "password",
+      "connectionId"
+    ],
+    "properties": {
+      "name": {
+        "minLength": 1,
+        "maxLength": 80,
+        "type": "string"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "const": "postconsulta",
+            "type": "string"
+          },
+          {
+            "const": "facturacion",
+            "type": "string"
+          }
+        ]
+      },
+      "nit": {
+        "pattern": "^[0-9]{5,15}$",
+        "type": "string"
+      },
+      "documentType": {
+        "const": "CC",
+        "type": "string"
+      },
+      "username": {
+        "pattern": "^[0-9]{4,20}$",
+        "writeOnly": true,
+        "type": "string"
+      },
+      "password": {
+        "minLength": 1,
+        "maxLength": 200,
+        "writeOnly": true,
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    }
+  },
+  "SaludTotalPortalsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
   "SomosAppointmentsCreateInput": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false,
@@ -111079,4 +111844,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","orsovision:appointments:read","orsovision:appointments:write","orsovision:patients:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","somos:appointments:read","somos:appointments:write","somos:patients:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","orsovision:appointments:read","orsovision:appointments:write","orsovision:patients:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:connections:read","salud-total:connections:write","salud-total:portals:read","somos:appointments:read","somos:appointments:write","somos:patients:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
