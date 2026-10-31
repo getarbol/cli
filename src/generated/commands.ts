@@ -22939,6 +22939,105 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "salud-total invoices lookup": {
+    "operation": "salud-total.invoices.lookup",
+    "sdkPath": [
+      "saludTotal",
+      "invoices",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "prefix",
+        "flag": "prefix",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "invoiceNumber",
+        "flag": "invoice-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "connectionId",
+        "prefix",
+        "invoiceNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string"
+        },
+        "prefix": {
+          "pattern": "^[a-zA-Z0-9_-]{1,15}$",
+          "x-sensitive": true,
+          "type": "string"
+        },
+        "invoiceNumber": {
+          "pattern": "^[0-9]{1,18}$",
+          "x-sensitive": true,
+          "type": "string"
+        }
+      }
+    },
+    "title": "Lookup invoices",
+    "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns only the number of matching report rows. A successful empty report does not establish rejection, payment or a filing receipt.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "salud-total notices count": {
+    "operation": "salud-total.notices.count",
+    "sdkPath": [
+      "saludTotal",
+      "notices",
+      "count"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": "The connection id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get notices count",
+    "description": "Read the IPS objection/devolution notification total from the billing connection. Returns only a count. Never opens or acknowledges a notification.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "salud-total portal-operations list": {
     "operation": "salud-total.portalOperations.list",
     "sdkPath": [
@@ -23399,7 +23498,9 @@ export const commands = {
         "description": "The module.",
         "choices": [
           "affiliation",
-          "filing"
+          "filing",
+          "invoice",
+          "notices"
         ],
         "default": "affiliation"
       }
@@ -23421,6 +23522,14 @@ export const commands = {
             },
             {
               "const": "filing",
+              "type": "string"
+            },
+            {
+              "const": "invoice",
+              "type": "string"
+            },
+            {
+              "const": "notices",
               "type": "string"
             }
           ],
@@ -82952,6 +83061,255 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalCountNoticesConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCountNoticesConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCountNoticesConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalCountNoticesForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCountNoticesForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCountNoticesForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSiteUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure",
+        "SITE_UNAVAILABLE": "#/components/schemas/SaludTotalSiteUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalCountNoticesResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "count"
+    ],
+    "properties": {
+      "count": {
+        "minimum": 0,
+        "type": "integer"
+      }
+    }
+  },
+  "SaludTotalCountNoticesResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalCountNoticesResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCountNoticesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCountNoticesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCountNoticesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalCountNoticesTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalCountNoticesTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalCountNoticesTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
   "SaludTotalCredentialsRejectedFailure": {
     "type": "object",
     "description": "The provider rejected the connection credentials.",
@@ -83638,6 +83996,85 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SaludTotalInvoiceLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId",
+      "prefix",
+      "invoiceNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "prefix": {
+        "pattern": "^[a-zA-Z0-9_-]{1,15}$",
+        "x-sensitive": true,
+        "type": "string"
+      },
+      "invoiceNumber": {
+        "pattern": "^[0-9]{1,18}$",
+        "x-sensitive": true,
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalInvoiceLookupResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "recordCount"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "const": "no_match",
+            "type": "string"
+          },
+          {
+            "const": "records_found",
+            "type": "string"
+          }
+        ]
+      },
+      "recordCount": {
+        "minimum": 0,
+        "type": "integer"
+      }
+    }
+  },
+  "SaludTotalInvoiceLookupResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalInvoiceLookupResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -85246,6 +85683,214 @@ export const schemaComponents = {
     }
   },
   "SaludTotalLookupFilingsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SaludTotalLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupInvoiceConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
+        "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
+        "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/SaludTotalCredentialsRejectedFailure",
+        "IPS_IDENTITY_MISMATCH": "#/components/schemas/SaludTotalIpsIdentityMismatchFailure"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupInvoiceForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalModuleForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSiteUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PORTAL_ACCESS_UNVERIFIED": "#/components/schemas/SaludTotalPortalAccessUnverifiedFailure",
+        "MODULE_FORBIDDEN": "#/components/schemas/SaludTotalModuleForbiddenFailure",
+        "SITE_UNAVAILABLE": "#/components/schemas/SaludTotalSiteUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupInvoiceServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SaludTotalLookupInvoiceTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalLookupInvoiceTooManyRequestsFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/RateLimitedFailure"
@@ -112926,6 +113571,45 @@ export const schemaComponents = {
       }
     }
   },
+  "SaludTotalInvoicesLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "connectionId",
+      "prefix",
+      "invoiceNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "prefix": {
+        "pattern": "^[a-zA-Z0-9_-]{1,15}$",
+        "x-sensitive": true,
+        "type": "string"
+      },
+      "invoiceNumber": {
+        "pattern": "^[0-9]{1,18}$",
+        "x-sensitive": true,
+        "type": "string"
+      }
+    }
+  },
+  "SaludTotalNoticesCountInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
   "SaludTotalPortalOperationsListInput": {
     "type": "object",
     "properties": {
@@ -113154,6 +113838,14 @@ export const schemaComponents = {
           },
           {
             "const": "filing",
+            "type": "string"
+          },
+          {
+            "const": "invoice",
+            "type": "string"
+          },
+          {
+            "const": "notices",
             "type": "string"
           }
         ],
@@ -116940,4 +117632,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","orsovision:appointments:read","orsovision:appointments:write","orsovision:patients:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:portals:read","salud-total:references:read","somos:appointments:read","somos:appointments:write","somos:patients:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","orsovision:appointments:read","orsovision:appointments:write","orsovision:patients:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","somos:appointments:read","somos:appointments:write","somos:patients:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
