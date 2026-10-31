@@ -23867,6 +23867,19 @@ export const commands = {
         "default": "normal"
       },
       {
+        "name": "stage",
+        "flag": "stage",
+        "kind": "string",
+        "required": false,
+        "description": "Step that loses its response in a filing simulation. With filing and response_lost, the default is association.",
+        "choices": [
+          "first_attachment",
+          "next_attachment",
+          "request_creation",
+          "association"
+        ]
+      },
+      {
         "name": "view",
         "flag": "view",
         "kind": "string",
@@ -24102,6 +24115,27 @@ export const commands = {
             }
           ]
         },
+        "stage": {
+          "description": "Step that loses its response in a filing simulation. With filing and response_lost, the default is association.",
+          "anyOf": [
+            {
+              "const": "first_attachment",
+              "type": "string"
+            },
+            {
+              "const": "next_attachment",
+              "type": "string"
+            },
+            {
+              "const": "request_creation",
+              "type": "string"
+            },
+            {
+              "const": "association",
+              "type": "string"
+            }
+          ]
+        },
         "view": {
           "default": "brief",
           "anyOf": [
@@ -24123,7 +24157,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Preview a synthetic IPS workflow",
-    "description": "Simulate an IPS workflow using only enums and local fixtures. One workflow parameter returns one line in Spanish. Optional scenarios include missing records, missing documents, ambiguous matches, permissions, expiry and uncertain responses. No connection or member is contacted.",
+    "description": "Simulate an IPS workflow using only enums and local fixtures. One workflow parameter returns one line in Spanish. Optional scenarios include missing records, missing documents, ambiguous matches, permissions, expiry and uncertain responses. For a lost filing response, stage selects the interrupted attachment, creation or association. No connection or member is contacted.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -113435,6 +113469,27 @@ export const schemaComponents = {
                 "type": "string"
               }
             ]
+          }
+        ]
+      },
+      "stage": {
+        "description": "Step that loses its response in a filing simulation. With filing and response_lost, the default is association.",
+        "anyOf": [
+          {
+            "const": "first_attachment",
+            "type": "string"
+          },
+          {
+            "const": "next_attachment",
+            "type": "string"
+          },
+          {
+            "const": "request_creation",
+            "type": "string"
+          },
+          {
+            "const": "association",
+            "type": "string"
           }
         ]
       },
