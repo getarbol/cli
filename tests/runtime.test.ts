@@ -153,7 +153,7 @@ describe('profiles', () => {
   test('with none, a command says how to sign in, and the listing is empty', async () => {
     const on = await machine();
     expect(JSON.parse(await run(['auth', 'profiles', '--json'], on))).toEqual([]);
-    await expect(run(['visoft', 'clinics', 'list'], on)).rejects.toThrow('arbol auth login');
+    await expect(run(['visoft', 'connections', 'list'], on)).rejects.toThrow('arbol auth login');
     await expect(run(['auth', 'use', 'work'], on)).rejects.toThrow('There is no profile work');
   });
 
@@ -170,10 +170,10 @@ describe('profiles', () => {
         metadata: { requestId: 'request_1' },
       });
     }) as typeof fetch;
-    const printed = JSON.parse(await run(['visoft', 'clinics', 'list'], on));
+    const printed = JSON.parse(await run(['visoft', 'connections', 'list'], on));
     expect(printed.object).toBe('list');
     expect(sent.map((request) => [request.url.split('?')[0], request.headers.get('authorization')])).toEqual([
-      ['https://api.getarbol.com/v1/visoft/clinics', `Bearer ${key}`],
+      ['https://api.getarbol.com/v1/visoft/connections', `Bearer ${key}`],
     ]);
   });
 
@@ -182,14 +182,14 @@ describe('profiles', () => {
     await keyProfile(on, 'ci');
     await keyProfile(on, 'staging', 'https://staging.example.com');
     const url = async (argv: string[]) => JSON.parse(await run([...argv, '--dry-run'], on)).url as string;
-    expect(await url(['visoft', 'clinics', 'list'])).toStartWith('https://api.getarbol.com/');
-    expect(await url(['visoft', 'clinics', 'list', '--profile', 'staging'])).toStartWith('https://staging.example.com/');
+    expect(await url(['visoft', 'connections', 'list'])).toStartWith('https://api.getarbol.com/');
+    expect(await url(['visoft', 'connections', 'list', '--profile', 'staging'])).toStartWith('https://staging.example.com/');
     await run(['auth', 'use', 'staging'], on);
     expect(JSON.parse(await run(['auth', 'profiles', '--json'], on)).find((row: { default: boolean }) => row.default).name).toBe(
       'staging'
     );
     process.env.ARBOL_API_KEY = `arb_live_${'c'.repeat(20)}_${'d'.repeat(40)}`;
-    await expect(main(['visoft', 'clinics', 'list', '--profile', 'ci'], on)).rejects.toThrow('both name a credential');
+    await expect(main(['visoft', 'connections', 'list', '--profile', 'ci'], on)).rejects.toThrow('both name a credential');
   });
 
   test('status names the key without revealing it; logout forgets the profile and its key', async () => {
