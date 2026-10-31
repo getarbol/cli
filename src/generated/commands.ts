@@ -13688,12 +13688,12 @@ export const commands = {
             }
           ]
         },
-        "integrationSkills": {
-          "description": "Text Agents. Skills a connection publishes (`listConnections`, checked live in Account), each saved with its current text and offered beside `skills`; names must differ from the Agent's own skills. In an update, the complete new set.",
+        "integrationProcedures": {
+          "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
           "maxItems": 32,
           "type": "array",
           "items": {
-            "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
+            "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
           }
         },
         "integrationTools": {
@@ -13726,17 +13726,17 @@ export const commands = {
           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
           "type": "string"
         },
+        "procedures": {
+          "description": "The Agent's procedures, as a complete set: a procedure left out is removed. Keep each existing procedure's `id`; a new one may omit it.",
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/RaizAgentProcedureInput"
+          }
+        },
         "settings": {
           "$ref": "#/components/schemas/RaizAgentSettingsInput",
           "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
-        },
-        "skills": {
-          "maxItems": 32,
-          "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/RaizAgentSkill"
-          }
         },
         "status": {
           "description": "A paused Agent answers nothing and places no calls.",
@@ -13788,7 +13788,7 @@ export const commands = {
       }
     },
     "title": "Create an Agent",
-    "description": "Create an Agent that talks to the organization's contacts. Choose `modality` (`voice`: phone calls; `text`: WhatsApp and web chat) and a `name`; then give it `instructions` (role, goal, limits), and optionally a `firstMessage`, `language`, `timeZone`, `settings`, Knowledge (`knowledgeDocumentIds` of ready documents from `list_knowledge_documents`) and `integrationTools` (connection + tool pairs of the organization's connections in Account, checked live: INTEGRATION_TOOL_UNAVAILABLE), and for a text Agent `integrationSkills` (connection + skill pairs a connection publishes, checked live: INTEGRATION_SKILL_UNAVAILABLE). Next: assign it to a channel with `update_channel`; a voice Agent is published in the background, so check `synced` with `get_agent`. Read the `create-agent` skill (`get_skill`) first.",
+    "description": "Create an Agent that talks to the organization's contacts. Choose `modality` (`voice`: phone calls; `text`: WhatsApp and web chat) and a `name`; then give it `instructions` (role, goal, limits), and optionally a `firstMessage`, `language`, `timeZone`, `settings`, Knowledge (`knowledgeDocumentIds` of ready documents from `list_knowledge_documents`) and `integrationTools` (connection + tool pairs of the organization's connections in Account, checked live: INTEGRATION_TOOL_UNAVAILABLE), `procedures` (each a trigger plus free-form Markdown or structured steps, with inline references to the Agent's tools, Knowledge and other procedures: AGENT_PROCEDURES_INVALID says where one is wrong), and for a text Agent `integrationProcedures` (connection + procedure pairs a connection publishes, checked live: INTEGRATION_PROCEDURE_UNAVAILABLE). Next: assign it to a channel with `update_channel`; a voice Agent is published in the background, so check `synced` with `get_agent`. Read the `create-agent` skill (`get_skill`) first.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -13820,7 +13820,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get an Agent",
-    "description": "Read one Agent's complete setup: instructions, first message, language, time zone, settings, integration tools (each with its connection and effect), Knowledge document ids, text-only skills and their references, and channels. `ready` says whether it can hold conversations; for a voice Agent, `synced` says whether its phone line already runs this version, and `syncErrorCode` why not. Read it before `update_agent` and send its `version` as `expectedVersion`.",
+    "description": "Read one Agent's complete setup: instructions, first message, language, time zone, settings, integration tools (each with its connection and effect), Knowledge document ids, procedures (trigger plus free-form instructions or structured steps) and connection procedures, and channels. `ready` says whether it can hold conversations; for a voice Agent, `synced` says whether its phone line already runs this version, and `syncErrorCode` why not. Read it before `update_agent` and send its `version` as `expectedVersion`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -14099,12 +14099,12 @@ export const commands = {
             }
           ]
         },
-        "integrationSkills": {
-          "description": "Text Agents. Skills a connection publishes (`listConnections`, checked live in Account), each saved with its current text and offered beside `skills`; names must differ from the Agent's own skills. In an update, the complete new set.",
+        "integrationProcedures": {
+          "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
           "maxItems": 32,
           "type": "array",
           "items": {
-            "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
+            "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
           }
         },
         "integrationTools": {
@@ -14137,17 +14137,17 @@ export const commands = {
           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
           "type": "string"
         },
+        "procedures": {
+          "description": "The Agent's procedures, as a complete set: a procedure left out is removed. Keep each existing procedure's `id`; a new one may omit it.",
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/RaizAgentProcedureInput"
+          }
+        },
         "settings": {
           "$ref": "#/components/schemas/RaizAgentSettingsInput",
           "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
-        },
-        "skills": {
-          "maxItems": 32,
-          "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/RaizAgentSkill"
-          }
         },
         "status": {
           "description": "A paused Agent answers nothing and places no calls.",
@@ -14220,7 +14220,7 @@ export const commands = {
       }
     },
     "title": "Update an Agent",
-    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, text-only skills, connection skills or status. Omitted fields stay and `null` clears one; `settings`, `integrationTools`, `integrationSkills`, `skills` and `knowledgeDocumentIds` replace the whole value when given, so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
+    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, procedures, connection procedures or status. Omitted fields stay and `null` clears one; `settings`, `integrationTools`, `integrationProcedures`, `procedures` and `knowledgeDocumentIds` replace the whole value when given (keep each existing procedure's `id`), so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -19295,7 +19295,7 @@ export const commands = {
           "type": "string"
         },
         "candidate": {
-          "description": "The candidate version: what changes in what the model reads. Omitted fields keep the live Agent's; `integrationSkills` and `skills` are complete sets, as in `updateAgent`.",
+          "description": "The candidate version: what changes in what the model reads. Omitted fields keep the live Agent's; `integrationProcedures` and `procedures` are complete sets, as in `updateAgent`.",
           "additionalProperties": false,
           "type": "object",
           "properties": {
@@ -19312,12 +19312,12 @@ export const commands = {
                 }
               ]
             },
-            "integrationSkills": {
-              "description": "Text Agents. Skills a connection publishes (`listConnections`, checked live in Account), each saved with its current text and offered beside `skills`; names must differ from the Agent's own skills. In an update, the complete new set.",
+            "integrationProcedures": {
+              "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
               "maxItems": 32,
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
+                "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
               }
             },
             "model": {
@@ -19347,6 +19347,14 @@ export const commands = {
                   "type": "null"
                 }
               ]
+            },
+            "procedures": {
+              "description": "The Agent's procedures, as a complete set: a procedure left out is removed. Keep each existing procedure's `id`; a new one may omit it.",
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RaizAgentProcedureInput"
+              }
             },
             "reasoningEffort": {
               "anyOf": [
@@ -19379,14 +19387,6 @@ export const commands = {
                   "type": "null"
                 }
               ]
-            },
-            "skills": {
-              "maxItems": 32,
-              "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/RaizAgentSkill"
-              }
             }
           }
         },
@@ -19421,7 +19421,7 @@ export const commands = {
       }
     },
     "title": "Replay evaluation cases on a candidate",
-    "description": "With feedbackCaseId, prepare conditional guidance from that kept correction and test it with the Agent’s newest kept cases, always including the source. Do not combine feedbackCaseId with candidate or caseIds. This does not publish. Requires conversation read access. Voice Agents use a spoken-content rehearsal with an independent model (evaluationMode voice_text), not the live voice model, audio, interruptions or telephony. A person must review its applicability to calls before approval. Otherwise measure a candidate version on its kept evaluation cases before publishing it: the WhatsApp Agent rewrites each case's reply with the candidate's `instructions`, `skills`, `integrationSkills`, `model` and `reasoningEffort` (omitted ones stay as the live Agent has them), without running any integration tool (each answers with what it answered in the original conversation) and without sending anything; then a judge model compares each new reply with what the team expects. Replays every kept case, or `caseIds`, at most 50. It calls paid models, so it needs `confirmCost: true`. Follow it with `getEvalRun`; with the Agent's `settings.evalGate`, `updateAgent` publishes exactly this content with `evalRunId`. EVAL_CASES_UNAVAILABLE: no kept case to replay. Not an AI tool.",
+    "description": "With feedbackCaseId, prepare conditional guidance from that kept correction and test it with the Agent’s newest kept cases, always including the source. Do not combine feedbackCaseId with candidate or caseIds. This does not publish. Requires conversation read access. Voice Agents use a spoken-content rehearsal with an independent model (evaluationMode voice_text), not the live voice model, audio, interruptions or telephony. A person must review its applicability to calls before approval. Otherwise measure a candidate version on its kept evaluation cases before publishing it: the WhatsApp Agent rewrites each case's reply with the candidate's `instructions`, `procedures`, `integrationProcedures`, `model` and `reasoningEffort` (omitted ones stay as the live Agent has them), without running any integration tool (each answers with what it answered in the original conversation) and without sending anything; then a judge model compares each new reply with what the team expects. Replays every kept case, or `caseIds`, at most 50. It calls paid models, so it needs `confirmCost: true`. Follow it with `getEvalRun`; with the Agent's `settings.evalGate`, `updateAgent` publishes exactly this content with `evalRunId`. EVAL_CASES_UNAVAILABLE: no kept case to replay. Not an AI tool.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -66477,11 +66477,11 @@ export const schemaComponents = {
       "version",
       "channels",
       "instructions",
-      "integrationSkills",
+      "integrationProcedures",
       "integrationTools",
       "knowledgeDocumentIds",
-      "settings",
-      "skills"
+      "procedures",
+      "settings"
     ],
     "properties": {
       "channelCount": {
@@ -66686,8 +66686,8 @@ export const schemaComponents = {
           }
         ]
       },
-      "integrationSkills": {
-        "description": "The skills the Agent takes from its connections, each saved with the text its connection published then. Offered beside `skills`.",
+      "integrationProcedures": {
+        "description": "The procedures the Agent takes from its connections, each saved with the text its connection published then. They run as free-form procedures beside `procedures`.",
         "maxItems": 32,
         "type": "array",
         "items": {
@@ -66696,7 +66696,7 @@ export const schemaComponents = {
           "required": [
             "connectionId",
             "digest",
-            "skill"
+            "procedure"
           ],
           "properties": {
             "connectionId": {
@@ -66707,13 +66707,13 @@ export const schemaComponents = {
               "type": "string"
             },
             "digest": {
-              "description": "The digest of the skill the Agent was saved with. When the connection's skill (`listConnections`) has another digest, it changed: the Agent keeps this text until it is saved again.",
+              "description": "The digest of the procedure the Agent was saved with. When the connection's procedure (`listConnections`) has another digest, it changed: the Agent keeps this text until it is saved again.",
               "maxLength": 64,
               "minLength": 1,
               "type": "string"
             },
-            "skill": {
-              "description": "The skill's name, as its connection lists it.",
+            "procedure": {
+              "description": "The procedure's name, as its connection lists it.",
               "maxLength": 64,
               "minLength": 1,
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
@@ -66790,16 +66790,16 @@ export const schemaComponents = {
           "type": "string"
         }
       },
-      "settings": {
-        "$ref": "#/components/schemas/RaizAgentSettings"
-      },
-      "skills": {
-        "maxItems": 32,
-        "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
+      "procedures": {
+        "description": "The Agent's procedures. The model reads only the triggers until a conversation matches one, then loads that procedure. In an update, the complete new set.",
+        "maxItems": 64,
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizAgentSkill"
+          "$ref": "#/components/schemas/RaizAgentProcedure"
         }
+      },
+      "settings": {
+        "$ref": "#/components/schemas/RaizAgentSettings"
       }
     }
   },
@@ -66874,12 +66874,12 @@ export const schemaComponents = {
       }
     ]
   },
-  "RaizAgentIntegrationSkillInput": {
+  "RaizAgentIntegrationProcedureInput": {
     "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
-      "skill"
+      "procedure"
     ],
     "properties": {
       "connectionId": {
@@ -66889,8 +66889,8 @@ export const schemaComponents = {
         "pattern": "^[A-Za-z0-9_-]+$",
         "type": "string"
       },
-      "skill": {
-        "description": "The skill's name, as its connection lists it.",
+      "procedure": {
+        "description": "The procedure's name, as its connection lists it.",
         "maxLength": 64,
         "minLength": 1,
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
@@ -67015,6 +67015,2129 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizAgentProcedure": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "content",
+      "id",
+      "name",
+      "status",
+      "steps",
+      "trigger",
+      "type"
+    ],
+    "properties": {
+      "content": {
+        "description": "Free-form procedures: what to do, in Markdown, with inline references such as `[tool id=\"buscar_citas\"]`, `[kb id=\"kdc_…\"]`, `[procedure id=\"prc_…\"]`, `[system_tool id=\"end_conversation\"]` and `{{contact_name}}`. Empty for structured procedures.",
+        "maxLength": 50000,
+        "type": "string"
+      },
+      "id": {
+        "description": "The procedure's id (`prc_…`), stable for the Agent's life.",
+        "examples": [
+          "prc_01k8f3w2pqv6xs9mhdr0tz7n3b"
+        ],
+        "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "name": {
+        "description": "A short label for people. The model never reads it.",
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+      },
+      "status": {
+        "description": "A paused procedure runs on no channel.",
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "paused",
+            "type": "string"
+          }
+        ]
+      },
+      "steps": {
+        "description": "Structured procedures: the steps, in order. Empty for free-form procedures.",
+        "maxItems": 40,
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "instruction",
+                "type"
+              ],
+              "properties": {
+                "instruction": {
+                  "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": {
+                  "const": "ask",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "instruction",
+                "type"
+              ],
+              "properties": {
+                "instruction": {
+                  "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": {
+                  "const": "tell",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "message",
+                "type"
+              ],
+              "properties": {
+                "message": {
+                  "description": "What to say, word for word.",
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "translations": {
+                  "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                  "type": "object",
+                  "patternProperties": {
+                    "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  }
+                },
+                "type": {
+                  "const": "say",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "tool",
+                "type"
+              ],
+              "properties": {
+                "arguments": {
+                  "description": "Parameters whose value is fixed, by name; the model fills the others.",
+                  "type": "object",
+                  "patternProperties": {
+                    "^[A-Za-z0-9_.-]{1,128}$": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "value"
+                          ],
+                          "properties": {
+                            "value": {
+                              "description": "Always this value."
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "variable"
+                          ],
+                          "properties": {
+                            "variable": {
+                              "description": "The current value of this runtime variable.",
+                              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "omit"
+                          ],
+                          "properties": {
+                            "omit": {
+                              "description": "Leave the parameter out of the call.",
+                              "const": true,
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "instruction": {
+                  "description": "How to fill the tool's parameters; omitted leaves it to the model.",
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                "onFailure": {
+                  "description": "What to do when the call fails. Omitted or empty: the procedure stops and the Agent handles the failure under its instructions.",
+                  "maxItems": 40,
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "ask",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "tell",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "message",
+                          "type"
+                        ],
+                        "properties": {
+                          "message": {
+                            "description": "What to say, word for word.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "translations": {
+                            "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                            "type": "object",
+                            "patternProperties": {
+                              "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "type": {
+                            "const": "say",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "procedureId",
+                          "type"
+                        ],
+                        "properties": {
+                          "procedureId": {
+                            "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                            "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "procedure",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                        "type": "object",
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "end",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "Call the failed tool again and, if it fails again, run its failure steps again. Only the last step of a failure handler.",
+                        "type": "object",
+                        "required": [
+                          "maxRetries",
+                          "type"
+                        ],
+                        "properties": {
+                          "maxRetries": {
+                            "description": "Calls of the tool after the first one.",
+                            "maximum": 3,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "type": {
+                            "const": "retry",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "tool": {
+                  "description": "One of the Agent's integration tools by its tool name, or one of Raíz's own tools (`search_knowledge`, `escalate_to_team`, `transfer_to_human`).",
+                  "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "tool",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "description": "The first condition that holds runs its steps; then the procedure continues after the branch.",
+              "type": "object",
+              "required": [
+                "branches",
+                "type"
+              ],
+              "properties": {
+                "branches": {
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "steps",
+                      "when"
+                    ],
+                    "properties": {
+                      "steps": {
+                        "maxItems": 40,
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "instruction",
+                                "type"
+                              ],
+                              "properties": {
+                                "instruction": {
+                                  "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "ask",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "instruction",
+                                "type"
+                              ],
+                              "properties": {
+                                "instruction": {
+                                  "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "tell",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "message",
+                                "type"
+                              ],
+                              "properties": {
+                                "message": {
+                                  "description": "What to say, word for word.",
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "translations": {
+                                  "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "type": {
+                                  "const": "say",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "tool",
+                                "type"
+                              ],
+                              "properties": {
+                                "arguments": {
+                                  "description": "Parameters whose value is fixed, by name; the model fills the others.",
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^[A-Za-z0-9_.-]{1,128}$": {
+                                      "anyOf": [
+                                        {
+                                          "additionalProperties": false,
+                                          "type": "object",
+                                          "required": [
+                                            "value"
+                                          ],
+                                          "properties": {
+                                            "value": {
+                                              "description": "Always this value."
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "type": "object",
+                                          "required": [
+                                            "variable"
+                                          ],
+                                          "properties": {
+                                            "variable": {
+                                              "description": "The current value of this runtime variable.",
+                                              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "type": "object",
+                                          "required": [
+                                            "omit"
+                                          ],
+                                          "properties": {
+                                            "omit": {
+                                              "description": "Leave the parameter out of the call.",
+                                              "const": true,
+                                              "type": "boolean"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "instruction": {
+                                  "description": "How to fill the tool's parameters; omitted leaves it to the model.",
+                                  "maxLength": 2000,
+                                  "type": "string"
+                                },
+                                "onFailure": {
+                                  "description": "What to do when the call fails. Omitted or empty: the procedure stops and the Agent handles the failure under its instructions.",
+                                  "maxItems": 40,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "instruction",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "instruction": {
+                                            "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                                            "maxLength": 2000,
+                                            "minLength": 1,
+                                            "type": "string"
+                                          },
+                                          "type": {
+                                            "const": "ask",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "instruction",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "instruction": {
+                                            "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                                            "maxLength": 2000,
+                                            "minLength": 1,
+                                            "type": "string"
+                                          },
+                                          "type": {
+                                            "const": "tell",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "message",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "message": {
+                                            "description": "What to say, word for word.",
+                                            "maxLength": 2000,
+                                            "minLength": 1,
+                                            "type": "string"
+                                          },
+                                          "translations": {
+                                            "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                                            "type": "object",
+                                            "patternProperties": {
+                                              "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                                "maxLength": 2000,
+                                                "minLength": 1,
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "type": {
+                                            "const": "say",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "procedureId",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "procedureId": {
+                                            "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                                            "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                                            "type": "string"
+                                          },
+                                          "type": {
+                                            "const": "procedure",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                                        "type": "object",
+                                        "required": [
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "type": {
+                                            "const": "end",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "description": "Call the failed tool again and, if it fails again, run its failure steps again. Only the last step of a failure handler.",
+                                        "type": "object",
+                                        "required": [
+                                          "maxRetries",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "maxRetries": {
+                                            "description": "Calls of the tool after the first one.",
+                                            "maximum": 3,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          "type": {
+                                            "const": "retry",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "tool": {
+                                  "description": "One of the Agent's integration tools by its tool name, or one of Raíz's own tools (`search_knowledge`, `escalate_to_team`, `transfer_to_human`).",
+                                  "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "tool",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "procedureId",
+                                "type"
+                              ],
+                              "properties": {
+                                "procedureId": {
+                                  "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                                  "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "procedure",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                              "type": "object",
+                              "required": [
+                                "type"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "end",
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "when": {
+                        "description": "A condition the Agent judges from the conversation, such as: The contact says the order already shipped.",
+                        "maxLength": 2000,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "otherwise": {
+                  "description": "What to do when no condition holds; omitted or empty continues.",
+                  "maxItems": 40,
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "ask",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "tell",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "message",
+                          "type"
+                        ],
+                        "properties": {
+                          "message": {
+                            "description": "What to say, word for word.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "translations": {
+                            "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                            "type": "object",
+                            "patternProperties": {
+                              "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "type": {
+                            "const": "say",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "tool",
+                          "type"
+                        ],
+                        "properties": {
+                          "arguments": {
+                            "description": "Parameters whose value is fixed, by name; the model fills the others.",
+                            "type": "object",
+                            "patternProperties": {
+                              "^[A-Za-z0-9_.-]{1,128}$": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "value"
+                                    ],
+                                    "properties": {
+                                      "value": {
+                                        "description": "Always this value."
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "variable"
+                                    ],
+                                    "properties": {
+                                      "variable": {
+                                        "description": "The current value of this runtime variable.",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "omit"
+                                    ],
+                                    "properties": {
+                                      "omit": {
+                                        "description": "Leave the parameter out of the call.",
+                                        "const": true,
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "instruction": {
+                            "description": "How to fill the tool's parameters; omitted leaves it to the model.",
+                            "maxLength": 2000,
+                            "type": "string"
+                          },
+                          "onFailure": {
+                            "description": "What to do when the call fails. Omitted or empty: the procedure stops and the Agent handles the failure under its instructions.",
+                            "maxItems": 40,
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "instruction",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "instruction": {
+                                      "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "const": "ask",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "instruction",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "instruction": {
+                                      "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "const": "tell",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "message",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "message": {
+                                      "description": "What to say, word for word.",
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "translations": {
+                                      "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                                      "type": "object",
+                                      "patternProperties": {
+                                        "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                          "maxLength": 2000,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "type": {
+                                      "const": "say",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "procedureId",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "procedureId": {
+                                      "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                                      "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "const": "procedure",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                                  "type": "object",
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "type": {
+                                      "const": "end",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "description": "Call the failed tool again and, if it fails again, run its failure steps again. Only the last step of a failure handler.",
+                                  "type": "object",
+                                  "required": [
+                                    "maxRetries",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "maxRetries": {
+                                      "description": "Calls of the tool after the first one.",
+                                      "maximum": 3,
+                                      "minimum": 1,
+                                      "type": "integer"
+                                    },
+                                    "type": {
+                                      "const": "retry",
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "tool": {
+                            "description": "One of the Agent's integration tools by its tool name, or one of Raíz's own tools (`search_knowledge`, `escalate_to_team`, `transfer_to_human`).",
+                            "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "tool",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "procedureId",
+                          "type"
+                        ],
+                        "properties": {
+                          "procedureId": {
+                            "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                            "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "procedure",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                        "type": "object",
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "end",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "type": {
+                  "const": "branch",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "procedureId",
+                "type"
+              ],
+              "properties": {
+                "procedureId": {
+                  "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                  "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "procedure",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "end",
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "trigger": {
+        "description": "When it applies, from the contact's side: When the contact asks to book or move an appointment. Empty makes a sub-procedure, which only runs when another procedure references it.",
+        "maxLength": 1000,
+        "type": "string"
+      },
+      "type": {
+        "description": "`free_form`: instructions the Agent adapts. `structured`: steps that run the same way every time. Fixed once created.",
+        "anyOf": [
+          {
+            "const": "free_form",
+            "type": "string"
+          },
+          {
+            "const": "structured",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  "RaizAgentProcedureInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "name",
+      "type"
+    ],
+    "properties": {
+      "content": {
+        "description": "Free-form procedures: what to do, in Markdown, with inline references such as `[tool id=\"buscar_citas\"]`, `[kb id=\"kdc_…\"]`, `[procedure id=\"prc_…\"]`, `[system_tool id=\"end_conversation\"]` and `{{contact_name}}`. Empty for structured procedures.",
+        "maxLength": 50000,
+        "type": "string"
+      },
+      "id": {
+        "description": "The procedure's id (`prc_…`), stable for the Agent's life.",
+        "examples": [
+          "prc_01k8f3w2pqv6xs9mhdr0tz7n3b"
+        ],
+        "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "type": "string"
+      },
+      "name": {
+        "description": "A short label for people. The model never reads it.",
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+      },
+      "status": {
+        "description": "A paused procedure runs on no channel.",
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "paused",
+            "type": "string"
+          }
+        ]
+      },
+      "steps": {
+        "description": "Structured procedures: the steps, in order. Empty for free-form procedures.",
+        "maxItems": 40,
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "instruction",
+                "type"
+              ],
+              "properties": {
+                "instruction": {
+                  "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": {
+                  "const": "ask",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "instruction",
+                "type"
+              ],
+              "properties": {
+                "instruction": {
+                  "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": {
+                  "const": "tell",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "message",
+                "type"
+              ],
+              "properties": {
+                "message": {
+                  "description": "What to say, word for word.",
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "translations": {
+                  "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                  "type": "object",
+                  "patternProperties": {
+                    "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  }
+                },
+                "type": {
+                  "const": "say",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "tool",
+                "type"
+              ],
+              "properties": {
+                "arguments": {
+                  "description": "Parameters whose value is fixed, by name; the model fills the others.",
+                  "type": "object",
+                  "patternProperties": {
+                    "^[A-Za-z0-9_.-]{1,128}$": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "value"
+                          ],
+                          "properties": {
+                            "value": {
+                              "description": "Always this value."
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "variable"
+                          ],
+                          "properties": {
+                            "variable": {
+                              "description": "The current value of this runtime variable.",
+                              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "omit"
+                          ],
+                          "properties": {
+                            "omit": {
+                              "description": "Leave the parameter out of the call.",
+                              "const": true,
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "instruction": {
+                  "description": "How to fill the tool's parameters; omitted leaves it to the model.",
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                "onFailure": {
+                  "description": "What to do when the call fails. Omitted or empty: the procedure stops and the Agent handles the failure under its instructions.",
+                  "maxItems": 40,
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "ask",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "tell",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "message",
+                          "type"
+                        ],
+                        "properties": {
+                          "message": {
+                            "description": "What to say, word for word.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "translations": {
+                            "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                            "type": "object",
+                            "patternProperties": {
+                              "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "type": {
+                            "const": "say",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "procedureId",
+                          "type"
+                        ],
+                        "properties": {
+                          "procedureId": {
+                            "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                            "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "procedure",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                        "type": "object",
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "end",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "Call the failed tool again and, if it fails again, run its failure steps again. Only the last step of a failure handler.",
+                        "type": "object",
+                        "required": [
+                          "maxRetries",
+                          "type"
+                        ],
+                        "properties": {
+                          "maxRetries": {
+                            "description": "Calls of the tool after the first one.",
+                            "maximum": 3,
+                            "minimum": 1,
+                            "type": "integer"
+                          },
+                          "type": {
+                            "const": "retry",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "tool": {
+                  "description": "One of the Agent's integration tools by its tool name, or one of Raíz's own tools (`search_knowledge`, `escalate_to_team`, `transfer_to_human`).",
+                  "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "tool",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "description": "The first condition that holds runs its steps; then the procedure continues after the branch.",
+              "type": "object",
+              "required": [
+                "branches",
+                "type"
+              ],
+              "properties": {
+                "branches": {
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "steps",
+                      "when"
+                    ],
+                    "properties": {
+                      "steps": {
+                        "maxItems": 40,
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "instruction",
+                                "type"
+                              ],
+                              "properties": {
+                                "instruction": {
+                                  "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "ask",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "instruction",
+                                "type"
+                              ],
+                              "properties": {
+                                "instruction": {
+                                  "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "tell",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "message",
+                                "type"
+                              ],
+                              "properties": {
+                                "message": {
+                                  "description": "What to say, word for word.",
+                                  "maxLength": 2000,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "translations": {
+                                  "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "type": {
+                                  "const": "say",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "tool",
+                                "type"
+                              ],
+                              "properties": {
+                                "arguments": {
+                                  "description": "Parameters whose value is fixed, by name; the model fills the others.",
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^[A-Za-z0-9_.-]{1,128}$": {
+                                      "anyOf": [
+                                        {
+                                          "additionalProperties": false,
+                                          "type": "object",
+                                          "required": [
+                                            "value"
+                                          ],
+                                          "properties": {
+                                            "value": {
+                                              "description": "Always this value."
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "type": "object",
+                                          "required": [
+                                            "variable"
+                                          ],
+                                          "properties": {
+                                            "variable": {
+                                              "description": "The current value of this runtime variable.",
+                                              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "type": "object",
+                                          "required": [
+                                            "omit"
+                                          ],
+                                          "properties": {
+                                            "omit": {
+                                              "description": "Leave the parameter out of the call.",
+                                              "const": true,
+                                              "type": "boolean"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "instruction": {
+                                  "description": "How to fill the tool's parameters; omitted leaves it to the model.",
+                                  "maxLength": 2000,
+                                  "type": "string"
+                                },
+                                "onFailure": {
+                                  "description": "What to do when the call fails. Omitted or empty: the procedure stops and the Agent handles the failure under its instructions.",
+                                  "maxItems": 40,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "instruction",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "instruction": {
+                                            "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                                            "maxLength": 2000,
+                                            "minLength": 1,
+                                            "type": "string"
+                                          },
+                                          "type": {
+                                            "const": "ask",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "instruction",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "instruction": {
+                                            "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                                            "maxLength": 2000,
+                                            "minLength": 1,
+                                            "type": "string"
+                                          },
+                                          "type": {
+                                            "const": "tell",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "message",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "message": {
+                                            "description": "What to say, word for word.",
+                                            "maxLength": 2000,
+                                            "minLength": 1,
+                                            "type": "string"
+                                          },
+                                          "translations": {
+                                            "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                                            "type": "object",
+                                            "patternProperties": {
+                                              "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                                "maxLength": 2000,
+                                                "minLength": 1,
+                                                "type": "string"
+                                              }
+                                            }
+                                          },
+                                          "type": {
+                                            "const": "say",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "procedureId",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "procedureId": {
+                                            "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                                            "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                                            "type": "string"
+                                          },
+                                          "type": {
+                                            "const": "procedure",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                                        "type": "object",
+                                        "required": [
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "type": {
+                                            "const": "end",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "description": "Call the failed tool again and, if it fails again, run its failure steps again. Only the last step of a failure handler.",
+                                        "type": "object",
+                                        "required": [
+                                          "maxRetries",
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "maxRetries": {
+                                            "description": "Calls of the tool after the first one.",
+                                            "maximum": 3,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          "type": {
+                                            "const": "retry",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "tool": {
+                                  "description": "One of the Agent's integration tools by its tool name, or one of Raíz's own tools (`search_knowledge`, `escalate_to_team`, `transfer_to_human`).",
+                                  "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "tool",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "procedureId",
+                                "type"
+                              ],
+                              "properties": {
+                                "procedureId": {
+                                  "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                                  "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "const": "procedure",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "additionalProperties": false,
+                              "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                              "type": "object",
+                              "required": [
+                                "type"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "const": "end",
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "when": {
+                        "description": "A condition the Agent judges from the conversation, such as: The contact says the order already shipped.",
+                        "maxLength": 2000,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "otherwise": {
+                  "description": "What to do when no condition holds; omitted or empty continues.",
+                  "maxItems": 40,
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "ask",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "instruction",
+                          "type"
+                        ],
+                        "properties": {
+                          "instruction": {
+                            "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "tell",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "message",
+                          "type"
+                        ],
+                        "properties": {
+                          "message": {
+                            "description": "What to say, word for word.",
+                            "maxLength": 2000,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "translations": {
+                            "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                            "type": "object",
+                            "patternProperties": {
+                              "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                "maxLength": 2000,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "type": {
+                            "const": "say",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "tool",
+                          "type"
+                        ],
+                        "properties": {
+                          "arguments": {
+                            "description": "Parameters whose value is fixed, by name; the model fills the others.",
+                            "type": "object",
+                            "patternProperties": {
+                              "^[A-Za-z0-9_.-]{1,128}$": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "value"
+                                    ],
+                                    "properties": {
+                                      "value": {
+                                        "description": "Always this value."
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "variable"
+                                    ],
+                                    "properties": {
+                                      "variable": {
+                                        "description": "The current value of this runtime variable.",
+                                        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "omit"
+                                    ],
+                                    "properties": {
+                                      "omit": {
+                                        "description": "Leave the parameter out of the call.",
+                                        "const": true,
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "instruction": {
+                            "description": "How to fill the tool's parameters; omitted leaves it to the model.",
+                            "maxLength": 2000,
+                            "type": "string"
+                          },
+                          "onFailure": {
+                            "description": "What to do when the call fails. Omitted or empty: the procedure stops and the Agent handles the failure under its instructions.",
+                            "maxItems": 40,
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "instruction",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "instruction": {
+                                      "description": "What to ask, and when an answer counts. The procedure waits here until the contact answers.",
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "const": "ask",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "instruction",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "instruction": {
+                                      "description": "What to convey, in the Agent's own words. The procedure continues without waiting.",
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "const": "tell",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "message",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "message": {
+                                      "description": "What to say, word for word.",
+                                      "maxLength": 2000,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "translations": {
+                                      "description": "The exact message in other languages, by BCP 47 tag, for an Agent that speaks several.",
+                                      "type": "object",
+                                      "patternProperties": {
+                                        "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+                                          "maxLength": 2000,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "type": {
+                                      "const": "say",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "procedureId",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "procedureId": {
+                                      "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                                      "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "const": "procedure",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                                  "type": "object",
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "type": {
+                                      "const": "end",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "description": "Call the failed tool again and, if it fails again, run its failure steps again. Only the last step of a failure handler.",
+                                  "type": "object",
+                                  "required": [
+                                    "maxRetries",
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "maxRetries": {
+                                      "description": "Calls of the tool after the first one.",
+                                      "maximum": 3,
+                                      "minimum": 1,
+                                      "type": "integer"
+                                    },
+                                    "type": {
+                                      "const": "retry",
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "tool": {
+                            "description": "One of the Agent's integration tools by its tool name, or one of Raíz's own tools (`search_knowledge`, `escalate_to_team`, `transfer_to_human`).",
+                            "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "tool",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "procedureId",
+                          "type"
+                        ],
+                        "properties": {
+                          "procedureId": {
+                            "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                            "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                            "type": "string"
+                          },
+                          "type": {
+                            "const": "procedure",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "additionalProperties": false,
+                        "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+                        "type": "object",
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "end",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "type": {
+                  "const": "branch",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "procedureId",
+                "type"
+              ],
+              "properties": {
+                "procedureId": {
+                  "description": "Another structured procedure of this Agent. It runs to its end, then this procedure continues.",
+                  "pattern": "^prc_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "procedure",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "additionalProperties": false,
+              "description": "Finish the conversation after this reply (on a call, hang up). Always the last step of its list.",
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "end",
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "trigger": {
+        "description": "When it applies, from the contact's side: When the contact asks to book or move an appointment. Empty makes a sub-procedure, which only runs when another procedure references it.",
+        "maxLength": 1000,
+        "type": "string"
+      },
+      "type": {
+        "description": "`free_form`: instructions the Agent adapts. `structured`: steps that run the same way every time. Fixed once created.",
+        "anyOf": [
+          {
+            "const": "free_form",
+            "type": "string"
+          },
+          {
+            "const": "structured",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
   "RaizAgentSettings": {
     "additionalProperties": false,
     "type": "object",
@@ -67111,7 +69234,7 @@ export const schemaComponents = {
               "advisorAgentId": {
                 "anyOf": [
                   {
-                    "description": "Optional active text Agent in the same organization, other than this Agent, whose instructions and skills provide specialist guidance. The configured recovery model and cost bounds stay unchanged; no specialist tools or conversation history are accessed.",
+                    "description": "Optional active text Agent in the same organization, other than this Agent, whose instructions and procedures provide specialist guidance. The configured recovery model and cost bounds stay unchanged; no specialist tools or conversation history are accessed.",
                     "examples": [
                       "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
                     ],
@@ -67245,7 +69368,7 @@ export const schemaComponents = {
       "evalGate": {
         "anyOf": [
           {
-            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, skills, connection skills, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
+            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
             "type": "boolean"
           },
           {
@@ -67573,7 +69696,7 @@ export const schemaComponents = {
               "advisorAgentId": {
                 "anyOf": [
                   {
-                    "description": "Optional active text Agent in the same organization, other than this Agent, whose instructions and skills provide specialist guidance. The configured recovery model and cost bounds stay unchanged; no specialist tools or conversation history are accessed.",
+                    "description": "Optional active text Agent in the same organization, other than this Agent, whose instructions and procedures provide specialist guidance. The configured recovery model and cost bounds stay unchanged; no specialist tools or conversation history are accessed.",
                     "examples": [
                       "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
                     ],
@@ -67719,7 +69842,7 @@ export const schemaComponents = {
       "evalGate": {
         "anyOf": [
           {
-            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, skills, connection skills, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
+            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement.",
             "type": "boolean"
           },
           {
@@ -67975,83 +70098,6 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
-      }
-    }
-  },
-  "RaizAgentSkill": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "description",
-      "instructions",
-      "status",
-      "resources"
-    ],
-    "properties": {
-      "name": {
-        "minLength": 1,
-        "maxLength": 64,
-        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-        "type": "string"
-      },
-      "description": {
-        "minLength": 1,
-        "maxLength": 500,
-        "pattern": "^[^\\r\\n]+$",
-        "type": "string"
-      },
-      "instructions": {
-        "minLength": 1,
-        "maxLength": 30000,
-        "type": "string"
-      },
-      "status": {
-        "anyOf": [
-          {
-            "const": "active",
-            "type": "string"
-          },
-          {
-            "const": "paused",
-            "type": "string"
-          }
-        ]
-      },
-      "tools": {
-        "description": "WhatsApp: while this skill is active in a reply, the model is offered only these tools plus Raíz's own (choices, attachments, skills, escalation). Omitted: every tool stays offered. Narrowing changes the request's tool list, so the provider's cached prefix restarts for that reply.",
-        "maxItems": 32,
-        "uniqueItems": true,
-        "type": "array",
-        "items": {
-          "pattern": "^[A-Za-z0-9_-]{1,64}$",
-          "type": "string"
-        }
-      },
-      "resources": {
-        "maxItems": 16,
-        "type": "array",
-        "items": {
-          "additionalProperties": false,
-          "type": "object",
-          "required": [
-            "path",
-            "content"
-          ],
-          "properties": {
-            "path": {
-              "minLength": 1,
-              "maxLength": 200,
-              "pattern": "^references/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\\.(?:md|txt|json|csv)$",
-              "type": "string"
-            },
-            "content": {
-              "minLength": 1,
-              "maxLength": 20000,
-              "type": "string"
-            }
-          }
-        }
       }
     }
   },
@@ -69803,7 +71849,7 @@ export const schemaComponents = {
       "kind",
       "name",
       "status",
-      "skills",
+      "procedures",
       "summary",
       "tools",
       "toolsVersion"
@@ -69854,8 +71900,8 @@ export const schemaComponents = {
           }
         ]
       },
-      "skills": {
-        "description": "The procedures a custom server publishes beside its tools. An Agent pins the ones it uses (`integrationSkills`).",
+      "procedures": {
+        "description": "The procedures a custom server publishes beside its tools. An Agent pins the ones it uses (`integrationProcedures`).",
         "maxItems": 64,
         "type": "array",
         "items": {
@@ -69868,17 +71914,17 @@ export const schemaComponents = {
           ],
           "properties": {
             "description": {
-              "description": "One line: what the procedure achieves and when to load it.",
+              "description": "One line: what the procedure achieves and when it applies. It is the procedure's trigger.",
               "type": "string"
             },
             "digest": {
-              "description": "A digest of the skill (its name, description and procedure). Equal digests, equal skills.",
+              "description": "A digest of the procedure (its name, description and instructions). Equal digests, equal procedures.",
               "maxLength": 64,
               "minLength": 1,
               "type": "string"
             },
             "name": {
-              "description": "The skill's name, as its connection lists it.",
+              "description": "The procedure's name, as its connection lists it.",
               "maxLength": 64,
               "minLength": 1,
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
@@ -72567,7 +74613,7 @@ export const schemaComponents = {
         ]
       },
       "contentSha256": {
-        "description": "SHA-256 of the candidate's content (instructions, skills, connection skills, model, reasoning effort): what `settings.evalGate` compares with an update's.",
+        "description": "SHA-256 of the candidate's content (instructions, procedures, connection procedures, model, reasoning effort): what `settings.evalGate` compares with an update's.",
         "pattern": "^[a-f0-9]{64}$",
         "type": "string"
       },
@@ -75199,11 +77245,11 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
-                "const": "AGENT_SKILLS_INVALID",
+                "const": "AGENT_PROCEDURES_INVALID",
                 "type": "string"
               },
               "message": {
-                "const": "Skills require a text Agent, unique names and resource paths, nonempty instructions, and at most 256 KiB in total.",
+                "const": "A procedure is incomplete, references a tool, document or procedure the Agent does not have, or breaks the structured step rules. `issues` says where.",
                 "type": "string"
               },
               "retryable": {
@@ -75213,7 +77259,33 @@ export const schemaComponents = {
               "data": {
                 "additionalProperties": false,
                 "type": "object",
-                "properties": {}
+                "required": [
+                  "issues"
+                ],
+                "properties": {
+                  "issues": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "path"
+                      ],
+                      "properties": {
+                        "code": {
+                          "description": "Why, as a label: content_required, steps_required, unknown_tool, unknown_knowledge, unknown_procedure, sub_procedure_not_structured, consecutive_branches, end_not_last, retry_not_last, type_changed, procedure_cycle, reference_not_allowed, unsupported_on_calls…",
+                          "type": "string"
+                        },
+                        "path": {
+                          "description": "RFC 6901 pointer to the refused field, such as `/procedures/2/steps/1`.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           },
@@ -75489,11 +77561,11 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
-                "const": "INTEGRATION_SKILL_UNAVAILABLE",
+                "const": "INTEGRATION_PROCEDURE_UNAVAILABLE",
                 "type": "string"
               },
               "message": {
-                "const": "A skill does not exist in this organization's connections, Raíz cannot run its connection, or its name repeats one of the Agent's skills.",
+                "const": "A procedure does not exist in this organization's connections, Raíz cannot run its connection, or the Agent is not a text Agent.",
                 "type": "string"
               },
               "retryable": {
@@ -104561,12 +106633,12 @@ export const schemaComponents = {
           }
         ]
       },
-      "integrationSkills": {
-        "description": "Text Agents. Skills a connection publishes (`listConnections`, checked live in Account), each saved with its current text and offered beside `skills`; names must differ from the Agent's own skills. In an update, the complete new set.",
+      "integrationProcedures": {
+        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
         "maxItems": 32,
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
+          "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
         }
       },
       "integrationTools": {
@@ -104599,17 +106671,17 @@ export const schemaComponents = {
         "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
         "type": "string"
       },
+      "procedures": {
+        "description": "The Agent's procedures, as a complete set: a procedure left out is removed. Keep each existing procedure's `id`; a new one may omit it.",
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizAgentProcedureInput"
+        }
+      },
       "settings": {
         "$ref": "#/components/schemas/RaizAgentSettingsInput",
         "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
-      },
-      "skills": {
-        "maxItems": 32,
-        "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizAgentSkill"
-        }
       },
       "status": {
         "description": "A paused Agent answers nothing and places no calls.",
@@ -104721,12 +106793,12 @@ export const schemaComponents = {
           }
         ]
       },
-      "integrationSkills": {
-        "description": "Text Agents. Skills a connection publishes (`listConnections`, checked live in Account), each saved with its current text and offered beside `skills`; names must differ from the Agent's own skills. In an update, the complete new set.",
+      "integrationProcedures": {
+        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
         "maxItems": 32,
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
+          "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
         }
       },
       "integrationTools": {
@@ -104759,17 +106831,17 @@ export const schemaComponents = {
         "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
         "type": "string"
       },
+      "procedures": {
+        "description": "The Agent's procedures, as a complete set: a procedure left out is removed. Keep each existing procedure's `id`; a new one may omit it.",
+        "maxItems": 64,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizAgentProcedureInput"
+        }
+      },
       "settings": {
         "$ref": "#/components/schemas/RaizAgentSettingsInput",
         "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
-      },
-      "skills": {
-        "maxItems": 32,
-        "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizAgentSkill"
-        }
       },
       "status": {
         "description": "A paused Agent answers nothing and places no calls.",
@@ -107721,7 +109793,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "candidate": {
-        "description": "The candidate version: what changes in what the model reads. Omitted fields keep the live Agent's; `integrationSkills` and `skills` are complete sets, as in `updateAgent`.",
+        "description": "The candidate version: what changes in what the model reads. Omitted fields keep the live Agent's; `integrationProcedures` and `procedures` are complete sets, as in `updateAgent`.",
         "additionalProperties": false,
         "type": "object",
         "properties": {
@@ -107738,12 +109810,12 @@ export const schemaComponents = {
               }
             ]
           },
-          "integrationSkills": {
-            "description": "Text Agents. Skills a connection publishes (`listConnections`, checked live in Account), each saved with its current text and offered beside `skills`; names must differ from the Agent's own skills. In an update, the complete new set.",
+          "integrationProcedures": {
+            "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
             "maxItems": 32,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RaizAgentIntegrationSkillInput"
+              "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
             }
           },
           "model": {
@@ -107773,6 +109845,14 @@ export const schemaComponents = {
                 "type": "null"
               }
             ]
+          },
+          "procedures": {
+            "description": "The Agent's procedures, as a complete set: a procedure left out is removed. Keep each existing procedure's `id`; a new one may omit it.",
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaizAgentProcedureInput"
+            }
           },
           "reasoningEffort": {
             "anyOf": [
@@ -107805,14 +109885,6 @@ export const schemaComponents = {
                 "type": "null"
               }
             ]
-          },
-          "skills": {
-            "maxItems": 32,
-            "description": "Text-only procedures and references loaded on demand. Names and resource paths must be unique; the complete set is limited to 256 KiB. In an update, this replaces the whole set. Skills never grant additional business tools or execute scripts.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RaizAgentSkill"
-            }
           }
         }
       },
