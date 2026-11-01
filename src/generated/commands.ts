@@ -22738,7 +22738,7 @@ export const commands = {
       }
     },
     "title": "Look up an exact IPS invoice reference",
-    "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns only the number of matching report rows. A successful empty report does not establish rejection, payment or a filing receipt.",
+    "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns the number of matching rows. Outside the provider’s live reporting hours, REPORTING_WINDOW_CLOSED gives the opening hour (inclusive), closing hour (exclusive) and time zone. Payment or rejection requires separate evidence.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -84184,30 +84184,44 @@ export const schemaComponents = {
     }
   },
   "SaludTotalInvoiceLookupResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "status",
-      "recordCount"
-    ],
-    "properties": {
-      "status": {
-        "anyOf": [
-          {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount"
+        ],
+        "properties": {
+          "status": {
             "const": "no_match",
             "type": "string"
           },
-          {
+          "recordCount": {
+            "const": 0,
+            "type": "number"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount"
+        ],
+        "properties": {
+          "status": {
             "const": "records_found",
             "type": "string"
+          },
+          "recordCount": {
+            "minimum": 1,
+            "type": "integer"
           }
-        ]
-      },
-      "recordCount": {
-        "minimum": 0,
-        "type": "integer"
+        }
       }
-    }
+    ]
   },
   "SaludTotalInvoiceLookupResultResponse": {
     "type": "object",
@@ -84986,6 +85000,9 @@ export const schemaComponents = {
   "SaludTotalLookupInvoiceConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/SaludTotalReportingWindowClosedFailure"
+      },
+      {
         "$ref": "#/components/schemas/SaludTotalConnectionUnavailableFailure"
       },
       {
@@ -85004,6 +85021,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "REPORTING_WINDOW_CLOSED": "#/components/schemas/SaludTotalReportingWindowClosedFailure",
         "CONNECTION_UNAVAILABLE": "#/components/schemas/SaludTotalConnectionUnavailableFailure",
         "SESSION_CLOSED": "#/components/schemas/SaludTotalSessionClosedFailure",
         "INTERACTIVE_VERIFICATION_REQUIRED": "#/components/schemas/SaludTotalInteractiveVerificationRequiredFailure",
@@ -85428,6 +85446,65 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SaludTotalReportingWindowClosedFailure": {
+    "type": "object",
+    "description": "Invoice reporting is closed. Retry during the provider’s reporting hours.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "REPORTING_WINDOW_CLOSED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/SaludTotalReportingWindowClosedFailureData"
+      }
+    }
+  },
+  "SaludTotalReportingWindowClosedFailureData": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "opensAtHour",
+      "closesAtHour",
+      "timeZone"
+    ],
+    "properties": {
+      "opensAtHour": {
+        "minimum": 0,
+        "maximum": 23,
+        "type": "integer"
+      },
+      "closesAtHour": {
+        "minimum": 1,
+        "maximum": 24,
+        "type": "integer"
+      },
+      "timeZone": {
+        "const": "America/Bogota",
+        "type": "string"
       }
     }
   },
