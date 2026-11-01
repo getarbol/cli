@@ -31499,7 +31499,7 @@ export const schemaComponents = {
             "type": "string"
           },
           {
-            "$ref": "#/components/schemas/SisbenClassification",
+            "$ref": "#/components/schemas/AccountSisbenClassification",
             "description": "DNP registration and household classification at the source observation time. Unknown registration is null."
           }
         ]
@@ -35695,6 +35695,308 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountSisbenClassification": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "A",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^A[1-5]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "B",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^B[1-7]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "C",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^C(?:[1-9]|1[0-8])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "D",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^D(?:[1-9]|1[0-9]|2[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": false,
+            "type": "boolean"
+          },
+          "group": {
+            "type": "null"
+          },
+          "subgroup": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "registered",
+          "group",
+          "subgroup",
+          "observedAt"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "unavailable",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_document",
+                "type": "string"
+              }
+            ]
+          },
+          "registered": {
+            "type": "null"
+          },
+          "group": {
+            "type": "null"
+          },
+          "subgroup": {
+            "type": "null"
+          },
+          "observedAt": {
+            "type": "null"
+          }
+        }
+      }
+    ]
+  },
   "AccountUpdateBillingProfileBody": {
     "additionalProperties": false,
     "type": "object",
@@ -36309,7 +36611,6 @@ export const schemaComponents = {
           "source",
           "consultedAt",
           "verification",
-          "sisben",
           "outcome",
           "person",
           "affiliations"
@@ -36337,47 +36638,6 @@ export const schemaComponents = {
                 "type": "string"
               }
             ]
-          },
-          "sisben": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "status",
-              "value",
-              "official"
-            ],
-            "properties": {
-              "status": {
-                "anyOf": [
-                  {
-                    "const": "reported",
-                    "type": "string"
-                  },
-                  {
-                    "const": "explicitly_absent",
-                    "type": "string"
-                  },
-                  {
-                    "const": "not_reported",
-                    "type": "string"
-                  }
-                ]
-              },
-              "value": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "official": {
-                "$ref": "#/components/schemas/SisbenClassification",
-                "description": "DNP registration and household classification at the source observation time. Unknown registration is null."
-              }
-            }
           },
           "outcome": {
             "const": "found",
@@ -36636,7 +36896,6 @@ export const schemaComponents = {
           "source",
           "consultedAt",
           "verification",
-          "sisben",
           "outcome",
           "person",
           "affiliations"
@@ -36664,47 +36923,6 @@ export const schemaComponents = {
                 "type": "string"
               }
             ]
-          },
-          "sisben": {
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "status",
-              "value",
-              "official"
-            ],
-            "properties": {
-              "status": {
-                "anyOf": [
-                  {
-                    "const": "reported",
-                    "type": "string"
-                  },
-                  {
-                    "const": "explicitly_absent",
-                    "type": "string"
-                  },
-                  {
-                    "const": "not_reported",
-                    "type": "string"
-                  }
-                ]
-              },
-              "value": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "official": {
-                "$ref": "#/components/schemas/SisbenClassification",
-                "description": "DNP registration and household classification at the source observation time. Unknown registration is null."
-              }
-            }
           },
           "outcome": {
             "const": "not_found",
@@ -67702,10 +67920,7 @@ export const schemaComponents = {
         "required": [
           "documentType",
           "documentNumber",
-          "givenName",
-          "familyName",
           "fullName",
-          "arrayName",
           "judicialStatus",
           "observedAt",
           "details",
@@ -67740,30 +67955,6 @@ export const schemaComponents = {
             "pattern": "^[A-Z0-9]{1,20}$",
             "type": "string"
           },
-          "givenName": {
-            "anyOf": [
-              {
-                "minLength": 1,
-                "maxLength": 256,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "familyName": {
-            "anyOf": [
-              {
-                "minLength": 1,
-                "maxLength": 256,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "fullName": {
             "anyOf": [
               {
@@ -67776,27 +67967,14 @@ export const schemaComponents = {
               }
             ]
           },
-          "arrayName": {
-            "anyOf": [
-              {
-                "minItems": 1,
-                "maxItems": 32,
-                "type": "array",
-                "items": {
-                  "minLength": 1,
-                  "maxLength": 256,
-                  "type": "string"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "judicialStatus": {
             "anyOf": [
               {
                 "const": "no_pending_matters",
+                "type": "string"
+              },
+              {
+                "const": "not_currently_required",
                 "type": "string"
               },
               {
@@ -67843,10 +68021,7 @@ export const schemaComponents = {
         "required": [
           "documentType",
           "documentNumber",
-          "givenName",
-          "familyName",
           "fullName",
-          "arrayName",
           "identityStatus",
           "judicialStatus",
           "observedAt",
@@ -67881,16 +68056,7 @@ export const schemaComponents = {
             "pattern": "^[A-Z0-9]{1,20}$",
             "type": "string"
           },
-          "givenName": {
-            "type": "null"
-          },
-          "familyName": {
-            "type": "null"
-          },
           "fullName": {
-            "type": "null"
-          },
-          "arrayName": {
             "type": "null"
           },
           "identityStatus": {
@@ -87244,308 +87410,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/Empty"
       }
     }
-  },
-  "SisbenClassification": {
-    "anyOf": [
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "source",
-          "verification",
-          "observedAt",
-          "registered",
-          "group",
-          "subgroup"
-        ],
-        "properties": {
-          "source": {
-            "const": "DNP-SISBEN-IV",
-            "type": "string"
-          },
-          "verification": {
-            "anyOf": [
-              {
-                "const": "source_report",
-                "type": "string"
-              },
-              {
-                "const": "last_known",
-                "type": "string"
-              }
-            ]
-          },
-          "observedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "registered": {
-            "const": true,
-            "type": "boolean"
-          },
-          "group": {
-            "const": "A",
-            "type": "string"
-          },
-          "subgroup": {
-            "anyOf": [
-              {
-                "pattern": "^A[1-5]$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "source",
-          "verification",
-          "observedAt",
-          "registered",
-          "group",
-          "subgroup"
-        ],
-        "properties": {
-          "source": {
-            "const": "DNP-SISBEN-IV",
-            "type": "string"
-          },
-          "verification": {
-            "anyOf": [
-              {
-                "const": "source_report",
-                "type": "string"
-              },
-              {
-                "const": "last_known",
-                "type": "string"
-              }
-            ]
-          },
-          "observedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "registered": {
-            "const": true,
-            "type": "boolean"
-          },
-          "group": {
-            "const": "B",
-            "type": "string"
-          },
-          "subgroup": {
-            "anyOf": [
-              {
-                "pattern": "^B[1-7]$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "source",
-          "verification",
-          "observedAt",
-          "registered",
-          "group",
-          "subgroup"
-        ],
-        "properties": {
-          "source": {
-            "const": "DNP-SISBEN-IV",
-            "type": "string"
-          },
-          "verification": {
-            "anyOf": [
-              {
-                "const": "source_report",
-                "type": "string"
-              },
-              {
-                "const": "last_known",
-                "type": "string"
-              }
-            ]
-          },
-          "observedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "registered": {
-            "const": true,
-            "type": "boolean"
-          },
-          "group": {
-            "const": "C",
-            "type": "string"
-          },
-          "subgroup": {
-            "anyOf": [
-              {
-                "pattern": "^C(?:[1-9]|1[0-8])$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "source",
-          "verification",
-          "observedAt",
-          "registered",
-          "group",
-          "subgroup"
-        ],
-        "properties": {
-          "source": {
-            "const": "DNP-SISBEN-IV",
-            "type": "string"
-          },
-          "verification": {
-            "anyOf": [
-              {
-                "const": "source_report",
-                "type": "string"
-              },
-              {
-                "const": "last_known",
-                "type": "string"
-              }
-            ]
-          },
-          "observedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "registered": {
-            "const": true,
-            "type": "boolean"
-          },
-          "group": {
-            "const": "D",
-            "type": "string"
-          },
-          "subgroup": {
-            "anyOf": [
-              {
-                "pattern": "^D(?:[1-9]|1[0-9]|2[01])$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "source",
-          "verification",
-          "observedAt",
-          "registered",
-          "group",
-          "subgroup"
-        ],
-        "properties": {
-          "source": {
-            "const": "DNP-SISBEN-IV",
-            "type": "string"
-          },
-          "verification": {
-            "anyOf": [
-              {
-                "const": "source_report",
-                "type": "string"
-              },
-              {
-                "const": "last_known",
-                "type": "string"
-              }
-            ]
-          },
-          "observedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "registered": {
-            "const": false,
-            "type": "boolean"
-          },
-          "group": {
-            "type": "null"
-          },
-          "subgroup": {
-            "type": "null"
-          }
-        }
-      },
-      {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "source",
-          "verification",
-          "registered",
-          "group",
-          "subgroup",
-          "observedAt"
-        ],
-        "properties": {
-          "source": {
-            "const": "DNP-SISBEN-IV",
-            "type": "string"
-          },
-          "verification": {
-            "anyOf": [
-              {
-                "const": "unavailable",
-                "type": "string"
-              },
-              {
-                "const": "unsupported_document",
-                "type": "string"
-              }
-            ]
-          },
-          "registered": {
-            "type": "null"
-          },
-          "group": {
-            "type": "null"
-          },
-          "subgroup": {
-            "type": "null"
-          },
-          "observedAt": {
-            "type": "null"
-          }
-        }
-      }
-    ]
   },
   "SisbenClassificationPresentation": {
     "anyOf": [
