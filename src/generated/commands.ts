@@ -86157,6 +86157,30 @@ export const schemaComponents = {
       "toGroup": {
         "type": "string"
       },
+      "hearingPair": {
+        "additionalProperties": false,
+        "description": "The two verified exam times on this slot's local date, with its professional. This is an offer, not a booking.",
+        "type": "object",
+        "required": [
+          "audiometryTime",
+          "logoaudiometryTime",
+          "minutesPerExam"
+        ],
+        "properties": {
+          "audiometryTime": {
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "type": "string"
+          },
+          "logoaudiometryTime": {
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "type": "string"
+          },
+          "minutesPerExam": {
+            "const": 10,
+            "type": "number"
+          }
+        }
+      },
       "pairable": {
         "description": "For a pair of consecutive exams: whether the next slot with the same professional is free too.",
         "type": "boolean"
