@@ -504,7 +504,7 @@ export const commands = {
       }
     },
     "title": "Consult an included Colombian source",
-    "description": "Read an EPS summary or Sisbén classification for an authorized document. Police reports that a judicial check was not performed. An optional document labels that message and is never submitted to Police. A machine key needs connection read access and an explicit restriction allowing this operation. Set agentMode to true for concise Spanish text.",
+    "description": "Compatibility operation. For new integrations use the dedicated ADRES, Sisbén and Policía Colombia lookups. Read an EPS summary or Sisbén classification for an authorized document. Police reports that a judicial check was not performed. An optional document labels that message and is never submitted to Police. A machine key needs connection read access and an explicit restriction allowing this operation. Set agentMode to true for concise Spanish text.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -1916,6 +1916,104 @@ export const commands = {
     },
     "title": "List balance movements",
     "description": "The latest 100 movements of the organization's balance, newest first.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "adres affiliations lookup": {
+    "operation": "adres.affiliations.lookup",
+    "sdkPath": [
+      "adres",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "CN",
+          "NU",
+          "MS"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "TI",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "CN",
+              "type": "string"
+            },
+            {
+              "const": "NU",
+              "type": "string"
+            },
+            {
+              "const": "MS",
+              "type": "string"
+            }
+          ]
+        },
+        "documentNumber": {
+          "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+          "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Return a concise Spanish presentation of the same observation.",
+          "type": "boolean"
+        }
+      }
+    },
+    "title": "Look up EPS affiliation",
+    "description": "Read the person and all reported EPS affiliations for a document. A last-known observation is dated and does not establish current coverage.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -13743,6 +13841,94 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "policia-colombia judicial-records lookup": {
+    "operation": "policia-colombia.judicialRecords.lookup",
+    "sdkPath": [
+      "policiaColombia",
+      "judicialRecords",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "PA",
+          "PPT",
+          "DP"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "PA",
+              "type": "string"
+            },
+            {
+              "const": "PPT",
+              "type": "string"
+            },
+            {
+              "const": "DP",
+              "type": "string"
+            }
+          ]
+        },
+        "documentNumber": {
+          "pattern": "^[A-Z0-9]{1,20}$",
+          "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Return a concise Spanish presentation of the same observation.",
+          "type": "boolean"
+        }
+      }
+    },
+    "title": "Look up a Colombian judicial statement",
+    "description": "Read the document-matched identity fields and verbatim source statement, when available. A statement about pending matters is not a criminal conviction history.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz agents create": {
     "operation": "raiz.agents.create",
     "sdkPath": [
@@ -22961,6 +23147,67 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "sisben classifications lookup": {
+    "operation": "sisben.classifications.lookup",
+    "sdkPath": [
+      "sisben",
+      "classifications",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "pattern": "^[A-Z]{2}$",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+          "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Return a concise Spanish presentation of the same observation.",
+          "type": "boolean"
+        }
+      }
+    },
+    "title": "Look up a Sisbén classification",
+    "description": "Read registration and the official group and subgroup. A null registration means the source could not verify the document.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "somos appointments cancel": {
     "operation": "somos.appointments.cancel",
     "sdkPath": [
@@ -31193,7 +31440,7 @@ export const schemaComponents = {
     "anyOf": [
       {
         "$ref": "#/components/schemas/AccountColombiaResourceEnvelope",
-        "description": "A Spanish sentence for EPS or Police and a structured classification for Sisbén."
+        "description": "The concise EPS result, Sisbén classification, or document-free Police notice."
       },
       {
         "additionalProperties": false,
@@ -31252,10 +31499,8 @@ export const schemaComponents = {
             "type": "string"
           },
           {
-            "type": "object",
-            "patternProperties": {
-              "^(.*)$": {}
-            }
+            "$ref": "#/components/schemas/SisbenClassification",
+            "description": "DNP registration and household classification at the source observation time. Unknown registration is null."
           }
         ]
       }
@@ -36051,6 +36296,625 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AdresAffiliationPresentation": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "countryCode",
+          "source",
+          "consultedAt",
+          "verification",
+          "sisben",
+          "outcome",
+          "person",
+          "affiliations"
+        ],
+        "properties": {
+          "countryCode": {
+            "const": "CO",
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "consultedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "sisben": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "status",
+              "value",
+              "official"
+            ],
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "reported",
+                    "type": "string"
+                  },
+                  {
+                    "const": "explicitly_absent",
+                    "type": "string"
+                  },
+                  {
+                    "const": "not_reported",
+                    "type": "string"
+                  }
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "official": {
+                "$ref": "#/components/schemas/SisbenClassification",
+                "description": "DNP registration and household classification at the source observation time. Unknown registration is null."
+              }
+            }
+          },
+          "outcome": {
+            "const": "found",
+            "type": "string"
+          },
+          "person": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "documentType",
+              "documentNumber",
+              "givenName",
+              "familyName",
+              "fullName",
+              "birthDate",
+              "department",
+              "municipality",
+              "reportedFields"
+            ],
+            "properties": {
+              "documentType": {
+                "anyOf": [
+                  {
+                    "const": "CC",
+                    "type": "string"
+                  },
+                  {
+                    "const": "CE",
+                    "type": "string"
+                  },
+                  {
+                    "const": "TI",
+                    "type": "string"
+                  },
+                  {
+                    "const": "RC",
+                    "type": "string"
+                  },
+                  {
+                    "const": "CN",
+                    "type": "string"
+                  },
+                  {
+                    "const": "NU",
+                    "type": "string"
+                  },
+                  {
+                    "const": "MS",
+                    "type": "string"
+                  }
+                ]
+              },
+              "documentNumber": {
+                "type": "string"
+              },
+              "givenName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "familyName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fullName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "birthDate": {
+                "anyOf": [
+                  {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "department": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "municipality": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reportedFields": {
+                "maxItems": 48,
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "affiliations": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "eps",
+                "status",
+                "regime",
+                "affiliateType",
+                "from",
+                "to",
+                "endDateKind",
+                "isExpired",
+                "reportedFields"
+              ],
+              "properties": {
+                "eps": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "regime": {
+                  "type": "string"
+                },
+                "affiliateType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endDateKind": {
+                  "anyOf": [
+                    {
+                      "const": "dated",
+                      "type": "string"
+                    },
+                    {
+                      "const": "open_ended",
+                      "type": "string"
+                    },
+                    {
+                      "const": "not_reported",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "isExpired": {
+                  "description": "Whether the reported end date has passed. Read status independently.",
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reportedFields": {
+                  "maxItems": 48,
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "countryCode",
+          "source",
+          "consultedAt",
+          "verification",
+          "sisben",
+          "outcome",
+          "person",
+          "affiliations"
+        ],
+        "properties": {
+          "countryCode": {
+            "const": "CO",
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "consultedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "sisben": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "status",
+              "value",
+              "official"
+            ],
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "reported",
+                    "type": "string"
+                  },
+                  {
+                    "const": "explicitly_absent",
+                    "type": "string"
+                  },
+                  {
+                    "const": "not_reported",
+                    "type": "string"
+                  }
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "official": {
+                "$ref": "#/components/schemas/SisbenClassification",
+                "description": "DNP registration and household classification at the source observation time. Unknown registration is null."
+              }
+            }
+          },
+          "outcome": {
+            "const": "not_found",
+            "type": "string"
+          },
+          "person": {
+            "type": "null"
+          },
+          "affiliations": {
+            "maxItems": 0,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "eps",
+                "status",
+                "regime",
+                "affiliateType",
+                "from",
+                "to",
+                "endDateKind",
+                "isExpired",
+                "reportedFields"
+              ],
+              "properties": {
+                "eps": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "regime": {
+                  "type": "string"
+                },
+                "affiliateType": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endDateKind": {
+                  "anyOf": [
+                    {
+                      "const": "dated",
+                      "type": "string"
+                    },
+                    {
+                      "const": "open_ended",
+                      "type": "string"
+                    },
+                    {
+                      "const": "not_reported",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "isExpired": {
+                  "description": "Whether the reported end date has passed. Read status independently.",
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reportedFields": {
+                  "maxItems": 48,
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  "AdresAffiliationPresentationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AdresAffiliationPresentation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AdresLookupAffiliationBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "MS",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "type": "boolean"
       }
     }
   },
@@ -66830,6 +67694,307 @@ export const schemaComponents = {
       }
     }
   },
+  "PoliciaColombiaJudicialRecordPresentation": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documentType",
+          "documentNumber",
+          "givenName",
+          "familyName",
+          "fullName",
+          "arrayName",
+          "judicialStatus",
+          "observedAt",
+          "details",
+          "identityStatus"
+        ],
+        "properties": {
+          "documentType": {
+            "anyOf": [
+              {
+                "const": "CC",
+                "type": "string"
+              },
+              {
+                "const": "CE",
+                "type": "string"
+              },
+              {
+                "const": "PA",
+                "type": "string"
+              },
+              {
+                "const": "PPT",
+                "type": "string"
+              },
+              {
+                "const": "DP",
+                "type": "string"
+              }
+            ]
+          },
+          "documentNumber": {
+            "pattern": "^[A-Z0-9]{1,20}$",
+            "type": "string"
+          },
+          "givenName": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "familyName": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fullName": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "arrayName": {
+            "anyOf": [
+              {
+                "minItems": 1,
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "judicialStatus": {
+            "anyOf": [
+              {
+                "const": "no_pending_matters",
+                "type": "string"
+              },
+              {
+                "const": "pending_matters",
+                "type": "string"
+              },
+              {
+                "const": "in_person_required",
+                "type": "string"
+              },
+              {
+                "const": "other_statement",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "details": {
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "The judicial statement as supplied by the source.",
+            "type": "string"
+          },
+          "identityStatus": {
+            "anyOf": [
+              {
+                "const": "document_matched",
+                "type": "string"
+              },
+              {
+                "const": "unverified",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documentType",
+          "documentNumber",
+          "givenName",
+          "familyName",
+          "fullName",
+          "arrayName",
+          "identityStatus",
+          "judicialStatus",
+          "observedAt",
+          "details"
+        ],
+        "properties": {
+          "documentType": {
+            "anyOf": [
+              {
+                "const": "CC",
+                "type": "string"
+              },
+              {
+                "const": "CE",
+                "type": "string"
+              },
+              {
+                "const": "PA",
+                "type": "string"
+              },
+              {
+                "const": "PPT",
+                "type": "string"
+              },
+              {
+                "const": "DP",
+                "type": "string"
+              }
+            ]
+          },
+          "documentNumber": {
+            "pattern": "^[A-Z0-9]{1,20}$",
+            "type": "string"
+          },
+          "givenName": {
+            "type": "null"
+          },
+          "familyName": {
+            "type": "null"
+          },
+          "fullName": {
+            "type": "null"
+          },
+          "arrayName": {
+            "type": "null"
+          },
+          "identityStatus": {
+            "const": "unverified",
+            "type": "string"
+          },
+          "judicialStatus": {
+            "const": "unverified",
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  "PoliciaColombiaJudicialRecordPresentationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/PoliciaColombiaJudicialRecordPresentation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "PoliciaColombiaLookupJudicialRecordBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "PPT",
+            "type": "string"
+          },
+          {
+            "const": "DP",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Z0-9]{1,20}$",
+        "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "type": "boolean"
+      }
+    }
+  },
   "ProviderUnavailableFailure": {
     "type": "object",
     "description": "The clinical system did not answer or could not complete the request.",
@@ -86080,6 +87245,674 @@ export const schemaComponents = {
       }
     }
   },
+  "SisbenClassification": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "A",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^A[1-5]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "B",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^B[1-7]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "C",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^C(?:[1-9]|1[0-8])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "D",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^D(?:[1-9]|1[0-9]|2[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": false,
+            "type": "boolean"
+          },
+          "group": {
+            "type": "null"
+          },
+          "subgroup": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "registered",
+          "group",
+          "subgroup",
+          "observedAt"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "unavailable",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_document",
+                "type": "string"
+              }
+            ]
+          },
+          "registered": {
+            "type": "null"
+          },
+          "group": {
+            "type": "null"
+          },
+          "subgroup": {
+            "type": "null"
+          },
+          "observedAt": {
+            "type": "null"
+          }
+        }
+      }
+    ]
+  },
+  "SisbenClassificationPresentation": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "A",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^A[1-5]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "B",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^B[1-7]$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "C",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^C(?:[1-9]|1[0-8])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group": {
+            "const": "D",
+            "type": "string"
+          },
+          "subgroup": {
+            "anyOf": [
+              {
+                "pattern": "^D(?:[1-9]|1[0-9]|2[01])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "observedAt",
+          "registered",
+          "group",
+          "subgroup"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "source_report",
+                "type": "string"
+              },
+              {
+                "const": "last_known",
+                "type": "string"
+              }
+            ]
+          },
+          "observedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "registered": {
+            "const": false,
+            "type": "boolean"
+          },
+          "group": {
+            "type": "null"
+          },
+          "subgroup": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "verification",
+          "registered",
+          "group",
+          "subgroup",
+          "observedAt"
+        ],
+        "properties": {
+          "source": {
+            "const": "DNP-SISBEN-IV",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "const": "unavailable",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_document",
+                "type": "string"
+              }
+            ]
+          },
+          "registered": {
+            "type": "null"
+          },
+          "group": {
+            "type": "null"
+          },
+          "subgroup": {
+            "type": "null"
+          },
+          "observedAt": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  "SisbenClassificationPresentationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SisbenClassificationPresentation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SisbenLookupClassificationBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "pattern": "^[A-Z]{2}$",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "type": "boolean"
+      }
+    }
+  },
   "SomosAvailabilitySlot": {
     "additionalProperties": false,
     "type": "object",
@@ -100769,6 +102602,57 @@ export const schemaComponents = {
       }
     }
   },
+  "AdresAffiliationsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "MS",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "type": "boolean"
+      }
+    }
+  },
   "AgendaAppointmentsListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -107137,6 +109021,49 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "PoliciaColombiaJudicialRecordsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "PPT",
+            "type": "string"
+          },
+          {
+            "const": "DP",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Z0-9]{1,20}$",
+        "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "type": "boolean"
+      }
+    }
+  },
   "RaizAgentsListInput": {
     "type": "object",
     "properties": {
@@ -112549,6 +114476,29 @@ export const schemaComponents = {
       "connectionId"
     ],
     "additionalProperties": false
+  },
+  "SisbenClassificationsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "pattern": "^[A-Z]{2}$",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish presentation of the same observation.",
+        "type": "boolean"
+      }
+    }
   },
   "SomosAppointmentsCreateInput": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
