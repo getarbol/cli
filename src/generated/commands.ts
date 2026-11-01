@@ -17631,6 +17631,20 @@ export const commands = {
         ]
       },
       {
+        "name": "period",
+        "flag": "period",
+        "kind": "string",
+        "required": false,
+        "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+        "choices": [
+          "today",
+          "7d",
+          "30d",
+          "90d",
+          "365d"
+        ]
+      },
+      {
         "name": "sentiment",
         "flag": "sentiment",
         "kind": "string",
@@ -17680,6 +17694,13 @@ export const commands = {
           "failed",
           "passed"
         ]
+      },
+      {
+        "name": "toReview",
+        "flag": "to-review",
+        "kind": "boolean",
+        "required": false,
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others."
       },
       {
         "name": "messagesMin",
@@ -17858,6 +17879,31 @@ export const commands = {
             }
           ]
         },
+        "period": {
+          "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+          "anyOf": [
+            {
+              "const": "today",
+              "type": "string"
+            },
+            {
+              "const": "7d",
+              "type": "string"
+            },
+            {
+              "const": "30d",
+              "type": "string"
+            },
+            {
+              "const": "90d",
+              "type": "string"
+            },
+            {
+              "const": "365d",
+              "type": "string"
+            }
+          ]
+        },
         "sentiment": {
           "description": "Comma-separated sentiments of the analysis.",
           "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
@@ -17910,6 +17956,10 @@ export const commands = {
             }
           ]
         },
+        "toReview": {
+          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+          "type": "boolean"
+        },
         "messagesMin": {
           "description": "At least this many messages.",
           "minimum": 0,
@@ -17939,7 +17989,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Count conversations",
-    "description": "Count the conversations `list_conversations` returns for the same filters (every filter it takes, without `sort`), up to 10,000: `capped` then says at least that many match. `averageMessageCount` is their average length. `groupBy` also divides them, largest group first, each with its outcomes: by `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` (which Agent tools they used, and in how many a tool failed), `toolError` (why calls of `toolName` failed) or `fact:<definition key>` (such as the reason for contact). Use it to answer how many conversations match, or how they divide, instead of paging through the list; for volumes per day use `get_report`.",
+    "description": "Count the conversations `list_conversations` returns for the same filters (every filter it takes, without `sort`), up to 10,000: `capped` then says at least that many match. `averageMessageCount` and `averageDurationSeconds` are their average length. `groupBy` also divides them, largest group first, each with its outcomes: by `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` (which Agent tools they used, and in how many a tool failed), `toolError` (why calls of `toolName` failed) or `fact:<definition key>` (such as the reason for contact). Use it to answer how many conversations match, or how they divide, instead of paging through the list; for volumes per day use `get_report`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -18250,6 +18300,20 @@ export const commands = {
         ]
       },
       {
+        "name": "period",
+        "flag": "period",
+        "kind": "string",
+        "required": false,
+        "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+        "choices": [
+          "today",
+          "7d",
+          "30d",
+          "90d",
+          "365d"
+        ]
+      },
+      {
         "name": "sentiment",
         "flag": "sentiment",
         "kind": "string",
@@ -18299,6 +18363,13 @@ export const commands = {
           "failed",
           "passed"
         ]
+      },
+      {
+        "name": "toReview",
+        "flag": "to-review",
+        "kind": "boolean",
+        "required": false,
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others."
       },
       {
         "name": "messagesMin",
@@ -18508,6 +18579,31 @@ export const commands = {
             }
           ]
         },
+        "period": {
+          "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+          "anyOf": [
+            {
+              "const": "today",
+              "type": "string"
+            },
+            {
+              "const": "7d",
+              "type": "string"
+            },
+            {
+              "const": "30d",
+              "type": "string"
+            },
+            {
+              "const": "90d",
+              "type": "string"
+            },
+            {
+              "const": "365d",
+              "type": "string"
+            }
+          ]
+        },
         "sentiment": {
           "description": "Comma-separated sentiments of the analysis.",
           "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
@@ -18560,6 +18656,10 @@ export const commands = {
             }
           ]
         },
+        "toReview": {
+          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+          "type": "boolean"
+        },
         "messagesMin": {
           "description": "At least this many messages.",
           "minimum": 0,
@@ -18602,7 +18702,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List conversations",
-    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
+    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), `toReview` (what needs a person's look: not resolved, or handed to the team), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -75650,6 +75750,7 @@ export const schemaComponents = {
     "required": [
       "capped",
       "count",
+      "averageDurationSeconds",
       "averageMessageCount",
       "groups"
     ],
@@ -75664,10 +75765,22 @@ export const schemaComponents = {
         "minimum": 0,
         "type": "integer"
       },
+      "averageDurationSeconds": {
+        "anyOf": [
+          {
+            "description": "The average duration of the calls among them, in seconds; null when none has one.",
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "averageMessageCount": {
         "anyOf": [
           {
-            "description": "The average number of messages of the counted conversations; null when none matches.",
+            "description": "Their average number of messages; null when there are none.",
             "minimum": 0,
             "type": "number"
           },
@@ -75844,6 +75957,8 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "required": [
+      "averageDurationSeconds",
+      "averageMessageCount",
       "count",
       "failed",
       "key",
@@ -75851,6 +75966,30 @@ export const schemaComponents = {
       "outcomes"
     ],
     "properties": {
+      "averageDurationSeconds": {
+        "anyOf": [
+          {
+            "description": "The average duration of the calls among them, in seconds; null when none has one.",
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "averageMessageCount": {
+        "anyOf": [
+          {
+            "description": "Their average number of messages; null when there are none.",
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "count": {
         "description": "Conversations in the group.",
         "minimum": 0,
@@ -76055,7 +76194,7 @@ export const schemaComponents = {
       },
       "filters": {
         "$ref": "#/components/schemas/RaizConversationViewFilters",
-        "description": "The filters of `list_conversations` under the same names, passed to it and to `count_conversations` as they are (resolve `period` to `startedAfter` first)."
+        "description": "The filters of `list_conversations` under the same names, passed to it and to `count_conversations` as they are. A rolling `period` keeps the view moving with the calendar; `startedAfter`/`startedBefore` fix it to dates."
       },
       "groupBy": {
         "anyOf": [
@@ -76273,6 +76412,31 @@ export const schemaComponents = {
           }
         ]
       },
+      "period": {
+        "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+        "anyOf": [
+          {
+            "const": "today",
+            "type": "string"
+          },
+          {
+            "const": "7d",
+            "type": "string"
+          },
+          {
+            "const": "30d",
+            "type": "string"
+          },
+          {
+            "const": "90d",
+            "type": "string"
+          },
+          {
+            "const": "365d",
+            "type": "string"
+          }
+        ]
+      },
       "sentiment": {
         "description": "Comma-separated sentiments of the analysis.",
         "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
@@ -76325,6 +76489,10 @@ export const schemaComponents = {
           }
         ]
       },
+      "toReview": {
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+        "type": "boolean"
+      },
       "messagesMin": {
         "description": "At least this many messages.",
         "minimum": 0,
@@ -76344,31 +76512,6 @@ export const schemaComponents = {
         "description": "Calls of at most this many seconds.",
         "minimum": 0,
         "type": "integer"
-      },
-      "period": {
-        "description": "Conversations started today or in the last 7, 30, 90 or 365 days when the view opens, in the organization's time zone. Use it instead of `startedAfter`/`startedBefore` for a view that keeps moving with the calendar.",
-        "anyOf": [
-          {
-            "const": "today",
-            "type": "string"
-          },
-          {
-            "const": "7d",
-            "type": "string"
-          },
-          {
-            "const": "30d",
-            "type": "string"
-          },
-          {
-            "const": "90d",
-            "type": "string"
-          },
-          {
-            "const": "365d",
-            "type": "string"
-          }
-        ]
       }
     }
   },
@@ -112205,6 +112348,31 @@ export const schemaComponents = {
           }
         ]
       },
+      "period": {
+        "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+        "anyOf": [
+          {
+            "const": "today",
+            "type": "string"
+          },
+          {
+            "const": "7d",
+            "type": "string"
+          },
+          {
+            "const": "30d",
+            "type": "string"
+          },
+          {
+            "const": "90d",
+            "type": "string"
+          },
+          {
+            "const": "365d",
+            "type": "string"
+          }
+        ]
+      },
       "sentiment": {
         "description": "Comma-separated sentiments of the analysis.",
         "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
@@ -112256,6 +112424,10 @@ export const schemaComponents = {
             "type": "string"
           }
         ]
+      },
+      "toReview": {
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+        "type": "boolean"
       },
       "messagesMin": {
         "description": "At least this many messages.",
@@ -112629,6 +112801,31 @@ export const schemaComponents = {
           }
         ]
       },
+      "period": {
+        "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+        "anyOf": [
+          {
+            "const": "today",
+            "type": "string"
+          },
+          {
+            "const": "7d",
+            "type": "string"
+          },
+          {
+            "const": "30d",
+            "type": "string"
+          },
+          {
+            "const": "90d",
+            "type": "string"
+          },
+          {
+            "const": "365d",
+            "type": "string"
+          }
+        ]
+      },
       "sentiment": {
         "description": "Comma-separated sentiments of the analysis.",
         "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
@@ -112680,6 +112877,10 @@ export const schemaComponents = {
             "type": "string"
           }
         ]
+      },
+      "toReview": {
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+        "type": "boolean"
       },
       "messagesMin": {
         "description": "At least this many messages.",
