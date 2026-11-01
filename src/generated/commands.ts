@@ -1553,91 +1553,6 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "account personal-consents prepare": {
-    "operation": "account.personalConsents.prepare",
-    "sdkPath": [
-      "account",
-      "personalConsents",
-      "prepare"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": true,
-        "description": "",
-        "choices": [
-          "CC",
-          "CE",
-          "PA",
-          "DP"
-        ]
-      },
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "consent",
-        "flag": "consent",
-        "kind": "boolean",
-        "required": true,
-        "description": "",
-        "choices": [
-          true
-        ]
-      }
-    ],
-    "inputSchema": {
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentType",
-        "documentNumber",
-        "consent"
-      ],
-      "properties": {
-        "documentType": {
-          "anyOf": [
-            {
-              "const": "CC",
-              "type": "string"
-            },
-            {
-              "const": "CE",
-              "type": "string"
-            },
-            {
-              "const": "PA",
-              "type": "string"
-            },
-            {
-              "const": "DP",
-              "type": "string"
-            }
-          ]
-        },
-        "documentNumber": {
-          "pattern": "^[A-Z0-9]{1,20}$",
-          "type": "string"
-        },
-        "consent": {
-          "const": true,
-          "type": "boolean"
-        }
-      }
-    },
-    "title": "Prepare a personal Colombian Police declaration",
-    "description": "Send the holder’s explicitly accepted document and receive the matching personal-use declaration.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
   "account registry-installations update": {
     "operation": "account.registryInstallations.update",
     "sdkPath": [
@@ -31278,7 +31193,7 @@ export const schemaComponents = {
     "anyOf": [
       {
         "$ref": "#/components/schemas/AccountColombiaResourceEnvelope",
-        "description": "The result from the selected Colombian source or the holder’s personal consent receipt."
+        "description": "The result from the installed Colombian registry or the official Police guide."
       },
       {
         "additionalProperties": false,
@@ -31335,35 +31250,6 @@ export const schemaComponents = {
         "patternProperties": {
           "^(.*)$": {}
         }
-      }
-    }
-  },
-  "AccountColombiaResourceEnvelopeResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/AccountColombiaResourceEnvelope",
-        "description": "The result from the selected Colombian source or the holder’s personal consent receipt."
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -35249,45 +35135,6 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "AccountPrepareColombiaConsentBody": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentType",
-      "documentNumber",
-      "consent"
-    ],
-    "properties": {
-      "documentType": {
-        "anyOf": [
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "PA",
-            "type": "string"
-          },
-          {
-            "const": "DP",
-            "type": "string"
-          }
-        ]
-      },
-      "documentNumber": {
-        "pattern": "^[A-Z0-9]{1,20}$",
-        "type": "string"
-      },
-      "consent": {
-        "const": true,
-        "type": "boolean"
       }
     }
   },
@@ -100729,45 +100576,6 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
-      }
-    }
-  },
-  "AccountPersonalConsentsPrepareInput": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentType",
-      "documentNumber",
-      "consent"
-    ],
-    "properties": {
-      "documentType": {
-        "anyOf": [
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "PA",
-            "type": "string"
-          },
-          {
-            "const": "DP",
-            "type": "string"
-          }
-        ]
-      },
-      "documentNumber": {
-        "pattern": "^[A-Z0-9]{1,20}$",
-        "type": "string"
-      },
-      "consent": {
-        "const": true,
-        "type": "boolean"
       }
     }
   },
