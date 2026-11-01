@@ -504,7 +504,7 @@ export const commands = {
       }
     },
     "title": "Consult an included Colombian source",
-    "description": "Read ADRES or Sisbén for an authorized document, or obtain the personal Police guide without submitting a document. A machine key needs connection read access and an explicit restriction allowing this operation. Set agentMode to true for concise Spanish text.",
+    "description": "Read an EPS summary or Sisbén classification for an authorized document. Police reports that a judicial check was not performed. An optional document labels that message and is never submitted to Police. A machine key needs connection read access and an explicit restriction allowing this operation. Set agentMode to true for concise Spanish text.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -31193,7 +31193,7 @@ export const schemaComponents = {
     "anyOf": [
       {
         "$ref": "#/components/schemas/AccountColombiaResourceEnvelope",
-        "description": "The result from the installed Colombian registry or the official Police guide."
+        "description": "A Spanish sentence for EPS or Police and a structured classification for Sisbén."
       },
       {
         "additionalProperties": false,
@@ -31246,10 +31246,18 @@ export const schemaComponents = {
     ],
     "properties": {
       "result": {
-        "type": "object",
-        "patternProperties": {
-          "^(.*)$": {}
-        }
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {}
+            }
+          }
+        ]
       }
     }
   },
