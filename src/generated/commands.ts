@@ -22,6 +22,13 @@ export const commands = {
         "kind": "list",
         "required": true,
         "description": ""
+      },
+      {
+        "name": "expiresAt",
+        "flag": "expires-at",
+        "kind": "string",
+        "required": false,
+        "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
       }
     ],
     "inputSchema": {
@@ -49,6 +56,11 @@ export const commands = {
             "pattern": "^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*){2,}$",
             "type": "string"
           }
+        },
+        "expiresAt": {
+          "format": "date-time",
+          "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation.",
+          "type": "string"
         },
         "restrictions": {
           "additionalProperties": false,
@@ -412,34 +424,50 @@ export const commands = {
         "flag": "integration",
         "kind": "string",
         "required": true,
-        "description": "",
-        "choices": [
-          "adres",
-          "sisben"
-        ]
+        "description": ""
       },
       {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
-        "required": true,
-        "description": ""
+        "required": false,
+        "description": "Required for ADRES and Sisbén."
       },
       {
         "name": "documentNumber",
         "flag": "document-number",
         "kind": "string",
-        "required": true,
-        "description": ""
+        "required": false,
+        "description": "Required for ADRES and Sisbén. Preserve leading zeros."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Return a concise Spanish tool answer. Authorization is the same in both formats."
       }
     ],
     "inputSchema": {
       "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "integration": {
+              "const": "policia-colombia"
+            }
+          }
+        },
+        {
+          "required": [
+            "documentType",
+            "documentNumber"
+          ]
+        }
+      ],
       "type": "object",
       "required": [
-        "integration",
-        "documentType",
-        "documentNumber"
+        "integration"
       ],
       "properties": {
         "integration": {
@@ -451,21 +479,32 @@ export const commands = {
             {
               "const": "sisben",
               "type": "string"
+            },
+            {
+              "const": "policia-colombia",
+              "type": "string"
             }
           ]
         },
         "documentType": {
           "pattern": "^[A-Z]{2}$",
+          "description": "Required for ADRES and Sisbén.",
           "type": "string"
         },
         "documentNumber": {
           "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+          "description": "Required for ADRES and Sisbén. Preserve leading zeros.",
           "type": "string"
+        },
+        "agentMode": {
+          "default": false,
+          "description": "Return a concise Spanish tool answer. Authorization is the same in both formats.",
+          "type": "boolean"
         }
       }
     },
     "title": "Consult an included Colombian source",
-    "description": "Look up one authorized person by document type and number. ADRES returns their name when reported. Sisbén returns the official classification.",
+    "description": "Read ADRES or Sisbén for an authorized document, or obtain the personal Police guide without submitting a document. A machine key needs connection read access and an explicit restriction allowing this operation. Set agentMode to true for concise Spanish text.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -30366,6 +30405,7 @@ export const schemaComponents = {
       "name",
       "scopes",
       "createdAt",
+      "expiresAt",
       "createdBy",
       "restrictions"
     ],
@@ -30389,6 +30429,18 @@ export const schemaComponents = {
         }
       },
       "createdAt": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expiresAt": {
+        "description": "The UTC instant at which the key stops working. Null for a legacy key without a deadline.",
         "anyOf": [
           {
             "format": "date-time",
@@ -31222,6 +31274,55 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountColombiaLookupPresentation": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/AccountColombiaResourceEnvelope",
+        "description": "The result from the selected Colombian source or the holder’s personal consent receipt."
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  "AccountColombiaLookupPresentationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountColombiaLookupPresentation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "AccountColombiaResourceEnvelope": {
     "additionalProperties": false,
     "type": "object",
@@ -31858,11 +31959,24 @@ export const schemaComponents = {
   },
   "AccountConsultIncludedRecordBody": {
     "additionalProperties": false,
+    "anyOf": [
+      {
+        "properties": {
+          "integration": {
+            "const": "policia-colombia"
+          }
+        }
+      },
+      {
+        "required": [
+          "documentType",
+          "documentNumber"
+        ]
+      }
+    ],
     "type": "object",
     "required": [
-      "integration",
-      "documentType",
-      "documentNumber"
+      "integration"
     ],
     "properties": {
       "integration": {
@@ -31874,16 +31988,27 @@ export const schemaComponents = {
           {
             "const": "sisben",
             "type": "string"
+          },
+          {
+            "const": "policia-colombia",
+            "type": "string"
           }
         ]
       },
       "documentType": {
         "pattern": "^[A-Z]{2}$",
+        "description": "Required for ADRES and Sisbén.",
         "type": "string"
       },
       "documentNumber": {
         "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "description": "Required for ADRES and Sisbén. Preserve leading zeros.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish tool answer. Authorization is the same in both formats.",
+        "type": "boolean"
       }
     }
   },
@@ -31912,6 +32037,11 @@ export const schemaComponents = {
           "pattern": "^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*){2,}$",
           "type": "string"
         }
+      },
+      "expiresAt": {
+        "format": "date-time",
+        "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation.",
+        "type": "string"
       },
       "restrictions": {
         "additionalProperties": false,
@@ -99902,6 +100032,11 @@ export const schemaComponents = {
           "type": "string"
         }
       },
+      "expiresAt": {
+        "format": "date-time",
+        "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation.",
+        "type": "string"
+      },
       "restrictions": {
         "additionalProperties": false,
         "maxProperties": 20,
@@ -100053,11 +100188,24 @@ export const schemaComponents = {
   },
   "AccountColombianRecordsLookupInput": {
     "additionalProperties": false,
+    "anyOf": [
+      {
+        "properties": {
+          "integration": {
+            "const": "policia-colombia"
+          }
+        }
+      },
+      {
+        "required": [
+          "documentType",
+          "documentNumber"
+        ]
+      }
+    ],
     "type": "object",
     "required": [
-      "integration",
-      "documentType",
-      "documentNumber"
+      "integration"
     ],
     "properties": {
       "integration": {
@@ -100069,16 +100217,27 @@ export const schemaComponents = {
           {
             "const": "sisben",
             "type": "string"
+          },
+          {
+            "const": "policia-colombia",
+            "type": "string"
           }
         ]
       },
       "documentType": {
         "pattern": "^[A-Z]{2}$",
+        "description": "Required for ADRES and Sisbén.",
         "type": "string"
       },
       "documentNumber": {
         "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "description": "Required for ADRES and Sisbén. Preserve leading zeros.",
         "type": "string"
+      },
+      "agentMode": {
+        "default": false,
+        "description": "Return a concise Spanish tool answer. Authorization is the same in both formats.",
+        "type": "boolean"
       }
     }
   },
