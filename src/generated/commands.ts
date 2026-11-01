@@ -17629,6 +17629,92 @@ export const commands = {
           "open",
           "closed"
         ]
+      },
+      {
+        "name": "sentiment",
+        "flag": "sentiment",
+        "kind": "string",
+        "required": false,
+        "description": "Comma-separated sentiments of the analysis."
+      },
+      {
+        "name": "toolName",
+        "flag": "tool-name",
+        "kind": "string",
+        "required": false,
+        "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each."
+      },
+      {
+        "name": "toolStatus",
+        "flag": "tool-status",
+        "kind": "string",
+        "required": false,
+        "description": "With `toolName`, a call of that tool ended this way; alone, a call of any tool did (`failed`: conversations where a tool failed).",
+        "choices": [
+          "completed",
+          "failed",
+          "denied"
+        ]
+      },
+      {
+        "name": "factDefinition",
+        "flag": "fact-definition",
+        "kind": "string",
+        "required": false,
+        "description": "Conversations whose current fact of this definition (its `key`) is known: about the conversation, or about its contact for a contact definition. With `factValue`, equal to that value."
+      },
+      {
+        "name": "factValue",
+        "flag": "fact-value",
+        "kind": "string",
+        "required": false,
+        "description": "With `factDefinition`: an option's key or label, a text (ignoring case), a number, a date (YYYY-MM-DD) or `true`/`false`."
+      },
+      {
+        "name": "assessment",
+        "flag": "assessment",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's yes/no assessments: `failed`, at least one answered no; `passed`, at least one answered and every answered one yes.",
+        "choices": [
+          "failed",
+          "passed"
+        ]
+      },
+      {
+        "name": "messagesMin",
+        "flag": "messages-min",
+        "kind": "integer",
+        "required": false,
+        "description": "At least this many messages."
+      },
+      {
+        "name": "messagesMax",
+        "flag": "messages-max",
+        "kind": "integer",
+        "required": false,
+        "description": "At most this many messages."
+      },
+      {
+        "name": "durationMin",
+        "flag": "duration-min",
+        "kind": "integer",
+        "required": false,
+        "description": "Calls of at least this many seconds."
+      },
+      {
+        "name": "durationMax",
+        "flag": "duration-max",
+        "kind": "integer",
+        "required": false,
+        "description": "Calls of at most this many seconds."
+      },
+      {
+        "name": "groupBy",
+        "flag": "group-by",
+        "kind": "string",
+        "required": false,
+        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact)."
       }
     ],
     "inputSchema": {
@@ -17771,12 +17857,89 @@ export const commands = {
               "type": "string"
             }
           ]
+        },
+        "sentiment": {
+          "description": "Comma-separated sentiments of the analysis.",
+          "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
+          "type": "string"
+        },
+        "toolName": {
+          "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "toolStatus": {
+          "description": "With `toolName`, a call of that tool ended this way; alone, a call of any tool did (`failed`: conversations where a tool failed).",
+          "anyOf": [
+            {
+              "const": "completed",
+              "type": "string"
+            },
+            {
+              "const": "failed",
+              "type": "string"
+            },
+            {
+              "const": "denied",
+              "type": "string"
+            }
+          ]
+        },
+        "factDefinition": {
+          "description": "Conversations whose current fact of this definition (its `key`) is known: about the conversation, or about its contact for a contact definition. With `factValue`, equal to that value.",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "type": "string"
+        },
+        "factValue": {
+          "description": "With `factDefinition`: an option's key or label, a text (ignoring case), a number, a date (YYYY-MM-DD) or `true`/`false`.",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "assessment": {
+          "description": "The conversation's yes/no assessments: `failed`, at least one answered no; `passed`, at least one answered and every answered one yes.",
+          "anyOf": [
+            {
+              "const": "failed",
+              "type": "string"
+            },
+            {
+              "const": "passed",
+              "type": "string"
+            }
+          ]
+        },
+        "messagesMin": {
+          "description": "At least this many messages.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "messagesMax": {
+          "description": "At most this many messages.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "durationMin": {
+          "description": "Calls of at least this many seconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "durationMax": {
+          "description": "Calls of at most this many seconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "groupBy": {
+          "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
+          "pattern": "^(outcome|status|channel|agent|sentiment|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$",
+          "type": "string"
         }
       },
       "additionalProperties": false
     },
     "title": "Count conversations",
-    "description": "Count the conversations `list_conversations` returns for the same filters (every filter it takes, without `sort`), up to 10,000: `capped` then says at least that many match. Use it to answer how many conversations match instead of paging through the list; for volumes per day, Agent or outcome use `get_report`.",
+    "description": "Count the conversations `list_conversations` returns for the same filters (every filter it takes, without `sort`), up to 10,000: `capped` then says at least that many match. `averageMessageCount` is their average length. `groupBy` also divides them, largest group first, each with its outcomes: by `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` (which Agent tools they used, and in how many a tool failed), `toolError` (why calls of `toolName` failed) or `fact:<definition key>` (such as the reason for contact). Use it to answer how many conversations match, or how they divide, instead of paging through the list; for volumes per day use `get_report`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -18087,6 +18250,85 @@ export const commands = {
         ]
       },
       {
+        "name": "sentiment",
+        "flag": "sentiment",
+        "kind": "string",
+        "required": false,
+        "description": "Comma-separated sentiments of the analysis."
+      },
+      {
+        "name": "toolName",
+        "flag": "tool-name",
+        "kind": "string",
+        "required": false,
+        "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each."
+      },
+      {
+        "name": "toolStatus",
+        "flag": "tool-status",
+        "kind": "string",
+        "required": false,
+        "description": "With `toolName`, a call of that tool ended this way; alone, a call of any tool did (`failed`: conversations where a tool failed).",
+        "choices": [
+          "completed",
+          "failed",
+          "denied"
+        ]
+      },
+      {
+        "name": "factDefinition",
+        "flag": "fact-definition",
+        "kind": "string",
+        "required": false,
+        "description": "Conversations whose current fact of this definition (its `key`) is known: about the conversation, or about its contact for a contact definition. With `factValue`, equal to that value."
+      },
+      {
+        "name": "factValue",
+        "flag": "fact-value",
+        "kind": "string",
+        "required": false,
+        "description": "With `factDefinition`: an option's key or label, a text (ignoring case), a number, a date (YYYY-MM-DD) or `true`/`false`."
+      },
+      {
+        "name": "assessment",
+        "flag": "assessment",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's yes/no assessments: `failed`, at least one answered no; `passed`, at least one answered and every answered one yes.",
+        "choices": [
+          "failed",
+          "passed"
+        ]
+      },
+      {
+        "name": "messagesMin",
+        "flag": "messages-min",
+        "kind": "integer",
+        "required": false,
+        "description": "At least this many messages."
+      },
+      {
+        "name": "messagesMax",
+        "flag": "messages-max",
+        "kind": "integer",
+        "required": false,
+        "description": "At most this many messages."
+      },
+      {
+        "name": "durationMin",
+        "flag": "duration-min",
+        "kind": "integer",
+        "required": false,
+        "description": "Calls of at least this many seconds."
+      },
+      {
+        "name": "durationMax",
+        "flag": "duration-max",
+        "kind": "integer",
+        "required": false,
+        "description": "Calls of at most this many seconds."
+      },
+      {
         "name": "sort",
         "flag": "sort",
         "kind": "string",
@@ -18266,6 +18508,78 @@ export const commands = {
             }
           ]
         },
+        "sentiment": {
+          "description": "Comma-separated sentiments of the analysis.",
+          "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
+          "type": "string"
+        },
+        "toolName": {
+          "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "toolStatus": {
+          "description": "With `toolName`, a call of that tool ended this way; alone, a call of any tool did (`failed`: conversations where a tool failed).",
+          "anyOf": [
+            {
+              "const": "completed",
+              "type": "string"
+            },
+            {
+              "const": "failed",
+              "type": "string"
+            },
+            {
+              "const": "denied",
+              "type": "string"
+            }
+          ]
+        },
+        "factDefinition": {
+          "description": "Conversations whose current fact of this definition (its `key`) is known: about the conversation, or about its contact for a contact definition. With `factValue`, equal to that value.",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "type": "string"
+        },
+        "factValue": {
+          "description": "With `factDefinition`: an option's key or label, a text (ignoring case), a number, a date (YYYY-MM-DD) or `true`/`false`.",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "assessment": {
+          "description": "The conversation's yes/no assessments: `failed`, at least one answered no; `passed`, at least one answered and every answered one yes.",
+          "anyOf": [
+            {
+              "const": "failed",
+              "type": "string"
+            },
+            {
+              "const": "passed",
+              "type": "string"
+            }
+          ]
+        },
+        "messagesMin": {
+          "description": "At least this many messages.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "messagesMax": {
+          "description": "At most this many messages.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "durationMin": {
+          "description": "Calls of at least this many seconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "durationMax": {
+          "description": "Calls of at most this many seconds.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "sort": {
           "default": "started",
           "description": "`started` (newest first), `last_message` (most recent activity first) or `changed`: the changed feed, oldest change first, with deleted conversations as tombstones; a forward page's `pageInfo.nextCursor` is always a position to save and poll from.",
@@ -18288,7 +18602,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List conversations",
-    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment and workers, often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
+    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -73170,7 +73484,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "resourceType": {
-        "description": "What changed: `contact`, `contact_point`, `contact_identifier`, `agent`, `agent_tool` (its id is the Agent's), `channel`, `definition`, `knowledge_document`, `campaign`, `suppression`, `bulletin`, `provider_account`, `fact`, `task` (a person cancelled or retried it).",
+        "description": "What changed: `contact`, `contact_point`, `contact_identifier`, `agent`, `agent_tool` (its id is the Agent's), `channel`, `definition`, `knowledge_document`, `campaign`, `suppression`, `bulletin`, `conversation_view`, `provider_account`, `fact`, `task` (a person cancelled or retried it).",
         "type": "string"
       },
       "sourceId": {
@@ -74705,6 +75019,7 @@ export const schemaComponents = {
       "updatedAt",
       "version",
       "workers",
+      "toolCalls",
       "analysisErrorCode",
       "facts"
     ],
@@ -75286,6 +75601,9 @@ export const schemaComponents = {
           "description": "Who works the conversation for the organization."
         }
       },
+      "toolCalls": {
+        "$ref": "#/components/schemas/RaizConversationToolCalls"
+      },
       "analysisErrorCode": {
         "anyOf": [
           {
@@ -75318,6 +75636,55 @@ export const schemaComponents = {
           {
             "$ref": "#/components/schemas/RaizSignedUrl",
             "description": "A short-lived link to the call recording; null when the conversation has none. Present only when expanded."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "RaizConversationCount": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "capped",
+      "count",
+      "averageMessageCount",
+      "groups"
+    ],
+    "properties": {
+      "capped": {
+        "description": "True when the count reached 10000: at least that many match.",
+        "type": "boolean"
+      },
+      "count": {
+        "description": "How many match the filters, counted up to 10000.",
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "averageMessageCount": {
+        "anyOf": [
+          {
+            "description": "The average number of messages of the counted conversations; null when none matches.",
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "groups": {
+        "anyOf": [
+          {
+            "description": "With `groupBy`: the counted conversations by group, largest first, at most 100. A conversation counts once per group; with `tool`, once in each tool it used.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaizConversationGroup"
+            }
           },
           {
             "type": "null"
@@ -75473,6 +75840,90 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizConversationGroup": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "count",
+      "failed",
+      "key",
+      "label",
+      "outcomes"
+    ],
+    "properties": {
+      "count": {
+        "description": "Conversations in the group.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "failed": {
+        "anyOf": [
+          {
+            "description": "For `tool`: conversations where a call of the tool failed. Null for other groupings.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "key": {
+        "anyOf": [
+          {
+            "description": "The group's value: an outcome, status, channel type, Agent id, sentiment, tool name, error code (or message, when a failure has no code) or fact value (an option's key or the text). Null: conversations without one (not analyzed, no Agent, no value).",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "label": {
+        "anyOf": [
+          {
+            "description": "The value's name when the records have one: the Agent's name, the option's label, the most frequent error message.",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "outcomes": {
+        "$ref": "#/components/schemas/RaizConversationOutcomeCounts"
+      }
+    }
+  },
+  "RaizConversationOutcomeCounts": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "failure",
+      "pending",
+      "success",
+      "unknown"
+    ],
+    "properties": {
+      "failure": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "pending": {
+        "description": "Not analyzed yet.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "success": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "unknown": {
+        "minimum": 0,
+        "type": "integer"
+      }
+    }
+  },
   "RaizConversationPage": {
     "additionalProperties": false,
     "type": "object",
@@ -75487,6 +75938,454 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RaizConversation"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "RaizConversationToolCalls": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "count",
+      "failed",
+      "lastFailure"
+    ],
+    "properties": {
+      "count": {
+        "description": "The Agent's tool calls in the conversation.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "failed": {
+        "description": "How many of them failed.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "lastFailure": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizConversationToolFailure",
+            "description": "The conversation's latest failed tool call; null when none failed."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "RaizConversationToolFailure": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "errorCode",
+      "errorMessage",
+      "toolName"
+    ],
+    "properties": {
+      "errorCode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "errorMessage": {
+        "anyOf": [
+          {
+            "description": "What the tool answered when it failed, up to 500 characters; the transcript has all of it.",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "toolName": {
+        "type": "string"
+      }
+    }
+  },
+  "RaizConversationView": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "columns",
+      "createdAt",
+      "filters",
+      "groupBy",
+      "id",
+      "layout",
+      "mine",
+      "name",
+      "position",
+      "shared",
+      "sort",
+      "updatedAt",
+      "version"
+    ],
+    "properties": {
+      "columns": {
+        "description": "The client's own column keys, in the order it shows them; empty for its default columns.",
+        "maxItems": 24,
+        "type": "array",
+        "items": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]*$",
+          "type": "string"
+        }
+      },
+      "createdAt": {
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "filters": {
+        "$ref": "#/components/schemas/RaizConversationViewFilters",
+        "description": "The filters of `list_conversations` under the same names, passed to it and to `count_conversations` as they are (resolve `period` to `startedAfter` first)."
+      },
+      "groupBy": {
+        "anyOf": [
+          {
+            "description": "How the view groups its conversations: `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` or `fact:<definition key>` (such as the reason for contact); `count_conversations` takes the same value as `groupBy`.",
+            "pattern": "^(outcome|status|channel|agent|sentiment|tool|fact:[a-z][a-z0-9_]{0,63})$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "id": {
+        "description": "Saved view id.",
+        "examples": [
+          "cvw_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cvw_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "layout": {
+        "description": "`table`: rows with columns; `reading`: the list beside one conversation, to read them one after another.",
+        "anyOf": [
+          {
+            "const": "table",
+            "type": "string"
+          },
+          {
+            "const": "reading",
+            "type": "string"
+          }
+        ]
+      },
+      "mine": {
+        "description": "The caller saved it.",
+        "type": "boolean"
+      },
+      "name": {
+        "type": "string"
+      },
+      "position": {
+        "description": "Where the view goes in the list of views, lowest first; views with the same position keep the order they were saved in.",
+        "maximum": 100000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "shared": {
+        "description": "`true`: everyone in the organization sees and can change it; `false`: only the person who saved it.",
+        "type": "boolean"
+      },
+      "sort": {
+        "description": "`started` (newest first) or `last_message` (latest activity first).",
+        "anyOf": [
+          {
+            "const": "started",
+            "type": "string"
+          },
+          {
+            "const": "last_message",
+            "type": "string"
+          }
+        ]
+      },
+      "updatedAt": {
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time",
+        "type": "string"
+      },
+      "version": {
+        "minimum": 1,
+        "type": "integer"
+      }
+    }
+  },
+  "RaizConversationViewFilters": {
+    "additionalProperties": false,
+    "type": "object",
+    "properties": {
+      "agentId": {
+        "description": "Agent id.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "campaignId": {
+        "description": "Attempts of this campaign.",
+        "examples": [
+          "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "channelId": {
+        "description": "Channel id.",
+        "examples": [
+          "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "channelType": {
+        "description": "Comma-separated channel types.",
+        "pattern": "^(voice|whatsapp|web)(,(voice|whatsapp|web))*$",
+        "type": "string"
+      },
+      "contactId": {
+        "description": "Conversations with this contact as counterpart or subject. A merged duplicate's id lists the survivor's.",
+        "examples": [
+          "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "conversationDirection": {
+        "description": "`inbound`: the contact started it; `outbound`: the organization did. It matches each conversation's `direction` (the query field `direction` pages the list).",
+        "anyOf": [
+          {
+            "const": "inbound",
+            "type": "string"
+          },
+          {
+            "const": "outbound",
+            "type": "string"
+          }
+        ]
+      },
+      "handling": {
+        "description": "`ai`: conversations the AI takes part in (calls and web chats, and WhatsApp conversations the AI handles or answered). `team`: WhatsApp conversations the organization's people handle on their own. `escalated`: conversations the AI handed to the team (a request it could not resolve, a contact who asked for a person, or a spent budget), also once the team gave them back to the AI; the ones `conversations_daily` counts in `escalatedCount`. A trial is not one, nor a conversation that opens while the AI is still paused for the number after an earlier handoff.",
+        "anyOf": [
+          {
+            "const": "ai",
+            "type": "string"
+          },
+          {
+            "const": "team",
+            "type": "string"
+          },
+          {
+            "const": "escalated",
+            "type": "string"
+          }
+        ]
+      },
+      "worker": {
+        "description": "Who works the conversation now. `ai`: calls and web chats, open WhatsApp conversations the AI answers (assigned to it and not paused), and closed ones the AI answered. `team`: open WhatsApp conversations the organization's people answer (not assigned to the AI, or paused) and closed ones they answered. Unlike `handling`, a conversation the AI answered and then handed to people is `team` while open.",
+        "anyOf": [
+          {
+            "const": "ai",
+            "type": "string"
+          },
+          {
+            "const": "team",
+            "type": "string"
+          }
+        ]
+      },
+      "origin": {
+        "description": "Comma-separated origins.",
+        "pattern": "^(inbound|manual|api|campaign|import|test)(,(inbound|manual|api|campaign|import|test))*$",
+        "type": "string"
+      },
+      "outcome": {
+        "description": "Comma-separated outcomes of the analysis.",
+        "pattern": "^(success|failure|unknown)(,(success|failure|unknown))*$",
+        "type": "string"
+      },
+      "metadataReference": {
+        "description": "Conversations whose `metadata.reference` is exactly this value: the reference a caller gave `createConversation`, to find a conversation whose answer it did not receive.",
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "profileId": {
+        "description": "Conversations started from this communication profile.",
+        "examples": [
+          "prf_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^prf_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
+      "q": {
+        "description": "Search participant names, channel profile names, usernames, phones, emails, identity documents, visible message text, conversation ids and exact external references. Ignores accents/case and phone/document formatting. Also searches titles and summaries with Spanish stemming (quoted phrases, `or` and `-word` apply there). Attachments without stored transcription and tool payloads are not searched.",
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+      },
+      "requestedBy": {
+        "description": "Conversations started with `createConversation` by this token subject (exact match): a machine client reads its own requests with `<client id>@clients`.",
+        "maxLength": 255,
+        "minLength": 1,
+        "type": "string"
+      },
+      "startedAfter": {
+        "description": "Started at or after this instant (RFC 3339).",
+        "format": "date-time",
+        "type": "string"
+      },
+      "startedBefore": {
+        "description": "Started before this instant (RFC 3339).",
+        "format": "date-time",
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "open",
+            "type": "string"
+          },
+          {
+            "const": "closed",
+            "type": "string"
+          }
+        ]
+      },
+      "sentiment": {
+        "description": "Comma-separated sentiments of the analysis.",
+        "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
+        "type": "string"
+      },
+      "toolName": {
+        "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each.",
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "toolStatus": {
+        "description": "With `toolName`, a call of that tool ended this way; alone, a call of any tool did (`failed`: conversations where a tool failed).",
+        "anyOf": [
+          {
+            "const": "completed",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "denied",
+            "type": "string"
+          }
+        ]
+      },
+      "factDefinition": {
+        "description": "Conversations whose current fact of this definition (its `key`) is known: about the conversation, or about its contact for a contact definition. With `factValue`, equal to that value.",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "factValue": {
+        "description": "With `factDefinition`: an option's key or label, a text (ignoring case), a number, a date (YYYY-MM-DD) or `true`/`false`.",
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "assessment": {
+        "description": "The conversation's yes/no assessments: `failed`, at least one answered no; `passed`, at least one answered and every answered one yes.",
+        "anyOf": [
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "passed",
+            "type": "string"
+          }
+        ]
+      },
+      "messagesMin": {
+        "description": "At least this many messages.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "messagesMax": {
+        "description": "At most this many messages.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "durationMin": {
+        "description": "Calls of at least this many seconds.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "durationMax": {
+        "description": "Calls of at most this many seconds.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "period": {
+        "description": "Conversations started today or in the last 7, 30, 90 or 365 days when the view opens, in the organization's time zone. Use it instead of `startedAfter`/`startedBefore` for a view that keeps moving with the calendar.",
+        "anyOf": [
+          {
+            "const": "today",
+            "type": "string"
+          },
+          {
+            "const": "7d",
+            "type": "string"
+          },
+          {
+            "const": "30d",
+            "type": "string"
+          },
+          {
+            "const": "90d",
+            "type": "string"
+          },
+          {
+            "const": "365d",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  "RaizConversationViewPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizConversationView"
         }
       },
       "object": {
@@ -76660,6 +77559,7 @@ export const schemaComponents = {
         "required": [
           "id",
           "key",
+          "kind",
           "name",
           "valueType"
         ],
@@ -76674,6 +77574,27 @@ export const schemaComponents = {
           },
           "key": {
             "type": "string"
+          },
+          "kind": {
+            "description": "What the definition captures: an `attribute` (a datum), an `assessment` (a yes/no check of the conversation), a `category` (a classification such as the reason for contact) or a `metric`.",
+            "anyOf": [
+              {
+                "const": "attribute",
+                "type": "string"
+              },
+              {
+                "const": "assessment",
+                "type": "string"
+              },
+              {
+                "const": "category",
+                "type": "string"
+              },
+              {
+                "const": "metric",
+                "type": "string"
+              }
+            ]
           },
           "name": {
             "type": "string"
@@ -78162,6 +79083,93 @@ export const schemaComponents = {
               },
               "message": {
                 "const": "This operation or field does not apply to this channel's type.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CONVERSATION_VIEW_AUTHOR_ONLY",
+                "type": "string"
+              },
+              "message": {
+                "const": "Only the person who saved this view can make it private; it would disappear for the rest of the team.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CONVERSATION_VIEW_LIMIT_REACHED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The organization already has 200 saved views. Delete one before saving another.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CONVERSATION_VIEW_NAME_TAKEN",
+                "type": "string"
+              },
+              "message": {
+                "const": "Another saved view already has this name. Choose a different name.",
                 "type": "string"
               },
               "retryable": {
@@ -111197,6 +112205,78 @@ export const schemaComponents = {
           }
         ]
       },
+      "sentiment": {
+        "description": "Comma-separated sentiments of the analysis.",
+        "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
+        "type": "string"
+      },
+      "toolName": {
+        "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each.",
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "toolStatus": {
+        "description": "With `toolName`, a call of that tool ended this way; alone, a call of any tool did (`failed`: conversations where a tool failed).",
+        "anyOf": [
+          {
+            "const": "completed",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "denied",
+            "type": "string"
+          }
+        ]
+      },
+      "factDefinition": {
+        "description": "Conversations whose current fact of this definition (its `key`) is known: about the conversation, or about its contact for a contact definition. With `factValue`, equal to that value.",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "factValue": {
+        "description": "With `factDefinition`: an option's key or label, a text (ignoring case), a number, a date (YYYY-MM-DD) or `true`/`false`.",
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "assessment": {
+        "description": "The conversation's yes/no assessments: `failed`, at least one answered no; `passed`, at least one answered and every answered one yes.",
+        "anyOf": [
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "passed",
+            "type": "string"
+          }
+        ]
+      },
+      "messagesMin": {
+        "description": "At least this many messages.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "messagesMax": {
+        "description": "At most this many messages.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "durationMin": {
+        "description": "Calls of at least this many seconds.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "durationMax": {
+        "description": "Calls of at most this many seconds.",
+        "minimum": 0,
+        "type": "integer"
+      },
       "sort": {
         "default": "started",
         "description": "`started` (newest first), `last_message` (most recent activity first) or `changed`: the changed feed, oldest change first, with deleted conversations as tombstones; a forward page's `pageInfo.nextCursor` is always a position to save and poll from.",
@@ -111548,6 +112628,83 @@ export const schemaComponents = {
             "type": "string"
           }
         ]
+      },
+      "sentiment": {
+        "description": "Comma-separated sentiments of the analysis.",
+        "pattern": "^(positive|neutral|negative)(,(positive|neutral|negative))*$",
+        "type": "string"
+      },
+      "toolName": {
+        "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each.",
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "toolStatus": {
+        "description": "With `toolName`, a call of that tool ended this way; alone, a call of any tool did (`failed`: conversations where a tool failed).",
+        "anyOf": [
+          {
+            "const": "completed",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "denied",
+            "type": "string"
+          }
+        ]
+      },
+      "factDefinition": {
+        "description": "Conversations whose current fact of this definition (its `key`) is known: about the conversation, or about its contact for a contact definition. With `factValue`, equal to that value.",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "factValue": {
+        "description": "With `factDefinition`: an option's key or label, a text (ignoring case), a number, a date (YYYY-MM-DD) or `true`/`false`.",
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "assessment": {
+        "description": "The conversation's yes/no assessments: `failed`, at least one answered no; `passed`, at least one answered and every answered one yes.",
+        "anyOf": [
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "passed",
+            "type": "string"
+          }
+        ]
+      },
+      "messagesMin": {
+        "description": "At least this many messages.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "messagesMax": {
+        "description": "At most this many messages.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "durationMin": {
+        "description": "Calls of at least this many seconds.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "durationMax": {
+        "description": "Calls of at most this many seconds.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "groupBy": {
+        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
+        "pattern": "^(outcome|status|channel|agent|sentiment|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$",
+        "type": "string"
       }
     },
     "additionalProperties": false
