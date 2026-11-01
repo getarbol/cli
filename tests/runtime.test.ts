@@ -89,6 +89,40 @@ describe('commands Forge generated', () => {
     expect(new URL(printed.url).pathname).toBe('/v1/nueva-eps/connections');
   });
 
+  test('a service is one word, and its published id still runs the same command', async () => {
+    const [name, command] =
+      entries.find(
+        ([, candidate]) =>
+          candidate.operation.split('.')[0]?.includes('-') &&
+          candidate.effect === 'read' &&
+          !candidate.pathField &&
+          candidate.fields.every((field) => !field.required)
+      ) ?? [];
+    if (!name || !command) {
+      throw new Error('The release has no read command of a hyphenated service without required fields');
+    }
+    const [word, ...rest] = name.split(' ');
+    const id = command.operation.split('.')[0] ?? '';
+    expect(word).toBe(id.replaceAll('-', ''));
+    for (const typed of [word, id]) {
+      const printed = JSON.parse(await run([typed, ...rest, '--dry-run']));
+      expect(printed.operation).toBe(command.operation);
+      expect(new URL(printed.url).pathname.startsWith(`/v1/${id}/`)).toBe(true);
+    }
+    expect(await run([id])).toContain(`arbol ${name}`);
+    expect(await run([id])).toBe(await run([word ?? '']));
+  });
+
+  test('no command spells a service with a hyphen, and help lists each service once', async () => {
+    const services = new Set(entries.map(([name]) => name.split(' ')[0] ?? ''));
+    for (const service of services) {
+      expect(service).not.toContain('-');
+    }
+    const help = await run(['--help']);
+    const listed = help.split('\nServices\n')[1]?.split('\n')[0]?.trim().split(', ') ?? [];
+    expect(listed).toEqual([...services].toSorted());
+  });
+
   test('every deletion must be confirmed, and every command names its effect', () => {
     for (const [, command] of entries) {
       expect(['read', 'write', 'delete']).toContain(command.effect);

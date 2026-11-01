@@ -11751,7 +11751,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "nueva-eps affiliations lookup": {
+  "nuevaeps affiliations lookup": {
     "operation": "nueva-eps.affiliations.lookup",
     "sdkPath": [
       "nuevaEps",
@@ -11995,7 +11995,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "nueva-eps connections delete": {
+  "nuevaeps connections delete": {
     "operation": "nueva-eps.connections.delete",
     "sdkPath": [
       "nuevaEps",
@@ -12024,7 +12024,7 @@ export const commands = {
     "confirmation": "Remove a provider connection. This cannot be undone.",
     "hidden": false
   },
-  "nueva-eps connections get": {
+  "nuevaeps connections get": {
     "operation": "nueva-eps.connections.get",
     "sdkPath": [
       "nuevaEps",
@@ -12053,7 +12053,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "nueva-eps connections list": {
+  "nuevaeps connections list": {
     "operation": "nueva-eps.connections.list",
     "sdkPath": [
       "nuevaEps",
@@ -12127,7 +12127,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "nueva-eps connections verify": {
+  "nuevaeps connections verify": {
     "operation": "nueva-eps.connections.verify",
     "sdkPath": [
       "nuevaEps",
@@ -13841,7 +13841,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "policia-colombia judicial-records lookup": {
+  "policiacolombia judicial-records lookup": {
     "operation": "policia-colombia.judicialRecords.lookup",
     "sdkPath": [
       "policiaColombia",
@@ -22750,7 +22750,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "salud-total affiliations lookup": {
+  "saludtotal affiliations lookup": {
     "operation": "salud-total.affiliations.lookup",
     "sdkPath": [
       "saludTotal",
@@ -22816,7 +22816,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "salud-total authorizations lookup": {
+  "saludtotal authorizations lookup": {
     "operation": "salud-total.authorizations.lookup",
     "sdkPath": [
       "saludTotal",
@@ -22932,7 +22932,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "salud-total filings lookup": {
+  "saludtotal filings lookup": {
     "operation": "salud-total.filings.lookup",
     "sdkPath": [
       "saludTotal",
@@ -23048,7 +23048,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "salud-total invoices lookup": {
+  "saludtotal invoices lookup": {
     "operation": "salud-total.invoices.lookup",
     "sdkPath": [
       "saludTotal",
@@ -23110,7 +23110,7 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "salud-total notices count": {
+  "saludtotal notices count": {
     "operation": "salud-total.notices.count",
     "sdkPath": [
       "saludTotal",

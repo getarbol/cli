@@ -116,7 +116,10 @@ ARBOL_API_KEY="$(cat /secure/path/arbol-key)" arbol visoft connections list
 arbol sura appointments lookup --api-key-stdin < /secure/path/arbol-key
 ```
 
-Commands are `arbol <service> <resource> <verb> [id]`, the operation's public name. `arbol <service>`
+Commands are `arbol <service> <resource> <verb> [id]`, the operation's public name. A service is one
+word: its published id without hyphens, so `salud-total.affiliations.lookup` is
+`arbol saludtotal affiliations lookup` (and `policia-colombia` is `policiacolombia`). The published id
+still works where you typed it before (`arbol salud-total …`). `arbol <service>`
 lists a service's commands; `--help` after one prints its fields, the values each accepts, their
 defaults and an example. `--dry-run` prints the request a command would send (method, URL and body)
 without reading a credential or sending anything. A deletion asks for confirmation on a terminal; a
