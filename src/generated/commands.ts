@@ -398,6 +398,78 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "account colombian-records lookup": {
+    "operation": "account.colombianRecords.lookup",
+    "sdkPath": [
+      "account",
+      "colombianRecords",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "integration",
+        "flag": "integration",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "adres",
+          "sisben"
+        ]
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "integration",
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "integration": {
+          "anyOf": [
+            {
+              "const": "adres",
+              "type": "string"
+            },
+            {
+              "const": "sisben",
+              "type": "string"
+            }
+          ]
+        },
+        "documentType": {
+          "pattern": "^[A-Z]{2}$",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Consult an included Colombian source",
+    "description": "Run one included consultation in the signed-in organization.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "account connections list": {
     "operation": "account.connections.list",
     "sdkPath": [
@@ -433,6 +505,17 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "tag",
+        "flag": "tag",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "postconsulta",
+          "facturacion"
+        ]
       }
     ],
     "inputSchema": {
@@ -464,6 +547,18 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "type": "integer",
           "default": 25
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "const": "postconsulta",
+              "type": "string"
+            },
+            {
+              "const": "facturacion",
+              "type": "string"
+            }
+          ]
         }
       }
     },
@@ -1415,6 +1510,91 @@ export const commands = {
     },
     "title": "List the platform permissions",
     "description": "Every permission an API key may carry, by product, and which of them the caller holds. A key never carries a permission its creator lacks.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account personal-consents prepare": {
+    "operation": "account.personalConsents.prepare",
+    "sdkPath": [
+      "account",
+      "personalConsents",
+      "prepare"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "PA",
+          "DP"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "consent",
+        "flag": "consent",
+        "kind": "boolean",
+        "required": true,
+        "description": "",
+        "choices": [
+          true
+        ]
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "consent"
+      ],
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "PA",
+              "type": "string"
+            },
+            {
+              "const": "DP",
+              "type": "string"
+            }
+          ]
+        },
+        "documentNumber": {
+          "pattern": "^[A-Z0-9]{1,20}$",
+          "type": "string"
+        },
+        "consent": {
+          "const": true,
+          "type": "boolean"
+        }
+      }
+    },
+    "title": "Prepare a personal Colombian Police declaration",
+    "description": "Send the holder’s explicitly accepted document and receive the matching personal-use declaration.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -30995,6 +31175,50 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountColombiaResourceEnvelope": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "result"
+    ],
+    "properties": {
+      "result": {
+        "type": "object",
+        "patternProperties": {
+          "^(.*)$": {}
+        }
+      }
+    }
+  },
+  "AccountColombiaResourceEnvelopeResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountColombiaResourceEnvelope",
+        "description": "The result from the selected Colombian source or the holder’s personal consent receipt."
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "AccountConfigureOrganizationBody": {
     "additionalProperties": false,
     "type": "object",
@@ -31155,6 +31379,23 @@ export const schemaComponents = {
           }
         ],
         "description": "active: agents may use it. disabled: turned off. failed: agents cannot use it until Arbol's team reviews it."
+      },
+      "tags": {
+        "maxItems": 1,
+        "description": "The workflow labels assigned to this connection.",
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "const": "postconsulta",
+              "type": "string"
+            },
+            {
+              "const": "facturacion",
+              "type": "string"
+            }
+          ]
+        }
       },
       "summary": {
         "anyOf": [
@@ -31565,6 +31806,37 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountConsultIncludedRecordBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "integration",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "integration": {
+        "anyOf": [
+          {
+            "const": "adres",
+            "type": "string"
+          },
+          {
+            "const": "sisben",
+            "type": "string"
+          }
+        ]
+      },
+      "documentType": {
+        "pattern": "^[A-Z]{2}$",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "type": "string"
       }
     }
   },
@@ -34695,6 +34967,10 @@ export const schemaComponents = {
             "type": "string"
           },
           {
+            "const": "salud-total",
+            "type": "string"
+          },
+          {
             "const": "nueva-eps",
             "type": "string"
           },
@@ -34796,6 +35072,45 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountPrepareColombiaConsentBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "consent"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "DP",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Z0-9]{1,20}$",
+        "type": "string"
+      },
+      "consent": {
+        "const": true,
+        "type": "boolean"
       }
     }
   },
@@ -99614,6 +99929,37 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountColombianRecordsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "integration",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "integration": {
+        "anyOf": [
+          {
+            "const": "adres",
+            "type": "string"
+          },
+          {
+            "const": "sisben",
+            "type": "string"
+          }
+        ]
+      },
+      "documentType": {
+        "pattern": "^[A-Z]{2}$",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "type": "string"
+      }
+    }
+  },
   "AccountConnectionsListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -99643,6 +99989,18 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "const": "postconsulta",
+            "type": "string"
+          },
+          {
+            "const": "facturacion",
+            "type": "string"
+          }
+        ]
       }
     }
   },
@@ -100090,6 +100448,45 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      }
+    }
+  },
+  "AccountPersonalConsentsPrepareInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "consent"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "DP",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Z0-9]{1,20}$",
+        "type": "string"
+      },
+      "consent": {
+        "const": true,
+        "type": "boolean"
       }
     }
   },
