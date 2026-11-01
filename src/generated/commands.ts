@@ -24854,7 +24854,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List a contract's services",
-    "description": "The services of one of the clinic's contracts (code), in ascending code order; with q, only those whose code or name contains it. When none does, the search is TOOL_REFUSED (SERVICE_SEARCH_NOT_FOUND), and data.details.didYouMean holds up to three of the contract's services, within the same filters, that Cloudflare AI Search finds closest in meaning: suggestions to confirm, never substitutes. A contract without the service asked for is TOOL_REFUSED (SERVICE_NOT_IN_CONTRACT), whose guidance names the contract that has it. Catalog items that cannot be booked are not appointment availability. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
+    "description": "The services of one of the clinic's contracts (code), in ascending code order; with q, only those whose code or name contains it. When none does, the search is TOOL_REFUSED (SERVICE_SEARCH_NOT_FOUND), and data.details.didYouMean holds up to three of the contract's services, within the same filters, that the catalog search finds closest in meaning: suggestions to confirm, never substitutes. A contract without the service asked for is TOOL_REFUSED (SERVICE_NOT_IN_CONTRACT), whose guidance names the contract that has it. Catalog items that cannot be booked are not appointment availability. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -24992,7 +24992,7 @@ export const commands = {
       }
     },
     "title": "Look up a contract's services",
-    "description": "The services of one of the clinic's contracts closest to a query: first those whose code or name contains it (match words, score 1), then those Cloudflare AI Search finds close in meaning (match meaning), at most limit (5 by default). Every answer is one of the contract's current services, within specialty when it is named; a match by meaning is a suggestion to confirm with the person or the order, never a substitute for the service ordered. An empty answer says nothing about coverage. CONTRACT_NOT_FOUND when the clinic has no such contract; SERVICES_SEARCH_UNAVAILABLE when AI Search cannot answer and no service matched by words. Contains no patient data.",
+    "description": "The services of one of the clinic's contracts closest to a query: first those whose code or name contains it (match words, score 1), then those the catalog search finds close in meaning (match meaning), at most limit (5 by default). Every answer is one of the contract's current services, within specialty when it is named; a match by meaning is a suggestion to confirm with the person or the order, never a substitute for the service ordered. An empty answer says nothing about coverage. CONTRACT_NOT_FOUND when the clinic has no such contract; SERVICES_SEARCH_UNAVAILABLE when AI Search cannot answer and no service matched by words. Contains no patient data.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -66962,6 +66962,19 @@ export const schemaComponents = {
               "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
               "type": "string"
             },
+            "lastBusinessAppGreetingAt": {
+              "description": "WhatsApp only. Last observed message from the phone app matching the configured greeting. Null when none has been recognized. The phone's current greeting setting is unknown.",
+              "anyOf": [
+                {
+                  "description": "An instant in RFC 3339 format, in UTC.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "name": {
               "anyOf": [
                 {
@@ -89725,7 +89738,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "match": {
-        "description": "words: the code or the name contains the query. meaning: Cloudflare AI Search found it close to the query in meaning; confirm it with the person or the order before using it.",
+        "description": "words: the code or the name contains the query. meaning: the catalog search found it close to the query in meaning; confirm it with the person or the order before using it.",
         "anyOf": [
           {
             "const": "words",
