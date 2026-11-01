@@ -55,6 +55,15 @@ export interface Operation {
   actorKinds: ('user' | 'service')[];
   maxOutputBytes: number;
 }
+/**
+ * A service is one word on the command line: its public id without hyphens, so `salud-total` is
+ * `arbol saludtotal …`, as the SDK joins it into one property (`saludTotal`). HTTP paths, operation
+ * names, MCP tools and scopes keep the id as published, and the CLI still accepts it as typed.
+ */
+export function serviceCommand(namespace: string): string {
+  return namespace.replaceAll('-', '');
+}
+
 const METHODS = ['get', 'post', 'patch', 'delete'] as const;
 const SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
 const SERVICE = /^[a-z][a-z0-9-]*$/;
@@ -175,6 +184,8 @@ export function preparePublicOpenApi(source: unknown): {
   const outputs: JsonObject = {};
   const ids = new Set<string>();
   const commands = new Set<string>();
+  /** Each service's command word, and the one service that owns it. */
+  const services = new Map<string, string>();
   for (const [path, item] of Object.entries(document.paths as JsonObject)) {
     if (!object(item) || '$ref' in item || !/^\/v1\/[a-z0-9-]+(?:\/[A-Za-z0-9_{}-]+)*$/.test(path)) {
       throw new Error(`Invalid public path: ${path}`);
@@ -266,7 +277,13 @@ export function preparePublicOpenApi(source: unknown): {
       // Forge models an operation only through these names: its command and groups, then its method.
       raw['x-fern-sdk-group-name'] = [api.namespace, ...(api.resource ? [api.resource] : [])].join('.');
       raw['x-fern-sdk-method-name'] = api.verb;
-      const command = [api.namespace, ...(api.resource ? [kebab(api.resource)] : []), kebab(api.verb)];
+      const service = serviceCommand(api.namespace);
+      const owner = services.get(service);
+      if (owner !== undefined && owner !== api.namespace) {
+        throw new Error(`${id}: the services ${owner} and ${api.namespace} would both be arbol ${service}`);
+      }
+      services.set(service, api.namespace);
+      const command = [service, ...(api.resource ? [kebab(api.resource)] : []), kebab(api.verb)];
       if (commands.has(command.join(' '))) {
         throw new Error(`${id}: command collision`);
       }

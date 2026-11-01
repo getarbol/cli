@@ -31,8 +31,25 @@ const SDK_PATHS = new Map<string, readonly string[]>(
   Object.values(commands).map((command) => [command.operation, command.sdkPath])
 );
 
-/** The services this release serves, from its commands. */
+/** The services this release serves, as their commands spell them: one word each (`saludtotal`). */
 const SERVICES = [...new Set(Object.keys(commands).map((name) => name.split(' ')[0]))].toSorted();
+/**
+ * A service's published id, as the API, MCP and older releases of this CLI spell it (`salud-total`),
+ * and the word its commands use now. Either one runs the command; help shows the word.
+ */
+const SERVICE_IDS = new Map<string, string>(
+  Object.entries(commands).map(([name, command]) => [
+    command.operation.split('.')[0] ?? '',
+    name.split(' ')[0] ?? '',
+  ])
+);
+
+/** The words as the commands spell them: a service typed by its published id becomes its command word. */
+function commandWords(words: string[]): string[] {
+  const [first, ...rest] = words;
+  const service = first === undefined ? undefined : SERVICE_IDS.get(first);
+  return service === undefined ? words : [service, ...rest];
+}
 
 const HELP = `Arbol CLI ${VERSION} (Arbol API ${RELEASE}): the Arbol platform from your terminal.
 
@@ -227,7 +244,9 @@ export interface Environment {
 
 export async function main(argv: string[], { root, keys }: Environment = {}): Promise<void> {
   // A first, lenient pass finds the command wherever its flags are; the strict pass then knows its fields.
-  const words = parseArgs({ args: argv, allowPositionals: true, strict: false, options: GLOBAL }).positionals;
+  const words = commandWords(
+    parseArgs({ args: argv, allowPositionals: true, strict: false, options: GLOBAL }).positionals
+  );
   const found = words[0] === 'auth' ? null : findCommand(words);
   const fieldOptions = Object.fromEntries(
     (found?.command.fields ?? []).map((field) => [field.flag, { type: 'string' as const }])
@@ -243,7 +262,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   } catch (error) {
     throw new UsageError(`${error instanceof Error ? error.message : String(error)}\nRun arbol --help.`);
   }
-  const { positionals, values } = parsed;
+  const { values } = parsed;
+  const positionals = commandWords(parsed.positionals);
   if (values.version) {
     process.stdout.write(`arbol ${VERSION} (Arbol API ${RELEASE})\n`);
     return;
