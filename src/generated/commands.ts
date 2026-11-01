@@ -465,7 +465,7 @@ export const commands = {
       }
     },
     "title": "Consult an included Colombian source",
-    "description": "Run one included consultation in the signed-in organization.",
+    "description": "Look up one authorized person by document type and number. ADRES returns their name when reported. Sisbén returns the official classification.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -1596,6 +1596,53 @@ export const commands = {
     "title": "Prepare a personal Colombian Police declaration",
     "description": "Send the holder’s explicitly accepted document and receive the matching personal-use declaration.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account registry-installations update": {
+    "operation": "account.registryInstallations.update",
+    "sdkPath": [
+      "account",
+      "registryInstallations",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "integration",
+        "flag": "integration",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "installed",
+        "flag": "installed",
+        "kind": "boolean",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "integration",
+        "installed"
+      ],
+      "properties": {
+        "integration": {
+          "pattern": "^(adres|sisben|policia-colombia)$",
+          "type": "string"
+        },
+        "installed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "title": "Set the installation of a Colombian registry",
+    "description": "Install or disable one Colombian registry in your organization. Agents also need an assignment to its tool.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -35290,6 +35337,51 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountRegistryInstallation": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "integration",
+      "installed"
+    ],
+    "properties": {
+      "integration": {
+        "pattern": "^(adres|sisben|policia-colombia)$",
+        "type": "string"
+      },
+      "installed": {
+        "type": "boolean"
+      }
+    }
+  },
+  "AccountRegistryInstallationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountRegistryInstallation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "AccountRoleNotAssignableFailure": {
     "type": "object",
     "description": "You cannot assign this role.",
@@ -35642,6 +35734,23 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountUpdateRegistryInstallationBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "integration",
+      "installed"
+    ],
+    "properties": {
+      "integration": {
+        "pattern": "^(adres|sisben|policia-colombia)$",
+        "type": "string"
+      },
+      "installed": {
+        "type": "boolean"
       }
     }
   },
@@ -100499,6 +100608,23 @@ export const schemaComponents = {
       },
       "consent": {
         "const": true,
+        "type": "boolean"
+      }
+    }
+  },
+  "AccountRegistryInstallationsUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "integration",
+      "installed"
+    ],
+    "properties": {
+      "integration": {
+        "pattern": "^(adres|sisben|policia-colombia)$",
+        "type": "string"
+      },
+      "installed": {
         "type": "boolean"
       }
     }
