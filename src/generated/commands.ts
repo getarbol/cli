@@ -12288,1559 +12288,6 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "orsovision agencies list": {
-    "operation": "orsovision.agencies.list",
-    "sdkPath": [
-      "orsovision",
-      "agencies",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List the chain's locations",
-    "description": "The chain's locations (agencies), in ascending code order: every other call names one by its code, because each location has its own agreements, services and agendas. Ask the person which location suits them; never pick one for them. Contains no patient data and performs no clinical login. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision appointments cancel": {
-    "operation": "orsovision.appointments.cancel",
-    "sdkPath": [
-      "orsovision",
-      "appointments",
-      "cancel"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento confirmado del paciente dueño de la cita; solo dígitos."
-      },
-      {
-        "name": "cancelToken",
-        "flag": "cancel-token",
-        "kind": "string",
-        "required": true,
-        "description": "El cancelToken de la cita a cancelar, copiado literal de upcomingAppointments[] en un patient_context fresco. Nunca otro identificador ni un token guardado de turnos viejos."
-      },
-      {
-        "name": "startsAt",
-        "flag": "starts-at",
-        "kind": "string",
-        "required": false,
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
-      },
-      {
-        "name": "date",
-        "flag": "date",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "time",
-        "flag": "time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber",
-        "cancelToken"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Documento confirmado del paciente dueño de la cita; solo dígitos.",
-          "type": "string"
-        },
-        "cancelToken": {
-          "description": "El cancelToken de la cita a cancelar, copiado literal de upcomingAppointments[] en un patient_context fresco. Nunca otro identificador ni un token guardado de turnos viejos.",
-          "type": "string"
-        },
-        "startsAt": {
-          "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-          "type": "string"
-        },
-        "date": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "time": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Cancel an appointment",
-    "description": "Cancel one exact future appointment, only after the person explicitly confirmed it, with the cancellation reference from a fresh patient lookup. Never repeat a cancellation whose outcome is unknown. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "delete",
-    "confirmation": "Cancel an appointment. This cannot be undone.",
-    "hidden": false
-  },
-  "orsovision appointments create": {
-    "operation": "orsovision.appointments.create",
-    "sdkPath": [
-      "orsovision",
-      "appointments",
-      "create"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento del paciente para quien se consultó la disponibilidad."
-      },
-      {
-        "name": "token",
-        "flag": "token",
-        "kind": "string",
-        "required": true,
-        "description": "El token del horario elegido, copiado literal de data[].token de appointment_availability. Nunca lo alteres, recortes ni reconstruyas, y nunca lo leas en voz alta."
-      },
-      {
-        "name": "visitType",
-        "flag": "visit-type",
-        "kind": "string",
-        "required": false,
-        "description": "Normalmente omítelo (viene en el token); usa solo un valor confirmado por el flujo de agendamiento."
-      },
-      {
-        "name": "documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": false,
-        "description": "Tipo de documento de patient_context."
-      },
-      {
-        "name": "series",
-        "flag": "series",
-        "kind": "boolean",
-        "required": false,
-        "description": "true SOLO si la persona quiere explícitamente una segunda cita del mismo servicio que ya tiene (una serie de sesiones). Sin series, un duplicado se rechaza con APPOINTMENT_ALREADY_EXISTS: nunca agendes dos primeras valoraciones."
-      },
-      {
-        "name": "startsAt",
-        "flag": "starts-at",
-        "kind": "string",
-        "required": false,
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
-      },
-      {
-        "name": "date",
-        "flag": "date",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "time",
-        "flag": "time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber",
-        "token"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Documento del paciente para quien se consultó la disponibilidad.",
-          "type": "string"
-        },
-        "token": {
-          "description": "El token del horario elegido, copiado literal de data[].token de appointment_availability. Nunca lo alteres, recortes ni reconstruyas, y nunca lo leas en voz alta.",
-          "type": "string"
-        },
-        "visitType": {
-          "description": "Normalmente omítelo (viene en el token); usa solo un valor confirmado por el flujo de agendamiento.",
-          "type": "string"
-        },
-        "documentType": {
-          "description": "Tipo de documento de patient_context.",
-          "type": "string"
-        },
-        "series": {
-          "description": "true SOLO si la persona quiere explícitamente una segunda cita del mismo servicio que ya tiene (una serie de sesiones). Sin series, un duplicado se rechaza con APPOINTMENT_ALREADY_EXISTS: nunca agendes dos primeras valoraciones.",
-          "type": "boolean"
-        },
-        "startsAt": {
-          "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-          "type": "string"
-        },
-        "date": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "time": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Book an appointment",
-    "description": "Book one slot orsovision.availability.lookup returned, only after the person explicitly confirmed that exact appointment. Pass its reference unchanged. Never repeat a booking whose outcome is unknown. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision availability lookup": {
-    "operation": "orsovision.availability.lookup",
-    "sdkPath": [
-      "orsovision",
-      "availability",
-      "lookup"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": false,
-        "description": "Opcional. Envíalo para que el servidor resuelva contrato y servicio desde el historial del paciente; omítelo si ya pasas contract y service. Leer la agenda no necesita paciente."
-      },
-      {
-        "name": "agency",
-        "flag": "agency",
-        "kind": "string",
-        "required": true,
-        "description": "Código de sede elegido y confirmado con la persona."
-      },
-      {
-        "name": "contract",
-        "flag": "contract",
-        "kind": "string",
-        "required": true,
-        "description": "Código de contrato de list_contracts para esta misma sede."
-      },
-      {
-        "name": "service",
-        "flag": "service",
-        "kind": "string",
-        "required": true,
-        "description": "Código de servicio AGENDABLE de get_contract_services para esta misma sede y contrato; nunca un producto óptico."
-      },
-      {
-        "name": "date",
-        "flag": "date",
-        "kind": "string",
-        "required": false,
-        "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Omítelo para buscar con from/to; nunca uses una ventana de un día en su lugar."
-      },
-      {
-        "name": "medic",
-        "flag": "medic",
-        "kind": "string",
-        "required": false,
-        "description": "Id del profesional devuelto por una disponibilidad anterior. Omítelo si la persona acepta cualquier profesional; si pidió uno, consérvalo en TODAS las búsquedas siguientes y no lo quites sin su aceptación."
-      },
-      {
-        "name": "from",
-        "flag": "from",
-        "kind": "string",
-        "required": false,
-        "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta."
-      },
-      {
-        "name": "to",
-        "flag": "to",
-        "kind": "string",
-        "required": false,
-        "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Para una fecha exacta pasa date, nunca una ventana de un día."
-      },
-      {
-        "name": "refresh",
-        "flag": "refresh",
-        "kind": "boolean",
-        "required": false,
-        "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios."
-      },
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "agency",
-        "contract",
-        "service"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Opcional. Envíalo para que el servidor resuelva contrato y servicio desde el historial del paciente; omítelo si ya pasas contract y service. Leer la agenda no necesita paciente.",
-          "type": "string"
-        },
-        "agency": {
-          "description": "Código de sede elegido y confirmado con la persona.",
-          "type": "string"
-        },
-        "contract": {
-          "description": "Código de contrato de list_contracts para esta misma sede.",
-          "type": "string"
-        },
-        "service": {
-          "description": "Código de servicio AGENDABLE de get_contract_services para esta misma sede y contrato; nunca un producto óptico.",
-          "type": "string"
-        },
-        "date": {
-          "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Omítelo para buscar con from/to; nunca uses una ventana de un día en su lugar.",
-          "type": "string"
-        },
-        "medic": {
-          "description": "Id del profesional devuelto por una disponibilidad anterior. Omítelo si la persona acepta cualquier profesional; si pidió uno, consérvalo en TODAS las búsquedas siguientes y no lo quites sin su aceptación.",
-          "type": "string"
-        },
-        "from": {
-          "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta.",
-          "type": "string"
-        },
-        "to": {
-          "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Para una fecha exacta pasa date, nunca una ventana de un día.",
-          "type": "string"
-        },
-        "refresh": {
-          "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios.",
-          "type": "boolean"
-        },
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Find available appointments",
-    "description": "Real available appointments for a service under a contract, one slot per item in chronological order, each with its professional and the booking reference (token) orsovision.appointments.create takes. limit is how many slots to offer (three in a conversation); for more, call again with the same arguments and pageInfo.nextCursor. window: requested; extended, the dates asked for had none; alternative, the time preference had none (say those first). A completed search without slots is TOOL_REFUSED (NO_AVAILABILITY); never search again without the person's filters. This read never books anything. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision clinic get": {
-    "operation": "orsovision.clinic.get",
-    "sdkPath": [
-      "orsovision",
-      "clinic",
-      "get"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "Get the clinic",
-    "description": "The clinic of the connection a call names, or of the organization's only one: its name, its SIIPS address, its timezone (every date and time the clinical operations answer is local to it) and the version of its tool definitions (orsovision.tools.list). An Agent reads it first in a conversation, to know the clinic and its time. A connection of another clinic is CLINIC_NOT_SERVED; another organization's is CONNECTION_NOT_FOUND. Contains no patient data and performs no clinical login.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision contracts list": {
-    "operation": "orsovision.contracts.list",
-    "sdkPath": [
-      "orsovision",
-      "contracts",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "agency",
-        "flag": "agency",
-        "kind": "string",
-        "required": true,
-        "description": "Código de sede elegido en list_agencies. Los códigos de contrato no son portables entre sedes."
-      },
-      {
-        "name": "q",
-        "flag": "q",
-        "kind": "string",
-        "required": false,
-        "description": "Texto opcional de plan, aseguradora, convenio o pago particular para acotar el catálogo de la sede."
-      },
-      {
-        "name": "refresh",
-        "flag": "refresh",
-        "kind": "boolean",
-        "required": false,
-        "description": "true solo si la persona afirma que un convenio falta o acaba de habilitarse; relee el catálogo del sistema clínico en vez del caché de 12 h."
-      },
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "agency": {
-          "description": "Código de sede elegido en list_agencies. Los códigos de contrato no son portables entre sedes.",
-          "type": "string"
-        },
-        "q": {
-          "description": "Texto opcional de plan, aseguradora, convenio o pago particular para acotar el catálogo de la sede.",
-          "type": "string"
-        },
-        "refresh": {
-          "description": "true solo si la persona afirma que un convenio falta o acaba de habilitarse; relee el catálogo del sistema clínico en vez del caché de 12 h.",
-          "type": "boolean"
-        },
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      },
-      "required": [
-        "agency"
-      ],
-      "additionalProperties": false
-    },
-    "title": "List the clinic's contracts",
-    "description": "The chain's current agreements (plans and payers) at one of its locations, in ascending code order. A name that matches no agreement is TOOL_REFUSED (CONTRACT_NOT_FOUND) with the closest names in details.didYouMean, to offer the person. Preserve the returned identifiers; a failed lookup never proves a patient lacks coverage. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision patients correct": {
-    "operation": "orsovision.patients.correct",
-    "sdkPath": [
-      "orsovision",
-      "patients",
-      "correct"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento del paciente existente."
-      },
-      {
-        "name": "agency",
-        "flag": "agency",
-        "kind": "string",
-        "required": true,
-        "description": "Sede usada para enviar el formulario del paciente."
-      },
-      {
-        "name": "phoneMobile",
-        "flag": "phone-mobile",
-        "kind": "string",
-        "required": false,
-        "description": "Celular corregido; omítelo si no cambió."
-      },
-      {
-        "name": "email",
-        "flag": "email",
-        "kind": "string",
-        "required": false,
-        "description": "Correo corregido; omítelo si no cambió."
-      },
-      {
-        "name": "address",
-        "flag": "address",
-        "kind": "string",
-        "required": false,
-        "description": "Dirección corregida; omítela si no cambió."
-      },
-      {
-        "name": "phoneOffice",
-        "flag": "phone-office",
-        "kind": "string",
-        "required": false,
-        "description": "Teléfono fijo corregido; omítelo si no cambió."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber",
-        "agency"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Documento del paciente existente.",
-          "type": "string"
-        },
-        "agency": {
-          "description": "Sede usada para enviar el formulario del paciente.",
-          "type": "string"
-        },
-        "phoneMobile": {
-          "description": "Celular corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "email": {
-          "description": "Correo corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "address": {
-          "description": "Dirección corregida; omítela si no cambió.",
-          "type": "string"
-        },
-        "phoneOffice": {
-          "description": "Teléfono fijo corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Correct a patient's details",
-    "description": "Update only the patient fields the person explicitly corrected and confirmed; omit unchanged fields. Never repeat an update whose outcome is unknown. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision patients create": {
-    "operation": "orsovision.patients.create",
-    "sdkPath": [
-      "orsovision",
-      "patients",
-      "create"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "agency",
-        "flag": "agency",
-        "kind": "string",
-        "required": true,
-        "description": "Sede elegida de list_agencies. Solo envía el formulario de registro; NO implica la residencia del paciente."
-      },
-      {
-        "name": "documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": true,
-        "description": "Tipo exacto tal como aparece en el documento; nunca lo infieras."
-      },
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento confirmado sin espacios, puntos ni guiones."
-      },
-      {
-        "name": "firstName1",
-        "flag": "first-name1",
-        "kind": "string",
-        "required": true,
-        "description": "Primer nombre confirmado."
-      },
-      {
-        "name": "lastName1",
-        "flag": "last-name1",
-        "kind": "string",
-        "required": true,
-        "description": "Primer apellido confirmado."
-      },
-      {
-        "name": "sex",
-        "flag": "sex",
-        "kind": "string",
-        "required": true,
-        "description": "M o F confirmado; nunca lo infieras del nombre ni de la voz."
-      },
-      {
-        "name": "birthDate",
-        "flag": "birth-date",
-        "kind": "string",
-        "required": true,
-        "description": "Nacimiento YYYY-MM-DD; léelo de vuelta antes de crear el registro."
-      },
-      {
-        "name": "country",
-        "flag": "country",
-        "kind": "string",
-        "required": true,
-        "description": "Código del país de residencia, normalmente COL cuando se confirma."
-      },
-      {
-        "name": "departmentCode",
-        "flag": "department-code",
-        "kind": "string",
-        "required": true,
-        "description": "Código DANE del departamento de RESIDENCIA del paciente. No lo deduzcas de la sede elegida."
-      },
-      {
-        "name": "municipalityCode",
-        "flag": "municipality-code",
-        "kind": "string",
-        "required": true,
-        "description": "Código DANE del municipio de RESIDENCIA del paciente. No lo deduzcas de la sede elegida."
-      },
-      {
-        "name": "phoneMobile",
-        "flag": "phone-mobile",
-        "kind": "string",
-        "required": false,
-        "description": "Celular, solo dígitos. Omítelo si la persona se niega a darlo."
-      },
-      {
-        "name": "email",
-        "flag": "email",
-        "kind": "string",
-        "required": false,
-        "description": "Correo válido. Omítelo si no hay; nunca lo inventes."
-      },
-      {
-        "name": "address",
-        "flag": "address",
-        "kind": "string",
-        "required": true,
-        "description": "Dirección de residencia del paciente. Confírmala; no sustituyas la dirección de la clínica."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "agency",
-        "documentType",
-        "documentNumber",
-        "firstName1",
-        "lastName1",
-        "sex",
-        "birthDate",
-        "country",
-        "departmentCode",
-        "municipalityCode",
-        "address"
-      ],
-      "properties": {
-        "agency": {
-          "description": "Sede elegida de list_agencies. Solo envía el formulario de registro; NO implica la residencia del paciente.",
-          "type": "string"
-        },
-        "documentType": {
-          "description": "Tipo exacto tal como aparece en el documento; nunca lo infieras.",
-          "type": "string"
-        },
-        "documentNumber": {
-          "description": "Documento confirmado sin espacios, puntos ni guiones.",
-          "type": "string"
-        },
-        "firstName1": {
-          "description": "Primer nombre confirmado.",
-          "type": "string"
-        },
-        "lastName1": {
-          "description": "Primer apellido confirmado.",
-          "type": "string"
-        },
-        "sex": {
-          "description": "M o F confirmado; nunca lo infieras del nombre ni de la voz.",
-          "type": "string"
-        },
-        "birthDate": {
-          "description": "Nacimiento YYYY-MM-DD; léelo de vuelta antes de crear el registro.",
-          "type": "string"
-        },
-        "country": {
-          "description": "Código del país de residencia, normalmente COL cuando se confirma.",
-          "type": "string"
-        },
-        "departmentCode": {
-          "description": "Código DANE del departamento de RESIDENCIA del paciente. No lo deduzcas de la sede elegida.",
-          "type": "string"
-        },
-        "municipalityCode": {
-          "description": "Código DANE del municipio de RESIDENCIA del paciente. No lo deduzcas de la sede elegida.",
-          "type": "string"
-        },
-        "phoneMobile": {
-          "description": "Celular, solo dígitos. Omítelo si la persona se niega a darlo.",
-          "type": "string"
-        },
-        "email": {
-          "description": "Correo válido. Omítelo si no hay; nunca lo inventes.",
-          "type": "string"
-        },
-        "address": {
-          "description": "Dirección de residencia del paciente. Confírmala; no sustituyas la dirección de la clínica.",
-          "type": "string"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Register a patient",
-    "description": "Register a patient only after a lookup confirmed it is not found and the person explicitly confirmed the required details. Never repeat a registration whose outcome is unknown. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision patients lookup": {
-    "operation": "orsovision.patients.lookup",
-    "sdkPath": [
-      "orsovision",
-      "patients",
-      "lookup"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento de quien recibirá la atención. Quita internamente espacios, puntos y guiones. Para confirmar en voz alta repite solo los últimos cuatro dígitos y espera un sí explícito antes de llamar; nunca leas el documento completo."
-      },
-      {
-        "name": "agency",
-        "flag": "agency",
-        "kind": "string",
-        "required": false,
-        "description": "Código de sede de list_agencies. Pásalo cuando se conozca para que el contexto de contrato y servicio quede en la misma sede."
-      },
-      {
-        "name": "includePast",
-        "flag": "include-past",
-        "kind": "boolean",
-        "required": false,
-        "description": "true agrega lo que ya pasó: pastAppointments (la más reciente primero, con attended) y las admisiones del paciente. Responde '¿asistió a su última cita?' desde el registro, no desde la memoria de la persona."
-      },
-      {
-        "name": "pastDays",
-        "flag": "past-days",
-        "kind": "integer",
-        "required": false,
-        "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Documento de quien recibirá la atención. Quita internamente espacios, puntos y guiones. Para confirmar en voz alta repite solo los últimos cuatro dígitos y espera un sí explícito antes de llamar; nunca leas el documento completo.",
-          "type": "string"
-        },
-        "agency": {
-          "description": "Código de sede de list_agencies. Pásalo cuando se conozca para que el contexto de contrato y servicio quede en la misma sede.",
-          "type": "string"
-        },
-        "includePast": {
-          "description": "true agrega lo que ya pasó: pastAppointments (la más reciente primero, con attended) y las admisiones del paciente. Responde '¿asistió a su última cita?' desde el registro, no desde la memoria de la persona.",
-          "type": "boolean"
-        },
-        "pastDays": {
-          "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo.",
-          "type": "integer"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Look up a patient",
-    "description": "The patient's profile, recent and upcoming appointments (each upcoming one with its cancellation reference), by exact document number, after the clinic's identity and consent checks. found:false is an expected answer: confirm the document and offer to register the patient. Reuse what the patient already confirmed and avoid unrelated patient data. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision services list": {
-    "operation": "orsovision.services.list",
-    "sdkPath": [
-      "orsovision",
-      "services",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "code",
-        "flag": "code",
-        "kind": "string",
-        "required": true,
-        "description": "Código de contrato devuelto por list_contracts para la misma sede."
-      },
-      {
-        "name": "agency",
-        "flag": "agency",
-        "kind": "string",
-        "required": true,
-        "description": "El mismo código de sede usado en list_contracts."
-      },
-      {
-        "name": "q",
-        "flag": "q",
-        "kind": "string",
-        "required": false,
-        "description": "Texto opcional del servicio: optometria, tamizaje, montura, lentes o el nombre del procedimiento."
-      },
-      {
-        "name": "refresh",
-        "flag": "refresh",
-        "kind": "boolean",
-        "required": false,
-        "description": "true solo si la persona afirma que un servicio falta o acaba de habilitarse; relee el catálogo en vez del caché de 6 h."
-      },
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      },
-      {
-        "name": "search",
-        "flag": "search",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "code": {
-          "description": "Código de contrato devuelto por list_contracts para la misma sede.",
-          "type": "string"
-        },
-        "agency": {
-          "description": "El mismo código de sede usado en list_contracts.",
-          "type": "string"
-        },
-        "q": {
-          "description": "Texto opcional del servicio: optometria, tamizaje, montura, lentes o el nombre del procedimiento.",
-          "type": "string"
-        },
-        "refresh": {
-          "description": "true solo si la persona afirma que un servicio falta o acaba de habilitarse; relee el catálogo en vez del caché de 6 h.",
-          "type": "boolean"
-        },
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        },
-        "search": {
-          "description": "Deprecated: use `q`. Answered until 2027-01-28.",
-          "type": "string",
-          "deprecated": true
-        }
-      },
-      "required": [
-        "code",
-        "agency"
-      ],
-      "additionalProperties": false
-    },
-    "title": "List a contract's services",
-    "description": "The services of one of the chain's agreements (code) at one of its locations, in ascending code order; with q, only those whose code or name contains it. Catalog items that cannot be booked are not appointment availability. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Orsovision's tool pack sets this tool's rules, parameters and accepted values (orsovision.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "orsovision tools list": {
-    "operation": "orsovision.tools.list",
-    "sdkPath": [
-      "orsovision",
-      "tools",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List the clinic's tools",
-    "description": "Every tool Orsovision's agents may call, in ascending name order, with the clinic's exact parameters and instructions, each naming the operation that runs it; a list's tool declares the page fields too. The clinic itself, its timezone and the version of these definitions are orsovision.clinic.get's. Contains no patient data and performs no clinical login.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
   "policiacolombia judicial-records lookup": {
     "operation": "policia-colombia.judicialRecords.lookup",
     "sdkPath": [
@@ -17735,7 +16182,7 @@ export const commands = {
         "flag": "group-by",
         "kind": "string",
         "required": false,
-        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact)."
+        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact)."
       }
     ],
     "inputSchema": {
@@ -17981,7 +16428,7 @@ export const commands = {
           "type": "integer"
         },
         "groupBy": {
-          "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
+          "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
           "pattern": "^(outcome|status|channel|agent|sentiment|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$",
           "type": "string"
         }
@@ -21119,7 +19566,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get the organization",
-    "description": "Read your organization: name, default language and time zone, deployment capabilities, and the settings in effect (defaults included), such as how many outbound calls may run at once, who is emailed when the AI escalates a conversation or fails in it, and the daily report. capabilities.managedVoiceOutbound reports whether the shared outbound line is configured; settings.channels.managedVoiceOutboundEnabled is the organization's separate permission to use it.",
+    "description": "Read your organization: name, default language and time zone, deployment capabilities, and the settings in effect (defaults included), such as how many outbound calls may run at once, who is emailed when the AI escalates a conversation or fails in it and how often (each notice at once, or a digest every few hours), and the daily report. capabilities.managedVoiceOutbound reports whether the shared outbound line is configured; settings.channels.managedVoiceOutboundEnabled is the organization's separate permission to use it.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -21276,6 +19723,127 @@ export const commands = {
                 }
               }
             },
+            "productNotices": {
+              "additionalProperties": false,
+              "type": "object",
+              "properties": {
+                "events": {
+                  "anyOf": [
+                    {
+                      "description": "Product emails enabled for this organization. Each event is opt-in.",
+                      "uniqueItems": true,
+                      "maxItems": 17,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "const": "agent-idle",
+                            "type": "string"
+                          },
+                          {
+                            "const": "agent-live",
+                            "type": "string"
+                          },
+                          {
+                            "const": "budget-reached",
+                            "type": "string"
+                          },
+                          {
+                            "const": "budget-warning",
+                            "type": "string"
+                          },
+                          {
+                            "const": "campaign-finished",
+                            "type": "string"
+                          },
+                          {
+                            "const": "channel-disconnected",
+                            "type": "string"
+                          },
+                          {
+                            "const": "channel-limit",
+                            "type": "string"
+                          },
+                          {
+                            "const": "channel-quality",
+                            "type": "string"
+                          },
+                          {
+                            "const": "channel-restored",
+                            "type": "string"
+                          },
+                          {
+                            "const": "import-finished",
+                            "type": "string"
+                          },
+                          {
+                            "const": "knowledge-failed",
+                            "type": "string"
+                          },
+                          {
+                            "const": "milestone",
+                            "type": "string"
+                          },
+                          {
+                            "const": "monthly-summary",
+                            "type": "string"
+                          },
+                          {
+                            "const": "outage-resolved",
+                            "type": "string"
+                          },
+                          {
+                            "const": "template-approved",
+                            "type": "string"
+                          },
+                          {
+                            "const": "template-rejected",
+                            "type": "string"
+                          },
+                          {
+                            "const": "weekly-summary",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "recipients": {
+                  "anyOf": [
+                    {
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "description": "Email address."
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "administrators": {
+                  "anyOf": [
+                    {
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "description": "Email address."
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
             "notifications": {
               "additionalProperties": false,
               "type": "object",
@@ -21307,6 +19875,38 @@ export const commands = {
                     {
                       "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default false).",
                       "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "frequency": {
+                  "anyOf": [
+                    {
+                      "description": "How often the notices reach the team (default `immediate`). `immediate` sends each notice as it happens, one email per conversation; a failure that repeats is notified once when its cause first appears, and the conversations the same cause touches in the next hour go out together an hour later, one follow-up an hour while it lasts. `hourly`, `every3Hours`, `every6Hours` and `every12Hours` send one digest at the end of each window of that length, counted from local midnight in the organization's time zone (every six hours: 00:00, 06:00, 12:00 and 18:00), listing the conversations that still need the team; the escalation's WhatsApp message follows the same schedule. A window without notices sends nothing.",
+                      "anyOf": [
+                        {
+                          "const": "immediate",
+                          "type": "string"
+                        },
+                        {
+                          "const": "hourly",
+                          "type": "string"
+                        },
+                        {
+                          "const": "every3Hours",
+                          "type": "string"
+                        },
+                        {
+                          "const": "every6Hours",
+                          "type": "string"
+                        },
+                        {
+                          "const": "every12Hours",
+                          "type": "string"
+                        }
+                      ]
                     },
                     {
                       "type": "null"
@@ -23618,2210 +22218,6 @@ export const commands = {
     },
     "title": "Look up a Sisbén classification",
     "description": "Read registration and the official group and subgroup. A null registration means the source could not verify the document.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos appointments cancel": {
-    "operation": "somos.appointments.cancel",
-    "sdkPath": [
-      "somos",
-      "appointments",
-      "cancel"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento confirmado del paciente dueño de la cita; solo dígitos."
-      },
-      {
-        "name": "cancelToken",
-        "flag": "cancel-token",
-        "kind": "string",
-        "required": false,
-        "description": "No lo uses: cancela con date + time. Solo existe por compatibilidad."
-      },
-      {
-        "name": "date",
-        "flag": "date",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "time",
-        "flag": "time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "startsAt",
-        "flag": "starts-at",
-        "kind": "string",
-        "required": false,
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Documento confirmado del paciente dueño de la cita; solo dígitos.",
-          "type": "string"
-        },
-        "cancelToken": {
-          "description": "No lo uses: cancela con date + time. Solo existe por compatibilidad.",
-          "type": "string"
-        },
-        "date": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "time": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "startsAt": {
-          "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-          "type": "string"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Cancel an appointment",
-    "description": "Cancel one exact future appointment, only after the person explicitly confirmed it, with the cancellation reference from a fresh patient lookup. The clinic requires two hours of notice. Never repeat a cancellation whose outcome is unknown. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "delete",
-    "confirmation": "Cancel an appointment. This cannot be undone.",
-    "hidden": false
-  },
-  "somos appointments create": {
-    "operation": "somos.appointments.create",
-    "sdkPath": [
-      "somos",
-      "appointments",
-      "create"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento confirmado de quien recibirá la atención (no del cuidador); si no existe, primero create_patient."
-      },
-      {
-        "name": "token",
-        "flag": "token",
-        "kind": "string",
-        "required": false,
-        "description": "No lo uses: reserva con date + time. Solo existe por compatibilidad."
-      },
-      {
-        "name": "companionToken",
-        "flag": "companion-token",
-        "kind": "string",
-        "required": false,
-        "description": "Token de logoaudiometría consecutiva a la audiometría del mismo paciente, fecha y profesional. El servidor verifica el servicio distinto y el intervalo de diez minutos; pairWithNext=true permite resolverlo automáticamente."
-      },
-      {
-        "name": "visitType",
-        "flag": "visit-type",
-        "kind": "string",
-        "required": false,
-        "description": "Normalmente omítelo: se conserva el código del cupo/token. Si el flujo exige enviarlo, copia el código exacto devuelto; nunca etiquetas como valoracion o control. R=remisión y S=sesión solo cuando el flujo lo confirme."
-      },
-      {
-        "name": "documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": false,
-        "description": "Tipo exacto de patient_context; CC por defecto."
-      },
-      {
-        "name": "specialty",
-        "flag": "specialty",
-        "kind": "string",
-        "required": true,
-        "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno."
-      },
-      {
-        "name": "series",
-        "flag": "series",
-        "kind": "boolean",
-        "required": false,
-        "description": "true only for an explicitly requested additional session. Never use it instead of pairWithNext for audiometry plus logoaudiometry, replay a partial/uncertain pair or create duplicate first valuations. Psychology remains limited to one appointment every seven calendar days, including series and a professional change."
-      },
-      {
-        "name": "date",
-        "flag": "date",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "time",
-        "flag": "time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      {
-        "name": "medicName",
-        "flag": "medic-name",
-        "kind": "string",
-        "required": true,
-        "description": "Copia bookingInput.medicName del horario elegido. Conserva el profesional aceptado y la continuidad. Nombre parcial inequívoco válido. SLOT_AMBIGUOUS devuelve recovery.retryOptions: corrige este campo con el mismo profesional ya elegido; si falta elección, pregunta antes de reservar. No concatenes especialidad, alias ni nombres."
-      },
-      {
-        "name": "intent",
-        "flag": "intent",
-        "kind": "string",
-        "required": false,
-        "description": "La misma intención de la búsqueda; obligatoria cuando reservas por date + time."
-      },
-      {
-        "name": "eps",
-        "flag": "eps",
-        "kind": "string",
-        "required": false,
-        "description": "La misma EPS de la búsqueda, cuando la enviaste."
-      },
-      {
-        "name": "regimen",
-        "flag": "regimen",
-        "kind": "string",
-        "required": false,
-        "description": "El mismo régimen de la búsqueda, cuando lo enviaste."
-      },
-      {
-        "name": "sala",
-        "flag": "sala",
-        "kind": "string",
-        "required": false,
-        "description": "Solo fisio control: la misma sala de la búsqueda, tal como la dijo la persona; el servidor la normaliza."
-      },
-      {
-        "name": "fonoGroup",
-        "flag": "fono-group",
-        "kind": "string",
-        "required": false,
-        "description": "Solo Fono control: el mismo grupo de la búsqueda."
-      },
-      {
-        "name": "toGroup",
-        "flag": "to-group",
-        "kind": "string",
-        "required": false,
-        "description": "Solo TO control: el mismo grupo de la búsqueda."
-      },
-      {
-        "name": "patientAgeMonths",
-        "flag": "patient-age-months",
-        "kind": "string",
-        "required": false,
-        "description": "Solo con fonoGroup o toGroup: la misma edad en meses de la búsqueda."
-      },
-      {
-        "name": "modality",
-        "flag": "modality",
-        "kind": "string",
-        "required": false,
-        "description": "Solo fisio modalidad: la misma de la búsqueda."
-      },
-      {
-        "name": "authorizationService",
-        "flag": "authorization-service",
-        "kind": "string",
-        "required": false,
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico."
-      },
-      {
-        "name": "contract",
-        "flag": "contract",
-        "kind": "string",
-        "required": false,
-        "description": "Solo si la búsqueda usó contract+service explícitos."
-      },
-      {
-        "name": "service",
-        "flag": "service",
-        "kind": "string",
-        "required": false,
-        "description": "Solo si la búsqueda usó contract+service explícitos."
-      },
-      {
-        "name": "pairWithNext",
-        "flag": "pair-with-next",
-        "kind": "boolean",
-        "required": true,
-        "description": "Obligatorio: true solo si la persona confirmó audiometría y logoaudiometría juntas, también cuando pidió la logoaudiometría, que nunca va sola; false para una audiometría sola y para las demás especialidades. Copia bookingInput.pairWithNext y conserva el alcance aceptado: una búsqueda de pareja no prueba consentimiento. Dos servicios distintos consecutivos; no repitas parejas parciales o inciertas. Inmitancia se coordina en MR."
-      },
-      {
-        "name": "professionalChangeConfirmed",
-        "flag": "professional-change-confirmed",
-        "kind": "boolean",
-        "required": false,
-        "description": "Psychology only. true ONLY after explicit caller acceptance of the named change from the previous treating professional to the selected medicName. Carry that acceptance from availability to booking; never infer it from thanks, a date confirmation, or a future appointment. series=true does not bypass continuity. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change."
-      },
-      {
-        "name": "agency",
-        "flag": "agency",
-        "kind": "string",
-        "required": false,
-        "description": "La sede del horario elegido: copia bookingInput.agency tal cual u omítela. Nunca la cambies ni la inventes: el servidor rechaza una sede que no sea de esta clínica o que no sea la del horario."
-      },
-      {
-        "name": "startsAt",
-        "flag": "starts-at",
-        "kind": "string",
-        "required": false,
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber",
-        "specialty",
-        "medicName",
-        "pairWithNext"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Documento confirmado de quien recibirá la atención (no del cuidador); si no existe, primero create_patient.",
-          "type": "string"
-        },
-        "token": {
-          "description": "No lo uses: reserva con date + time. Solo existe por compatibilidad.",
-          "type": "string"
-        },
-        "companionToken": {
-          "description": "Token de logoaudiometría consecutiva a la audiometría del mismo paciente, fecha y profesional. El servidor verifica el servicio distinto y el intervalo de diez minutos; pairWithNext=true permite resolverlo automáticamente.",
-          "type": "string"
-        },
-        "visitType": {
-          "description": "Normalmente omítelo: se conserva el código del cupo/token. Si el flujo exige enviarlo, copia el código exacto devuelto; nunca etiquetas como valoracion o control. R=remisión y S=sesión solo cuando el flujo lo confirme.",
-          "type": "string"
-        },
-        "documentType": {
-          "description": "Tipo exacto de patient_context; CC por defecto.",
-          "type": "string"
-        },
-        "specialty": {
-          "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno.",
-          "type": "string"
-        },
-        "series": {
-          "description": "true only for an explicitly requested additional session. Never use it instead of pairWithNext for audiometry plus logoaudiometry, replay a partial/uncertain pair or create duplicate first valuations. Psychology remains limited to one appointment every seven calendar days, including series and a professional change.",
-          "type": "boolean"
-        },
-        "date": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "time": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-        },
-        "medicName": {
-          "description": "Copia bookingInput.medicName del horario elegido. Conserva el profesional aceptado y la continuidad. Nombre parcial inequívoco válido. SLOT_AMBIGUOUS devuelve recovery.retryOptions: corrige este campo con el mismo profesional ya elegido; si falta elección, pregunta antes de reservar. No concatenes especialidad, alias ni nombres.",
-          "type": "string"
-        },
-        "intent": {
-          "description": "La misma intención de la búsqueda; obligatoria cuando reservas por date + time.",
-          "type": "string"
-        },
-        "eps": {
-          "description": "La misma EPS de la búsqueda, cuando la enviaste.",
-          "type": "string"
-        },
-        "regimen": {
-          "description": "El mismo régimen de la búsqueda, cuando lo enviaste.",
-          "type": "string"
-        },
-        "sala": {
-          "description": "Solo fisio control: la misma sala de la búsqueda, tal como la dijo la persona; el servidor la normaliza.",
-          "type": "string"
-        },
-        "fonoGroup": {
-          "description": "Solo Fono control: el mismo grupo de la búsqueda.",
-          "type": "string"
-        },
-        "toGroup": {
-          "description": "Solo TO control: el mismo grupo de la búsqueda.",
-          "type": "string"
-        },
-        "patientAgeMonths": {
-          "description": "Solo con fonoGroup o toGroup: la misma edad en meses de la búsqueda.",
-          "type": "string"
-        },
-        "modality": {
-          "description": "Solo fisio modalidad: la misma de la búsqueda.",
-          "type": "string"
-        },
-        "authorizationService": {
-          "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-          "type": "string"
-        },
-        "contract": {
-          "description": "Solo si la búsqueda usó contract+service explícitos.",
-          "type": "string"
-        },
-        "service": {
-          "description": "Solo si la búsqueda usó contract+service explícitos.",
-          "type": "string"
-        },
-        "pairWithNext": {
-          "description": "Obligatorio: true solo si la persona confirmó audiometría y logoaudiometría juntas, también cuando pidió la logoaudiometría, que nunca va sola; false para una audiometría sola y para las demás especialidades. Copia bookingInput.pairWithNext y conserva el alcance aceptado: una búsqueda de pareja no prueba consentimiento. Dos servicios distintos consecutivos; no repitas parejas parciales o inciertas. Inmitancia se coordina en MR.",
-          "type": "boolean"
-        },
-        "professionalChangeConfirmed": {
-          "description": "Psychology only. true ONLY after explicit caller acceptance of the named change from the previous treating professional to the selected medicName. Carry that acceptance from availability to booking; never infer it from thanks, a date confirmation, or a future appointment. series=true does not bypass continuity. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change.",
-          "type": "boolean"
-        },
-        "agency": {
-          "description": "La sede del horario elegido: copia bookingInput.agency tal cual u omítela. Nunca la cambies ni la inventes: el servidor rechaza una sede que no sea de esta clínica o que no sea la del horario.",
-          "type": "string"
-        },
-        "startsAt": {
-          "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-          "type": "string"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Book an appointment",
-    "description": "Book one slot somos.availability.lookup returned, only after the person explicitly confirmed that exact appointment. Pass its reference unchanged. A service the clinic books with a companion is booked with it, in consecutive slots, in this one call. Never repeat a booking whose outcome is unknown. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos availability lookup": {
-    "operation": "somos.availability.lookup",
-    "sdkPath": [
-      "somos",
-      "availability",
-      "lookup"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Obligatorio también con contract y service: documento confirmado de quien recibirá la cita. Reutiliza el documento ya escrito; permite conservar para ese paciente los códigos exactos del horario y reservar sin reconstruirlos desde su historial. No exige que el paciente ya esté registrado."
-      },
-      {
-        "name": "specialty",
-        "flag": "specialty",
-        "kind": "string",
-        "required": true,
-        "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno."
-      },
-      {
-        "name": "regimen",
-        "flag": "regimen",
-        "kind": "string",
-        "required": false,
-        "description": "Solo para cobertura nueva o cambiada; omítelo para particular, Ecopetrol o FOMAG."
-      },
-      {
-        "name": "eps",
-        "flag": "eps",
-        "kind": "string",
-        "required": false,
-        "description": "Obligatoria para paciente nuevo, sin historial útil para la especialidad o con cobertura cambiada; acepta el nombre oído porque el servidor normaliza aliases auditados. Con historial de la misma especialidad puede omitirse."
-      },
-      {
-        "name": "contract",
-        "flag": "contract",
-        "kind": "string",
-        "required": false,
-        "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a service."
-      },
-      {
-        "name": "service",
-        "flag": "service",
-        "kind": "string",
-        "required": false,
-        "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a contract."
-      },
-      {
-        "name": "date",
-        "flag": "date",
-        "kind": "string",
-        "required": false,
-        "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Si ese día no tiene cupo, la respuesta ya trae los días más cercanos (window=extended): no vuelvas a consultar. Omítelo para buscar con from/to."
-      },
-      {
-        "name": "sala",
-        "flag": "sala",
-        "kind": "string",
-        "required": false,
-        "description": "Solo fisio control: la sala tal como la dijo la persona ('piso 1', '01', 'C1', 'segundo piso', 'neurodesarrollo'); el servidor la normaliza a piso-1, piso-2 o neurodesarrollo. Dedúcela del historial de fisio o pregúntala una vez: '¿piso uno, piso dos o neurodesarrollo?'. 'Piso pélvico' genérico = control en piso-1, nunca biofeedback. Omítela en valoracion y en las demás especialidades."
-      },
-      {
-        "name": "modality",
-        "flag": "modality",
-        "kind": "string",
-        "required": false,
-        "description": "Obligatoria cuando specialty=fisio e intent=modalidad: copia presoterapia, espirometria o pisopelvico-electroestim según lo confirmado. Biofeedback exige además authorizationService. Omítela en valoración/control común."
-      },
-      {
-        "name": "authorizationService",
-        "flag": "authorization-service",
-        "kind": "string",
-        "required": false,
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico."
-      },
-      {
-        "name": "medic",
-        "flag": "medic",
-        "kind": "string",
-        "required": false,
-        "description": "Es válido consultar por nombre completo o parcial inequívoco del profesional; también acepta un identificador devuelto por el sistema. No hace falta pedir un ID a la persona. Conserva los filtros de la especialidad y aclara nombres ambiguos con los candidatos devueltos. Psicología conserva patient_context.psychologyContinuity; si omites medic, el servidor resuelve al profesional anterior. Cambiarlo exige aceptación explícita del nuevo nombre y professionalChangeConfirmed=true. Nunca elimines una preferencia de profesional sin aceptación."
-      },
-      {
-        "name": "timeFrom",
-        "flag": "time-from",
-        "kind": "string",
-        "required": false,
-        "description": "Hora mínima inclusiva HH:MM, p. ej. 16:00 si la persona solo puede de 4 p. m. en adelante. Si con la franja no hay, la respuesta ya trae los cupos fuera de ella (window=alternative): ofrécelos sin consultar de nuevo."
-      },
-      {
-        "name": "timeTo",
-        "flag": "time-to",
-        "kind": "string",
-        "required": false,
-        "description": "Hora máxima inclusiva HH:MM; omítela si no hay tope."
-      },
-      {
-        "name": "intent",
-        "flag": "intent",
-        "kind": "string",
-        "required": true,
-        "description": "Confirmed intent for supported services. Audiometry and logoaudiometry use audio; inmitancia is external at MR. pruebas is only neuropsi cognitive testing; modalidad is only fisio and requires modality."
-      },
-      {
-        "name": "patientAgeMonths",
-        "flag": "patient-age-months",
-        "kind": "string",
-        "required": false,
-        "description": "Opcional: el servidor calcula los meses cumplidos con el nacimiento registrado y la fecha de la cita. Omítelo si ya hay documento; si lo envías y contradice el registro se rechaza (PATIENT_AGE_MISMATCH). Nunca determina el grupo."
-      },
-      {
-        "name": "fonoGroup",
-        "flag": "fono-group",
-        "kind": "string",
-        "required": false,
-        "description": "Grupo de control de Fono exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.fono.hasPriorVisit=true de un patient_context con therapyHistory.complete=true (sin evidencia completa es valoracion: THERAPY_VALUATION_REQUIRED)."
-      },
-      {
-        "name": "toGroup",
-        "flag": "to-group",
-        "kind": "string",
-        "required": false,
-        "description": "Grupo de control de TO exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.to.hasPriorVisit=true de un patient_context con therapyHistory.complete=true. Solo valen los grupos vigentes para el mes de la cita."
-      },
-      {
-        "name": "from",
-        "flag": "from",
-        "kind": "string",
-        "required": false,
-        "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta."
-      },
-      {
-        "name": "to",
-        "flag": "to",
-        "kind": "string",
-        "required": false,
-        "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Si la ventana da cero, el servidor la amplía solo hasta 90 días; no la repitas más larga."
-      },
-      {
-        "name": "refresh",
-        "flag": "refresh",
-        "kind": "boolean",
-        "required": false,
-        "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios."
-      },
-      {
-        "name": "pairWithNext",
-        "flag": "pair-with-next",
-        "kind": "boolean",
-        "required": false,
-        "description": "true para audiometría y logoaudiometría solicitadas juntas: buscar dos servicios distintos consecutivos y ofrecer solo inicios pairable. false u omitido para una audiometría sola. La logoaudiometría nunca es un examen solo: con su código el servidor busca la pareja aunque pairWithNext sea false."
-      },
-      {
-        "name": "professionalChangeConfirmed",
-        "flag": "professional-change-confirmed",
-        "kind": "boolean",
-        "required": false,
-        "description": "Psychology only. true ONLY after explaining the previous treating professional and the proposed replacement and receiving explicit caller acceptance. Send the selected medic. Never infer consent from an upcoming booking, thanks, or agreement to a date. Omit to preserve attended-care continuity automatically. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change."
-      },
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber",
-        "specialty",
-        "intent"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Obligatorio también con contract y service: documento confirmado de quien recibirá la cita. Reutiliza el documento ya escrito; permite conservar para ese paciente los códigos exactos del horario y reservar sin reconstruirlos desde su historial. No exige que el paciente ya esté registrado.",
-          "type": "string"
-        },
-        "specialty": {
-          "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno.",
-          "type": "string"
-        },
-        "regimen": {
-          "description": "Solo para cobertura nueva o cambiada; omítelo para particular, Ecopetrol o FOMAG.",
-          "type": "string"
-        },
-        "eps": {
-          "description": "Obligatoria para paciente nuevo, sin historial útil para la especialidad o con cobertura cambiada; acepta el nombre oído porque el servidor normaliza aliases auditados. Con historial de la misma especialidad puede omitirse.",
-          "type": "string"
-        },
-        "contract": {
-          "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a service.",
-          "type": "string"
-        },
-        "service": {
-          "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a contract.",
-          "type": "string"
-        },
-        "date": {
-          "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Si ese día no tiene cupo, la respuesta ya trae los días más cercanos (window=extended): no vuelvas a consultar. Omítelo para buscar con from/to.",
-          "type": "string"
-        },
-        "sala": {
-          "description": "Solo fisio control: la sala tal como la dijo la persona ('piso 1', '01', 'C1', 'segundo piso', 'neurodesarrollo'); el servidor la normaliza a piso-1, piso-2 o neurodesarrollo. Dedúcela del historial de fisio o pregúntala una vez: '¿piso uno, piso dos o neurodesarrollo?'. 'Piso pélvico' genérico = control en piso-1, nunca biofeedback. Omítela en valoracion y en las demás especialidades.",
-          "type": "string"
-        },
-        "modality": {
-          "description": "Obligatoria cuando specialty=fisio e intent=modalidad: copia presoterapia, espirometria o pisopelvico-electroestim según lo confirmado. Biofeedback exige además authorizationService. Omítela en valoración/control común.",
-          "type": "string"
-        },
-        "authorizationService": {
-          "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-          "type": "string"
-        },
-        "medic": {
-          "description": "Es válido consultar por nombre completo o parcial inequívoco del profesional; también acepta un identificador devuelto por el sistema. No hace falta pedir un ID a la persona. Conserva los filtros de la especialidad y aclara nombres ambiguos con los candidatos devueltos. Psicología conserva patient_context.psychologyContinuity; si omites medic, el servidor resuelve al profesional anterior. Cambiarlo exige aceptación explícita del nuevo nombre y professionalChangeConfirmed=true. Nunca elimines una preferencia de profesional sin aceptación.",
-          "type": "string"
-        },
-        "timeFrom": {
-          "description": "Hora mínima inclusiva HH:MM, p. ej. 16:00 si la persona solo puede de 4 p. m. en adelante. Si con la franja no hay, la respuesta ya trae los cupos fuera de ella (window=alternative): ofrécelos sin consultar de nuevo.",
-          "type": "string"
-        },
-        "timeTo": {
-          "description": "Hora máxima inclusiva HH:MM; omítela si no hay tope.",
-          "type": "string"
-        },
-        "intent": {
-          "description": "Confirmed intent for supported services. Audiometry and logoaudiometry use audio; inmitancia is external at MR. pruebas is only neuropsi cognitive testing; modalidad is only fisio and requires modality.",
-          "type": "string"
-        },
-        "patientAgeMonths": {
-          "description": "Opcional: el servidor calcula los meses cumplidos con el nacimiento registrado y la fecha de la cita. Omítelo si ya hay documento; si lo envías y contradice el registro se rechaza (PATIENT_AGE_MISMATCH). Nunca determina el grupo.",
-          "type": "string"
-        },
-        "fonoGroup": {
-          "description": "Grupo de control de Fono exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.fono.hasPriorVisit=true de un patient_context con therapyHistory.complete=true (sin evidencia completa es valoracion: THERAPY_VALUATION_REQUIRED).",
-          "type": "string"
-        },
-        "toGroup": {
-          "description": "Grupo de control de TO exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.to.hasPriorVisit=true de un patient_context con therapyHistory.complete=true. Solo valen los grupos vigentes para el mes de la cita.",
-          "type": "string"
-        },
-        "from": {
-          "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta.",
-          "type": "string"
-        },
-        "to": {
-          "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Si la ventana da cero, el servidor la amplía solo hasta 90 días; no la repitas más larga.",
-          "type": "string"
-        },
-        "refresh": {
-          "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios.",
-          "type": "boolean"
-        },
-        "pairWithNext": {
-          "description": "true para audiometría y logoaudiometría solicitadas juntas: buscar dos servicios distintos consecutivos y ofrecer solo inicios pairable. false u omitido para una audiometría sola. La logoaudiometría nunca es un examen solo: con su código el servidor busca la pareja aunque pairWithNext sea false.",
-          "type": "boolean"
-        },
-        "professionalChangeConfirmed": {
-          "description": "Psychology only. true ONLY after explaining the previous treating professional and the proposed replacement and receiving explicit caller acceptance. Send the selected medic. Never infer consent from an upcoming booking, thanks, or agreement to a date. Omit to preserve attended-care continuity automatically. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change.",
-          "type": "boolean"
-        },
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Find available appointments",
-    "description": "Real available appointments for a service under a contract, one slot per item in chronological order, each with its professional and the booking reference (token) somos.appointments.create takes. A service that must be booked with a companion (logoaudiometry after its audiometry) offers only the slots whose companion is free too. limit is how many slots to offer (three in a conversation); for more, call again with the same arguments and pageInfo.nextCursor. window: requested; extended, the dates asked for had none; alternative, the time preference had none (say those first). A completed search without slots is TOOL_REFUSED (NO_AVAILABILITY); never search again without the person's filters. This read never books anything. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos clinic get": {
-    "operation": "somos.clinic.get",
-    "sdkPath": [
-      "somos",
-      "clinic",
-      "get"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "Get the clinic",
-    "description": "The clinic of the connection a call names, or of the organization's only one: its name, its SIIPS address, its timezone (every date and time the clinical operations answer is local to it) and the version of its tool definitions (somos.tools.list). An Agent reads it first in a conversation, to know the clinic and its time. A connection of another clinic is CLINIC_NOT_SERVED; another organization's is CONNECTION_NOT_FOUND. Contains no patient data and performs no clinical login.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos contracts list": {
-    "operation": "somos.contracts.list",
-    "sdkPath": [
-      "somos",
-      "contracts",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "eps",
-        "flag": "eps",
-        "kind": "string",
-        "required": false,
-        "description": "Nombre de la EPS tal como la dijo la persona; el servidor entiende aliases auditados de Salud Total, Famisanar, Asmet Salud, Pijaos Salud y Ecopetrol. Omítelo para listar todos los convenios."
-      },
-      {
-        "name": "regimen",
-        "flag": "regimen",
-        "kind": "string",
-        "required": false,
-        "description": "Régimen confirmado por la persona ('subsidiada' se normaliza a subsidiado); pac solo para planes complementarios. Omítelo para particular, Ecopetrol o FOMAG. Cotizante/beneficiario o la categoría NO indican el régimen: pregúntalo."
-      },
-      {
-        "name": "refresh",
-        "flag": "refresh",
-        "kind": "boolean",
-        "required": false,
-        "description": "true solo si la persona afirma que un convenio falta o acaba de habilitarse; relee el catálogo del sistema clínico en vez del caché de 12 h."
-      },
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "eps": {
-          "description": "Nombre de la EPS tal como la dijo la persona; el servidor entiende aliases auditados de Salud Total, Famisanar, Asmet Salud, Pijaos Salud y Ecopetrol. Omítelo para listar todos los convenios.",
-          "type": "string"
-        },
-        "regimen": {
-          "description": "Régimen confirmado por la persona ('subsidiada' se normaliza a subsidiado); pac solo para planes complementarios. Omítelo para particular, Ecopetrol o FOMAG. Cotizante/beneficiario o la categoría NO indican el régimen: pregúntalo.",
-          "type": "string"
-        },
-        "refresh": {
-          "description": "true solo si la persona afirma que un convenio falta o acaba de habilitarse; relee el catálogo del sistema clínico en vez del caché de 12 h.",
-          "type": "boolean"
-        },
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List the clinic's contracts",
-    "description": "The clinic's current contracts and agreements, in ascending code order. A contract with covers schedules only those specialties: another one is in a sibling contract of the same payer. A payer name that matches no contract, or several, is TOOL_REFUSED (CONTRACT_NOT_FOUND, CONTRACT_AMBIGUOUS) with the closest names in details.didYouMean, to offer the person. Preserve the returned identifiers; a failed lookup never proves a patient lacks coverage. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos groups list": {
-    "operation": "somos.groups.list",
-    "sdkPath": [
-      "somos",
-      "groups",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "specialty",
-        "flag": "specialty",
-        "kind": "string",
-        "required": true,
-        "description": "Fonoaudiología/fono o terapia ocupacional/to; el servidor normaliza el nombre clínico al código interno."
-      },
-      {
-        "name": "name",
-        "flag": "name",
-        "kind": "string",
-        "required": true,
-        "description": "Nombre del grupo tal como lo dijo la persona; el servidor lo empareja con los grupos vigentes. Usa solo un nombre de grupo realmente asignado. Lenguaje, terapia o grupo son términos genéricos y devuelven GROUP_ASSIGNMENT_REQUIRED, sin catálogo. Una aproximación reconocible devuelve hasta tres sugerencias para confirmar; un texto sin coincidencias requiere aclarar la asignación."
-      },
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "specialty": {
-          "description": "Fonoaudiología/fono o terapia ocupacional/to; el servidor normaliza el nombre clínico al código interno.",
-          "type": "string"
-        },
-        "name": {
-          "description": "Nombre del grupo tal como lo dijo la persona; el servidor lo empareja con los grupos vigentes. Usa solo un nombre de grupo realmente asignado. Lenguaje, terapia o grupo son términos genéricos y devuelven GROUP_ASSIGNMENT_REQUIRED, sin catálogo. Una aproximación reconocible devuelve hasta tres sugerencias para confirmar; un texto sin coincidencias requiere aclarar la asignación.",
-          "type": "string"
-        },
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      },
-      "required": [
-        "specialty",
-        "name"
-      ],
-      "additionalProperties": false
-    },
-    "title": "List therapy groups",
-    "description": "The current therapy groups of a specialty, each with how it matched the name the person said: exact is their group; suggested and all are options the person recognizes theirs among, never one an Agent picks. The age validates a group and never chooses it. Never invent a group or an age range. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos patients correct": {
-    "operation": "somos.patients.correct",
-    "sdkPath": [
-      "somos",
-      "patients",
-      "correct"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Documento del paciente existente; solo dígitos."
-      },
-      {
-        "name": "phoneMobile",
-        "flag": "phone-mobile",
-        "kind": "string",
-        "required": false,
-        "description": "Celular corregido; omítelo si no cambió."
-      },
-      {
-        "name": "email",
-        "flag": "email",
-        "kind": "string",
-        "required": false,
-        "description": "Correo corregido; omítelo si no cambió."
-      },
-      {
-        "name": "address",
-        "flag": "address",
-        "kind": "string",
-        "required": false,
-        "description": "Dirección corregida; omítela si no cambió."
-      },
-      {
-        "name": "firstName1",
-        "flag": "first-name1",
-        "kind": "string",
-        "required": false,
-        "description": "Primer nombre corregido; omítelo si no cambió."
-      },
-      {
-        "name": "firstName2",
-        "flag": "first-name2",
-        "kind": "string",
-        "required": false,
-        "description": "Segundo nombre corregido; omítelo si no cambió."
-      },
-      {
-        "name": "lastName1",
-        "flag": "last-name1",
-        "kind": "string",
-        "required": false,
-        "description": "Primer apellido corregido; omítelo si no cambió."
-      },
-      {
-        "name": "lastName2",
-        "flag": "last-name2",
-        "kind": "string",
-        "required": false,
-        "description": "Segundo apellido corregido; omítelo si no cambió."
-      },
-      {
-        "name": "phoneOffice",
-        "flag": "phone-office",
-        "kind": "string",
-        "required": false,
-        "description": "Teléfono fijo corregido; omítelo si no cambió."
-      },
-      {
-        "name": "birthDate",
-        "flag": "birth-date",
-        "kind": "string",
-        "required": false,
-        "description": "Nacimiento corregido YYYY-MM-DD; omítelo si no cambió."
-      },
-      {
-        "name": "sex",
-        "flag": "sex",
-        "kind": "string",
-        "required": false,
-        "description": "Sexo del registro corregido y confirmado explícitamente: M o F. No lo infieras del nombre ni lo confundas con identidad de género u orientación. Omítelo si no cambió; updated:true confirma la lectura posterior del dato guardado."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Documento del paciente existente; solo dígitos.",
-          "type": "string"
-        },
-        "phoneMobile": {
-          "description": "Celular corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "email": {
-          "description": "Correo corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "address": {
-          "description": "Dirección corregida; omítela si no cambió.",
-          "type": "string"
-        },
-        "firstName1": {
-          "description": "Primer nombre corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "firstName2": {
-          "description": "Segundo nombre corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "lastName1": {
-          "description": "Primer apellido corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "lastName2": {
-          "description": "Segundo apellido corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "phoneOffice": {
-          "description": "Teléfono fijo corregido; omítelo si no cambió.",
-          "type": "string"
-        },
-        "birthDate": {
-          "description": "Nacimiento corregido YYYY-MM-DD; omítelo si no cambió.",
-          "type": "string"
-        },
-        "sex": {
-          "description": "Sexo del registro corregido y confirmado explícitamente: M o F. No lo infieras del nombre ni lo confundas con identidad de género u orientación. Omítelo si no cambió; updated:true confirma la lectura posterior del dato guardado.",
-          "type": "string"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Correct a patient's details",
-    "description": "Update only the patient fields the person explicitly corrected and confirmed; omit unchanged fields. Never repeat an update whose outcome is unknown. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos patients create": {
-    "operation": "somos.patients.create",
-    "sdkPath": [
-      "somos",
-      "patients",
-      "create"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": false,
-        "description": "Tipo tal como aparece en el documento; acepta el nombre completo (Registro Civil) o el código (RC). Para un adulto de 18 o más puedes omitirlo o enviar CC: el servidor asume cédula de ciudadanía. Para un menor pregunta siempre (RC o TI); CC se rechaza con menores. Extranjeros: CE, PA, PE o PT según digan."
-      },
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Solo dígitos confirmados; nunca leas el número completo en voz alta."
-      },
-      {
-        "name": "firstName1",
-        "flag": "first-name1",
-        "kind": "string",
-        "required": true,
-        "description": "Primer nombre confirmado. Con cuatro partes: las dos primeras son firstName1 y firstName2, las dos últimas lastName1 y lastName2; si la división es ambigua pregunta una sola vez."
-      },
-      {
-        "name": "firstName2",
-        "flag": "first-name2",
-        "kind": "string",
-        "required": false,
-        "description": "Segundo nombre confirmado; omítelo si no existe."
-      },
-      {
-        "name": "lastName1",
-        "flag": "last-name1",
-        "kind": "string",
-        "required": true,
-        "description": "Primer apellido tal como se confirmó."
-      },
-      {
-        "name": "lastName2",
-        "flag": "last-name2",
-        "kind": "string",
-        "required": false,
-        "description": "Segundo apellido confirmado; omítelo si no existe."
-      },
-      {
-        "name": "sex",
-        "flag": "sex",
-        "kind": "string",
-        "required": true,
-        "description": "Dato confirmado: M=masculino, F=femenino. Se normalizan esas etiquetas exactas, mayúsculas y espacios. NUNCA lo infieras del nombre ni de la voz; pregunta si no está confirmado."
-      },
-      {
-        "name": "birthDate",
-        "flag": "birth-date",
-        "kind": "string",
-        "required": true,
-        "description": "Nacimiento confirmado, YYYY-MM-DD."
-      },
-      {
-        "name": "phoneMobile",
-        "flag": "phone-mobile",
-        "kind": "string",
-        "required": false,
-        "description": "Celular confirmado: 10 dígitos y empieza por 3. Omítelo solo si la persona se niega a darlo."
-      },
-      {
-        "name": "email",
-        "flag": "email",
-        "kind": "string",
-        "required": false,
-        "description": "Correo opcional; omítelo si no hay, nunca envíes vacío."
-      },
-      {
-        "name": "specialty",
-        "flag": "specialty",
-        "kind": "string",
-        "required": false,
-        "description": "Si ya la conoces, la especialidad pedida hoy: el servidor busca disponibilidad en la misma llamada y la devuelve en availability."
-      },
-      {
-        "name": "intent",
-        "flag": "intent",
-        "kind": "string",
-        "required": false,
-        "description": "Si ya la conoces, la intención de hoy (valoracion para paciente nuevo)."
-      },
-      {
-        "name": "eps",
-        "flag": "eps",
-        "kind": "string",
-        "required": false,
-        "description": "Si ya la conoces, la EPS confirmada; con specialty e intent el servidor devuelve availability en esta misma respuesta."
-      },
-      {
-        "name": "regimen",
-        "flag": "regimen",
-        "kind": "string",
-        "required": false,
-        "description": "Si ya lo conoces, el régimen confirmado."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber",
-        "firstName1",
-        "lastName1",
-        "sex",
-        "birthDate"
-      ],
-      "properties": {
-        "documentType": {
-          "description": "Tipo tal como aparece en el documento; acepta el nombre completo (Registro Civil) o el código (RC). Para un adulto de 18 o más puedes omitirlo o enviar CC: el servidor asume cédula de ciudadanía. Para un menor pregunta siempre (RC o TI); CC se rechaza con menores. Extranjeros: CE, PA, PE o PT según digan.",
-          "type": "string"
-        },
-        "documentNumber": {
-          "description": "Solo dígitos confirmados; nunca leas el número completo en voz alta.",
-          "type": "string"
-        },
-        "firstName1": {
-          "description": "Primer nombre confirmado. Con cuatro partes: las dos primeras son firstName1 y firstName2, las dos últimas lastName1 y lastName2; si la división es ambigua pregunta una sola vez.",
-          "type": "string"
-        },
-        "firstName2": {
-          "description": "Segundo nombre confirmado; omítelo si no existe.",
-          "type": "string"
-        },
-        "lastName1": {
-          "description": "Primer apellido tal como se confirmó.",
-          "type": "string"
-        },
-        "lastName2": {
-          "description": "Segundo apellido confirmado; omítelo si no existe.",
-          "type": "string"
-        },
-        "sex": {
-          "description": "Dato confirmado: M=masculino, F=femenino. Se normalizan esas etiquetas exactas, mayúsculas y espacios. NUNCA lo infieras del nombre ni de la voz; pregunta si no está confirmado.",
-          "type": "string"
-        },
-        "birthDate": {
-          "description": "Nacimiento confirmado, YYYY-MM-DD.",
-          "type": "string"
-        },
-        "phoneMobile": {
-          "description": "Celular confirmado: 10 dígitos y empieza por 3. Omítelo solo si la persona se niega a darlo.",
-          "type": "string"
-        },
-        "email": {
-          "description": "Correo opcional; omítelo si no hay, nunca envíes vacío.",
-          "type": "string"
-        },
-        "specialty": {
-          "description": "Si ya la conoces, la especialidad pedida hoy: el servidor busca disponibilidad en la misma llamada y la devuelve en availability.",
-          "type": "string"
-        },
-        "intent": {
-          "description": "Si ya la conoces, la intención de hoy (valoracion para paciente nuevo).",
-          "type": "string"
-        },
-        "eps": {
-          "description": "Si ya la conoces, la EPS confirmada; con specialty e intent el servidor devuelve availability en esta misma respuesta.",
-          "type": "string"
-        },
-        "regimen": {
-          "description": "Si ya lo conoces, el régimen confirmado.",
-          "type": "string"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Register a patient",
-    "description": "Register a patient only after a lookup confirmed it is not found and the person explicitly confirmed the required details. Never repeat a registration whose outcome is unknown. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos patients lookup": {
-    "operation": "somos.patients.lookup",
-    "sdkPath": [
-      "somos",
-      "patients",
-      "lookup"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Solo dígitos, sin puntos ni espacios, conservando ceros iniciales. WhatsApp: usa el documento escrito completo y claro sin otro turno de confirmación. Voz: úsalo únicamente después de confirmar el documento completo, repetido dígito por dígito, en un turno posterior."
-      },
-      {
-        "name": "includePast",
-        "flag": "include-past",
-        "kind": "boolean",
-        "required": false,
-        "description": "true solo cuando necesites filas históricas: pastAppointments y admissions. therapyHistory ya resume el historial completo sin este indicador; no repitas la consulta para obtenerlo. Para control usa therapyHistory.<fono|to>.hasPriorVisit."
-      },
-      {
-        "name": "pastDays",
-        "flag": "past-days",
-        "kind": "integer",
-        "required": false,
-        "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "documentNumber"
-      ],
-      "properties": {
-        "documentNumber": {
-          "description": "Solo dígitos, sin puntos ni espacios, conservando ceros iniciales. WhatsApp: usa el documento escrito completo y claro sin otro turno de confirmación. Voz: úsalo únicamente después de confirmar el documento completo, repetido dígito por dígito, en un turno posterior.",
-          "type": "string"
-        },
-        "includePast": {
-          "description": "true solo cuando necesites filas históricas: pastAppointments y admissions. therapyHistory ya resume el historial completo sin este indicador; no repitas la consulta para obtenerlo. Para control usa therapyHistory.<fono|to>.hasPriorVisit.",
-          "type": "boolean"
-        },
-        "pastDays": {
-          "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo.",
-          "type": "integer"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      }
-    },
-    "title": "Look up a patient",
-    "description": "The patient's profile, recent and upcoming appointments (each upcoming one with its cancellation reference), by exact document number, after the clinic's identity and consent checks. found:false is an expected answer: confirm the document and offer to register the patient. Reuse what the patient already confirmed and avoid unrelated patient data. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos services list": {
-    "operation": "somos.services.list",
-    "sdkPath": [
-      "somos",
-      "services",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "code",
-        "flag": "code",
-        "kind": "string",
-        "required": true,
-        "description": "Code exacto devuelto por list_contracts o presente en el historial del paciente para la misma especialidad."
-      },
-      {
-        "name": "q",
-        "flag": "q",
-        "kind": "string",
-        "required": false,
-        "description": "Código o frase del servicio confirmado en la orden. Acota por contenido sin distinguir mayúsculas ni tildes, junto con los demás filtros; no cambia el convenio ni la especialidad."
-      },
-      {
-        "name": "specialty",
-        "flag": "specialty",
-        "kind": "string",
-        "required": false,
-        "description": "Especialidad pedida hoy; acepta el nombre clínico o el código y la normaliza al código interno para acotar la respuesta al servicio correcto."
-      },
-      {
-        "name": "intent",
-        "flag": "intent",
-        "kind": "string",
-        "required": false,
-        "description": "Intención confirmada para consultar el servicio. Audiometría tonal y logoaudiometría sí se agendan con specialty=audio; no preguntes valoración frente a control para estos exámenes. Inmitancia se coordina en MR."
-      },
-      {
-        "name": "modality",
-        "flag": "modality",
-        "kind": "string",
-        "required": false,
-        "description": "Solo para fisio con intent=modalidad."
-      },
-      {
-        "name": "authorizationService",
-        "flag": "authorization-service",
-        "kind": "string",
-        "required": false,
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico."
-      },
-      {
-        "name": "refresh",
-        "flag": "refresh",
-        "kind": "boolean",
-        "required": false,
-        "description": "true solo si la persona afirma que un servicio falta o acaba de habilitarse; relee el catálogo en vez del caché de 6 h."
-      },
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      },
-      {
-        "name": "search",
-        "flag": "search",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "code": {
-          "description": "Code exacto devuelto por list_contracts o presente en el historial del paciente para la misma especialidad.",
-          "type": "string"
-        },
-        "q": {
-          "description": "Código o frase del servicio confirmado en la orden. Acota por contenido sin distinguir mayúsculas ni tildes, junto con los demás filtros; no cambia el convenio ni la especialidad.",
-          "type": "string"
-        },
-        "specialty": {
-          "description": "Especialidad pedida hoy; acepta el nombre clínico o el código y la normaliza al código interno para acotar la respuesta al servicio correcto.",
-          "type": "string"
-        },
-        "intent": {
-          "description": "Intención confirmada para consultar el servicio. Audiometría tonal y logoaudiometría sí se agendan con specialty=audio; no preguntes valoración frente a control para estos exámenes. Inmitancia se coordina en MR.",
-          "type": "string"
-        },
-        "modality": {
-          "description": "Solo para fisio con intent=modalidad.",
-          "type": "string"
-        },
-        "authorizationService": {
-          "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-          "type": "string"
-        },
-        "refresh": {
-          "description": "true solo si la persona afirma que un servicio falta o acaba de habilitarse; relee el catálogo en vez del caché de 6 h.",
-          "type": "boolean"
-        },
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        },
-        "search": {
-          "description": "Deprecated: use `q`. Answered until 2027-01-28.",
-          "type": "string",
-          "deprecated": true
-        }
-      },
-      "required": [
-        "code"
-      ],
-      "additionalProperties": false
-    },
-    "title": "List a contract's services",
-    "description": "The services of one of the clinic's contracts (code), in ascending code order; with q, only those whose code or name contains it. When none does, the search is TOOL_REFUSED (SERVICE_SEARCH_NOT_FOUND), and data.details.didYouMean holds up to three of the contract's services, within the same filters, that the catalog search finds closest in meaning: suggestions to confirm, never substitutes. A contract without the service asked for is TOOL_REFUSED (SERVICE_NOT_IN_CONTRACT), whose guidance names the contract that has it. Catalog items that cannot be booked are not appointment availability. A refusal is TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead; it is never an outage. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos services lookup": {
-    "operation": "somos.services.lookup",
-    "sdkPath": [
-      "somos",
-      "services",
-      "lookup"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "q",
-        "flag": "q",
-        "kind": "string",
-        "required": true,
-        "description": "The service as the person or their order names it: words, a code or both. Case and accents do not matter."
-      },
-      {
-        "name": "contractCode",
-        "flag": "contract-code",
-        "kind": "string",
-        "required": true,
-        "description": "The contract whose current services may answer, as somos.contracts.list names it."
-      },
-      {
-        "name": "specialty",
-        "flag": "specialty",
-        "kind": "string",
-        "required": false,
-        "description": "Only services of this specialty, when the conversation has confirmed one.",
-        "choices": [
-          "fisio",
-          "fono",
-          "to",
-          "neuropsi",
-          "psico",
-          "respi",
-          "nutri",
-          "audio",
-          "espiro"
-        ]
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "How many services to answer at most: 5 by default."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      }
-    ],
-    "inputSchema": {
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "q",
-        "contractCode"
-      ],
-      "properties": {
-        "q": {
-          "minLength": 1,
-          "maxLength": 200,
-          "description": "The service as the person or their order names it: words, a code or both. Case and accents do not matter.",
-          "type": "string"
-        },
-        "contractCode": {
-          "minLength": 1,
-          "maxLength": 64,
-          "description": "The contract whose current services may answer, as somos.contracts.list names it.",
-          "type": "string"
-        },
-        "specialty": {
-          "anyOf": [
-            {
-              "const": "fisio",
-              "type": "string"
-            },
-            {
-              "const": "fono",
-              "type": "string"
-            },
-            {
-              "const": "to",
-              "type": "string"
-            },
-            {
-              "const": "neuropsi",
-              "type": "string"
-            },
-            {
-              "const": "psico",
-              "type": "string"
-            },
-            {
-              "const": "respi",
-              "type": "string"
-            },
-            {
-              "const": "nutri",
-              "type": "string"
-            },
-            {
-              "const": "audio",
-              "type": "string"
-            },
-            {
-              "const": "espiro",
-              "type": "string"
-            }
-          ],
-          "description": "Only services of this specialty, when the conversation has confirmed one."
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 10,
-          "description": "How many services to answer at most: 5 by default.",
-          "type": "integer"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        }
-      }
-    },
-    "title": "Look up a contract's services",
-    "description": "The services of one of the clinic's contracts closest to a query: first those whose code or name contains it (match words, score 1), then those the catalog search finds close in meaning (match meaning), at most limit (5 by default). Every answer is one of the contract's current services, within specialty when it is named; a match by meaning is a suggestion to confirm with the person or the order, never a substitute for the service ordered. An empty answer says nothing about coverage. CONTRACT_NOT_FOUND when the clinic has no such contract; SERVICES_SEARCH_UNAVAILABLE when AI Search cannot answer and no service matched by words. Contains no patient data.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos specialty-rules get": {
-    "operation": "somos.specialtyRules.get",
-    "sdkPath": [
-      "somos",
-      "specialtyRules",
-      "get"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "name",
-        "flag": "name",
-        "kind": "string",
-        "required": true,
-        "description": "Nombre clínico o código de la especialidad. Acepta, por ejemplo, fisioterapia/fisio, fonoaudiología/fono, terapia ocupacional/to, neuropsicología/neuropsi, psicología/psico, terapia respiratoria/respi, nutrición/nutri, audiología/audio y espirometría/espiro. 'Salud ocupacional' es ambiguo: los exámenes médicos laborales no se agendan por este canal."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
-        "name": "channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default).",
-        "choices": [
-          "voice",
-          "web",
-          "whatsapp"
-        ]
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "description": "Nombre clínico o código de la especialidad. Acepta, por ejemplo, fisioterapia/fisio, fonoaudiología/fono, terapia ocupacional/to, neuropsicología/neuropsi, psicología/psico, terapia respiratoria/respi, nutrición/nutri, audiología/audio y espirometría/espiro. 'Salud ocupacional' es ambiguo: los exámenes médicos laborales no se agendan por este canal.",
-          "type": "string"
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        },
-        "channel": {
-          "anyOf": [
-            {
-              "const": "voice",
-              "type": "string"
-            },
-            {
-              "const": "web",
-              "type": "string"
-            },
-            {
-              "const": "whatsapp",
-              "type": "string"
-            }
-          ],
-          "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "additionalProperties": false
-    },
-    "title": "Get a specialty's rules",
-    "description": "A specialty's prerequisites and scheduling rules, as the clinic publishes them. Somos Salud's tool pack sets this tool's rules, parameters and accepted values (somos.tools.list answers them), and every call is checked against them.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "somos tools list": {
-    "operation": "somos.tools.list",
-    "sdkPath": [
-      "somos",
-      "tools",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "anyOf": [
-            {
-              "const": "forward",
-              "type": "string"
-            },
-            {
-              "const": "backward",
-              "type": "string"
-            }
-          ],
-          "default": "forward"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
-          "default": 25
-        },
-        "connectionId": {
-          "minLength": 5,
-          "maxLength": 68,
-          "pattern": "^con_[0-9A-Za-z]+$",
-          "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List the clinic's tools",
-    "description": "Every tool Somos Salud's agents may call, in ascending name order, with the clinic's exact parameters and instructions, each naming the operation that runs it; a list's tool declares the page fields too. The clinic itself, its timezone and the version of these definitions are somos.clinic.get's. Contains no patient data and performs no clinical login.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -41546,6 +37942,441 @@ export const schemaComponents = {
                 "properties": {}
               }
             }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "FOLLOWUP_SETTINGS_VERSION_MISMATCH",
+                "type": "string"
+              },
+              "message": {
+                "const": "Follow-up email settings changed; reload before saving.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "FOLLOWUP_DISABLED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Turn this follow-up email on in the notification settings first.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "FOLLOWUP_CONSENT_REQUIRED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The patient has not consented to this follow-up email for their current address.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PATIENT_EMAIL_REQUIRED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Record the patient's email before this action.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "PATIENT_ARCHIVED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Restore the patient before this action.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RECALL_ALREADY_ACTIVE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The patient already has an active recall for this service.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RECALL_MONTH_PASSED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The recall's month has already passed.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RECALL_VISIT_REQUIRED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Enter the last visit: there is no attended appointment of this service for the patient.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RECALL_VISIT_IN_FUTURE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The last visit must be a past date.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "RECALL_VERSION_MISMATCH",
+                "type": "string"
+              },
+              "message": {
+                "const": "The recall changed after it was loaded.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SLOT_OFFER_NOT_ALLOWED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Only an open waiting-list entry of a registered patient can receive a slot offer.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SLOT_OFFER_MISMATCH",
+                "type": "string"
+              },
+              "message": {
+                "const": "The slot belongs to another service or agenda than the entry asks for.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SLOT_OFFER_TOO_SOON",
+                "type": "string"
+              },
+              "message": {
+                "const": "The slot starts too soon to hold it for the patient; offer a later one.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SLOT_OFFER_ALREADY_OPEN",
+                "type": "string"
+              },
+              "message": {
+                "const": "This waiting-list entry already has an open slot offer.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "SLOT_OFFER_CLOSED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The slot offer is no longer open.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
           }
         ]
       },
@@ -41994,6 +38825,223 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/AgendaOffering"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "AgendaPatientFollowupPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "attempts",
+            "createdAt",
+            "dueAt",
+            "expiresAt",
+            "id",
+            "messageId",
+            "object",
+            "outcome",
+            "patientId",
+            "purpose",
+            "state",
+            "subjectId",
+            "updatedAt"
+          ],
+          "properties": {
+            "attempts": {
+              "description": "Recorded send attempts; not a retry guarantee.",
+              "type": "integer"
+            },
+            "createdAt": {
+              "description": "When it was planned.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "dueAt": {
+              "description": "When it is due, or was due, to go out.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "expiresAt": {
+              "description": "Past this instant it never goes out: its words would no longer be true.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "id": {
+              "description": "Follow-up email identifier.",
+              "pattern": "^pfu_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            "messageId": {
+              "description": "Provider message reference after acceptance; null otherwise.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "object": {
+              "description": "Discriminator for a follow-up email.",
+              "const": "scheduling.patient_followup",
+              "type": "string"
+            },
+            "outcome": {
+              "description": "Why it ended without going out (consent_missing, consent_revoked, recipient_changed, status_changed, expired, disabled…) or how sending ended (provider_refused, provider_unknown); null while open or once sent.",
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "const": "consent_missing",
+                      "type": "string"
+                    },
+                    {
+                      "const": "consent_revoked",
+                      "type": "string"
+                    },
+                    {
+                      "const": "recipient_changed",
+                      "type": "string"
+                    },
+                    {
+                      "const": "patient_without_email",
+                      "type": "string"
+                    },
+                    {
+                      "const": "patient_archived",
+                      "type": "string"
+                    },
+                    {
+                      "const": "status_changed",
+                      "type": "string"
+                    },
+                    {
+                      "const": "expired",
+                      "type": "string"
+                    },
+                    {
+                      "const": "disabled",
+                      "type": "string"
+                    },
+                    {
+                      "const": "booking_url_missing",
+                      "type": "string"
+                    },
+                    {
+                      "const": "already_booked",
+                      "type": "string"
+                    },
+                    {
+                      "const": "no_previous_visit",
+                      "type": "string"
+                    },
+                    {
+                      "const": "preparation_failed",
+                      "type": "string"
+                    },
+                    {
+                      "const": "provider_refused",
+                      "type": "string"
+                    },
+                    {
+                      "const": "provider_unknown",
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientId": {
+              "description": "Patient within the verified organization; another organization's record is never admitted.",
+              "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            "purpose": {
+              "anyOf": [
+                {
+                  "const": "missed_appointment",
+                  "type": "string"
+                },
+                {
+                  "const": "visit_survey",
+                  "type": "string"
+                },
+                {
+                  "const": "check_up_due",
+                  "type": "string"
+                },
+                {
+                  "const": "slot_offer",
+                  "type": "string"
+                }
+              ],
+              "description": "Follow-up email purpose: missed_appointment, visit_survey, check_up_due or slot_offer. Consent and the clinic opt-in are per purpose."
+            },
+            "state": {
+              "anyOf": [
+                {
+                  "const": "pending",
+                  "type": "string"
+                },
+                {
+                  "const": "sending",
+                  "type": "string"
+                },
+                {
+                  "const": "sent",
+                  "type": "string"
+                },
+                {
+                  "const": "failed",
+                  "type": "string"
+                },
+                {
+                  "const": "uncertain",
+                  "type": "string"
+                },
+                {
+                  "const": "cancelled",
+                  "type": "string"
+                }
+              ],
+              "description": "Outbox state; sent means provider acceptance, while sending and uncertain are never retried blindly."
+            },
+            "subjectId": {
+              "description": "What it is about: the appointment (missed_appointment, visit_survey), the recall (check_up_due) or the slot offer (slot_offer).",
+              "type": "string"
+            },
+            "updatedAt": {
+              "description": "Latest state change.",
+              "format": "date-time",
+              "type": "string"
+            }
+          }
         }
       },
       "object": {
@@ -42879,6 +39927,93 @@ export const schemaComponents = {
       }
     }
   },
+  "AgendaVisitSurveyResponsePage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "answeredAt",
+            "appointmentId",
+            "followupId",
+            "object",
+            "patientId",
+            "score",
+            "service",
+            "updatedAt"
+          ],
+          "properties": {
+            "answeredAt": {
+              "description": "When the patient first answered.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "appointmentId": {
+              "description": "The attended appointment the survey asked about.",
+              "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            "followupId": {
+              "description": "The survey email answered.",
+              "pattern": "^pfu_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            "object": {
+              "description": "Discriminator for a visit survey answer.",
+              "const": "scheduling.visit_survey_response",
+              "type": "string"
+            },
+            "patientId": {
+              "description": "Patient within the verified organization; another organization's record is never admitted.",
+              "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            "score": {
+              "description": "The patient’s rating, 1 (very bad) to 5 (excellent).",
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "service": {
+              "description": "The appointment's service name; null when it has none.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "updatedAt": {
+              "description": "When the answer last changed; a second answer replaces the first.",
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
   "AgendaWaitlistEntry": {
     "additionalProperties": false,
     "type": "object",
@@ -43215,78 +40350,6 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "AvailabilityBookingInput": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agency",
-      "contract",
-      "service",
-      "date",
-      "time",
-      "medicName"
-    ],
-    "properties": {
-      "agency": {
-        "type": "string"
-      },
-      "contract": {
-        "type": "string"
-      },
-      "service": {
-        "type": "string"
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The slot's moment, with the clinic's offset: book it with this value.",
-        "type": "string"
-      },
-      "date": {
-        "format": "date",
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "medicName": {
-        "type": "string"
-      },
-      "specialty": {
-        "type": "string"
-      },
-      "intent": {
-        "type": "string"
-      },
-      "sala": {
-        "type": "string"
-      },
-      "fonoGroup": {
-        "type": "string"
-      },
-      "toGroup": {
-        "type": "string"
-      },
-      "patientAgeMonths": {
-        "type": "string"
-      },
-      "modality": {
-        "type": "string"
-      },
-      "authorizationService": {
-        "type": "string"
-      },
-      "professionalChangeConfirmed": {
-        "type": "boolean"
-      },
-      "pairWithNext": {
-        "type": "boolean"
       }
     }
   },
@@ -45825,51 +42888,6 @@ export const schemaComponents = {
       }
     }
   },
-  "CancelAppointmentBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/CancelAppointmentBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "CancelAppointmentBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
   "Connection": {
     "additionalProperties": false,
     "type": "object",
@@ -45917,40 +42935,6 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
-      }
-    }
-  },
-  "ConnectionNotConfiguredFailure": {
-    "type": "object",
-    "description": "The organization has no active Visoft connection for this call; an administrator connects Visoft in Account.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CONNECTION_NOT_CONFIGURED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -46096,113 +43080,6 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "CreateAppointmentBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/CreateAppointmentBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "CreateAppointmentBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "CredentialsRejectedError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "CredentialsRejectedFailure": {
-    "type": "object",
-    "description": "The clinical system rejected the username or password, or the user is blocked.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CREDENTIALS_REJECTED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -62917,276 +59794,6 @@ export const schemaComponents = {
       }
     }
   },
-  "ListAvailabilityUnprocessableContentError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/ListAvailabilityUnprocessableContentFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "ListAvailabilityUnprocessableContentFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ToolRefusedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
-        "TOOL_REFUSED": "#/components/schemas/ToolRefusedFailure"
-      }
-    }
-  },
-  "ListContractsBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/ListContractsBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "ListContractsBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "ListContractsUnprocessableContentError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/ListContractsUnprocessableContentFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "ListContractsUnprocessableContentFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ToolRefusedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
-        "TOOL_REFUSED": "#/components/schemas/ToolRefusedFailure"
-      }
-    }
-  },
-  "ListServicesBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/ListServicesBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "ListServicesBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "ListServicesUnprocessableContentError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/ListServicesUnprocessableContentFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "ListServicesUnprocessableContentFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ToolRefusedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
-        "TOOL_REFUSED": "#/components/schemas/ToolRefusedFailure"
-      }
-    }
-  },
-  "LookupPatientBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/LookupPatientBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "LookupPatientBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
   "NuevaEpsAuthorizationsUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -65320,2908 +61927,6 @@ export const schemaComponents = {
     "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
     "type": "string"
   },
-  "OrsovisionAgency": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "code",
-      "label",
-      "default"
-    ],
-    "properties": {
-      "code": {
-        "description": "The location, as every later call names it: pass it exactly.",
-        "type": "string"
-      },
-      "label": {
-        "description": "The location's name, to say to the person.",
-        "type": "string"
-      },
-      "default": {
-        "description": "Whether a call that names no location runs at this one.",
-        "type": "boolean"
-      }
-    }
-  },
-  "OrsovisionAgencyPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/OrsovisionAgency"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "OrsovisionAgencyPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/OrsovisionAgencyPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionAvailabilitySlot": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "token",
-      "startsAt",
-      "date",
-      "dateSpoken",
-      "weekday",
-      "time",
-      "medicId",
-      "medicName",
-      "specialty",
-      "window"
-    ],
-    "properties": {
-      "bookingInput": {
-        "$ref": "#/components/schemas/AvailabilityBookingInput",
-        "description": "Copy these exact arguments to orsovision.appointments.create only after the person confirms this slot and service; add the confirmed documentNumber. Retain separately confirmed consent. Never replace the service or contract with a fresh EPS guess."
-      },
-      "token": {
-        "description": "The booking reference orsovision.appointments.create takes, unchanged; null when the slot cannot be booked by reference.",
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The slot's moment, with the clinic's offset: what orsovision.appointments.create books.",
-        "type": "string"
-      },
-      "date": {
-        "format": "date",
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "dateSpoken": {
-        "description": "The day as it is said to the person.",
-        "type": "string"
-      },
-      "weekday": {
-        "description": "The day's weekday.",
-        "type": "string"
-      },
-      "time": {
-        "pattern": "^[0-2][0-9]:[0-5][0-9]$",
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "medicId": {
-        "description": "The professional, as a later search names them (medic).",
-        "type": "string"
-      },
-      "medicName": {
-        "description": "The professional's name: this slot is theirs and no one else's.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "The slot's specialty, as the clinic's agenda names it.",
-        "type": "string"
-      },
-      "agenda": {
-        "description": "The professional's agenda, when they run several.",
-        "type": "string"
-      },
-      "modality": {
-        "type": "string"
-      },
-      "sala": {
-        "description": "The room, when the clinic schedules by room.",
-        "type": "string"
-      },
-      "fonoGroup": {
-        "type": "string"
-      },
-      "toGroup": {
-        "type": "string"
-      },
-      "pairable": {
-        "description": "For a pair of consecutive exams: whether the next slot with the same professional is free too.",
-        "type": "boolean"
-      },
-      "window": {
-        "description": "requested: inside the dates and times asked for. extended: the dates asked for had none, so the search went on to the nearest. alternative: inside those dates but outside the time preference, which had none.",
-        "anyOf": [
-          {
-            "const": "requested",
-            "type": "string"
-          },
-          {
-            "const": "extended",
-            "type": "string"
-          },
-          {
-            "const": "alternative",
-            "type": "string"
-          }
-        ]
-      }
-    }
-  },
-  "OrsovisionAvailabilitySlotPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/OrsovisionAvailabilitySlot"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "OrsovisionAvailabilitySlotPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/OrsovisionAvailabilitySlotPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCancelAppointmentBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "cancelToken"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento confirmado del paciente dueño de la cita; solo dígitos.",
-        "type": "string"
-      },
-      "cancelToken": {
-        "description": "El cancelToken de la cita a cancelar, copiado literal de upcomingAppointments[] en un patient_context fresco. Nunca otro identificador ni un token guardado de turnos viejos.",
-        "type": "string"
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionCancelAppointmentConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCancelAppointmentConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCancelAppointmentConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionCancelAppointmentNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCancelAppointmentNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCancelAppointmentNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionCancelAppointmentServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCancelAppointmentServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCancelAppointmentServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionClinic": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "id",
-      "name",
-      "clinicalSystem",
-      "timezone",
-      "toolsVersion"
-    ],
-    "properties": {
-      "id": {
-        "description": "The clinic, as the connection names it: orsovision.",
-        "type": "string"
-      },
-      "name": {
-        "description": "The clinic's name.",
-        "type": "string"
-      },
-      "clinicalSystem": {
-        "format": "uri",
-        "description": "The clinic's SIIPS address.",
-        "type": "string"
-      },
-      "timezone": {
-        "description": "The clinic's IANA timezone: every date and time the clinical operations answer is local to it.",
-        "type": "string"
-      },
-      "toolsVersion": {
-        "minimum": 1,
-        "description": "The version of the clinic's tool definitions (orsovision.tools.list): it changes whenever a tool's parameters or instructions do.",
-        "type": "integer"
-      }
-    }
-  },
-  "OrsovisionClinicNotServedFailure": {
-    "type": "object",
-    "description": "The connection signs in to another clinic's SIIPS: this backend serves Orsovision's alone.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CLINIC_NOT_SERVED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "OrsovisionClinicResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/OrsovisionClinic"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionClinicTool": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "operation",
-      "displayName",
-      "description",
-      "inputSchema",
-      "mutates"
-    ],
-    "properties": {
-      "name": {
-        "description": "The tool's name, as the clinic's instructions name it.",
-        "type": "string"
-      },
-      "operation": {
-        "description": "The operation that runs this tool, such as orsovision.patients.lookup.",
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "displayName": {
-        "type": "string"
-      },
-      "description": {
-        "description": "The clinic's instructions for this tool.",
-        "type": "string"
-      },
-      "inputSchema": {
-        "description": "JSON Schema of the clinic's exact parameters for this tool.",
-        "type": "object",
-        "patternProperties": {
-          "^(.*)$": {}
-        }
-      },
-      "mutates": {
-        "type": "boolean"
-      }
-    }
-  },
-  "OrsovisionClinicToolPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/OrsovisionClinicTool"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "OrsovisionClinicToolPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/OrsovisionClinicToolPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionContract": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "code",
-      "name"
-    ],
-    "properties": {
-      "code": {
-        "description": "The contract, as orsovision.services.list and orsovision.availability.lookup take it.",
-        "type": "string"
-      },
-      "name": {
-        "description": "The contract's name: the payer or plan, to say to the person.",
-        "type": "string"
-      },
-      "covers": {
-        "description": "The only specialties this contract schedules, when the clinic splits a payer into several contracts: another specialty is in a sibling contract of the same payer.",
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      }
-    }
-  },
-  "OrsovisionContractPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/OrsovisionContract"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "OrsovisionContractPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/OrsovisionContractPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionContractService": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "code",
-      "name",
-      "price"
-    ],
-    "properties": {
-      "code": {
-        "description": "The service, as orsovision.availability.lookup takes it.",
-        "type": "string"
-      },
-      "name": {
-        "description": "The service's name in the clinic's catalog.",
-        "type": "string"
-      },
-      "price": {
-        "description": "The contract's price, when the catalog states one.",
-        "anyOf": [
-          {
-            "type": "number"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      }
-    }
-  },
-  "OrsovisionContractServicePage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/OrsovisionContractService"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "OrsovisionContractServicePageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/OrsovisionContractServicePage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCorrectPatientBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "agency"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento del paciente existente.",
-        "type": "string"
-      },
-      "agency": {
-        "description": "Sede usada para enviar el formulario del paciente.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "address": {
-        "description": "Dirección corregida; omítela si no cambió.",
-        "type": "string"
-      },
-      "phoneOffice": {
-        "description": "Teléfono fijo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionCorrectPatientConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCorrectPatientConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCorrectPatientNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCorrectPatientServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCorrectPatientServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionCreateAppointmentBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "token"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento del paciente para quien se consultó la disponibilidad.",
-        "type": "string"
-      },
-      "token": {
-        "description": "El token del horario elegido, copiado literal de data[].token de appointment_availability. Nunca lo alteres, recortes ni reconstruyas, y nunca lo leas en voz alta.",
-        "type": "string"
-      },
-      "visitType": {
-        "description": "Normalmente omítelo (viene en el token); usa solo un valor confirmado por el flujo de agendamiento.",
-        "type": "string"
-      },
-      "documentType": {
-        "description": "Tipo de documento de patient_context.",
-        "type": "string"
-      },
-      "series": {
-        "description": "true SOLO si la persona quiere explícitamente una segunda cita del mismo servicio que ya tiene (una serie de sesiones). Sin series, un duplicado se rechaza con APPOINTMENT_ALREADY_EXISTS: nunca agendes dos primeras valoraciones.",
-        "type": "boolean"
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionCreateAppointmentConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCreateAppointmentConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCreateAppointmentConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionCreateAppointmentNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCreateAppointmentNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCreateAppointmentNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionCreateAppointmentServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCreateAppointmentServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCreateAppointmentServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionCreatePatientBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCreatePatientBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCreatePatientBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "OrsovisionCreatePatientBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agency",
-      "documentType",
-      "documentNumber",
-      "firstName1",
-      "lastName1",
-      "sex",
-      "birthDate",
-      "country",
-      "departmentCode",
-      "municipalityCode",
-      "address"
-    ],
-    "properties": {
-      "agency": {
-        "description": "Sede elegida de list_agencies. Solo envía el formulario de registro; NO implica la residencia del paciente.",
-        "type": "string"
-      },
-      "documentType": {
-        "description": "Tipo exacto tal como aparece en el documento; nunca lo infieras.",
-        "type": "string"
-      },
-      "documentNumber": {
-        "description": "Documento confirmado sin espacios, puntos ni guiones.",
-        "type": "string"
-      },
-      "firstName1": {
-        "description": "Primer nombre confirmado.",
-        "type": "string"
-      },
-      "lastName1": {
-        "description": "Primer apellido confirmado.",
-        "type": "string"
-      },
-      "sex": {
-        "description": "M o F confirmado; nunca lo infieras del nombre ni de la voz.",
-        "type": "string"
-      },
-      "birthDate": {
-        "description": "Nacimiento YYYY-MM-DD; léelo de vuelta antes de crear el registro.",
-        "type": "string"
-      },
-      "country": {
-        "description": "Código del país de residencia, normalmente COL cuando se confirma.",
-        "type": "string"
-      },
-      "departmentCode": {
-        "description": "Código DANE del departamento de RESIDENCIA del paciente. No lo deduzcas de la sede elegida.",
-        "type": "string"
-      },
-      "municipalityCode": {
-        "description": "Código DANE del municipio de RESIDENCIA del paciente. No lo deduzcas de la sede elegida.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular, solo dígitos. Omítelo si la persona se niega a darlo.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo válido. Omítelo si no hay; nunca lo inventes.",
-        "type": "string"
-      },
-      "address": {
-        "description": "Dirección de residencia del paciente. Confírmala; no sustituyas la dirección de la clínica.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionCreatePatientConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCreatePatientConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCreatePatientConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionCreatePatientNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCreatePatientNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCreatePatientNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionCreatePatientServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionCreatePatientServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionCreatePatientServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionGetClinicBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionGetClinicBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionGetClinicBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "OrsovisionGetClinicConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionGetClinicConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionGetClinicConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionGetClinicNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionGetClinicNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionGetClinicNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionGetClinicServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionGetClinicServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionGetClinicServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionListAgenciesBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAgenciesBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAgenciesBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "OrsovisionListAgenciesConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAgenciesConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAgenciesConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionListAgenciesNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAgenciesNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAgenciesNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionListAgenciesServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAgenciesServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAgenciesServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionListAgenciesUnprocessableContentError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAgenciesUnprocessableContentFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAgenciesUnprocessableContentFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ToolRefusedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
-        "TOOL_REFUSED": "#/components/schemas/ToolRefusedFailure"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAvailabilityBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agency",
-      "contract",
-      "service"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Opcional. Envíalo para que el servidor resuelva contrato y servicio desde el historial del paciente; omítelo si ya pasas contract y service. Leer la agenda no necesita paciente.",
-        "type": "string"
-      },
-      "agency": {
-        "description": "Código de sede elegido y confirmado con la persona.",
-        "type": "string"
-      },
-      "contract": {
-        "description": "Código de contrato de list_contracts para esta misma sede.",
-        "type": "string"
-      },
-      "service": {
-        "description": "Código de servicio AGENDABLE de get_contract_services para esta misma sede y contrato; nunca un producto óptico.",
-        "type": "string"
-      },
-      "date": {
-        "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Omítelo para buscar con from/to; nunca uses una ventana de un día en su lugar.",
-        "type": "string"
-      },
-      "medic": {
-        "description": "Id del profesional devuelto por una disponibilidad anterior. Omítelo si la persona acepta cualquier profesional; si pidió uno, consérvalo en TODAS las búsquedas siguientes y no lo quites sin su aceptación.",
-        "type": "string"
-      },
-      "from": {
-        "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta.",
-        "type": "string"
-      },
-      "to": {
-        "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Para una fecha exacta pasa date, nunca una ventana de un día.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionListAvailabilityConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAvailabilityConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAvailabilityNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListAvailabilityServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListAvailabilityServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionListContractsConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListContractsConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListContractsConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionListContractsNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListContractsNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListContractsNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionListContractsServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListContractsServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListContractsServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionListServicesConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListServicesConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListServicesConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionListServicesNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListServicesNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListServicesNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionListServicesServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListServicesServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListServicesServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionListToolsBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListToolsBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListToolsBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "OrsovisionListToolsConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListToolsConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListToolsConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionListToolsNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListToolsNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListToolsNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionListToolsServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionListToolsServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionListToolsServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionLookupPatientBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento de quien recibirá la atención. Quita internamente espacios, puntos y guiones. Para confirmar en voz alta repite solo los últimos cuatro dígitos y espera un sí explícito antes de llamar; nunca leas el documento completo.",
-        "type": "string"
-      },
-      "agency": {
-        "description": "Código de sede de list_agencies. Pásalo cuando se conozca para que el contexto de contrato y servicio quede en la misma sede.",
-        "type": "string"
-      },
-      "includePast": {
-        "description": "true agrega lo que ya pasó: pastAppointments (la más reciente primero, con attended) y las admisiones del paciente. Responde '¿asistió a su última cita?' desde el registro, no desde la memoria de la persona.",
-        "type": "boolean"
-      },
-      "pastDays": {
-        "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo.",
-        "type": "integer"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionLookupPatientConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionLookupPatientConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionLookupPatientConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/OrsovisionClinicNotServedFailure"
-      }
-    }
-  },
-  "OrsovisionLookupPatientNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionLookupPatientNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionLookupPatientNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/OrsovisionToolNotAvailableFailure"
-      }
-    }
-  },
-  "OrsovisionLookupPatientServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/OrsovisionLookupPatientServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "OrsovisionLookupPatientServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ORSOVISION_NOT_CONFIGURED": "#/components/schemas/OrsovisionOrsovisionNotConfiguredFailure"
-      }
-    }
-  },
-  "OrsovisionOrsovisionNotConfiguredFailure": {
-    "type": "object",
-    "description": "This backend is not configured to sign its references.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "ORSOVISION_NOT_CONFIGURED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "OrsovisionToolNotAvailableFailure": {
-    "type": "object",
-    "description": "This tool is unavailable for the clinic; use only the tools orsovision.tools.list answers.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "TOOL_NOT_AVAILABLE"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
   "OutcomeUnknownError": {
     "type": "object",
     "description": "A failed answer.",
@@ -68572,40 +62277,6 @@ export const schemaComponents = {
         "default": false,
         "description": "Return a concise Spanish presentation of the same observation.",
         "type": "boolean"
-      }
-    }
-  },
-  "ProviderUnavailableFailure": {
-    "type": "object",
-    "description": "The clinical system did not answer or could not complete the request.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_UNAVAILABLE"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          true
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -82552,6 +76223,111 @@ export const schemaComponents = {
               }
             }
           },
+          "productNotices": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "events",
+              "recipients",
+              "administrators"
+            ],
+            "properties": {
+              "events": {
+                "description": "Product emails enabled for this organization. Each event is opt-in.",
+                "uniqueItems": true,
+                "maxItems": 17,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "const": "agent-idle",
+                      "type": "string"
+                    },
+                    {
+                      "const": "agent-live",
+                      "type": "string"
+                    },
+                    {
+                      "const": "budget-reached",
+                      "type": "string"
+                    },
+                    {
+                      "const": "budget-warning",
+                      "type": "string"
+                    },
+                    {
+                      "const": "campaign-finished",
+                      "type": "string"
+                    },
+                    {
+                      "const": "channel-disconnected",
+                      "type": "string"
+                    },
+                    {
+                      "const": "channel-limit",
+                      "type": "string"
+                    },
+                    {
+                      "const": "channel-quality",
+                      "type": "string"
+                    },
+                    {
+                      "const": "channel-restored",
+                      "type": "string"
+                    },
+                    {
+                      "const": "import-finished",
+                      "type": "string"
+                    },
+                    {
+                      "const": "knowledge-failed",
+                      "type": "string"
+                    },
+                    {
+                      "const": "milestone",
+                      "type": "string"
+                    },
+                    {
+                      "const": "monthly-summary",
+                      "type": "string"
+                    },
+                    {
+                      "const": "outage-resolved",
+                      "type": "string"
+                    },
+                    {
+                      "const": "template-approved",
+                      "type": "string"
+                    },
+                    {
+                      "const": "template-rejected",
+                      "type": "string"
+                    },
+                    {
+                      "const": "weekly-summary",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "recipients": {
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "description": "Email address."
+                }
+              },
+              "administrators": {
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "description": "Email address."
+                }
+              }
+            }
+          },
           "notifications": {
             "additionalProperties": false,
             "type": "object",
@@ -82559,6 +76335,7 @@ export const schemaComponents = {
               "escalations",
               "failedOutcomes",
               "failures",
+              "frequency",
               "phones",
               "recipients"
             ],
@@ -82574,6 +76351,31 @@ export const schemaComponents = {
               "failures": {
                 "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default false).",
                 "type": "boolean"
+              },
+              "frequency": {
+                "description": "How often the notices reach the team (default `immediate`). `immediate` sends each notice as it happens, one email per conversation; a failure that repeats is notified once when its cause first appears, and the conversations the same cause touches in the next hour go out together an hour later, one follow-up an hour while it lasts. `hourly`, `every3Hours`, `every6Hours` and `every12Hours` send one digest at the end of each window of that length, counted from local midnight in the organization's time zone (every six hours: 00:00, 06:00, 12:00 and 18:00), listing the conversations that still need the team; the escalation's WhatsApp message follows the same schedule. A window without notices sends nothing.",
+                "anyOf": [
+                  {
+                    "const": "immediate",
+                    "type": "string"
+                  },
+                  {
+                    "const": "hourly",
+                    "type": "string"
+                  },
+                  {
+                    "const": "every3Hours",
+                    "type": "string"
+                  },
+                  {
+                    "const": "every6Hours",
+                    "type": "string"
+                  },
+                  {
+                    "const": "every12Hours",
+                    "type": "string"
+                  }
+                ]
               },
               "phones": {
                 "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
@@ -88928,4005 +82730,6 @@ export const schemaComponents = {
       }
     }
   },
-  "SomosAvailabilitySlot": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "token",
-      "startsAt",
-      "date",
-      "dateSpoken",
-      "weekday",
-      "time",
-      "medicId",
-      "medicName",
-      "specialty",
-      "window"
-    ],
-    "properties": {
-      "bookingInput": {
-        "$ref": "#/components/schemas/AvailabilityBookingInput",
-        "description": "Copy these exact arguments to somos.appointments.create only after the person confirms this slot and service; add the confirmed documentNumber. Retain separately confirmed consent. Never replace the service or contract with a fresh EPS guess."
-      },
-      "token": {
-        "description": "The booking reference somos.appointments.create takes, unchanged; null when the slot cannot be booked by reference.",
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The slot's moment, with the clinic's offset: what somos.appointments.create books.",
-        "type": "string"
-      },
-      "date": {
-        "format": "date",
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "dateSpoken": {
-        "description": "The day as it is said to the person.",
-        "type": "string"
-      },
-      "weekday": {
-        "description": "The day's weekday.",
-        "type": "string"
-      },
-      "time": {
-        "pattern": "^[0-2][0-9]:[0-5][0-9]$",
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "medicId": {
-        "description": "The professional, as a later search names them (medic).",
-        "type": "string"
-      },
-      "medicName": {
-        "description": "The professional's name: this slot is theirs and no one else's.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "The slot's specialty, as the clinic's agenda names it.",
-        "type": "string"
-      },
-      "agenda": {
-        "description": "The professional's agenda, when they run several.",
-        "type": "string"
-      },
-      "modality": {
-        "type": "string"
-      },
-      "sala": {
-        "description": "The room, when the clinic schedules by room.",
-        "type": "string"
-      },
-      "fonoGroup": {
-        "type": "string"
-      },
-      "toGroup": {
-        "type": "string"
-      },
-      "hearingPair": {
-        "additionalProperties": false,
-        "description": "The two verified exam times on this slot's local date, with its professional. This is an offer, not a booking.",
-        "type": "object",
-        "required": [
-          "audiometryTime",
-          "logoaudiometryTime",
-          "minutesPerExam"
-        ],
-        "properties": {
-          "audiometryTime": {
-            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
-            "type": "string"
-          },
-          "logoaudiometryTime": {
-            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
-            "type": "string"
-          },
-          "minutesPerExam": {
-            "const": 10,
-            "type": "number"
-          }
-        }
-      },
-      "pairable": {
-        "description": "For a pair of consecutive exams: whether the next slot with the same professional is free too.",
-        "type": "boolean"
-      },
-      "window": {
-        "description": "requested: inside the dates and times asked for. extended: the dates asked for had none, so the search went on to the nearest. alternative: inside those dates but outside the time preference, which had none.",
-        "anyOf": [
-          {
-            "const": "requested",
-            "type": "string"
-          },
-          {
-            "const": "extended",
-            "type": "string"
-          },
-          {
-            "const": "alternative",
-            "type": "string"
-          }
-        ]
-      }
-    }
-  },
-  "SomosAvailabilitySlotPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SomosAvailabilitySlot"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SomosAvailabilitySlotPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SomosAvailabilitySlotPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCancelAppointmentBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCancelAppointmentBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCancelAppointmentBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosCancelAppointmentBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento confirmado del paciente dueño de la cita; solo dígitos.",
-        "type": "string"
-      },
-      "cancelToken": {
-        "description": "No lo uses: cancela con date + time. Solo existe por compatibilidad.",
-        "type": "string"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosCancelAppointmentConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCancelAppointmentConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCancelAppointmentConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosCancelAppointmentNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCancelAppointmentNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCancelAppointmentNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosCancelAppointmentServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCancelAppointmentServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCancelAppointmentServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosClinic": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "id",
-      "name",
-      "clinicalSystem",
-      "timezone",
-      "toolsVersion"
-    ],
-    "properties": {
-      "id": {
-        "description": "The clinic, as the connection names it: somos-salud.",
-        "type": "string"
-      },
-      "name": {
-        "description": "The clinic's name.",
-        "type": "string"
-      },
-      "clinicalSystem": {
-        "format": "uri",
-        "description": "The clinic's SIIPS address.",
-        "type": "string"
-      },
-      "timezone": {
-        "description": "The clinic's IANA timezone: every date and time the clinical operations answer is local to it.",
-        "type": "string"
-      },
-      "toolsVersion": {
-        "minimum": 1,
-        "description": "The version of the clinic's tool definitions (somos.tools.list): it changes whenever a tool's parameters or instructions do.",
-        "type": "integer"
-      }
-    }
-  },
-  "SomosClinicNotServedFailure": {
-    "type": "object",
-    "description": "The connection signs in to another clinic's SIIPS: this backend serves Somos Salud's alone.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CLINIC_NOT_SERVED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SomosClinicResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SomosClinic"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosClinicTool": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "name",
-      "operation",
-      "displayName",
-      "description",
-      "inputSchema",
-      "mutates"
-    ],
-    "properties": {
-      "name": {
-        "description": "The tool's name, as the clinic's instructions name it.",
-        "type": "string"
-      },
-      "operation": {
-        "description": "The operation that runs this tool, such as somos.patients.lookup.",
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "displayName": {
-        "type": "string"
-      },
-      "description": {
-        "description": "The clinic's instructions for this tool.",
-        "type": "string"
-      },
-      "inputSchema": {
-        "description": "JSON Schema of the clinic's exact parameters for this tool.",
-        "type": "object",
-        "patternProperties": {
-          "^(.*)$": {}
-        }
-      },
-      "mutates": {
-        "type": "boolean"
-      }
-    }
-  },
-  "SomosClinicToolPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SomosClinicTool"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SomosClinicToolPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SomosClinicToolPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosContract": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "code",
-      "name"
-    ],
-    "properties": {
-      "code": {
-        "description": "The contract, as somos.services.list and somos.availability.lookup take it.",
-        "type": "string"
-      },
-      "name": {
-        "description": "The contract's name: the payer or plan, to say to the person.",
-        "type": "string"
-      },
-      "covers": {
-        "description": "The only specialties this contract schedules, when the clinic splits a payer into several contracts: another specialty is in a sibling contract of the same payer.",
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      }
-    }
-  },
-  "SomosContractNotFoundFailure": {
-    "type": "object",
-    "description": "The clinic has no contract with that code; somos.contracts.list answers the clinic's contracts.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CONTRACT_NOT_FOUND"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SomosContractPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SomosContract"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SomosContractPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SomosContractPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosContractService": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "code",
-      "name",
-      "price"
-    ],
-    "properties": {
-      "code": {
-        "description": "The service, as somos.availability.lookup takes it.",
-        "type": "string"
-      },
-      "name": {
-        "description": "The service's name in the clinic's catalog.",
-        "type": "string"
-      },
-      "price": {
-        "description": "The contract's price, when the catalog states one.",
-        "anyOf": [
-          {
-            "type": "number"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      }
-    }
-  },
-  "SomosContractServicePage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SomosContractService"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SomosContractServicePageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SomosContractServicePage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCorrectPatientBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCorrectPatientBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCorrectPatientBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosCorrectPatientBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento del paciente existente; solo dígitos.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "address": {
-        "description": "Dirección corregida; omítela si no cambió.",
-        "type": "string"
-      },
-      "firstName1": {
-        "description": "Primer nombre corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "firstName2": {
-        "description": "Segundo nombre corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "lastName1": {
-        "description": "Primer apellido corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "lastName2": {
-        "description": "Segundo apellido corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "phoneOffice": {
-        "description": "Teléfono fijo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "birthDate": {
-        "description": "Nacimiento corregido YYYY-MM-DD; omítelo si no cambió.",
-        "type": "string"
-      },
-      "sex": {
-        "description": "Sexo del registro corregido y confirmado explícitamente: M o F. No lo infieras del nombre ni lo confundas con identidad de género u orientación. Omítelo si no cambió; updated:true confirma la lectura posterior del dato guardado.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosCorrectPatientConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCorrectPatientConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCorrectPatientConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosCorrectPatientNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCorrectPatientNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCorrectPatientNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosCorrectPatientServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCorrectPatientServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCorrectPatientServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosCreateAppointmentBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreateAppointmentBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreateAppointmentBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosCreateAppointmentBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "specialty",
-      "medicName",
-      "pairWithNext"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento confirmado de quien recibirá la atención (no del cuidador); si no existe, primero create_patient.",
-        "type": "string"
-      },
-      "token": {
-        "description": "No lo uses: reserva con date + time. Solo existe por compatibilidad.",
-        "type": "string"
-      },
-      "companionToken": {
-        "description": "Token de logoaudiometría consecutiva a la audiometría del mismo paciente, fecha y profesional. El servidor verifica el servicio distinto y el intervalo de diez minutos; pairWithNext=true permite resolverlo automáticamente.",
-        "type": "string"
-      },
-      "visitType": {
-        "description": "Normalmente omítelo: se conserva el código del cupo/token. Si el flujo exige enviarlo, copia el código exacto devuelto; nunca etiquetas como valoracion o control. R=remisión y S=sesión solo cuando el flujo lo confirme.",
-        "type": "string"
-      },
-      "documentType": {
-        "description": "Tipo exacto de patient_context; CC por defecto.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno.",
-        "type": "string"
-      },
-      "series": {
-        "description": "true only for an explicitly requested additional session. Never use it instead of pairWithNext for audiometry plus logoaudiometry, replay a partial/uncertain pair or create duplicate first valuations. Psychology remains limited to one appointment every seven calendar days, including series and a professional change.",
-        "type": "boolean"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "medicName": {
-        "description": "Copia bookingInput.medicName del horario elegido. Conserva el profesional aceptado y la continuidad. Nombre parcial inequívoco válido. SLOT_AMBIGUOUS devuelve recovery.retryOptions: corrige este campo con el mismo profesional ya elegido; si falta elección, pregunta antes de reservar. No concatenes especialidad, alias ni nombres.",
-        "type": "string"
-      },
-      "intent": {
-        "description": "La misma intención de la búsqueda; obligatoria cuando reservas por date + time.",
-        "type": "string"
-      },
-      "eps": {
-        "description": "La misma EPS de la búsqueda, cuando la enviaste.",
-        "type": "string"
-      },
-      "regimen": {
-        "description": "El mismo régimen de la búsqueda, cuando lo enviaste.",
-        "type": "string"
-      },
-      "sala": {
-        "description": "Solo fisio control: la misma sala de la búsqueda, tal como la dijo la persona; el servidor la normaliza.",
-        "type": "string"
-      },
-      "fonoGroup": {
-        "description": "Solo Fono control: el mismo grupo de la búsqueda.",
-        "type": "string"
-      },
-      "toGroup": {
-        "description": "Solo TO control: el mismo grupo de la búsqueda.",
-        "type": "string"
-      },
-      "patientAgeMonths": {
-        "description": "Solo con fonoGroup o toGroup: la misma edad en meses de la búsqueda.",
-        "type": "string"
-      },
-      "modality": {
-        "description": "Solo fisio modalidad: la misma de la búsqueda.",
-        "type": "string"
-      },
-      "authorizationService": {
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-        "type": "string"
-      },
-      "contract": {
-        "description": "Solo si la búsqueda usó contract+service explícitos.",
-        "type": "string"
-      },
-      "service": {
-        "description": "Solo si la búsqueda usó contract+service explícitos.",
-        "type": "string"
-      },
-      "pairWithNext": {
-        "description": "Obligatorio: true solo si la persona confirmó audiometría y logoaudiometría juntas, también cuando pidió la logoaudiometría, que nunca va sola; false para una audiometría sola y para las demás especialidades. Copia bookingInput.pairWithNext y conserva el alcance aceptado: una búsqueda de pareja no prueba consentimiento. Dos servicios distintos consecutivos; no repitas parejas parciales o inciertas. Inmitancia se coordina en MR.",
-        "type": "boolean"
-      },
-      "professionalChangeConfirmed": {
-        "description": "Psychology only. true ONLY after explicit caller acceptance of the named change from the previous treating professional to the selected medicName. Carry that acceptance from availability to booking; never infer it from thanks, a date confirmation, or a future appointment. series=true does not bypass continuity. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change.",
-        "type": "boolean"
-      },
-      "agency": {
-        "description": "La sede del horario elegido: copia bookingInput.agency tal cual u omítela. Nunca la cambies ni la inventes: el servidor rechaza una sede que no sea de esta clínica o que no sea la del horario.",
-        "type": "string"
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosCreateAppointmentConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreateAppointmentConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreateAppointmentConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosCreateAppointmentNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreateAppointmentNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreateAppointmentNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosCreateAppointmentServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreateAppointmentServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreateAppointmentServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosCreatePatientBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreatePatientBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreatePatientBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosCreatePatientBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "firstName1",
-      "lastName1",
-      "sex",
-      "birthDate"
-    ],
-    "properties": {
-      "documentType": {
-        "description": "Tipo tal como aparece en el documento; acepta el nombre completo (Registro Civil) o el código (RC). Para un adulto de 18 o más puedes omitirlo o enviar CC: el servidor asume cédula de ciudadanía. Para un menor pregunta siempre (RC o TI); CC se rechaza con menores. Extranjeros: CE, PA, PE o PT según digan.",
-        "type": "string"
-      },
-      "documentNumber": {
-        "description": "Solo dígitos confirmados; nunca leas el número completo en voz alta.",
-        "type": "string"
-      },
-      "firstName1": {
-        "description": "Primer nombre confirmado. Con cuatro partes: las dos primeras son firstName1 y firstName2, las dos últimas lastName1 y lastName2; si la división es ambigua pregunta una sola vez.",
-        "type": "string"
-      },
-      "firstName2": {
-        "description": "Segundo nombre confirmado; omítelo si no existe.",
-        "type": "string"
-      },
-      "lastName1": {
-        "description": "Primer apellido tal como se confirmó.",
-        "type": "string"
-      },
-      "lastName2": {
-        "description": "Segundo apellido confirmado; omítelo si no existe.",
-        "type": "string"
-      },
-      "sex": {
-        "description": "Dato confirmado: M=masculino, F=femenino. Se normalizan esas etiquetas exactas, mayúsculas y espacios. NUNCA lo infieras del nombre ni de la voz; pregunta si no está confirmado.",
-        "type": "string"
-      },
-      "birthDate": {
-        "description": "Nacimiento confirmado, YYYY-MM-DD.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular confirmado: 10 dígitos y empieza por 3. Omítelo solo si la persona se niega a darlo.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo opcional; omítelo si no hay, nunca envíes vacío.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "Si ya la conoces, la especialidad pedida hoy: el servidor busca disponibilidad en la misma llamada y la devuelve en availability.",
-        "type": "string"
-      },
-      "intent": {
-        "description": "Si ya la conoces, la intención de hoy (valoracion para paciente nuevo).",
-        "type": "string"
-      },
-      "eps": {
-        "description": "Si ya la conoces, la EPS confirmada; con specialty e intent el servidor devuelve availability en esta misma respuesta.",
-        "type": "string"
-      },
-      "regimen": {
-        "description": "Si ya lo conoces, el régimen confirmado.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosCreatePatientConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreatePatientConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreatePatientConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosCreatePatientNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreatePatientNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreatePatientNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosCreatePatientServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosCreatePatientServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosCreatePatientServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosGetClinicBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetClinicBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetClinicBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosGetClinicConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetClinicConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetClinicConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosGetClinicNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetClinicNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetClinicNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosGetClinicServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetClinicServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetClinicServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetSpecialtyRulesBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetSpecialtyRulesConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetSpecialtyRulesNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosGetSpecialtyRulesServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosGetSpecialtyRulesServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosListAvailabilityBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListAvailabilityBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListAvailabilityBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosListAvailabilityBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "specialty",
-      "intent"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Obligatorio también con contract y service: documento confirmado de quien recibirá la cita. Reutiliza el documento ya escrito; permite conservar para ese paciente los códigos exactos del horario y reservar sin reconstruirlos desde su historial. No exige que el paciente ya esté registrado.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno.",
-        "type": "string"
-      },
-      "regimen": {
-        "description": "Solo para cobertura nueva o cambiada; omítelo para particular, Ecopetrol o FOMAG.",
-        "type": "string"
-      },
-      "eps": {
-        "description": "Obligatoria para paciente nuevo, sin historial útil para la especialidad o con cobertura cambiada; acepta el nombre oído porque el servidor normaliza aliases auditados. Con historial de la misma especialidad puede omitirse.",
-        "type": "string"
-      },
-      "contract": {
-        "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a service.",
-        "type": "string"
-      },
-      "service": {
-        "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a contract.",
-        "type": "string"
-      },
-      "date": {
-        "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Si ese día no tiene cupo, la respuesta ya trae los días más cercanos (window=extended): no vuelvas a consultar. Omítelo para buscar con from/to.",
-        "type": "string"
-      },
-      "sala": {
-        "description": "Solo fisio control: la sala tal como la dijo la persona ('piso 1', '01', 'C1', 'segundo piso', 'neurodesarrollo'); el servidor la normaliza a piso-1, piso-2 o neurodesarrollo. Dedúcela del historial de fisio o pregúntala una vez: '¿piso uno, piso dos o neurodesarrollo?'. 'Piso pélvico' genérico = control en piso-1, nunca biofeedback. Omítela en valoracion y en las demás especialidades.",
-        "type": "string"
-      },
-      "modality": {
-        "description": "Obligatoria cuando specialty=fisio e intent=modalidad: copia presoterapia, espirometria o pisopelvico-electroestim según lo confirmado. Biofeedback exige además authorizationService. Omítela en valoración/control común.",
-        "type": "string"
-      },
-      "authorizationService": {
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-        "type": "string"
-      },
-      "medic": {
-        "description": "Es válido consultar por nombre completo o parcial inequívoco del profesional; también acepta un identificador devuelto por el sistema. No hace falta pedir un ID a la persona. Conserva los filtros de la especialidad y aclara nombres ambiguos con los candidatos devueltos. Psicología conserva patient_context.psychologyContinuity; si omites medic, el servidor resuelve al profesional anterior. Cambiarlo exige aceptación explícita del nuevo nombre y professionalChangeConfirmed=true. Nunca elimines una preferencia de profesional sin aceptación.",
-        "type": "string"
-      },
-      "timeFrom": {
-        "description": "Hora mínima inclusiva HH:MM, p. ej. 16:00 si la persona solo puede de 4 p. m. en adelante. Si con la franja no hay, la respuesta ya trae los cupos fuera de ella (window=alternative): ofrécelos sin consultar de nuevo.",
-        "type": "string"
-      },
-      "timeTo": {
-        "description": "Hora máxima inclusiva HH:MM; omítela si no hay tope.",
-        "type": "string"
-      },
-      "intent": {
-        "description": "Confirmed intent for supported services. Audiometry and logoaudiometry use audio; inmitancia is external at MR. pruebas is only neuropsi cognitive testing; modalidad is only fisio and requires modality.",
-        "type": "string"
-      },
-      "patientAgeMonths": {
-        "description": "Opcional: el servidor calcula los meses cumplidos con el nacimiento registrado y la fecha de la cita. Omítelo si ya hay documento; si lo envías y contradice el registro se rechaza (PATIENT_AGE_MISMATCH). Nunca determina el grupo.",
-        "type": "string"
-      },
-      "fonoGroup": {
-        "description": "Grupo de control de Fono exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.fono.hasPriorVisit=true de un patient_context con therapyHistory.complete=true (sin evidencia completa es valoracion: THERAPY_VALUATION_REQUIRED).",
-        "type": "string"
-      },
-      "toGroup": {
-        "description": "Grupo de control de TO exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.to.hasPriorVisit=true de un patient_context con therapyHistory.complete=true. Solo valen los grupos vigentes para el mes de la cita.",
-        "type": "string"
-      },
-      "from": {
-        "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta.",
-        "type": "string"
-      },
-      "to": {
-        "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Si la ventana da cero, el servidor la amplía solo hasta 90 días; no la repitas más larga.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios.",
-        "type": "boolean"
-      },
-      "pairWithNext": {
-        "description": "true para audiometría y logoaudiometría solicitadas juntas: buscar dos servicios distintos consecutivos y ofrecer solo inicios pairable. false u omitido para una audiometría sola. La logoaudiometría nunca es un examen solo: con su código el servidor busca la pareja aunque pairWithNext sea false.",
-        "type": "boolean"
-      },
-      "professionalChangeConfirmed": {
-        "description": "Psychology only. true ONLY after explaining the previous treating professional and the proposed replacement and receiving explicit caller acceptance. Send the selected medic. Never infer consent from an upcoming booking, thanks, or agreement to a date. Omit to preserve attended-care continuity automatically. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosListAvailabilityConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListAvailabilityConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListAvailabilityConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosListAvailabilityNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListAvailabilityNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListAvailabilityNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosListAvailabilityServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListAvailabilityServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListAvailabilityServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosListContractsBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListContractsBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListContractsBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosListContractsConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListContractsConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListContractsConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosListContractsNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListContractsNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListContractsNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosListContractsServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListContractsServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListContractsServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosListGroupsBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListGroupsBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListGroupsBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosListGroupsConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListGroupsConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListGroupsConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosListGroupsNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListGroupsNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListGroupsNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosListGroupsServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListGroupsServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListGroupsServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosListGroupsUnprocessableContentError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListGroupsUnprocessableContentFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListGroupsUnprocessableContentFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ToolRefusedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
-        "TOOL_REFUSED": "#/components/schemas/ToolRefusedFailure"
-      }
-    }
-  },
-  "SomosListServicesBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListServicesBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListServicesBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosListServicesConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListServicesConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListServicesConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosListServicesNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListServicesNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListServicesNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosListServicesServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListServicesServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListServicesServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosListToolsBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListToolsBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListToolsBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosListToolsConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListToolsConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListToolsConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosListToolsNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListToolsNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListToolsNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosListToolsServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosListToolsServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosListToolsServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosLookupPatientBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupPatientBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupPatientBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosLookupPatientBody": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Solo dígitos, sin puntos ni espacios, conservando ceros iniciales. WhatsApp: usa el documento escrito completo y claro sin otro turno de confirmación. Voz: úsalo únicamente después de confirmar el documento completo, repetido dígito por dígito, en un turno posterior.",
-        "type": "string"
-      },
-      "includePast": {
-        "description": "true solo cuando necesites filas históricas: pastAppointments y admissions. therapyHistory ya resume el historial completo sin este indicador; no repitas la consulta para obtenerlo. Para control usa therapyHistory.<fono|to>.hasPriorVisit.",
-        "type": "boolean"
-      },
-      "pastDays": {
-        "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo.",
-        "type": "integer"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosLookupPatientConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupPatientConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupPatientConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosLookupPatientNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupPatientNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupPatientNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure"
-      }
-    }
-  },
-  "SomosLookupPatientServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupPatientServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupPatientServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      }
-    }
-  },
-  "SomosLookupServicesBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupServicesBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupServicesBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosProviderRequestRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_REQUEST_REFUSED": "#/components/schemas/SomosProviderRequestRefusedFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
-      }
-    }
-  },
-  "SomosLookupServicesBody": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "q",
-      "contractCode"
-    ],
-    "properties": {
-      "q": {
-        "minLength": 1,
-        "maxLength": 200,
-        "description": "The service as the person or their order names it: words, a code or both. Case and accents do not matter.",
-        "type": "string"
-      },
-      "contractCode": {
-        "minLength": 1,
-        "maxLength": 64,
-        "description": "The contract whose current services may answer, as somos.contracts.list names it.",
-        "type": "string"
-      },
-      "specialty": {
-        "anyOf": [
-          {
-            "const": "fisio",
-            "type": "string"
-          },
-          {
-            "const": "fono",
-            "type": "string"
-          },
-          {
-            "const": "to",
-            "type": "string"
-          },
-          {
-            "const": "neuropsi",
-            "type": "string"
-          },
-          {
-            "const": "psico",
-            "type": "string"
-          },
-          {
-            "const": "respi",
-            "type": "string"
-          },
-          {
-            "const": "nutri",
-            "type": "string"
-          },
-          {
-            "const": "audio",
-            "type": "string"
-          },
-          {
-            "const": "espiro",
-            "type": "string"
-          }
-        ],
-        "description": "Only services of this specialty, when the conversation has confirmed one."
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 10,
-        "description": "How many services to answer at most: 5 by default.",
-        "type": "integer"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      }
-    }
-  },
-  "SomosLookupServicesConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupServicesConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupServicesConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
-        "CLINIC_NOT_SERVED": "#/components/schemas/SomosClinicNotServedFailure"
-      }
-    }
-  },
-  "SomosLookupServicesNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupServicesNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupServicesNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosToolNotAvailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosContractNotFoundFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
-        "TOOL_NOT_AVAILABLE": "#/components/schemas/SomosToolNotAvailableFailure",
-        "CONTRACT_NOT_FOUND": "#/components/schemas/SomosContractNotFoundFailure"
-      }
-    }
-  },
-  "SomosLookupServicesServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SomosLookupServicesServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosLookupServicesServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosSomosNotConfiguredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SomosServicesSearchUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "SOMOS_NOT_CONFIGURED": "#/components/schemas/SomosSomosNotConfiguredFailure",
-        "SERVICES_SEARCH_UNAVAILABLE": "#/components/schemas/SomosServicesSearchUnavailableFailure"
-      }
-    }
-  },
-  "SomosProviderRequestRefusedFailure": {
-    "type": "object",
-    "description": "The connected service rejected the backend request before changing any record. An administrator must review the integration.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_REQUEST_REFUSED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SomosServiceLookup": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "object",
-      "contractCode",
-      "data"
-    ],
-    "properties": {
-      "object": {
-        "const": "service_lookup",
-        "type": "string"
-      },
-      "contractCode": {
-        "description": "The contract whose current services answered.",
-        "type": "string"
-      },
-      "data": {
-        "description": "The closest services first: matches by words, then by meaning. Empty when none is close enough, which says nothing about coverage.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SomosServiceMatch"
-        }
-      }
-    }
-  },
-  "SomosServiceLookupResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SomosServiceLookup"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosServiceMatch": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "code",
-      "name",
-      "match",
-      "score"
-    ],
-    "properties": {
-      "code": {
-        "description": "The service, as somos.availability.lookup takes it.",
-        "type": "string"
-      },
-      "name": {
-        "description": "The service's name in the contract's catalog.",
-        "type": "string"
-      },
-      "match": {
-        "description": "words: the code or the name contains the query. meaning: the catalog search found it close to the query in meaning; confirm it with the person or the order before using it.",
-        "anyOf": [
-          {
-            "const": "words",
-            "type": "string"
-          },
-          {
-            "const": "meaning",
-            "type": "string"
-          }
-        ]
-      },
-      "score": {
-        "minimum": 0,
-        "maximum": 1,
-        "description": "How close the service is to the query: 1 for a match by words, otherwise AI Search's score.",
-        "type": "number"
-      }
-    }
-  },
-  "SomosServicesSearchUnavailableFailure": {
-    "type": "object",
-    "description": "The services index could not be searched or written; the contract's catalog still answers.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "SERVICES_SEARCH_UNAVAILABLE"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          true
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SomosSomosNotConfiguredFailure": {
-    "type": "object",
-    "description": "This backend is not configured to sign its references.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "SOMOS_NOT_CONFIGURED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SomosTherapyGroup": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "id",
-      "label",
-      "ageRange",
-      "schedule",
-      "match"
-    ],
-    "properties": {
-      "id": {
-        "description": "The group, as somos.availability.lookup takes it.",
-        "type": "string"
-      },
-      "label": {
-        "description": "The group's name, to read to the person.",
-        "type": "string"
-      },
-      "ageRange": {
-        "description": "The ages the group admits: it validates a choice, never makes one.",
-        "type": "string"
-      },
-      "schedule": {
-        "description": "When the group meets.",
-        "type": "string"
-      },
-      "match": {
-        "description": "exact: the group the person named. suggested: the closest to the name, and all: every group, when nothing matched; the person recognizes theirs, an Agent never picks one.",
-        "anyOf": [
-          {
-            "const": "exact",
-            "type": "string"
-          },
-          {
-            "const": "suggested",
-            "type": "string"
-          },
-          {
-            "const": "all",
-            "type": "string"
-          }
-        ]
-      }
-    }
-  },
-  "SomosTherapyGroupPage": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SomosTherapyGroup"
-        }
-      },
-      "object": {
-        "description": "Discriminator for a resource list response.",
-        "const": "list",
-        "type": "string"
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    }
-  },
-  "SomosTherapyGroupPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SomosTherapyGroupPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SomosToolNotAvailableFailure": {
-    "type": "object",
-    "description": "This tool is unavailable for the clinic; use only the tools somos.tools.list answers.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "TOOL_NOT_AVAILABLE"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
   "SuraAffiliation": {
     "additionalProperties": false,
     "type": "object",
@@ -98522,111 +88325,6 @@ export const schemaComponents = {
       }
     }
   },
-  "ToolRefusedFailure": {
-    "type": "object",
-    "description": "The clinic's rules did not answer the request as asked: data.reason says why and data.guidance what to do next. Nothing was changed.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "TOOL_REFUSED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/ToolRefusedFailureData"
-      }
-    }
-  },
-  "ToolRefusedFailureData": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "reason",
-      "detail",
-      "details"
-    ],
-    "properties": {
-      "reason": {
-        "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
-        "description": "Why, as a stable code: CONTRACT_NOT_FOUND, MISSING_ARGUMENT, NO_AVAILABILITY…",
-        "type": "string"
-      },
-      "detail": {
-        "description": "What was refused, in English, for logs and people.",
-        "type": "string"
-      },
-      "guidance": {
-        "description": "What an Agent does next, in the language it speaks to the person.",
-        "type": "string"
-      },
-      "say": {
-        "description": "A sentence an Agent may say to the person as it is.",
-        "type": "string"
-      },
-      "details": {
-        "description": "What the refusal offers to continue (suggested names, accepted values, missing fields), as the guidance names it.",
-        "type": "object",
-        "patternProperties": {
-          "^(.*)$": {}
-        }
-      }
-    }
-  },
-  "ToolResult": {
-    "additionalProperties": false,
-    "type": "object",
-    "patternProperties": {
-      "^(.*)$": {}
-    }
-  },
-  "ToolResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/ToolResult",
-        "description": "The tool's clinical answer. ok:false is a conversational refusal the Agent reads (error, errorCode, ai_hint), not a failure."
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "UnauthorizedError": {
     "type": "object",
     "description": "A failed answer.",
@@ -99497,6 +89195,51 @@ export const schemaComponents = {
       }
     }
   },
+  "VisoftCancelAppointmentBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCancelAppointmentBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCancelAppointmentBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
   "VisoftCancelAppointmentBody": {
     "additionalProperties": false,
     "type": "object",
@@ -99634,7 +89377,7 @@ export const schemaComponents = {
   "VisoftCancelAppointmentConflictFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAppointmentNotCancellableFailure"
@@ -99649,7 +89392,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/VisoftConnectionNotConfiguredFailure",
         "APPOINTMENT_NOT_CANCELLABLE": "#/components/schemas/VisoftAppointmentNotCancellableFailure",
         "CANCEL_NOTICE_REQUIRED": "#/components/schemas/VisoftCancelNoticeRequiredFailure",
         "CANCEL_TIME_UNVERIFIED": "#/components/schemas/VisoftCancelTimeUnverifiedFailure"
@@ -99687,7 +89430,7 @@ export const schemaComponents = {
   "VisoftCancelAppointmentUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -99702,7 +89445,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure",
         "APPOINTMENT_REFERENCE_INVALID": "#/components/schemas/VisoftAppointmentReferenceInvalidFailure",
         "CANCELLATION_REFUSED": "#/components/schemas/VisoftCancellationRefusedFailure"
@@ -100194,10 +89937,44 @@ export const schemaComponents = {
         "const": null
       },
       "error": {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftConnectionNotConfiguredFailure": {
+    "type": "object",
+    "description": "The organization has no active Visoft connection for this call; an administrator connects Visoft in Account.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_CONFIGURED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -100527,7 +90304,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftPatientNotSavedFailure"
@@ -100537,7 +90314,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure",
         "PATIENT_NOT_SAVED": "#/components/schemas/VisoftPatientNotSavedFailure"
       }
     }
@@ -100702,7 +90479,7 @@ export const schemaComponents = {
   "VisoftCorrectPatientUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -100711,8 +90488,53 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftCreateAppointmentBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCreateAppointmentBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCreateAppointmentBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     }
   },
@@ -100891,7 +90713,7 @@ export const schemaComponents = {
   "VisoftCreateAppointmentConflictFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/ConnectionNotConfiguredFailure"
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAppointmentRequestExistsFailure"
@@ -100900,7 +90722,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/ConnectionNotConfiguredFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/VisoftConnectionNotConfiguredFailure",
         "APPOINTMENT_REQUEST_EXISTS": "#/components/schemas/VisoftAppointmentRequestExistsFailure"
       }
     }
@@ -100936,7 +90758,7 @@ export const schemaComponents = {
   "VisoftCreateAppointmentUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -100948,7 +90770,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure",
         "BOOKING_REFUSED": "#/components/schemas/VisoftBookingRefusedFailure"
       }
@@ -100988,7 +90810,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftPatientNotSavedFailure"
@@ -100998,7 +90820,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure",
         "PATIENT_NOT_SAVED": "#/components/schemas/VisoftPatientNotSavedFailure"
       }
     }
@@ -101304,7 +91126,7 @@ export const schemaComponents = {
   "VisoftCreatePatientUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -101313,8 +91135,70 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftCredentialsRejectedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The clinical system rejected the username or password, or the user is blocked.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -101352,14 +91236,14 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     }
   },
@@ -101439,7 +91323,7 @@ export const schemaComponents = {
   "VisoftGetServiceCatalogUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -101448,8 +91332,53 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftListContractsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListContractsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListContractsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     }
   },
@@ -101484,7 +91413,7 @@ export const schemaComponents = {
   "VisoftListContractsUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -101493,7 +91422,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
       }
     }
@@ -101532,14 +91461,14 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     }
   },
@@ -101574,7 +91503,7 @@ export const schemaComponents = {
   "VisoftListProfessionalsUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -101583,8 +91512,53 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftListServicesBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListServicesBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListServicesBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     }
   },
@@ -101664,7 +91638,7 @@ export const schemaComponents = {
   "VisoftListServicesUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -101673,7 +91647,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
       }
     }
@@ -101712,14 +91686,14 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     }
   },
@@ -101858,7 +91832,7 @@ export const schemaComponents = {
   "VisoftLookupAvailabilityUnprocessableContentFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
@@ -101867,8 +91841,53 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
         "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftLookupPatientBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupPatientBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupPatientBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
       }
     }
   },
@@ -102517,6 +92536,40 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The clinical system did not answer or could not complete the request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -109350,692 +99403,6 @@ export const schemaComponents = {
       }
     }
   },
-  "OrsovisionAgenciesListInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    },
-    "additionalProperties": false
-  },
-  "OrsovisionAppointmentsCreateInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "token"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento del paciente para quien se consultó la disponibilidad.",
-        "type": "string"
-      },
-      "token": {
-        "description": "El token del horario elegido, copiado literal de data[].token de appointment_availability. Nunca lo alteres, recortes ni reconstruyas, y nunca lo leas en voz alta.",
-        "type": "string"
-      },
-      "visitType": {
-        "description": "Normalmente omítelo (viene en el token); usa solo un valor confirmado por el flujo de agendamiento.",
-        "type": "string"
-      },
-      "documentType": {
-        "description": "Tipo de documento de patient_context.",
-        "type": "string"
-      },
-      "series": {
-        "description": "true SOLO si la persona quiere explícitamente una segunda cita del mismo servicio que ya tiene (una serie de sesiones). Sin series, un duplicado se rechaza con APPOINTMENT_ALREADY_EXISTS: nunca agendes dos primeras valoraciones.",
-        "type": "boolean"
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionAppointmentsCancelInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "cancelToken"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento confirmado del paciente dueño de la cita; solo dígitos.",
-        "type": "string"
-      },
-      "cancelToken": {
-        "description": "El cancelToken de la cita a cancelar, copiado literal de upcomingAppointments[] en un patient_context fresco. Nunca otro identificador ni un token guardado de turnos viejos.",
-        "type": "string"
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionAvailabilityLookupInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agency",
-      "contract",
-      "service"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Opcional. Envíalo para que el servidor resuelva contrato y servicio desde el historial del paciente; omítelo si ya pasas contract y service. Leer la agenda no necesita paciente.",
-        "type": "string"
-      },
-      "agency": {
-        "description": "Código de sede elegido y confirmado con la persona.",
-        "type": "string"
-      },
-      "contract": {
-        "description": "Código de contrato de list_contracts para esta misma sede.",
-        "type": "string"
-      },
-      "service": {
-        "description": "Código de servicio AGENDABLE de get_contract_services para esta misma sede y contrato; nunca un producto óptico.",
-        "type": "string"
-      },
-      "date": {
-        "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Omítelo para buscar con from/to; nunca uses una ventana de un día en su lugar.",
-        "type": "string"
-      },
-      "medic": {
-        "description": "Id del profesional devuelto por una disponibilidad anterior. Omítelo si la persona acepta cualquier profesional; si pidió uno, consérvalo en TODAS las búsquedas siguientes y no lo quites sin su aceptación.",
-        "type": "string"
-      },
-      "from": {
-        "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta.",
-        "type": "string"
-      },
-      "to": {
-        "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Para una fecha exacta pasa date, nunca una ventana de un día.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionClinicGetInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      }
-    },
-    "additionalProperties": false
-  },
-  "OrsovisionContractsListInput": {
-    "type": "object",
-    "properties": {
-      "agency": {
-        "description": "Código de sede elegido en list_agencies. Los códigos de contrato no son portables entre sedes.",
-        "type": "string"
-      },
-      "q": {
-        "description": "Texto opcional de plan, aseguradora, convenio o pago particular para acotar el catálogo de la sede.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si la persona afirma que un convenio falta o acaba de habilitarse; relee el catálogo del sistema clínico en vez del caché de 12 h.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    },
-    "required": [
-      "agency"
-    ],
-    "additionalProperties": false
-  },
-  "OrsovisionPatientsCreateInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agency",
-      "documentType",
-      "documentNumber",
-      "firstName1",
-      "lastName1",
-      "sex",
-      "birthDate",
-      "country",
-      "departmentCode",
-      "municipalityCode",
-      "address"
-    ],
-    "properties": {
-      "agency": {
-        "description": "Sede elegida de list_agencies. Solo envía el formulario de registro; NO implica la residencia del paciente.",
-        "type": "string"
-      },
-      "documentType": {
-        "description": "Tipo exacto tal como aparece en el documento; nunca lo infieras.",
-        "type": "string"
-      },
-      "documentNumber": {
-        "description": "Documento confirmado sin espacios, puntos ni guiones.",
-        "type": "string"
-      },
-      "firstName1": {
-        "description": "Primer nombre confirmado.",
-        "type": "string"
-      },
-      "lastName1": {
-        "description": "Primer apellido confirmado.",
-        "type": "string"
-      },
-      "sex": {
-        "description": "M o F confirmado; nunca lo infieras del nombre ni de la voz.",
-        "type": "string"
-      },
-      "birthDate": {
-        "description": "Nacimiento YYYY-MM-DD; léelo de vuelta antes de crear el registro.",
-        "type": "string"
-      },
-      "country": {
-        "description": "Código del país de residencia, normalmente COL cuando se confirma.",
-        "type": "string"
-      },
-      "departmentCode": {
-        "description": "Código DANE del departamento de RESIDENCIA del paciente. No lo deduzcas de la sede elegida.",
-        "type": "string"
-      },
-      "municipalityCode": {
-        "description": "Código DANE del municipio de RESIDENCIA del paciente. No lo deduzcas de la sede elegida.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular, solo dígitos. Omítelo si la persona se niega a darlo.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo válido. Omítelo si no hay; nunca lo inventes.",
-        "type": "string"
-      },
-      "address": {
-        "description": "Dirección de residencia del paciente. Confírmala; no sustituyas la dirección de la clínica.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionPatientsCorrectInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "agency"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento del paciente existente.",
-        "type": "string"
-      },
-      "agency": {
-        "description": "Sede usada para enviar el formulario del paciente.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "address": {
-        "description": "Dirección corregida; omítela si no cambió.",
-        "type": "string"
-      },
-      "phoneOffice": {
-        "description": "Teléfono fijo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionPatientsLookupInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento de quien recibirá la atención. Quita internamente espacios, puntos y guiones. Para confirmar en voz alta repite solo los últimos cuatro dígitos y espera un sí explícito antes de llamar; nunca leas el documento completo.",
-        "type": "string"
-      },
-      "agency": {
-        "description": "Código de sede de list_agencies. Pásalo cuando se conozca para que el contexto de contrato y servicio quede en la misma sede.",
-        "type": "string"
-      },
-      "includePast": {
-        "description": "true agrega lo que ya pasó: pastAppointments (la más reciente primero, con attended) y las admisiones del paciente. Responde '¿asistió a su última cita?' desde el registro, no desde la memoria de la persona.",
-        "type": "boolean"
-      },
-      "pastDays": {
-        "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo.",
-        "type": "integer"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "OrsovisionServicesListInput": {
-    "type": "object",
-    "properties": {
-      "code": {
-        "description": "Código de contrato devuelto por list_contracts para la misma sede.",
-        "type": "string"
-      },
-      "agency": {
-        "description": "El mismo código de sede usado en list_contracts.",
-        "type": "string"
-      },
-      "q": {
-        "description": "Texto opcional del servicio: optometria, tamizaje, montura, lentes o el nombre del procedimiento.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si la persona afirma que un servicio falta o acaba de habilitarse; relee el catálogo en vez del caché de 6 h.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      },
-      "search": {
-        "description": "Deprecated: use `q`. Answered until 2027-01-28.",
-        "type": "string",
-        "deprecated": true
-      }
-    },
-    "required": [
-      "code",
-      "agency"
-    ],
-    "additionalProperties": false
-  },
-  "OrsovisionToolsListInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      }
-    },
-    "additionalProperties": false
-  },
   "PoliciaColombiaJudicialRecordsLookupInput": {
     "additionalProperties": false,
     "type": "object",
@@ -112903,7 +102270,7 @@ export const schemaComponents = {
         "type": "integer"
       },
       "groupBy": {
-        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
+        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
         "pattern": "^(outcome|status|channel|agent|sentiment|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$",
         "type": "string"
       }
@@ -114253,6 +103620,127 @@ export const schemaComponents = {
               }
             }
           },
+          "productNotices": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "events": {
+                "anyOf": [
+                  {
+                    "description": "Product emails enabled for this organization. Each event is opt-in.",
+                    "uniqueItems": true,
+                    "maxItems": 17,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "agent-idle",
+                          "type": "string"
+                        },
+                        {
+                          "const": "agent-live",
+                          "type": "string"
+                        },
+                        {
+                          "const": "budget-reached",
+                          "type": "string"
+                        },
+                        {
+                          "const": "budget-warning",
+                          "type": "string"
+                        },
+                        {
+                          "const": "campaign-finished",
+                          "type": "string"
+                        },
+                        {
+                          "const": "channel-disconnected",
+                          "type": "string"
+                        },
+                        {
+                          "const": "channel-limit",
+                          "type": "string"
+                        },
+                        {
+                          "const": "channel-quality",
+                          "type": "string"
+                        },
+                        {
+                          "const": "channel-restored",
+                          "type": "string"
+                        },
+                        {
+                          "const": "import-finished",
+                          "type": "string"
+                        },
+                        {
+                          "const": "knowledge-failed",
+                          "type": "string"
+                        },
+                        {
+                          "const": "milestone",
+                          "type": "string"
+                        },
+                        {
+                          "const": "monthly-summary",
+                          "type": "string"
+                        },
+                        {
+                          "const": "outage-resolved",
+                          "type": "string"
+                        },
+                        {
+                          "const": "template-approved",
+                          "type": "string"
+                        },
+                        {
+                          "const": "template-rejected",
+                          "type": "string"
+                        },
+                        {
+                          "const": "weekly-summary",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "recipients": {
+                "anyOf": [
+                  {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "description": "Email address."
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "administrators": {
+                "anyOf": [
+                  {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "description": "Email address."
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
           "notifications": {
             "additionalProperties": false,
             "type": "object",
@@ -114284,6 +103772,38 @@ export const schemaComponents = {
                   {
                     "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default false).",
                     "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "frequency": {
+                "anyOf": [
+                  {
+                    "description": "How often the notices reach the team (default `immediate`). `immediate` sends each notice as it happens, one email per conversation; a failure that repeats is notified once when its cause first appears, and the conversations the same cause touches in the next hour go out together an hour later, one follow-up an hour while it lasts. `hourly`, `every3Hours`, `every6Hours` and `every12Hours` send one digest at the end of each window of that length, counted from local midnight in the organization's time zone (every six hours: 00:00, 06:00, 12:00 and 18:00), listing the conversations that still need the team; the escalation's WhatsApp message follows the same schedule. A window without notices sends nothing.",
+                    "anyOf": [
+                      {
+                        "const": "immediate",
+                        "type": "string"
+                      },
+                      {
+                        "const": "hourly",
+                        "type": "string"
+                      },
+                      {
+                        "const": "every3Hours",
+                        "type": "string"
+                      },
+                      {
+                        "const": "every6Hours",
+                        "type": "string"
+                      },
+                      {
+                        "const": "every12Hours",
+                        "type": "string"
+                      }
+                    ]
                   },
                   {
                     "type": "null"
@@ -115721,959 +105241,6 @@ export const schemaComponents = {
         "type": "boolean"
       }
     }
-  },
-  "SomosAppointmentsCreateInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "specialty",
-      "medicName",
-      "pairWithNext"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento confirmado de quien recibirá la atención (no del cuidador); si no existe, primero create_patient.",
-        "type": "string"
-      },
-      "token": {
-        "description": "No lo uses: reserva con date + time. Solo existe por compatibilidad.",
-        "type": "string"
-      },
-      "companionToken": {
-        "description": "Token de logoaudiometría consecutiva a la audiometría del mismo paciente, fecha y profesional. El servidor verifica el servicio distinto y el intervalo de diez minutos; pairWithNext=true permite resolverlo automáticamente.",
-        "type": "string"
-      },
-      "visitType": {
-        "description": "Normalmente omítelo: se conserva el código del cupo/token. Si el flujo exige enviarlo, copia el código exacto devuelto; nunca etiquetas como valoracion o control. R=remisión y S=sesión solo cuando el flujo lo confirme.",
-        "type": "string"
-      },
-      "documentType": {
-        "description": "Tipo exacto de patient_context; CC por defecto.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno.",
-        "type": "string"
-      },
-      "series": {
-        "description": "true only for an explicitly requested additional session. Never use it instead of pairWithNext for audiometry plus logoaudiometry, replay a partial/uncertain pair or create duplicate first valuations. Psychology remains limited to one appointment every seven calendar days, including series and a professional change.",
-        "type": "boolean"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "medicName": {
-        "description": "Copia bookingInput.medicName del horario elegido. Conserva el profesional aceptado y la continuidad. Nombre parcial inequívoco válido. SLOT_AMBIGUOUS devuelve recovery.retryOptions: corrige este campo con el mismo profesional ya elegido; si falta elección, pregunta antes de reservar. No concatenes especialidad, alias ni nombres.",
-        "type": "string"
-      },
-      "intent": {
-        "description": "La misma intención de la búsqueda; obligatoria cuando reservas por date + time.",
-        "type": "string"
-      },
-      "eps": {
-        "description": "La misma EPS de la búsqueda, cuando la enviaste.",
-        "type": "string"
-      },
-      "regimen": {
-        "description": "El mismo régimen de la búsqueda, cuando lo enviaste.",
-        "type": "string"
-      },
-      "sala": {
-        "description": "Solo fisio control: la misma sala de la búsqueda, tal como la dijo la persona; el servidor la normaliza.",
-        "type": "string"
-      },
-      "fonoGroup": {
-        "description": "Solo Fono control: el mismo grupo de la búsqueda.",
-        "type": "string"
-      },
-      "toGroup": {
-        "description": "Solo TO control: el mismo grupo de la búsqueda.",
-        "type": "string"
-      },
-      "patientAgeMonths": {
-        "description": "Solo con fonoGroup o toGroup: la misma edad en meses de la búsqueda.",
-        "type": "string"
-      },
-      "modality": {
-        "description": "Solo fisio modalidad: la misma de la búsqueda.",
-        "type": "string"
-      },
-      "authorizationService": {
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-        "type": "string"
-      },
-      "contract": {
-        "description": "Solo si la búsqueda usó contract+service explícitos.",
-        "type": "string"
-      },
-      "service": {
-        "description": "Solo si la búsqueda usó contract+service explícitos.",
-        "type": "string"
-      },
-      "pairWithNext": {
-        "description": "Obligatorio: true solo si la persona confirmó audiometría y logoaudiometría juntas, también cuando pidió la logoaudiometría, que nunca va sola; false para una audiometría sola y para las demás especialidades. Copia bookingInput.pairWithNext y conserva el alcance aceptado: una búsqueda de pareja no prueba consentimiento. Dos servicios distintos consecutivos; no repitas parejas parciales o inciertas. Inmitancia se coordina en MR.",
-        "type": "boolean"
-      },
-      "professionalChangeConfirmed": {
-        "description": "Psychology only. true ONLY after explicit caller acceptance of the named change from the previous treating professional to the selected medicName. Carry that acceptance from availability to booking; never infer it from thanks, a date confirmation, or a future appointment. series=true does not bypass continuity. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change.",
-        "type": "boolean"
-      },
-      "agency": {
-        "description": "La sede del horario elegido: copia bookingInput.agency tal cual u omítela. Nunca la cambies ni la inventes: el servidor rechaza una sede que no sea de esta clínica o que no sea la del horario.",
-        "type": "string"
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosAppointmentsCancelInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento confirmado del paciente dueño de la cita; solo dígitos.",
-        "type": "string"
-      },
-      "cancelToken": {
-        "description": "No lo uses: cancela con date + time. Solo existe por compatibilidad.",
-        "type": "string"
-      },
-      "date": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "time": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-      },
-      "startsAt": {
-        "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T08:50:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosAvailabilityLookupInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "specialty",
-      "intent"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Obligatorio también con contract y service: documento confirmado de quien recibirá la cita. Reutiliza el documento ya escrito; permite conservar para ese paciente los códigos exactos del horario y reservar sin reconstruirlos desde su historial. No exige que el paciente ya esté registrado.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "La especialidad pedida HOY por la persona, nunca deducida del historial. Acepta el nombre clínico o el código y lo normaliza al código interno.",
-        "type": "string"
-      },
-      "regimen": {
-        "description": "Solo para cobertura nueva o cambiada; omítelo para particular, Ecopetrol o FOMAG.",
-        "type": "string"
-      },
-      "eps": {
-        "description": "Obligatoria para paciente nuevo, sin historial útil para la especialidad o con cobertura cambiada; acepta el nombre oído porque el servidor normaliza aliases auditados. Con historial de la misma especialidad puede omitirse.",
-        "type": "string"
-      },
-      "contract": {
-        "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a service.",
-        "type": "string"
-      },
-      "service": {
-        "description": "Código exacto de respaldo, solo tras CONTRACT_SERVICE_UNRESOLVED y siempre junto a contract.",
-        "type": "string"
-      },
-      "date": {
-        "description": "Un día exacto YYYY-MM-DD cuando la persona nombró la fecha. Si ese día no tiene cupo, la respuesta ya trae los días más cercanos (window=extended): no vuelvas a consultar. Omítelo para buscar con from/to.",
-        "type": "string"
-      },
-      "sala": {
-        "description": "Solo fisio control: la sala tal como la dijo la persona ('piso 1', '01', 'C1', 'segundo piso', 'neurodesarrollo'); el servidor la normaliza a piso-1, piso-2 o neurodesarrollo. Dedúcela del historial de fisio o pregúntala una vez: '¿piso uno, piso dos o neurodesarrollo?'. 'Piso pélvico' genérico = control en piso-1, nunca biofeedback. Omítela en valoracion y en las demás especialidades.",
-        "type": "string"
-      },
-      "modality": {
-        "description": "Obligatoria cuando specialty=fisio e intent=modalidad: copia presoterapia, espirometria o pisopelvico-electroestim según lo confirmado. Biofeedback exige además authorizationService. Omítela en valoración/control común.",
-        "type": "string"
-      },
-      "authorizationService": {
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-        "type": "string"
-      },
-      "medic": {
-        "description": "Es válido consultar por nombre completo o parcial inequívoco del profesional; también acepta un identificador devuelto por el sistema. No hace falta pedir un ID a la persona. Conserva los filtros de la especialidad y aclara nombres ambiguos con los candidatos devueltos. Psicología conserva patient_context.psychologyContinuity; si omites medic, el servidor resuelve al profesional anterior. Cambiarlo exige aceptación explícita del nuevo nombre y professionalChangeConfirmed=true. Nunca elimines una preferencia de profesional sin aceptación.",
-        "type": "string"
-      },
-      "timeFrom": {
-        "description": "Hora mínima inclusiva HH:MM, p. ej. 16:00 si la persona solo puede de 4 p. m. en adelante. Si con la franja no hay, la respuesta ya trae los cupos fuera de ella (window=alternative): ofrécelos sin consultar de nuevo.",
-        "type": "string"
-      },
-      "timeTo": {
-        "description": "Hora máxima inclusiva HH:MM; omítela si no hay tope.",
-        "type": "string"
-      },
-      "intent": {
-        "description": "Confirmed intent for supported services. Audiometry and logoaudiometry use audio; inmitancia is external at MR. pruebas is only neuropsi cognitive testing; modalidad is only fisio and requires modality.",
-        "type": "string"
-      },
-      "patientAgeMonths": {
-        "description": "Opcional: el servidor calcula los meses cumplidos con el nacimiento registrado y la fecha de la cita. Omítelo si ya hay documento; si lo envías y contradice el registro se rechaza (PATIENT_AGE_MISMATCH). Nunca determina el grupo.",
-        "type": "string"
-      },
-      "fonoGroup": {
-        "description": "Grupo de control de Fono exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.fono.hasPriorVisit=true de un patient_context con therapyHistory.complete=true (sin evidencia completa es valoracion: THERAPY_VALUATION_REQUIRED).",
-        "type": "string"
-      },
-      "toGroup": {
-        "description": "Grupo de control de TO exacto, confirmado y validado con list_groups; el servidor verifica la edad registrada y requiere therapyHistory.to.hasPriorVisit=true de un patient_context con therapyHistory.complete=true. Solo valen los grupos vigentes para el mes de la cita.",
-        "type": "string"
-      },
-      "from": {
-        "description": "Inicio de la ventana YYYY-MM-DD (mañana por defecto). Usa from/to cuando la persona no dio fecha exacta.",
-        "type": "string"
-      },
-      "to": {
-        "description": "Fin de la ventana YYYY-MM-DD (from + 30 días por defecto). Si la ventana da cero, el servidor la amplía solo hasta 90 días; no la repitas más larga.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si un profesional recién agregado no aparece; relee el directorio (caché de 1 h). Los cupos libres SIEMPRE se leen en vivo: refresh no 'actualiza' horarios.",
-        "type": "boolean"
-      },
-      "pairWithNext": {
-        "description": "true para audiometría y logoaudiometría solicitadas juntas: buscar dos servicios distintos consecutivos y ofrecer solo inicios pairable. false u omitido para una audiometría sola. La logoaudiometría nunca es un examen solo: con su código el servidor busca la pareja aunque pairWithNext sea false.",
-        "type": "boolean"
-      },
-      "professionalChangeConfirmed": {
-        "description": "Psychology only. true ONLY after explaining the previous treating professional and the proposed replacement and receiving explicit caller acceptance. Send the selected medic. Never infer consent from an upcoming booking, thanks, or agreement to a date. Omit to preserve attended-care continuity automatically. If the previous professional cannot be identified, explain that limitation instead of inventing their name; explicit acceptance of a real returned professionalCandidate permits the change.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosClinicGetInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      }
-    },
-    "additionalProperties": false
-  },
-  "SomosContractsListInput": {
-    "type": "object",
-    "properties": {
-      "eps": {
-        "description": "Nombre de la EPS tal como la dijo la persona; el servidor entiende aliases auditados de Salud Total, Famisanar, Asmet Salud, Pijaos Salud y Ecopetrol. Omítelo para listar todos los convenios.",
-        "type": "string"
-      },
-      "regimen": {
-        "description": "Régimen confirmado por la persona ('subsidiada' se normaliza a subsidiado); pac solo para planes complementarios. Omítelo para particular, Ecopetrol o FOMAG. Cotizante/beneficiario o la categoría NO indican el régimen: pregúntalo.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si la persona afirma que un convenio falta o acaba de habilitarse; relee el catálogo del sistema clínico en vez del caché de 12 h.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    },
-    "additionalProperties": false
-  },
-  "SomosGroupsListInput": {
-    "type": "object",
-    "properties": {
-      "specialty": {
-        "description": "Fonoaudiología/fono o terapia ocupacional/to; el servidor normaliza el nombre clínico al código interno.",
-        "type": "string"
-      },
-      "name": {
-        "description": "Nombre del grupo tal como lo dijo la persona; el servidor lo empareja con los grupos vigentes. Usa solo un nombre de grupo realmente asignado. Lenguaje, terapia o grupo son términos genéricos y devuelven GROUP_ASSIGNMENT_REQUIRED, sin catálogo. Una aproximación reconocible devuelve hasta tres sugerencias para confirmar; un texto sin coincidencias requiere aclarar la asignación.",
-        "type": "string"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    },
-    "required": [
-      "specialty",
-      "name"
-    ],
-    "additionalProperties": false
-  },
-  "SomosPatientsCreateInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber",
-      "firstName1",
-      "lastName1",
-      "sex",
-      "birthDate"
-    ],
-    "properties": {
-      "documentType": {
-        "description": "Tipo tal como aparece en el documento; acepta el nombre completo (Registro Civil) o el código (RC). Para un adulto de 18 o más puedes omitirlo o enviar CC: el servidor asume cédula de ciudadanía. Para un menor pregunta siempre (RC o TI); CC se rechaza con menores. Extranjeros: CE, PA, PE o PT según digan.",
-        "type": "string"
-      },
-      "documentNumber": {
-        "description": "Solo dígitos confirmados; nunca leas el número completo en voz alta.",
-        "type": "string"
-      },
-      "firstName1": {
-        "description": "Primer nombre confirmado. Con cuatro partes: las dos primeras son firstName1 y firstName2, las dos últimas lastName1 y lastName2; si la división es ambigua pregunta una sola vez.",
-        "type": "string"
-      },
-      "firstName2": {
-        "description": "Segundo nombre confirmado; omítelo si no existe.",
-        "type": "string"
-      },
-      "lastName1": {
-        "description": "Primer apellido tal como se confirmó.",
-        "type": "string"
-      },
-      "lastName2": {
-        "description": "Segundo apellido confirmado; omítelo si no existe.",
-        "type": "string"
-      },
-      "sex": {
-        "description": "Dato confirmado: M=masculino, F=femenino. Se normalizan esas etiquetas exactas, mayúsculas y espacios. NUNCA lo infieras del nombre ni de la voz; pregunta si no está confirmado.",
-        "type": "string"
-      },
-      "birthDate": {
-        "description": "Nacimiento confirmado, YYYY-MM-DD.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular confirmado: 10 dígitos y empieza por 3. Omítelo solo si la persona se niega a darlo.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo opcional; omítelo si no hay, nunca envíes vacío.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "Si ya la conoces, la especialidad pedida hoy: el servidor busca disponibilidad en la misma llamada y la devuelve en availability.",
-        "type": "string"
-      },
-      "intent": {
-        "description": "Si ya la conoces, la intención de hoy (valoracion para paciente nuevo).",
-        "type": "string"
-      },
-      "eps": {
-        "description": "Si ya la conoces, la EPS confirmada; con specialty e intent el servidor devuelve availability en esta misma respuesta.",
-        "type": "string"
-      },
-      "regimen": {
-        "description": "Si ya lo conoces, el régimen confirmado.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosPatientsCorrectInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Documento del paciente existente; solo dígitos.",
-        "type": "string"
-      },
-      "phoneMobile": {
-        "description": "Celular corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "email": {
-        "description": "Correo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "address": {
-        "description": "Dirección corregida; omítela si no cambió.",
-        "type": "string"
-      },
-      "firstName1": {
-        "description": "Primer nombre corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "firstName2": {
-        "description": "Segundo nombre corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "lastName1": {
-        "description": "Primer apellido corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "lastName2": {
-        "description": "Segundo apellido corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "phoneOffice": {
-        "description": "Teléfono fijo corregido; omítelo si no cambió.",
-        "type": "string"
-      },
-      "birthDate": {
-        "description": "Nacimiento corregido YYYY-MM-DD; omítelo si no cambió.",
-        "type": "string"
-      },
-      "sex": {
-        "description": "Sexo del registro corregido y confirmado explícitamente: M o F. No lo infieras del nombre ni lo confundas con identidad de género u orientación. Omítelo si no cambió; updated:true confirma la lectura posterior del dato guardado.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosPatientsLookupInput": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentNumber": {
-        "description": "Solo dígitos, sin puntos ni espacios, conservando ceros iniciales. WhatsApp: usa el documento escrito completo y claro sin otro turno de confirmación. Voz: úsalo únicamente después de confirmar el documento completo, repetido dígito por dígito, en un turno posterior.",
-        "type": "string"
-      },
-      "includePast": {
-        "description": "true solo cuando necesites filas históricas: pastAppointments y admissions. therapyHistory ya resume el historial completo sin este indicador; no repitas la consulta para obtenerlo. Para control usa therapyHistory.<fono|to>.hasPriorVisit.",
-        "type": "boolean"
-      },
-      "pastDays": {
-        "description": "Con includePast, limita pastAppointments a los últimos N días (p. ej. 3 para '¿vine esta semana?'). Omítelo para el historial completo.",
-        "type": "integer"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    }
-  },
-  "SomosServicesListInput": {
-    "type": "object",
-    "properties": {
-      "code": {
-        "description": "Code exacto devuelto por list_contracts o presente en el historial del paciente para la misma especialidad.",
-        "type": "string"
-      },
-      "q": {
-        "description": "Código o frase del servicio confirmado en la orden. Acota por contenido sin distinguir mayúsculas ni tildes, junto con los demás filtros; no cambia el convenio ni la especialidad.",
-        "type": "string"
-      },
-      "specialty": {
-        "description": "Especialidad pedida hoy; acepta el nombre clínico o el código y la normaliza al código interno para acotar la respuesta al servicio correcto.",
-        "type": "string"
-      },
-      "intent": {
-        "description": "Intención confirmada para consultar el servicio. Audiometría tonal y logoaudiometría sí se agendan con specialty=audio; no preguntes valoración frente a control para estos exámenes. Inmitancia se coordina en MR.",
-        "type": "string"
-      },
-      "modality": {
-        "description": "Solo para fisio con intent=modalidad.",
-        "type": "string"
-      },
-      "authorizationService": {
-        "description": "Solo para specialty=fisio: frase real del servicio en la autorización EPS cuando la modalidad la requiera. Para cualquier otra especialidad, omite este campo. Omite el campo en valoración/control de fisioterapia común. Nunca envíes x, NO, vacío ni otro relleno. Para biofeedback se requiere la frase exacta; no infieras el servicio de piso pélvico.",
-        "type": "string"
-      },
-      "refresh": {
-        "description": "true solo si la persona afirma que un servicio falta o acaba de habilitarse; relee el catálogo en vez del caché de 6 h.",
-        "type": "boolean"
-      },
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      },
-      "search": {
-        "description": "Deprecated: use `q`. Answered until 2027-01-28.",
-        "type": "string",
-        "deprecated": true
-      }
-    },
-    "required": [
-      "code"
-    ],
-    "additionalProperties": false
-  },
-  "SomosServicesLookupInput": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "q",
-      "contractCode"
-    ],
-    "properties": {
-      "q": {
-        "minLength": 1,
-        "maxLength": 200,
-        "description": "The service as the person or their order names it: words, a code or both. Case and accents do not matter.",
-        "type": "string"
-      },
-      "contractCode": {
-        "minLength": 1,
-        "maxLength": 64,
-        "description": "The contract whose current services may answer, as somos.contracts.list names it.",
-        "type": "string"
-      },
-      "specialty": {
-        "anyOf": [
-          {
-            "const": "fisio",
-            "type": "string"
-          },
-          {
-            "const": "fono",
-            "type": "string"
-          },
-          {
-            "const": "to",
-            "type": "string"
-          },
-          {
-            "const": "neuropsi",
-            "type": "string"
-          },
-          {
-            "const": "psico",
-            "type": "string"
-          },
-          {
-            "const": "respi",
-            "type": "string"
-          },
-          {
-            "const": "nutri",
-            "type": "string"
-          },
-          {
-            "const": "audio",
-            "type": "string"
-          },
-          {
-            "const": "espiro",
-            "type": "string"
-          }
-        ],
-        "description": "Only services of this specialty, when the conversation has confirmed one."
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 10,
-        "description": "How many services to answer at most: 5 by default.",
-        "type": "integer"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      }
-    }
-  },
-  "SomosSpecialtyRulesGetInput": {
-    "type": "object",
-    "properties": {
-      "name": {
-        "description": "Nombre clínico o código de la especialidad. Acepta, por ejemplo, fisioterapia/fisio, fonoaudiología/fono, terapia ocupacional/to, neuropsicología/neuropsi, psicología/psico, terapia respiratoria/respi, nutrición/nutri, audiología/audio y espirometría/espiro. 'Salud ocupacional' es ambiguo: los exámenes médicos laborales no se agendan por este canal.",
-        "type": "string"
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "const": "voice",
-            "type": "string"
-          },
-          {
-            "const": "web",
-            "type": "string"
-          },
-          {
-            "const": "whatsapp",
-            "type": "string"
-          }
-        ],
-        "description": "The channel the conversation happens on: voice, whatsapp or web (the default)."
-      }
-    },
-    "required": [
-      "name"
-    ],
-    "additionalProperties": false
-  },
-  "SomosToolsListInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
-      },
-      "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "anyOf": [
-          {
-            "const": "forward",
-            "type": "string"
-          },
-          {
-            "const": "backward",
-            "type": "string"
-          }
-        ],
-        "default": "forward"
-      },
-      "limit": {
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
-        "default": 25
-      },
-      "connectionId": {
-        "minLength": 5,
-        "maxLength": 68,
-        "pattern": "^con_[0-9A-Za-z]+$",
-        "description": "The Visoft connection to run on, as Account lists it (con_…). Optional when the organization has one; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
-        "type": "string"
-      }
-    },
-    "additionalProperties": false
   },
   "SuraAffiliationsLookupInput": {
     "additionalProperties": false,
@@ -119367,4 +107934,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","orsovision:appointments:read","orsovision:appointments:write","orsovision:patients:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","somos:appointments:read","somos:appointments:write","somos:patients:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
