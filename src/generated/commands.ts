@@ -19586,7 +19586,7 @@ export const commands = {
       "properties": {}
     },
     "title": "Send the daily report now",
-    "description": "Email the daily report now to the recipients in `settings.dailyReport`, whether or not it goes out by itself each day: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review. It arrives within a minute. Fails with DAILY_REPORT_RECIPIENTS_MISSING when the report has no recipients, and DAILY_REPORT_IN_PROGRESS while a report asked for earlier is still on its way.",
+    "description": "Email the daily report now to the workspace owners with product access and the additional recipients in `settings.dailyReport`, whether or not it goes out by itself each day: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review. It arrives within a minute. Fails with DAILY_REPORT_RECIPIENTS_MISSING when the report has no recipients, and DAILY_REPORT_IN_PROGRESS while a report asked for earlier is still on its way.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -19681,7 +19681,7 @@ export const commands = {
                 "enabled": {
                   "anyOf": [
                     {
-                      "description": "Email the daily report every day at `sendAt`, in the organization's time zone: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review (default false). A day without activity sends nothing.",
+                      "description": "Email the daily report every day at `sendAt`, in the organization's time zone: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review (default true). A day without activity sends nothing.",
                       "type": "boolean"
                     },
                     {
@@ -19692,7 +19692,7 @@ export const commands = {
                 "recipients": {
                   "anyOf": [
                     {
-                      "description": "Who receives the daily report, at most 10 addresses (default none: nothing is sent). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
+                      "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
                       "maxItems": 10,
                       "uniqueItems": true,
                       "type": "array",
@@ -19730,7 +19730,7 @@ export const commands = {
                 "events": {
                   "anyOf": [
                     {
-                      "description": "Product emails enabled for this organization. Each event is opt-in.",
+                      "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                       "uniqueItems": true,
                       "maxItems": 17,
                       "type": "array",
@@ -19851,7 +19851,7 @@ export const commands = {
                 "escalations": {
                   "anyOf": [
                     {
-                      "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
+                      "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default true).",
                       "type": "boolean"
                     },
                     {
@@ -19862,7 +19862,7 @@ export const commands = {
                 "failedOutcomes": {
                   "anyOf": [
                     {
-                      "description": "Email the recipients when the analysis of a closed conversation concludes that the contact's request was not resolved (outcome failure). A conversation closed for inactivity never counts (default false).",
+                      "description": "Email the recipients when the analysis of a closed conversation concludes that the contact's request was not resolved (outcome failure). A conversation closed for inactivity never counts (default true).",
                       "type": "boolean"
                     },
                     {
@@ -19873,7 +19873,7 @@ export const commands = {
                 "failures": {
                   "anyOf": [
                     {
-                      "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default false).",
+                      "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default true).",
                       "type": "boolean"
                     },
                     {
@@ -19934,7 +19934,7 @@ export const commands = {
                 "recipients": {
                   "anyOf": [
                     {
-                      "description": "Who receives the team notifications, at most 10 addresses (default none: nothing is sent). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
+                      "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                       "maxItems": 10,
                       "uniqueItems": true,
                       "type": "array",
@@ -37780,11 +37780,40 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
+                "const": "REPORT_NOTIFICATIONS_DISABLED",
+                "type": "string"
+              },
+              "message": {
+                "const": "Enable the notifications module before sending a daily agenda.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
                 "const": "REPORT_RECIPIENTS_REQUIRED",
                 "type": "string"
               },
               "message": {
-                "const": "Give or save at least one recipient before sending the daily agenda.",
+                "const": "No eligible organization owner or additional delivery address is available for this agenda.",
                 "type": "string"
               },
               "retryable": {
@@ -76200,11 +76229,11 @@ export const schemaComponents = {
             ],
             "properties": {
               "enabled": {
-                "description": "Email the daily report every day at `sendAt`, in the organization's time zone: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review (default false). A day without activity sends nothing.",
+                "description": "Email the daily report every day at `sendAt`, in the organization's time zone: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review (default true). A day without activity sends nothing.",
                 "type": "boolean"
               },
               "recipients": {
-                "description": "Who receives the daily report, at most 10 addresses (default none: nothing is sent). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
+                "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
                 "maxItems": 10,
                 "uniqueItems": true,
                 "type": "array",
@@ -76233,7 +76262,7 @@ export const schemaComponents = {
             ],
             "properties": {
               "events": {
-                "description": "Product emails enabled for this organization. Each event is opt-in.",
+                "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                 "uniqueItems": true,
                 "maxItems": 17,
                 "type": "array",
@@ -76341,15 +76370,15 @@ export const schemaComponents = {
             ],
             "properties": {
               "escalations": {
-                "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
+                "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default true).",
                 "type": "boolean"
               },
               "failedOutcomes": {
-                "description": "Email the recipients when the analysis of a closed conversation concludes that the contact's request was not resolved (outcome failure). A conversation closed for inactivity never counts (default false).",
+                "description": "Email the recipients when the analysis of a closed conversation concludes that the contact's request was not resolved (outcome failure). A conversation closed for inactivity never counts (default true).",
                 "type": "boolean"
               },
               "failures": {
-                "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default false).",
+                "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default true).",
                 "type": "boolean"
               },
               "frequency": {
@@ -76389,7 +76418,7 @@ export const schemaComponents = {
                 }
               },
               "recipients": {
-                "description": "Who receives the team notifications, at most 10 addresses (default none: nothing is sent). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
+                "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                 "maxItems": 10,
                 "uniqueItems": true,
                 "type": "array",
@@ -103578,7 +103607,7 @@ export const schemaComponents = {
               "enabled": {
                 "anyOf": [
                   {
-                    "description": "Email the daily report every day at `sendAt`, in the organization's time zone: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review (default false). A day without activity sends nothing.",
+                    "description": "Email the daily report every day at `sendAt`, in the organization's time zone: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review (default true). A day without activity sends nothing.",
                     "type": "boolean"
                   },
                   {
@@ -103589,7 +103618,7 @@ export const schemaComponents = {
               "recipients": {
                 "anyOf": [
                   {
-                    "description": "Who receives the daily report, at most 10 addresses (default none: nothing is sent). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
+                    "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true,
                     "type": "array",
@@ -103627,7 +103656,7 @@ export const schemaComponents = {
               "events": {
                 "anyOf": [
                   {
-                    "description": "Product emails enabled for this organization. Each event is opt-in.",
+                    "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                     "uniqueItems": true,
                     "maxItems": 17,
                     "type": "array",
@@ -103748,7 +103777,7 @@ export const schemaComponents = {
               "escalations": {
                 "anyOf": [
                   {
-                    "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default false).",
+                    "description": "Email the recipients, and send the phones a WhatsApp message, when the AI hands a conversation to the team: it escalates a request it cannot resolve, the contact asks for a person, or the Agent's monthly budget is spent (default true).",
                     "type": "boolean"
                   },
                   {
@@ -103759,7 +103788,7 @@ export const schemaComponents = {
               "failedOutcomes": {
                 "anyOf": [
                   {
-                    "description": "Email the recipients when the analysis of a closed conversation concludes that the contact's request was not resolved (outcome failure). A conversation closed for inactivity never counts (default false).",
+                    "description": "Email the recipients when the analysis of a closed conversation concludes that the contact's request was not resolved (outcome failure). A conversation closed for inactivity never counts (default true).",
                     "type": "boolean"
                   },
                   {
@@ -103770,7 +103799,7 @@ export const schemaComponents = {
               "failures": {
                 "anyOf": [
                   {
-                    "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default false).",
+                    "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default true).",
                     "type": "boolean"
                   },
                   {
@@ -103831,7 +103860,7 @@ export const schemaComponents = {
               "recipients": {
                 "anyOf": [
                   {
-                    "description": "Who receives the team notifications, at most 10 addresses (default none: nothing is sent). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
+                    "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true,
                     "type": "array",
