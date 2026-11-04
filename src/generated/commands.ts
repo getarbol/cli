@@ -7178,6 +7178,350 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "agenda waitlist create": {
+    "operation": "agenda.waitlist.create",
+    "sdkPath": [
+      "agenda",
+      "waitlist",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "appointmentId",
+        "flag": "appointment-id",
+        "kind": "string",
+        "required": false,
+        "description": "The appointment it relates to: a priority to bring forward.",
+        "default": null
+      },
+      {
+        "name": "conversationUrl",
+        "flag": "conversation-url",
+        "kind": "string",
+        "required": false,
+        "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation.",
+        "default": null
+      },
+      {
+        "name": "note",
+        "flag": "note",
+        "kind": "string",
+        "required": false,
+        "description": "Desk note attached to the waiting-list entry; null means no note is recorded.",
+        "default": null
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": "Registered patient selected by the desk; document resolution remains authoritative for patient identity."
+      },
+      {
+        "name": "payer",
+        "flag": "payer",
+        "kind": "string",
+        "required": false,
+        "description": "The payer the patient named, as said.",
+        "default": null
+      },
+      {
+        "name": "phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": false,
+        "description": "Patient contact telephone number; null when no number was recorded.",
+        "default": null
+      },
+      {
+        "name": "priority",
+        "flag": "priority",
+        "kind": "string",
+        "required": false,
+        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
+        "choices": [
+          "normal",
+          "urgent"
+        ],
+        "default": "normal"
+      },
+      {
+        "name": "reason",
+        "flag": "reason",
+        "kind": "string",
+        "required": false,
+        "description": "Why: by hand, a payer only the team books, or a priority to bring forward.",
+        "choices": [
+          "manual",
+          "payer_review",
+          "priority"
+        ],
+        "default": "manual"
+      },
+      {
+        "name": "resourceId",
+        "flag": "resource-id",
+        "kind": "string",
+        "required": false,
+        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+        "default": null
+      },
+      {
+        "name": "resourceName",
+        "flag": "resource-name",
+        "kind": "string",
+        "required": false,
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "Service identifier within the authenticated organization."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "patient",
+        "serviceId"
+      ],
+      "properties": {
+        "appointmentId": {
+          "description": "The appointment it relates to: a priority to bring forward.",
+          "anyOf": [
+            {
+              "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "conversationUrl": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation."
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
+        },
+        "patient": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "documentNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+            },
+            "documentType": {
+              "anyOf": [
+                {
+                  "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+            },
+            "name": {
+              "type": "string",
+              "description": "Patient display name with surrounding whitespace removed."
+            },
+            "document": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28.",
+              "deprecated": true
+            }
+          }
+        },
+        "patientId": {
+          "description": "Registered patient selected by the desk; document resolution remains authoritative for patient identity.",
+          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        },
+        "payer": {
+          "description": "The payer the patient named, as said.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Patient contact telephone number; null when no number was recorded."
+        },
+        "preferences": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [],
+          "properties": {
+            "from": {
+              "description": "From this local date (YYYY-MM-DD).",
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "times": {
+              "description": "\"Martes y jueves en la mañana\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "to": {
+              "description": "Until this local date (YYYY-MM-DD).",
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "default": {
+            "from": null,
+            "times": null,
+            "to": null
+          },
+          "description": "Patient availability preferences retained with the waiting-list entry."
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "const": "normal",
+              "type": "string"
+            },
+            {
+              "const": "urgent",
+              "type": "string"
+            }
+          ],
+          "default": "normal",
+          "description": "Whether the waiting-list entry requests normal handling or an urgent appointment."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "const": "manual",
+              "type": "string"
+            },
+            {
+              "const": "payer_review",
+              "type": "string"
+            },
+            {
+              "const": "priority",
+              "type": "string"
+            }
+          ],
+          "description": "Why: by hand, a payer only the team books, or a priority to bring forward.",
+          "default": "manual"
+        },
+        "resourceId": {
+          "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+          "anyOf": [
+            {
+              "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "resourceName": {
+          "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note.",
+          "type": "string"
+        },
+        "serviceId": {
+          "description": "Service identifier within the authenticated organization.",
+          "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Create Waitlist Entry",
+    "description": "An authenticated staff user records a consented waitlist request without sending or queuing messages, emails, offers or patient follow-ups. A repeat for the same patient, service and reason returns the existing open entry without changing it; use update with expectedVersion to amend it. Read the returned entry before claiming any preference was saved. This operation never books an appointment. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "agenda waitlist join": {
     "operation": "agenda.waitlist.join",
     "sdkPath": [
@@ -7223,6 +7567,13 @@ export const commands = {
         "description": "The contact phone supplied or confirmed by the person for this request. Replaces their stored contact phone; omitted or null preserves it."
       },
       {
+        "name": "resourceName",
+        "flag": "resource-name",
+        "kind": "string",
+        "required": false,
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
+      },
+      {
         "name": "reason",
         "flag": "reason",
         "kind": "string",
@@ -7239,7 +7590,7 @@ export const commands = {
         "flag": "resource-id",
         "kind": "string",
         "required": false,
-        "description": "One professional or agenda; null = any that offers the service."
+        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note."
       },
       {
         "name": "serviceId",
@@ -7432,6 +7783,10 @@ export const commands = {
           },
           "description": "Patient availability preferences retained with the waiting-list entry."
         },
+        "resourceName": {
+          "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note.",
+          "type": "string"
+        },
         "reason": {
           "anyOf": [
             {
@@ -7450,7 +7805,7 @@ export const commands = {
           "description": "manual records a consented waitlist request after no suitable availability; payer_review asks staff to coordinate a restricted payer; priority asks staff to bring an existing booking forward."
         },
         "resourceId": {
-          "description": "One professional or agenda; null = any that offers the service.",
+          "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
           "anyOf": [
             {
               "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
@@ -7494,7 +7849,7 @@ export const commands = {
       }
     },
     "title": "Add a patient to the waiting list",
-    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (create_appointment refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after create_appointment when the patient asked for a priority (urgent) appointment: pass that appointment's id as appointmentId so the team can bring it forward. For agent calls, the platform supplies conversationUrl from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, documentNumber and documentType, phone, serviceId and the payer as the patient said it. Use resourceId only for the professional the person requested. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Raíz conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Raíz conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified appointmentId; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null explicitly accepts any professional. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
+    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (create_appointment refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after create_appointment when the patient asked for a priority (urgent) appointment: pass that appointment's id as appointmentId so the team can bring it forward. For agent calls, the platform supplies conversationUrl from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, documentNumber and documentType, phone, serviceId and the payer as the patient said it. Use resourceName for the requested professional when the Agenda id is unknown. It resolves a unique active agenda for serviceId. If using resourceId, copy agendas[].id from bookingOfferings.list verbatim; its top-level id identifies an offering. Never rewrite a prefix. Search the catalog with a short clinical term, such as neurología, then select the exact serviceId. A WAITLIST_SERVICE_UNAVAILABLE, WAITLIST_RESOURCE_UNAVAILABLE or WAITLIST_RESOURCE_AMBIGUOUS refusal changes no waiting-list entry: correct the reference and retry using the existing consent. For a professional documented in the provider system but absent from Agenda, retain the restriction explicitly in note, omit resourceName and use resourceId:null on the same manual request. This is a manual preference for the team, never permission to offer any other doctor. If the person accepts several named professionals, preserve their names and the complete time window in note rather than inventing one resource ID. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Raíz conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Raíz conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified appointmentId; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null clears the Agenda resource filter, but never clears a named-professional restriction recorded in note. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -7547,7 +7902,7 @@ export const commands = {
         "flag": "resource-id",
         "kind": "string",
         "required": false,
-        "description": "Only entries that asked for this professional or agenda; entries open to any agenda (resourceId null) are left out."
+        "description": "Only entries that asked for this professional or agenda; entries with no Agenda resource filter (resourceId null, including manual professional restrictions in note) are left out."
       },
       {
         "name": "serviceId",
@@ -7593,7 +7948,7 @@ export const commands = {
           "type": "string"
         },
         "resourceId": {
-          "description": "Only entries that asked for this professional or agenda; entries open to any agenda (resourceId null) are left out.",
+          "description": "Only entries that asked for this professional or agenda; entries with no Agenda resource filter (resourceId null, including manual professional restrictions in note) are left out.",
           "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
           "type": "string"
         },
@@ -7607,6 +7962,240 @@ export const commands = {
     "title": "List Waitlist",
     "description": "List the organization’s waitlist entries, a page at a time: open ones first (urgent, then the longest waiting), then closed ones, most recently changed first, up to 500 in all. Narrow them by serviceId and resourceId (the agenda an entry asked for); offeringId finds only entries from before services and agendas were chosen separately.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "agenda waitlist update": {
+    "operation": "agenda.waitlist.update",
+    "sdkPath": [
+      "agenda",
+      "waitlist",
+      "update"
+    ],
+    "pathField": "waitlistEntryId",
+    "fields": [
+      {
+        "name": "appointmentId",
+        "flag": "appointment-id",
+        "kind": "string",
+        "required": false,
+        "description": "Appointment associated with this waiting-list entry; null clears the association."
+      },
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": true,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      },
+      {
+        "name": "conversationUrl",
+        "flag": "conversation-url",
+        "kind": "string",
+        "required": false,
+        "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
+      },
+      {
+        "name": "resourceId",
+        "flag": "resource-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "resourceName",
+        "flag": "resource-name",
+        "kind": "string",
+        "required": false,
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
+      },
+      {
+        "name": "note",
+        "flag": "note",
+        "kind": "string",
+        "required": false,
+        "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
+      },
+      {
+        "name": "priority",
+        "flag": "priority",
+        "kind": "string",
+        "required": false,
+        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
+        "choices": [
+          "normal",
+          "urgent"
+        ]
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Current waiting-list state: waiting, contacted, booked, expired or removed.",
+        "choices": [
+          "waiting",
+          "offered",
+          "booked",
+          "cancelled"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "expectedVersion",
+        "waitlistEntryId"
+      ],
+      "properties": {
+        "appointmentId": {
+          "anyOf": [
+            {
+              "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Appointment associated with this waiting-list entry; null clears the association."
+        },
+        "expectedVersion": {
+          "exclusiveMinimum": 0,
+          "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+          "type": "integer"
+        },
+        "conversationUrl": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
+        },
+        "preferences": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [],
+          "properties": {
+            "from": {
+              "description": "From this local date (YYYY-MM-DD).",
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "times": {
+              "description": "\"Martes y jueves en la mañana\".",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "to": {
+              "description": "Until this local date (YYYY-MM-DD).",
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          }
+        },
+        "resourceId": {
+          "anyOf": [
+            {
+              "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceName": {
+          "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note.",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "const": "normal",
+              "type": "string"
+            },
+            {
+              "const": "urgent",
+              "type": "string"
+            }
+          ],
+          "description": "Whether the waiting-list entry requests normal handling or an urgent appointment."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "const": "waiting",
+              "type": "string"
+            },
+            {
+              "const": "offered",
+              "type": "string"
+            },
+            {
+              "const": "booked",
+              "type": "string"
+            },
+            {
+              "const": "cancelled",
+              "type": "string"
+            }
+          ],
+          "description": "Current waiting-list state: waiting, contacted, booked, expired or removed."
+        },
+        "waitlistEntryId": {
+          "description": "Organization-owned waiting-list entry identifier.",
+          "pattern": "^wle_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Update Waitlist Entry",
+    "description": "An authenticated staff user amends one existing waitlist entry with expectedVersion, preserving its ID, patient, service and queue position. Omitted preferences, professional, priority and appointment association are preserved. Send the complete consented date/time window when replacing preferences. Use resourceId:null only to clear the Agenda resource filter and retain any external or multiple-professional restriction explicitly in note. Sends and queues no messages, emails, offers or patient follow-ups and never changes a booking. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -35608,6 +36197,93 @@ export const schemaComponents = {
               },
               "message": {
                 "const": "The operation may have been applied; check its result before repeating it.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "WAITLIST_SERVICE_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "Correct serviceId using serviceId from bookingOfferings.list. Search a short service term such as neurología, then inspect the matching service name. Never invent an ID. No waiting-list entry was changed; correct this field and retry with the same consent.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "WAITLIST_RESOURCE_UNAVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "The requested professional is not an active agenda for this service. Use resourceName for the requested professional or copy agendas[].id from bookingOfferings.list, never the offering id. If both are supplied, they must agree. No waiting-list entry was changed. Correct the reference with the same consent. If a verified provider professional is absent from Agenda, omit resourceName, clear resourceId and explicitly restrict the manual request to that professional in note.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "WAITLIST_RESOURCE_AMBIGUOUS",
+                "type": "string"
+              },
+              "message": {
+                "const": "More than one active agenda matches resourceName for this service. Read bookingOfferings.list and provide the complete requested professional name or its agendas[].id. No waiting-list entry was changed.",
                 "type": "string"
               },
               "retryable": {
@@ -76206,6 +76882,7 @@ export const schemaComponents = {
         "required": [
           "channels",
           "dailyReport",
+          "productNotices",
           "notifications",
           "whatsapp"
         ],
@@ -96583,6 +97260,240 @@ export const schemaComponents = {
       }
     }
   },
+  "AgendaWaitlistCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "patient",
+      "serviceId"
+    ],
+    "properties": {
+      "appointmentId": {
+        "description": "The appointment it relates to: a priority to bring forward.",
+        "anyOf": [
+          {
+            "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "conversationUrl": {
+        "anyOf": [
+          {
+            "format": "uri",
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Agent conversation URL retained so the scheduling team can reopen the referring conversation."
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
+      },
+      "patient": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "documentNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+          },
+          "documentType": {
+            "anyOf": [
+              {
+                "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+          },
+          "name": {
+            "type": "string",
+            "description": "Patient display name with surrounding whitespace removed."
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28.",
+            "deprecated": true
+          }
+        }
+      },
+      "patientId": {
+        "description": "Registered patient selected by the desk; document resolution remains authoritative for patient identity.",
+        "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      },
+      "payer": {
+        "description": "The payer the patient named, as said.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Patient contact telephone number; null when no number was recorded."
+      },
+      "preferences": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [],
+        "properties": {
+          "from": {
+            "description": "From this local date (YYYY-MM-DD).",
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "times": {
+            "description": "\"Martes y jueves en la mañana\".",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "to": {
+            "description": "Until this local date (YYYY-MM-DD).",
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "default": {
+          "from": null,
+          "times": null,
+          "to": null
+        },
+        "description": "Patient availability preferences retained with the waiting-list entry."
+      },
+      "priority": {
+        "anyOf": [
+          {
+            "const": "normal",
+            "type": "string"
+          },
+          {
+            "const": "urgent",
+            "type": "string"
+          }
+        ],
+        "default": "normal",
+        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment."
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "const": "manual",
+            "type": "string"
+          },
+          {
+            "const": "payer_review",
+            "type": "string"
+          },
+          {
+            "const": "priority",
+            "type": "string"
+          }
+        ],
+        "description": "Why: by hand, a payer only the team books, or a priority to bring forward.",
+        "default": "manual"
+      },
+      "resourceId": {
+        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+        "anyOf": [
+          {
+            "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "resourceName": {
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note.",
+        "type": "string"
+      },
+      "serviceId": {
+        "description": "Service identifier within the authenticated organization.",
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      }
+    }
+  },
   "AgendaWaitlistListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -96619,13 +97530,165 @@ export const schemaComponents = {
         "type": "string"
       },
       "resourceId": {
-        "description": "Only entries that asked for this professional or agenda; entries open to any agenda (resourceId null) are left out.",
+        "description": "Only entries that asked for this professional or agenda; entries with no Agenda resource filter (resourceId null, including manual professional restrictions in note) are left out.",
         "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
         "type": "string"
       },
       "serviceId": {
         "description": "Only entries for this service, whichever agenda they asked for.",
         "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "type": "string"
+      }
+    }
+  },
+  "AgendaWaitlistUpdateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expectedVersion",
+      "waitlistEntryId"
+    ],
+    "properties": {
+      "appointmentId": {
+        "anyOf": [
+          {
+            "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Appointment associated with this waiting-list entry; null clears the association."
+      },
+      "expectedVersion": {
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record.",
+        "type": "integer"
+      },
+      "conversationUrl": {
+        "anyOf": [
+          {
+            "format": "uri",
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
+      },
+      "preferences": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [],
+        "properties": {
+          "from": {
+            "description": "From this local date (YYYY-MM-DD).",
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "times": {
+            "description": "\"Martes y jueves en la mañana\".",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "to": {
+            "description": "Until this local date (YYYY-MM-DD).",
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        }
+      },
+      "resourceId": {
+        "anyOf": [
+          {
+            "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "resourceName": {
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note.",
+        "type": "string"
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
+      },
+      "priority": {
+        "anyOf": [
+          {
+            "const": "normal",
+            "type": "string"
+          },
+          {
+            "const": "urgent",
+            "type": "string"
+          }
+        ],
+        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "waiting",
+            "type": "string"
+          },
+          {
+            "const": "offered",
+            "type": "string"
+          },
+          {
+            "const": "booked",
+            "type": "string"
+          },
+          {
+            "const": "cancelled",
+            "type": "string"
+          }
+        ],
+        "description": "Current waiting-list state: waiting, contacted, booked, expired or removed."
+      },
+      "waitlistEntryId": {
+        "description": "Organization-owned waiting-list entry identifier.",
+        "pattern": "^wle_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
         "type": "string"
       }
     }
@@ -96794,6 +97857,10 @@ export const schemaComponents = {
         },
         "description": "Patient availability preferences retained with the waiting-list entry."
       },
+      "resourceName": {
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note.",
+        "type": "string"
+      },
       "reason": {
         "anyOf": [
           {
@@ -96812,7 +97879,7 @@ export const schemaComponents = {
         "description": "manual records a consented waitlist request after no suitable availability; payer_review asks staff to coordinate a restricted payer; priority asks staff to bring an existing booking forward."
       },
       "resourceId": {
-        "description": "One professional or agenda; null = any that offers the service.",
+        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
         "anyOf": [
           {
             "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
