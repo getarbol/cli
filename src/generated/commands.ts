@@ -43870,8 +43870,8 @@ export const schemaComponents = {
             "opportunityIndicator": {
               "anyOf": [
                 {
-                  "minimum": 0,
-                  "maximum": 9007199254740991,
+                  "minimum": -2147483648,
+                  "maximum": 2147483647,
                   "type": "integer"
                 },
                 {
@@ -46006,8 +46006,8 @@ export const schemaComponents = {
       "opportunityIndicator": {
         "anyOf": [
           {
-            "minimum": 0,
-            "maximum": 9007199254740991,
+            "minimum": -2147483648,
+            "maximum": 2147483647,
             "type": "integer"
           },
           {
@@ -56680,8 +56680,8 @@ export const schemaComponents = {
       "opportunityIndicator": {
         "anyOf": [
           {
-            "minimum": 0,
-            "maximum": 9007199254740991,
+            "minimum": -2147483648,
+            "maximum": 2147483647,
             "type": "integer"
           },
           {
