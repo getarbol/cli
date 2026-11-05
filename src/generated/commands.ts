@@ -13337,6 +13337,551 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "oficlinic appointments lookup": {
+    "operation": "oficlinic.appointments.lookup",
+    "sdkPath": [
+      "oficlinic",
+      "appointments",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": true,
+        "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+        "choices": [
+          "assigned",
+          "cancelled",
+          "absence",
+          "legalized"
+        ]
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
+        "default": 15
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "status"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "documentType": {
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "const": "CC",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only.",
+          "type": "string"
+        },
+        "status": {
+          "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+          "anyOf": [
+            {
+              "const": "assigned",
+              "type": "string"
+            },
+            {
+              "const": "cancelled",
+              "type": "string"
+            },
+            {
+              "const": "absence",
+              "type": "string"
+            },
+            {
+              "const": "legalized",
+              "type": "string"
+            }
+          ]
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
+          "type": "integer",
+          "default": 15
+        }
+      }
+    },
+    "title": "Lookup appointments",
+    "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by citizenship card number first, sent in the body; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. Mapped from the provider's source: a live positive answer has not been verified yet. Read-only: it never books, cancels or marks attendance. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic connections delete": {
+    "operation": "oficlinic.connections.delete",
+    "sdkPath": [
+      "oficlinic",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Delete a connection",
+    "description": "Invalidate the provider session of an e-Oficlinic connection of the caller's organization: its cookies and session state are forgotten at once, even during a read. Account retires the sealed credentials separately. Repeating the call answers the same.",
+    "effect": "delete",
+    "confirmation": "Delete a connection. This cannot be undone.",
+    "hidden": false
+  },
+  "oficlinic connections get": {
+    "operation": "oficlinic.connections.get",
+    "sdkPath": [
+      "oficlinic",
+      "connections",
+      "get"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a connection",
+    "description": "Read an e-Oficlinic connection of the caller's organization: Account's name and status, the provider session's state and why it stopped, the selected company, site and IPS, and when it was verified and last used. It never contacts the provider and never returns credentials or cookies.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic patients lookup": {
+    "operation": "oficlinic.patients.lookup",
+    "sdkPath": [
+      "oficlinic",
+      "patients",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "documentType": {
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "const": "CC",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only.",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Look up a patient by document",
+    "description": "Look up one patient in e-Oficlinic by citizenship card (CC) number, sent in the body and never in a URL. found answers a deliberately projected record (provider id, names, birth date, sex, address, phones, email, municipality) only when the provider returned a record with the requested document; not_found answers only the provider explicit negative. Any failure is not evidence that the patient is absent. This does not verify payer rights or the identity of the person presenting the document.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic payers list": {
+    "operation": "oficlinic.payers.list",
+    "sdkPath": [
+      "oficlinic",
+      "payers",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List payers",
+    "description": "List the payers (EPS, insurers and other contracting clients) configured in e-Oficlinic for the connection's verified company and IPS, in the provider's order. Flags the provider does not spell in a recognized way are null. Pass connectionId when the organization has several active connections, and pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic professionals list": {
+    "operation": "oficlinic.professionals.list",
+    "sdkPath": [
+      "oficlinic",
+      "professionals",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List professionals",
+    "description": "List the professionals of the e-Oficlinic account's directory, a page at a time in the provider's order: id, name, specialty and active flag. Identity documents, addresses and phones of professionals are never returned. This directory is not an availability or scheduling answer. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic services list": {
+    "operation": "oficlinic.services.list",
+    "sdkPath": [
+      "oficlinic",
+      "services",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List services",
+    "description": "List the e-Oficlinic master service catalog (procedures and studies with their CUPS codes), a page at a time in the provider's order. It lists what the provider can register, about thirteen thousand entries: it is not contracted coverage, a payer authorization or a clinical recommendation. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "policiacolombia judicial-records lookup": {
     "operation": "policia-colombia.judicialRecords.lookup",
     "sdkPath": [
@@ -23254,6 +23799,199 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "sanitas affiliations lookup": {
+    "operation": "sanitas.affiliations.lookup",
+    "sdkPath": [
+      "sanitas",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "company",
+        "flag": "company",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "sanitas",
+          "colsanitas",
+          "medisanitas"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9a-z]{26}$",
+          "type": "string"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "const": "AS",
+              "type": "string"
+            },
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CD",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "CN",
+              "type": "string"
+            },
+            {
+              "const": "MS",
+              "type": "string"
+            },
+            {
+              "const": "NI",
+              "type": "string"
+            },
+            {
+              "const": "NU",
+              "type": "string"
+            },
+            {
+              "const": "PA",
+              "type": "string"
+            },
+            {
+              "const": "PD",
+              "type": "string"
+            },
+            {
+              "const": "PE",
+              "type": "string"
+            },
+            {
+              "const": "PT",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "SC",
+              "type": "string"
+            },
+            {
+              "const": "TI",
+              "type": "string"
+            }
+          ]
+        },
+        "documentNumber": {
+          "pattern": "^[A-Za-z0-9]{1,25}$",
+          "type": "string"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "const": "sanitas",
+              "type": "string"
+            },
+            {
+              "const": "colsanitas",
+              "type": "string"
+            },
+            {
+              "const": "medisanitas",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "title": "Look up affiliation",
+    "description": "Read one matching member contract from an active Account connection. Unknown or unresolved is never inactive. Session cookies are reused; one renewal is admitted only on expiry. This does not authorize care.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "sanitas connections get": {
+    "operation": "sanitas.connections.get",
+    "sdkPath": [
+      "sanitas",
+      "connections",
+      "get"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9a-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get connection",
+    "description": "Read safe status without contacting the provider.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "sisben classifications lookup": {
     "operation": "sisben.classifications.lookup",
     "sdkPath": [
@@ -29675,6 +30413,10 @@ export const schemaComponents = {
         "description": "sura, visoft, agenda, or a custom server's name.",
         "type": "string"
       },
+      "portal": {
+        "description": "The independent portal this account connects to.",
+        "type": "string"
+      },
       "name": {
         "type": "string"
       },
@@ -30061,7 +30803,14 @@ export const schemaComponents = {
               ]
             },
             "verifiedAt": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         }
@@ -44514,40 +45263,6 @@ export const schemaComponents = {
       }
     }
   },
-  "ComfachocoCredentialsRejectedFailure": {
-    "type": "object",
-    "description": "The provider refused the credentials.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CREDENTIALS_REJECTED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
   "ComfachocoDeleteConnectionBadGatewayError": {
     "type": "object",
     "description": "A failed answer.",
@@ -44582,7 +45297,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
@@ -44592,7 +45307,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
         "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
       }
     }
@@ -44631,7 +45346,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
@@ -44641,7 +45356,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
         "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
       }
     }
@@ -44725,14 +45440,14 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
-        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure"
       }
     }
   },
@@ -44770,7 +45485,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
@@ -44780,7 +45495,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
         "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
       }
     }
@@ -44819,7 +45534,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
@@ -44829,7 +45544,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
         "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
       }
     }
@@ -44913,14 +45628,14 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
-        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure"
       }
     }
   },
@@ -44992,7 +45707,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
@@ -45002,7 +45717,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
         "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
       }
     }
@@ -45102,7 +45817,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
@@ -45112,7 +45827,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
         "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
       }
     }
@@ -45196,14 +45911,14 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
-        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure"
       }
     }
   },
@@ -45275,40 +45990,6 @@ export const schemaComponents = {
       }
     }
   },
-  "ComfachocoProviderProtocolChangedFailure": {
-    "type": "object",
-    "description": "The provider returned an unrecognized response.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_PROTOCOL_CHANGED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
   "ComfachocoProviderSessionExpiredFailure": {
     "type": "object",
     "description": "The provider session expired.",
@@ -45324,40 +46005,6 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "PROVIDER_SESSION_EXPIRED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          true
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "ComfachocoProviderUnavailableFailure": {
-    "type": "object",
-    "description": "The provider could not complete the request.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_UNAVAILABLE"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -45411,7 +46058,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OutcomeUnknownFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
@@ -45421,7 +46068,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
         "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
       }
     }
@@ -45488,7 +46135,8 @@ export const schemaComponents = {
         "type": "object",
         "required": [
           "status",
-          "errorCode"
+          "errorCode",
+          "stateRef"
         ],
         "properties": {
           "status": {
@@ -45496,6 +46144,10 @@ export const schemaComponents = {
             "type": "string"
           },
           "errorCode": {
+            "type": "string"
+          },
+          "stateRef": {
+            "pattern": "^[a-f0-9]{64}$",
             "type": "string"
           }
         }
@@ -45564,7 +46216,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
@@ -45574,7 +46226,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
         "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
       }
     }
@@ -45658,14 +46310,14 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
       },
       {
-        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
-        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure"
       }
     }
   },
@@ -45861,6 +46513,40 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "CredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The provider refused the credentials.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -66162,6 +66848,2953 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicAppointment": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "date",
+      "label",
+      "timeLabel",
+      "location",
+      "serviceNumber",
+      "professional",
+      "payer",
+      "procedure",
+      "status",
+      "assignedAt",
+      "cancellationReason",
+      "cancelledAt"
+    ],
+    "properties": {
+      "date": {
+        "description": "The appointment date (FecCita), as an ISO date.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "label": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "timeLabel": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "location": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "serviceNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "payer": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "procedure": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "assignedAt": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cancellationReason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cancelledAt": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicAppointmentPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicAppointment"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicAppointmentPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicAppointmentPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicConnectionBusyFailure": {
+    "type": "object",
+    "description": "Another operation is using this connection or signing in for the organization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_BUSY"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicConnectionNotActiveFailure": {
+    "type": "object",
+    "description": "The connection is not active.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_ACTIVE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "The connection does not exist in this organization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicConnectionRequiredFailure": {
+    "type": "object",
+    "description": "The organization has several active connections: select one.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicConnectionView": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "status",
+      "session",
+      "stopReason",
+      "context",
+      "verifiedAt",
+      "lastUsedAt"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "status": {
+        "description": "Account's status of the connection; only an active one serves reads.",
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "disabled",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          }
+        ]
+      },
+      "session": {
+        "description": "ready serves reads; expired renews once from Account on the next read; signing_in is an interrupted sign-in the next read resumes; stopped needs a new verification; none has no local session.",
+        "anyOf": [
+          {
+            "const": "ready",
+            "type": "string"
+          },
+          {
+            "const": "expired",
+            "type": "string"
+          },
+          {
+            "const": "signing_in",
+            "type": "string"
+          },
+          {
+            "const": "stopped",
+            "type": "string"
+          },
+          {
+            "const": "none",
+            "type": "string"
+          }
+        ]
+      },
+      "stopReason": {
+        "anyOf": [
+          {
+            "const": "credentials_rejected",
+            "type": "string"
+          },
+          {
+            "const": "sign_in_unconfirmed",
+            "type": "string"
+          },
+          {
+            "const": "identity_mismatch",
+            "type": "string"
+          },
+          {
+            "const": "session_rejected",
+            "type": "string"
+          },
+          {
+            "const": "provider_changed",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "context": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "companyId",
+              "siteId",
+              "ipsId"
+            ],
+            "properties": {
+              "companyId": {
+                "pattern": "^[0-9]{1,9}$",
+                "description": "A code of the provider's own catalogs, digits only.",
+                "type": "string"
+              },
+              "siteId": {
+                "pattern": "^[0-9]{1,9}$",
+                "description": "A code of the provider's own catalogs, digits only.",
+                "type": "string"
+              },
+              "ipsId": {
+                "pattern": "^[0-9]{1,9}$",
+                "description": "A code of the provider's own catalogs, digits only.",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "lastUsedAt": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicConnectionViewResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicConnectionView"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicContextNotAvailableFailure": {
+    "type": "object",
+    "description": "The selected company, site or IPS is not available to the provider account.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONTEXT_NOT_AVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicInvalidCursorFailure": {
+    "type": "object",
+    "description": "The cursor is invalid or belongs to another list.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "INVALID_CURSOR"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicListPayersBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayersBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayersBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListPayersBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayersBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayersBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListPayersConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayersConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayersConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListPayersServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayersServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayersServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListPayersTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayersTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayersTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListPayersUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayersUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayersUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListProfessionalsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProfessionalsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProfessionalsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListProfessionalsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProfessionalsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProfessionalsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListProfessionalsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProfessionalsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProfessionalsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListProfessionalsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProfessionalsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProfessionalsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListProfessionalsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProfessionalsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProfessionalsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListProfessionalsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProfessionalsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProfessionalsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListServicesBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListServicesBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListServicesBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListServicesBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListServicesBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListServicesBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListServicesConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListServicesConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListServicesConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListServicesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListServicesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListServicesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListServicesTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListServicesTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListServicesTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListServicesUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListServicesUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListServicesUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicLoginCoolingDownFailure": {
+    "type": "object",
+    "description": "Provider sign-in is cooling down for this organization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "LOGIN_COOLING_DOWN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
+        "PATIENT_RECORD_MISMATCH": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "status"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "status": {
+        "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+        "anyOf": [
+          {
+            "const": "assigned",
+            "type": "string"
+          },
+          {
+            "const": "cancelled",
+            "type": "string"
+          },
+          {
+            "const": "absence",
+            "type": "string"
+          },
+          {
+            "const": "legalized",
+            "type": "string"
+          }
+        ]
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 96,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
+        "type": "integer",
+        "default": 15
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PATIENT_NOT_FOUND": "#/components/schemas/OficlinicPatientNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicLookupPatientBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupPatientBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupPatientBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
+        "PATIENT_RECORD_MISMATCH": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    }
+  },
+  "OficlinicLookupPatientBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicLookupPatientConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupPatientConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupPatientConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicLookupPatientResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPatientFound"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientNotFound"
+      }
+    ]
+  },
+  "OficlinicLookupPatientResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicLookupPatientResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupPatientServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupPatientServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupPatientServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicLookupPatientTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupPatientTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupPatientTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicLookupPatientUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicLookupPatientUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicLookupPatientUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicPatient": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "documentType",
+      "documentNumber",
+      "givenName",
+      "familyName",
+      "fullName",
+      "birthDate",
+      "sex",
+      "address",
+      "zone",
+      "phone",
+      "mobilePhone",
+      "email",
+      "municipalityCode"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's internal patient id, which appointment history refers to.",
+        "type": "string"
+      },
+      "documentType": {
+        "type": "string"
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "givenName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "familyName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fullName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "address": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "zone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "mobilePhone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "municipalityCode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicPatientFound": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "observedAt",
+      "patient"
+    ],
+    "properties": {
+      "status": {
+        "const": "found",
+        "type": "string"
+      },
+      "observedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "patient": {
+        "$ref": "#/components/schemas/OficlinicPatient"
+      }
+    }
+  },
+  "OficlinicPatientNotFound": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "observedAt",
+      "patient"
+    ],
+    "properties": {
+      "status": {
+        "const": "not_found",
+        "type": "string"
+      },
+      "observedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "patient": {
+        "type": "null"
+      }
+    }
+  },
+  "OficlinicPatientNotFoundFailure": {
+    "type": "object",
+    "description": "The provider explicitly reported no patient with the document.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicPatientRecordMismatchFailure": {
+    "type": "object",
+    "description": "The provider answered a record that does not match the request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_RECORD_MISMATCH"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicPayer": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "code",
+      "name",
+      "providerClass",
+      "providerType",
+      "usesAttentionList",
+      "requiresAuthorization"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's payer id (IdCliente).",
+        "type": "string"
+      },
+      "code": {
+        "description": "The provider's payer code (Codigo).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "name": {
+        "description": "The payer name (Descripcion), as the provider spells it.",
+        "type": "string"
+      },
+      "providerClass": {
+        "description": "The provider's Clase value, unchanged.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "providerType": {
+        "description": "The provider's Tipo value, unchanged.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "usesAttentionList": {
+        "description": "Whether the provider checks an attention list for this payer; null for an unrecognized flag.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requiresAuthorization": {
+        "description": "Whether the provider requires an authorization number; null for an unrecognized flag.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicPayerPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicPayer"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicPayerPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicPayerPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicProfessional": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "specialty",
+      "active"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's professional id (idrecord).",
+        "type": "string"
+      },
+      "name": {
+        "description": "The professional name (descripcion), as the provider spells it.",
+        "type": "string"
+      },
+      "specialty": {
+        "description": "The specialty name (nomespecialidad).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "active": {
+        "description": "The provider's active flag (activo); null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicProfessionalPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicProfessional"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicProfessionalPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicProfessionalPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicProviderIdentityMismatchFailure": {
+    "type": "object",
+    "description": "The provider session does not belong to the connection's user and selected context.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_IDENTITY_MISMATCH"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicReauthenticationRequiredFailure": {
+    "type": "object",
+    "description": "Provider sign-in is stopped for this connection. Verify the connection again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "REAUTHENTICATION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicServiceCatalogEntry": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "code",
+      "name",
+      "cupsCode",
+      "cupsDescription",
+      "specialPreparation",
+      "active",
+      "studyType"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's service id (IdProced).",
+        "type": "string"
+      },
+      "code": {
+        "description": "The provider's own service code (CodProced).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "name": {
+        "description": "The service name (DesProced), as the provider spells it.",
+        "type": "string"
+      },
+      "cupsCode": {
+        "description": "The CUPS code (CUPSCodigo).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cupsDescription": {
+        "description": "The CUPS description (CUPSDescripcion).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "specialPreparation": {
+        "description": "The provider's PreparacionEspecial value, unchanged.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "active": {
+        "description": "The provider's active flag (Activo); null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "studyType": {
+        "description": "The provider's TipoEstudio value, unchanged.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicServiceCatalogPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicServiceCatalogEntry"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicServiceCatalogPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicServiceCatalogPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSignInOutcomeUnknownFailure": {
+    "type": "object",
+    "description": "The provider did not confirm a sign-in. It is not repeated automatically.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SIGN_IN_OUTCOME_UNKNOWN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OrganizationId": {
     "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
     "type": "string"
@@ -66516,6 +70149,74 @@ export const schemaComponents = {
         "default": false,
         "description": "Return a concise Spanish presentation of the same observation.",
         "type": "boolean"
+      }
+    }
+  },
+  "ProviderProtocolChangedFailure": {
+    "type": "object",
+    "description": "The provider returned an unrecognized response.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_PROTOCOL_CHANGED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The provider could not complete the request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -86773,6 +90474,1112 @@ export const schemaComponents = {
       }
     }
   },
+  "SanitasConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "The connection is unavailable in this organization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasConnectionRequiredFailure": {
+    "type": "object",
+    "description": "Select an active Sanitas connection.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasCredentialsRejectedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasCredentialsRejectedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The provider refused these credentials.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasGetConnectionBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasGetConnectionBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasGetConnectionBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/SanitasProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "SanitasGetConnectionConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasGetConnectionConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasGetConnectionConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SanitasConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasPatientUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/SanitasConnectionRequiredFailure",
+        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/SanitasProviderSessionExpiredFailure",
+        "PATIENT_UNRESOLVED": "#/components/schemas/SanitasPatientUnresolvedFailure"
+      }
+    }
+  },
+  "SanitasGetConnectionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasGetConnectionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasGetConnectionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SanitasProviderUnavailableFailure",
+        "PROVIDER_CHALLENGE_REQUIRED": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
+      }
+    }
+  },
+  "SanitasGetConnectionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasGetConnectionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasGetConnectionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SanitasLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SanitasLoginCoolingDownFailure": {
+    "type": "object",
+    "description": "Provider authentication is temporarily paused.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "LOGIN_COOLING_DOWN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasLookupAffiliationBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/SanitasProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "SanitasLookupAffiliationBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9a-z]{26}$",
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "AS",
+            "type": "string"
+          },
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CD",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "MS",
+            "type": "string"
+          },
+          {
+            "const": "NI",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "PD",
+            "type": "string"
+          },
+          {
+            "const": "PE",
+            "type": "string"
+          },
+          {
+            "const": "PT",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "SC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "type": "string"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "const": "sanitas",
+            "type": "string"
+          },
+          {
+            "const": "colsanitas",
+            "type": "string"
+          },
+          {
+            "const": "medisanitas",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  "SanitasLookupAffiliationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SanitasConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasPatientUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/SanitasConnectionRequiredFailure",
+        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/SanitasProviderSessionExpiredFailure",
+        "PATIENT_UNRESOLVED": "#/components/schemas/SanitasPatientUnresolvedFailure"
+      }
+    }
+  },
+  "SanitasLookupAffiliationServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SanitasProviderUnavailableFailure",
+        "PROVIDER_CHALLENGE_REQUIRED": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
+      }
+    }
+  },
+  "SanitasLookupAffiliationTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SanitasLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SanitasPatientUnresolvedFailure": {
+    "type": "object",
+    "description": "The provider did not return one matching contract. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_UNRESOLVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderChallengeRequiredFailure": {
+    "type": "object",
+    "description": "The provider requires an interactive challenge. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_CHALLENGE_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderProtocolChangedFailure": {
+    "type": "object",
+    "description": "The provider response could not be verified.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_PROTOCOL_CHANGED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderSessionExpiredFailure": {
+    "type": "object",
+    "description": "The provider session requires verification.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_SESSION_EXPIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The provider is temporarily unavailable. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasSanitasAffiliation": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "company",
+      "checkedAt",
+      "active",
+      "status",
+      "plan",
+      "contractNumber",
+      "category",
+      "affiliateType"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "AS",
+            "type": "string"
+          },
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CD",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "MS",
+            "type": "string"
+          },
+          {
+            "const": "NI",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "PD",
+            "type": "string"
+          },
+          {
+            "const": "PE",
+            "type": "string"
+          },
+          {
+            "const": "PT",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "SC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "type": "string"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "const": "sanitas",
+            "type": "string"
+          },
+          {
+            "const": "colsanitas",
+            "type": "string"
+          },
+          {
+            "const": "medisanitas",
+            "type": "string"
+          }
+        ]
+      },
+      "checkedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "status": {
+        "minLength": 1,
+        "maxLength": 200,
+        "type": "string"
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "contractNumber": {
+        "anyOf": [
+          {
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "category": {
+        "anyOf": [
+          {
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "affiliateType": {
+        "anyOf": [
+          {
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "SanitasSanitasAffiliationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SanitasSanitasAffiliation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasSanitasConnection": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "status",
+      "verifiedAt",
+      "errorCode"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9a-z]{26}$",
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          }
+        ]
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "errorCode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "SanitasSanitasConnectionResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SanitasSanitasConnection"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "SignedUrl": {
     "additionalProperties": false,
     "type": "object",
@@ -104898,6 +109705,251 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "OficlinicAppointmentsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "status"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "status": {
+        "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+        "anyOf": [
+          {
+            "const": "assigned",
+            "type": "string"
+          },
+          {
+            "const": "cancelled",
+            "type": "string"
+          },
+          {
+            "const": "absence",
+            "type": "string"
+          },
+          {
+            "const": "legalized",
+            "type": "string"
+          }
+        ]
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 96,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
+        "type": "integer",
+        "default": 15
+      }
+    }
+  },
+  "OficlinicConnectionsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicConnectionsGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicPatientsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicPayersListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 96,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicProfessionalsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 96,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicServicesListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 96,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
   "PoliciaColombiaJudicialRecordsLookupInput": {
     "additionalProperties": false,
     "type": "object",
@@ -110736,6 +115788,118 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
+  "SanitasAffiliationsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9a-z]{26}$",
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "AS",
+            "type": "string"
+          },
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CD",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "MS",
+            "type": "string"
+          },
+          {
+            "const": "NI",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "PD",
+            "type": "string"
+          },
+          {
+            "const": "PE",
+            "type": "string"
+          },
+          {
+            "const": "PT",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "SC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "type": "string"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "const": "sanitas",
+            "type": "string"
+          },
+          {
+            "const": "colsanitas",
+            "type": "string"
+          },
+          {
+            "const": "medisanitas",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  "SanitasConnectionsGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9a-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
   "SisbenClassificationsLookupInput": {
     "additionalProperties": false,
     "type": "object",
@@ -113512,4 +118676,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:connections:read","oficlinic:connections:write","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;

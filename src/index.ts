@@ -13,10 +13,17 @@ import { chosenApi } from './config';
 import type { AuthConfig } from './config';
 import { Credentials } from './credentials';
 import { discover } from './discovery';
-import { commands, schemaComponents } from './generated/commands';
+import { commands as generatedCommands, schemaComponents } from './generated/commands';
 import generation from './generated/generation.json' with { type: 'json' };
 import { accessToken, forgetAll, keep, login, logout, revoke, signIn } from './oauth';
 import type { SignedIn } from './oauth';
+import {
+  accountOperatorCommands,
+  accountOperatorRequest,
+  callAccountOperator,
+  isAccountOperator,
+  OperatorRefusal,
+} from './operator/account-connections';
 import { Profiles, validProfileName } from './profiles';
 import type { Profile } from './profiles';
 import type { KeyStore } from './storage';
@@ -26,6 +33,7 @@ declare const ARBOL_CLI_VERSION: string | undefined;
 const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev';
 /** The API release the commands were generated from. */
 const RELEASE = generation.release;
+const commands = { ...generatedCommands, ...accountOperatorCommands };
 /** Forge names the SDK properties; public operation names can contain hyphenated namespaces. */
 const SDK_PATHS = new Map<string, readonly string[]>(
   Object.values(commands).map((command) => [command.operation, command.sdkPath])
@@ -286,7 +294,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     return;
   }
   const profiles = new Profiles({ root, keys });
-  const credentialsFor = (name: string, auth: AuthConfig) => new Credentials(auth, { profile: name, root, keys });
+  const credentialsFor = (name: string, auth: AuthConfig) =>
+    new Credentials(auth, { profile: name, root, keys });
   // The profile named for this command: --profile, else ARBOL_PROFILE; otherwise the default.
   const named = values.profile ?? process.env.ARBOL_PROFILE;
   if (named !== undefined) {
@@ -316,7 +325,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   // An API key given to this command wins over every profile, as GH_TOKEN does for gh.
   const machine = Boolean(values['api-key-stdin'] || process.env.ARBOL_API_KEY);
   if (machine && values.profile) {
-    throw new UsageError('An API key from --api-key-stdin or ARBOL_API_KEY and --profile both name a credential');
+    throw new UsageError(
+      'An API key from --api-key-stdin or ARBOL_API_KEY and --profile both name a credential'
+    );
   }
   if (positionals[0] === 'auth') {
     const action = positionals[1];
@@ -375,7 +386,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         const { name, existing } = await target('login');
         const api = existing?.kind === 'login' ? existing.auth.api : chosenApi();
         if (process.env.ARBOL_API_URL && chosenApi() !== api) {
-          throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()}; name another with --profile <name>`);
+          throw new UsageError(
+            `Profile ${name} is for ${api}, not ${chosenApi()}; name another with --profile <name>`
+          );
         }
         // Sign-in as the API describes it: its authorization server, the CLI's client and the scopes.
         const auth = await discover(api);
@@ -393,12 +406,18 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
           const current = await before.active().catch(() => null);
           if (
             current &&
-            (current.subject !== signed.session.subject || current.organizationId !== signed.session.organizationId)
+            (current.subject !== signed.session.subject ||
+              current.organizationId !== signed.session.organizationId)
           ) {
             const known = (await before.logins()).find((entry) => entry.key === current.key);
             let choice: Placement;
             try {
-              choice = await placement(name, known ?? { ...current, organizationName: null }, signed, profiles);
+              choice = await placement(
+                name,
+                known ?? { ...current, organizationName: null },
+                signed,
+                profiles
+              );
             } catch (error) {
               // The login is not kept: its refresh token is not left valid behind it.
               if (signed.session.refreshToken) {
@@ -409,7 +428,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
             if (choice.kind === 'new') {
               destination = choice.name;
             } else if (choice.kind === 'replace' && !(await forgetAll(before))) {
-              process.stderr.write(`Profile ${name}'s previous login was removed, but its revocation could not be confirmed.\n`);
+              process.stderr.write(
+                `Profile ${name}'s previous login was removed, but its revocation could not be confirmed.\n`
+              );
             }
           }
         }
@@ -466,7 +487,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
             }
             const credentials = credentialsFor(name, profile.auth);
             const active = await credentials.active().catch(() => null);
-            const known = active ? (await credentials.logins()).find((entry) => entry.key === active.key) : undefined;
+            const known = active
+              ? (await credentials.logins()).find((entry) => entry.key === active.key)
+              : undefined;
             return {
               name,
               kind: profile.kind,
@@ -490,7 +513,10 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         }
         const width = Math.max(...rows.map((row) => row.name.length));
         for (const row of rows) {
-          const organization = row.organizationName ?? row.organizationId ?? (row.kind === 'login' ? 'signed out' : 'unknown organization');
+          const organization =
+            row.organizationName ??
+            row.organizationId ??
+            (row.kind === 'login' ? 'signed out' : 'unknown organization');
           const credential = row.kind === 'login' ? 'login  ' : 'api-key';
           process.stdout.write(
             `${row.default ? '*' : ' '} ${row.name.padEnd(width)}  ${credential}  ${organization}${row.api === chosenApi() ? '' : `  (${row.api})`}\n`
@@ -537,7 +563,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
             ? ` of ${profile.organizationName}${profile.organizationId ? ` (${profile.organizationId})` : ''}`
             : '';
           process.stdout.write(
-            json ? `${JSON.stringify(status)}\n` : `Profile ${name}: API key ${profile.keyId}${organization}.\n`
+            json
+              ? `${JSON.stringify(status)}\n`
+              : `Profile ${name}: API key ${profile.keyId}${organization}.\n`
           );
           return;
         }
@@ -645,7 +673,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     // What would be sent, before any credential is read: nothing leaves this machine.
     const profile = machine ? null : await selected();
     const api = profile ? apiOf(profile.profile) : chosenApi();
-    process.stdout.write(`${JSON.stringify(await dryRun(api, command.operation, input), null, 2)}\n`);
+    process.stdout.write(
+      `${JSON.stringify(isAccountOperator(command.operation) ? accountOperatorRequest(api, command.operation, input) : await dryRun(api, command.operation, input), null, 2)}\n`
+    );
     return;
   }
   if (command.confirmation && !values.yes) {
@@ -653,6 +683,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   let token: string;
   let api: string;
+  const operator = isAccountOperator(command.operation);
+  if (operator && machine) throw new UsageError('Account administration requires a staff user login');
   if (machine) {
     if (values['api-key-stdin'] && process.env.ARBOL_API_KEY) {
       throw new UsageError('Provide one API key source');
@@ -666,6 +698,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     api = chosenApi();
   } else {
     const { name, profile } = await required();
+    if (operator && profile.kind !== 'login')
+      throw new UsageError('Account administration requires a staff user login');
     api = apiOf(profile);
     if (process.env.ARBOL_API_URL && chosenApi() !== api) {
       throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
@@ -678,10 +712,12 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   let data: unknown;
   try {
     // The exact schema above validates this dynamic boundary; the SDK itself is statically typed.
-    data = await call(createClient({ baseUrl: api, token }), command.operation, input);
+    data = operator
+      ? await callAccountOperator(api, token, command.operation, input)
+      : await call(createClient({ baseUrl: api, token }), command.operation, input);
   } catch (error) {
     // A write that got no answer may still have happened.
-    if (!(error instanceof ApiError) && command.effect !== 'read') {
+    if (!(error instanceof ApiError) && !(error instanceof OperatorRefusal) && command.effect !== 'read') {
       throw new Error(
         `${error instanceof Error ? error.message : 'The request failed'} (the outcome is unknown; check before repeating it)`,
         { cause: error }
@@ -730,7 +766,11 @@ function apiOf(profile: Profile): string {
 async function dryRun(api: string, name: string, input: Record<string, unknown>) {
   const capture = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-    throw new Unsent({ method: init?.method ?? 'GET', url: String(url), ...(body === undefined ? {} : { body }) });
+    throw new Unsent({
+      method: init?.method ?? 'GET',
+      url: String(url),
+      ...(body === undefined ? {} : { body }),
+    });
   };
   // The token is never sent: the request stops at `capture`.
   const client = createClient({ baseUrl: api, token: 'dry-run', fetch: capture as typeof fetch });
@@ -818,7 +858,9 @@ async function placement(
     const name = (await prompt.question(`Profile name [${suggestion}]: `)).trim() || suggestion;
     validProfileName(name);
     if (taken.includes(name)) {
-      throw new UsageError(`Profile ${name} exists; nothing was saved. Run arbol auth login --profile ${name} to sign it in.`);
+      throw new UsageError(
+        `Profile ${name} exists; nothing was saved. Run arbol auth login --profile ${name} to sign it in.`
+      );
     }
     return { kind: 'new', name };
   } finally {
@@ -964,7 +1006,9 @@ async function switchOrganization(
   const organizations = await memberships(credentials);
   const chosen = query ? matchOrganization(organizations, query) : await chooseOrganization(organizations);
   const logins = await credentials.logins();
-  const known = logins.find((entry) => entry.subject === active.subject && entry.organizationId === chosen.id);
+  const known = logins.find(
+    (entry) => entry.subject === active.subject && entry.organizationId === chosen.id
+  );
   if (known) {
     try {
       await credentials.use(known);
@@ -1000,7 +1044,8 @@ function describeFailure(error: unknown): string {
     };
     const code = typeof body.error?.code === 'string' ? body.error.code : `HTTP_${error.status}`;
     const message = typeof body.error?.message === 'string' ? body.error.message : error.message;
-    const request = typeof body.metadata?.requestId === 'string' ? ` [request ${body.metadata.requestId}]` : '';
+    const request =
+      typeof body.metadata?.requestId === 'string' ? ` [request ${body.metadata.requestId}]` : '';
     return `${code}: ${message}${request}`;
   }
   return error instanceof Error ? error.message : 'Arbol command failed';

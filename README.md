@@ -209,3 +209,9 @@ review the owner contract changes before publishing.
 `bun run verify` checks types and builds the CLI without executing tests. Tests are
 manual: run `bun run test` or `bun run verify:with-tests` only when a human requests
 that run. Automatic verification, generation and publication use the static path.
+
+## Staff connection administration
+
+Authorized staff users can manage provider connections with `arbol account connections create`, `update <connectionId>`, `delete <connectionId>`, `discover` and `refresh-tools <connectionId>`, using `--input` for the owner's strict JSON body. These hidden REST commands use captured Account contracts, not public SDK or MCP credential intake. The API requires a real user and `account:connections:operate`; an API-key profile is refused locally too. Requests are sent once and an uncertain write must be checked before repeating. `--dry-run` is local and does not authenticate or save credentials.
+
+The credential bundle is sealed by Account Vault. e-Oficlinic takes both login stages atomically plus the source company/site/IPS selection; Sanitas takes its portal login and document type. Never place real credentials in a repository or shell history. Refresh these contracts from a clean owner checkout with `bun scripts/update-account-operator-contracts.ts <account-repository>`. The captured file records the owner commit and source hash.
