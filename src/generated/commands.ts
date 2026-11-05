@@ -8658,6 +8658,213 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "comfachoco affiliations lookup": {
+    "operation": "comfachoco.affiliations.lookup",
+    "sdkPath": [
+      "comfachoco",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Citizen identification. Other document types have not been verified.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        },
+        "documentType": {
+          "description": "Citizen identification. Other document types have not been verified.",
+          "const": "CC",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^[0-9]{1,18}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Lookup affiliations",
+    "description": "Look up a citizen document in Comfachocó through an active organization connection. Returns found only for an exact source identity and not_found only for an explicit source negative. Provider failures are never evidence of non-affiliation. This does not verify the identity of the person presenting the document or determine eligibility.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "comfachoco connections delete": {
+    "operation": "comfachoco.connections.delete",
+    "sdkPath": [
+      "comfachoco",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Delete a connection",
+    "description": "Remove the provider session for this organization-owned connection. Account retires the credential separately.",
+    "effect": "delete",
+    "confirmation": "Delete a connection. This cannot be undone.",
+    "hidden": false
+  },
+  "comfachoco connections get": {
+    "operation": "comfachoco.connections.get",
+    "sdkPath": [
+      "comfachoco",
+      "connections",
+      "get"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a connection",
+    "description": "Read safe metadata for a Comfachocó connection owned by the caller’s organization.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "comfachoco connections verify": {
+    "operation": "comfachoco.connections.verify",
+    "sdkPath": [
+      "comfachoco",
+      "connections",
+      "verify"
+    ],
+    "pathField": "connectionId",
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "username",
+        "flag": "username",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "password",
+        "flag": "password",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "name",
+        "username",
+        "password",
+        "documentType",
+        "connectionId"
+      ],
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "maxLength": 80,
+          "type": "string"
+        },
+        "username": {
+          "minLength": 1,
+          "maxLength": 18,
+          "pattern": "^[A-Za-z0-9]+$",
+          "type": "string"
+        },
+        "password": {
+          "minLength": 1,
+          "maxLength": 18,
+          "writeOnly": true,
+          "type": "string"
+        },
+        "documentType": {
+          "const": "CC",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      }
+    },
+    "title": "Verify a connection",
+    "description": "Verify a provider login once before Account seals its credentials. A refused login leaves existing connections unchanged.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "gmedic agenda-services list": {
     "operation": "gmedic.agendaServices.list",
     "sdkPath": [
@@ -12769,6 +12976,17 @@ export const commands = {
           "SC",
           "TI"
         ]
+      },
+      {
+        "name": "portal",
+        "flag": "portal",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "affiliations",
+          "precursoras"
+        ]
       }
     ],
     "inputSchema": {
@@ -12864,6 +13082,18 @@ export const commands = {
             }
           ]
         },
+        "portal": {
+          "anyOf": [
+            {
+              "const": "affiliations",
+              "type": "string"
+            },
+            {
+              "const": "precursoras",
+              "type": "string"
+            }
+          ]
+        },
         "connectionId": {
           "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
@@ -12874,6 +13104,236 @@ export const commands = {
     "title": "Verify a provider connection",
     "description": "Verify these credentials once before Account seals them. A rejected verification changes no active credential. The durable organization-wide budget prevents replacement connections from bypassing login protection.",
     "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nuevaeps ingestion-error-reports get": {
+    "operation": "nueva-eps.ingestionErrorReports.get",
+    "sdkPath": [
+      "nuevaEps",
+      "ingestionErrorReports",
+      "get"
+    ],
+    "pathField": "ingestionErrorReportId",
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ingestionErrorReportId": {
+          "$ref": "#/components/schemas/NuevaEpsUuid",
+          "description": "The ingestion error report id."
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "ingestionErrorReportId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Download a Precursoras error report",
+    "description": "Get a private XLSX validation report with a download link valid for 15 minutes. The report id is its upload id. May contain patient information. Files expire from storage after 24 hours. Provider failures are returned explicitly.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nuevaeps ingestions get": {
+    "operation": "nueva-eps.ingestions.get",
+    "sdkPath": [
+      "nuevaEps",
+      "ingestions",
+      "get"
+    ],
+    "pathField": "ingestionId",
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ingestionId": {
+          "$ref": "#/components/schemas/NuevaEpsUuid",
+          "description": "The ingestion id."
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "ingestionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a Precursoras upload",
+    "description": "Read one upload’s processing status and row counts after verifying it belongs to this authenticated account’s providers and structures.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nuevaeps ingestions list": {
+    "operation": "nueva-eps.ingestions.list",
+    "sdkPath": [
+      "nuevaEps",
+      "ingestions",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "providerId",
+        "flag": "provider-id",
+        "kind": "integer",
+        "required": true,
+        "description": "The provider id."
+      },
+      {
+        "name": "structureId",
+        "flag": "structure-id",
+        "kind": "integer",
+        "required": true,
+        "description": "The structure id."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "providerId": {
+          "minimum": 1,
+          "type": "integer",
+          "description": "The provider id."
+        },
+        "structureId": {
+          "minimum": 1,
+          "type": "integer",
+          "description": "The structure id."
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "providerId",
+        "structureId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List Precursoras uploads",
+    "description": "Read upload processing summaries for a provider and structure from this account’s catalog. Cursors use the provider’s live page boundaries; concurrent uploads may shift them. No patient rows, file paths or clinical writes.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "nuevaeps precursoras get": {
+    "operation": "nueva-eps.precursoras.get",
+    "sdkPath": [
+      "nuevaEps",
+      "precursoras",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string",
+          "description": "The connection id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get the Precursoras catalog",
+    "description": "Read this account’s available providers and reporting structures. Requires a separate Precursoras Account connection; affiliation credentials cannot be used.",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -16486,11 +16946,25 @@ export const commands = {
     "pathField": "conversationId",
     "fields": [
       {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": false,
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT."
+      },
+      {
+        "name": "expectedHandoffMessageId",
+        "flag": "expected-handoff-message-id",
+        "kind": "string",
+        "required": false,
+        "description": "The humanReviewMessageId just reviewed by the operator. A different current handoff refuses the continuation with VERSION_CONFLICT, without resuming or sending anything. Use with expectedVersion after checking that the original blocker is resolved."
+      },
+      {
         "name": "note",
         "flag": "note",
         "kind": "string",
         "required": false,
-        "description": "A short note for the Agent about what changed (for example «Ya se pueden agendar potenciales visuales»). The Agent reads it; the contact never sees it."
+        "description": "A short internal note about the resolved blocker, authoritative evidence, confirmed appointments and any remaining request. A note does not establish coverage, clinical equivalence, consent or a booking. Preserve explicit human requests and unresolved clinical decisions, identity conflicts or uncertain writes with the team."
       }
     ],
     "inputSchema": {
@@ -16500,8 +16974,21 @@ export const commands = {
         "conversationId"
       ],
       "properties": {
+        "expectedVersion": {
+          "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "expectedHandoffMessageId": {
+          "description": "The humanReviewMessageId just reviewed by the operator. A different current handoff refuses the continuation with VERSION_CONFLICT, without resuming or sending anything. Use with expectedVersion after checking that the original blocker is resolved.",
+          "examples": [
+            "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        },
         "note": {
-          "description": "A short note for the Agent about what changed (for example «Ya se pueden agendar potenciales visuales»). The Agent reads it; the contact never sees it.",
+          "description": "A short internal note about the resolved blocker, authoritative evidence, confirmed appointments and any remaining request. A note does not establish coverage, clinical equivalence, consent or a booking. Preserve explicit human requests and unresolved clinical decisions, identity conflicts or uncertain writes with the team.",
           "maxLength": 500,
           "type": "string"
         },
@@ -16516,7 +17003,7 @@ export const commands = {
       }
     },
     "title": "Give a conversation back to the AI to continue",
-    "description": "Give a WhatsApp conversation the AI handed to the team back to the AI, which continues the contact's pending request now, though the contact has not written. `note` tells the Agent what changed; the contact never sees it. Only while WhatsApp's 24-hour window is open (WHATSAPP_WINDOW_CLOSED otherwise, and nothing changes), once per handoff (HANDOFF_ALREADY_CONTINUED), and only for a conversation the AI handed off (CONVERSATION_NOT_HANDED_OFF). Not an AI tool: it makes the Agent write to a real person.",
+    "description": "Give a WhatsApp conversation the AI handed to the team back to the AI, which continues the contact's pending request now, though the contact has not written. Review the resolved blocker first; use expectedVersion and expectedHandoffMessageId to refuse a stale decision with VERSION_CONFLICT. `note` preserves the evidence and remaining request for the Agent. Only inside WhatsApp's 24-hour window, once per handoff, and for an AI handoff. Preserve explicit human requests, unresolved clinical/administrative decisions, identity conflicts and uncertain writes with the team. Not an AI tool: it makes the Agent write to a real person.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -19613,7 +20100,7 @@ export const commands = {
           ]
         },
         "sourceUrl": {
-          "$ref": "#/components/schemas/RaizHttpsUrl",
+          "$ref": "#/components/schemas/HttpsUrl",
           "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
         },
         "status": {
@@ -20097,7 +20584,7 @@ export const commands = {
           "description": "File documents only."
         },
         "sourceUrl": {
-          "$ref": "#/components/schemas/RaizHttpsUrl",
+          "$ref": "#/components/schemas/HttpsUrl",
           "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
         },
         "status": {
@@ -21126,6 +21613,13 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
+        "name": "specialty",
+        "flag": "specialty",
+        "kind": "string",
+        "required": false,
+        "description": "Only booking_details: exact specialty code recorded in the booking (case-insensitive). Omit to read all specialties."
+      },
+      {
         "name": "agentId",
         "flag": "agent-id",
         "kind": "string",
@@ -21170,13 +21664,14 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
         "choices": [
           "conversations_daily",
           "pqrsf_daily",
           "tool_calls_daily",
           "tool_calls",
           "booking_outcomes",
+          "booking_details",
           "assessment_results_daily",
           "campaign_progress"
         ]
@@ -21192,6 +21687,11 @@ export const commands = {
     "inputSchema": {
       "type": "object",
       "properties": {
+        "specialty": {
+          "maxLength": 100,
+          "description": "Only booking_details: exact specialty code recorded in the booking (case-insensitive). Omit to read all specialties.",
+          "type": "string"
+        },
         "agentId": {
           "description": "Agent id.",
           "examples": [
@@ -21238,7 +21738,7 @@ export const commands = {
           "type": "string"
         },
         "name": {
-          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
           "anyOf": [
             {
               "const": "conversations_daily",
@@ -21258,6 +21758,10 @@ export const commands = {
             },
             {
               "const": "booking_outcomes",
+              "type": "string"
+            },
+            {
+              "const": "booking_details",
               "type": "string"
             },
             {
@@ -21282,7 +21786,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a report",
-    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; createdCount counts new appointments created by the AI, not confirmations of existing appointments; confirmedCount is its compatibility alias and must not be added again; reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), `pqrsf_daily` (PQRSF classification, confirmed informational resolution and correct referrals from current pqrsf_* facts; unknown and pending analysis remain visible; excludes tests/imports/deleted records), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
+    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_details` (verified individual creation receipts with patient, specialty, appointments and later recorded cancellations; also requires conversation read/write permission; filter specialty by its recorded code), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; createdCount counts new appointments created by the AI, not confirmations of existing appointments; confirmedCount is its compatibility alias and must not be added again; reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), `pqrsf_daily` (PQRSF classification, confirmed informational resolution and correct referrals from current pqrsf_* facts; unknown and pending analysis remain visible; excludes tests/imports/deleted records), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -32690,6 +33194,10 @@ export const schemaComponents = {
             "type": "string"
           },
           {
+            "const": "comfachoco",
+            "type": "string"
+          },
+          {
             "const": "account",
             "type": "string"
           }
@@ -43590,6 +44098,1449 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "LOGIN_COOLDOWN": "#/components/schemas/AxxaLoginCooldownFailure"
+      }
+    }
+  },
+  "ComfachocoComfachocoAffiliationFound": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "observedAt",
+      "member"
+    ],
+    "properties": {
+      "status": {
+        "const": "found",
+        "type": "string"
+      },
+      "observedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "member": {
+        "$ref": "#/components/schemas/ComfachocoComfachocoMember"
+      }
+    }
+  },
+  "ComfachocoComfachocoAffiliationNotFound": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "observedAt",
+      "member"
+    ],
+    "properties": {
+      "status": {
+        "const": "not_found",
+        "type": "string"
+      },
+      "observedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "member": {
+        "type": "null"
+      }
+    }
+  },
+  "ComfachocoComfachocoConnection": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "status",
+      "verifiedAt"
+    ],
+    "properties": {
+      "id": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "active",
+            "type": "string"
+          },
+          {
+            "const": "disabled",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          }
+        ]
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "ComfachocoComfachocoConnectionResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/ComfachocoComfachocoConnection"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoComfachocoMember": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "fullName",
+      "affiliationStatus",
+      "regime",
+      "primaryProvider"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string"
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "fullName": {
+        "type": "string"
+      },
+      "affiliationStatus": {
+        "type": "string"
+      },
+      "regime": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "primaryProvider": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "ComfachocoConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "The connection does not exist.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoConnectionRequiredError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoConnectionRequiredFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoConnectionRequiredFailure": {
+    "type": "object",
+    "description": "Select an active connection.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The provider refused the credentials.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoDeleteConnectionBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoDeleteConnectionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoDeleteConnectionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoDeleteConnectionUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoDeleteConnectionUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+      }
+    }
+  },
+  "ComfachocoGetConnectionBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoGetConnectionBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoGetConnectionBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    }
+  },
+  "ComfachocoGetConnectionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoGetConnectionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoGetConnectionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    }
+  },
+  "ComfachocoGetConnectionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoGetConnectionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoGetConnectionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    }
+  },
+  "ComfachocoGetConnectionUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoGetConnectionUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoGetConnectionUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+      }
+    }
+  },
+  "ComfachocoLoginCoolingDownFailure": {
+    "type": "object",
+    "description": "Provider sign-in is cooling down.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "LOGIN_COOLING_DOWN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoLookupAffiliationBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Citizen identification. Other document types have not been verified.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{1,18}$",
+        "type": "string"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoComfachocoAffiliationNotFound"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoComfachocoAffiliationFound"
+      }
+    ]
+  },
+  "ComfachocoLookupAffiliationResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/ComfachocoLookupAffiliationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoLookupAffiliationServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoLookupAffiliationTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoLookupAffiliationUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoLookupAffiliationUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+      }
+    }
+  },
+  "ComfachocoMemberIdentityMismatchFailure": {
+    "type": "object",
+    "description": "The provider record did not match the requested document.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MEMBER_IDENTITY_MISMATCH"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoProviderAccountInactiveFailure": {
+    "type": "object",
+    "description": "The provider account is inactive. Reactivate it before verification.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_ACCOUNT_INACTIVE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoProviderProtocolChangedFailure": {
+    "type": "object",
+    "description": "The provider returned an unrecognized response.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_PROTOCOL_CHANGED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoProviderSessionExpiredFailure": {
+    "type": "object",
+    "description": "The provider session expired.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_SESSION_EXPIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The provider could not complete the request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoVerifyConnectionBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ComfachocoProviderProtocolChangedFailure",
+        "MEMBER_IDENTITY_MISMATCH": "#/components/schemas/ComfachocoMemberIdentityMismatchFailure"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "name",
+      "username",
+      "password",
+      "documentType"
+    ],
+    "properties": {
+      "name": {
+        "minLength": 1,
+        "maxLength": 80,
+        "type": "string"
+      },
+      "username": {
+        "minLength": 1,
+        "maxLength": 18,
+        "pattern": "^[A-Za-z0-9]+$",
+        "type": "string"
+      },
+      "password": {
+        "minLength": 1,
+        "maxLength": 18,
+        "writeOnly": true,
+        "type": "string"
+      },
+      "documentType": {
+        "const": "CC",
+        "type": "string"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionResult": {
+    "anyOf": [
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "stateRef",
+          "summary"
+        ],
+        "properties": {
+          "status": {
+            "const": "active",
+            "type": "string"
+          },
+          "stateRef": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "errorCode"
+        ],
+        "properties": {
+          "status": {
+            "const": "rejected",
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  "ComfachocoVerifyConnectionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/ComfachocoVerifyConnectionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoVerifyConnectionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ComfachocoProviderUnavailableFailure",
+        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/ComfachocoProviderSessionExpiredFailure"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoVerifyConnectionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/ComfachocoLoginCoolingDownFailure"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ComfachocoVerifyConnectionUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ComfachocoVerifyConnectionUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProviderAccountInactiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PROVIDER_ACCOUNT_INACTIVE": "#/components/schemas/ComfachocoProviderAccountInactiveFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/ComfachocoCredentialsRejectedFailure"
       }
     }
   },
@@ -60362,6 +62313,12 @@ export const schemaComponents = {
       }
     }
   },
+  "HttpsUrl": {
+    "format": "uri",
+    "pattern": "^https://",
+    "maxLength": 2048,
+    "type": "string"
+  },
   "InternalError": {
     "type": "object",
     "description": "A failed answer.",
@@ -60637,6 +62594,15 @@ export const schemaComponents = {
   "NuevaEpsDeleteConnectionConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
       },
       {
@@ -60649,6 +62615,9 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
         "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
         "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
         "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
@@ -60870,6 +62839,15 @@ export const schemaComponents = {
   "NuevaEpsGetConnectionConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
       },
       {
@@ -60882,6 +62860,9 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
         "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
         "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
         "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
@@ -61027,6 +63008,932 @@ export const schemaComponents = {
       }
     }
   },
+  "NuevaEpsGetIngestionBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CHANGED": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
+        "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
+        "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
+        "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionErrorReportBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CHANGED": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionErrorReportConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
+        "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
+        "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
+        "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionErrorReportForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "LOGIN_REJECTED": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionErrorReportServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/NuevaEpsPortalUnavailableFailure",
+        "REGION_BLOCKED": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionErrorReportTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionErrorReportTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLDOWN": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "LOGIN_REJECTED": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/NuevaEpsPortalUnavailableFailure",
+        "REGION_BLOCKED": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetIngestionTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetIngestionTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLDOWN": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetPrecursorasBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CHANGED": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetPrecursorasConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
+        "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
+        "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
+        "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetPrecursorasForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "LOGIN_REJECTED": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetPrecursorasServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/NuevaEpsPortalUnavailableFailure",
+        "REGION_BLOCKED": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsGetPrecursorasTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsGetPrecursorasTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLDOWN": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    }
+  },
+  "NuevaEpsIngestion": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "providerId",
+      "structureId",
+      "status",
+      "period",
+      "totalRows",
+      "validRows",
+      "invalidRows",
+      "insertedRows",
+      "createdAt"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/components/schemas/NuevaEpsUuid"
+      },
+      "providerId": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "structureId": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "status": {
+        "type": "string"
+      },
+      "period": {
+        "type": "string"
+      },
+      "totalRows": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "validRows": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "invalidRows": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "insertedRows": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    }
+  },
+  "NuevaEpsIngestionErrorReport": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "contentType",
+      "byteLength",
+      "download"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/components/schemas/NuevaEpsUuid"
+      },
+      "contentType": {
+        "type": "string"
+      },
+      "byteLength": {
+        "minimum": 1,
+        "maximum": 16777216,
+        "type": "integer"
+      },
+      "download": {
+        "$ref": "#/components/schemas/SignedUrl"
+      }
+    }
+  },
+  "NuevaEpsIngestionErrorReportResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/NuevaEpsIngestionErrorReport"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsIngestionPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/NuevaEpsIngestion"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "NuevaEpsIngestionPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/NuevaEpsIngestionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsIngestionResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/NuevaEpsIngestion"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "NuevaEpsListConnectionsBadGatewayError": {
     "type": "object",
     "description": "A failed answer.",
@@ -61103,6 +64010,15 @@ export const schemaComponents = {
   "NuevaEpsListConnectionsConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
       },
       {
@@ -61115,6 +64031,9 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
         "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
         "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
         "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
@@ -61244,6 +64163,251 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsListConnectionsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLDOWN": "#/components/schemas/NuevaEpsLoginCooldownFailure"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsListIngestionsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CHANGED": "#/components/schemas/NuevaEpsPortalChangedFailure"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsListIngestionsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
+        "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
+        "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
+        "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsListIngestionsForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "LOGIN_REJECTED": "#/components/schemas/NuevaEpsLoginRejectedFailure"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsListIngestionsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/NuevaEpsPortalUnavailableFailure",
+        "REGION_BLOCKED": "#/components/schemas/NuevaEpsRegionBlockedFailure"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/NuevaEpsListIngestionsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "NuevaEpsListIngestionsTooManyRequestsFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/RateLimitedFailure"
@@ -61557,6 +64721,15 @@ export const schemaComponents = {
   "NuevaEpsLookupAffiliationConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
       },
       {
@@ -61569,6 +64742,9 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
         "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
         "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
         "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
@@ -62131,6 +65307,40 @@ export const schemaComponents = {
       }
     }
   },
+  "NuevaEpsPasswordChangeRequiredFailure": {
+    "type": "object",
+    "description": "Change the password in the provider portal before connecting this account.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PASSWORD_CHANGE_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "NuevaEpsPortalChangedFailure": {
     "type": "object",
     "description": "The response does not match the verified provider protocol.",
@@ -62146,6 +65356,74 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "PORTAL_CHANGED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "NuevaEpsPortalMismatchFailure": {
+    "type": "object",
+    "description": "This account belongs to a different Nueva EPS portal. Choose a matching connection.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PORTAL_MISMATCH"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "NuevaEpsPortalNotConfiguredFailure": {
+    "type": "object",
+    "description": "Add an Account connection for the requested Nueva EPS portal.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PORTAL_NOT_CONFIGURED"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -62196,6 +65474,108 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "NuevaEpsPrecursorasCatalog": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "applications",
+      "providers",
+      "structures"
+    ],
+    "properties": {
+      "applications": {
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "code",
+            "name"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "providers": {
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "structures": {
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "fieldCount"
+          ],
+          "properties": {
+            "id": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "fieldCount": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  },
+  "NuevaEpsPrecursorasCatalogResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/NuevaEpsPrecursorasCatalog"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -62300,6 +65680,11 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/Empty"
       }
     }
+  },
+  "NuevaEpsUuid": {
+    "format": "uuid",
+    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    "type": "string"
   },
   "NuevaEpsVerifyConnectionBadGatewayError": {
     "type": "object",
@@ -62437,6 +65822,18 @@ export const schemaComponents = {
             "type": "string"
           }
         ]
+      },
+      "portal": {
+        "anyOf": [
+          {
+            "const": "affiliations",
+            "type": "string"
+          },
+          {
+            "const": "precursoras",
+            "type": "string"
+          }
+        ]
       }
     }
   },
@@ -62471,6 +65868,15 @@ export const schemaComponents = {
   "NuevaEpsVerifyConnectionConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPortalMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/NuevaEpsNotConfiguredFailure"
       },
       {
@@ -62483,6 +65889,9 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "PORTAL_NOT_CONFIGURED": "#/components/schemas/NuevaEpsPortalNotConfiguredFailure",
+        "PORTAL_MISMATCH": "#/components/schemas/NuevaEpsPortalMismatchFailure",
+        "PASSWORD_CHANGE_REQUIRED": "#/components/schemas/NuevaEpsPasswordChangeRequiredFailure",
         "NOT_CONFIGURED": "#/components/schemas/NuevaEpsNotConfiguredFailure",
         "SESSION_REQUIRED": "#/components/schemas/NuevaEpsSessionRequiredFailure",
         "SESSION_BUSY": "#/components/schemas/NuevaEpsSessionBusyFailure"
@@ -66737,9 +70146,9 @@ export const schemaComponents = {
       "maxDurationSeconds": {
         "anyOf": [
           {
-            "description": "Hard limit of one call. Null: 600 seconds.",
             "maximum": 7200,
             "minimum": 30,
+            "description": "Hard limit of one call. Null: 600 seconds.",
             "type": "integer"
           },
           {
@@ -70120,7 +73529,7 @@ export const schemaComponents = {
       "recording": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizSignedUrl",
+            "$ref": "#/components/schemas/SignedUrl",
             "description": "A short-lived link to the call recording; null when the conversation has none. Present only when expanded."
           },
           {
@@ -74423,7 +77832,36 @@ export const schemaComponents = {
                 "type": "string"
               },
               "message": {
-                "const": "No voice line can place this call. Give an active outbound voice channel, or assign one to the Agent.",
+                "const": "No voice line can place this call. Name an active outbound line of the organization with `from` or `channelId`, or assign one to the Agent.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "VOICE_NOT_AVAILABLE",
+                "type": "string"
+              },
+              "message": {
+                "const": "This voice is not available. Choose one from `listVoices`.",
                 "type": "string"
               },
               "retryable": {
@@ -75426,12 +78864,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizResponseMetadata"
       }
     }
-  },
-  "RaizHttpsUrl": {
-    "format": "uri",
-    "pattern": "^https://",
-    "maxLength": 2048,
-    "type": "string"
   },
   "RaizInboxSession": {
     "additionalProperties": false,
@@ -78231,6 +81663,161 @@ export const schemaComponents = {
           "hasMore",
           "to",
           "name",
+          "snapshotAt",
+          "unverifiedCount",
+          "rows"
+        ],
+        "properties": {
+          "from": {
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date",
+            "type": "string"
+          },
+          "hasMore": {
+            "description": "More than 1000 rows matched: narrow the range or the filters.",
+            "type": "boolean"
+          },
+          "to": {
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date",
+            "type": "string"
+          },
+          "name": {
+            "const": "booking_details",
+            "type": "string"
+          },
+          "snapshotAt": {
+            "description": "An instant in RFC 3339 format, in UTC.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "unverifiedCount": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rows": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "conversationId",
+                "messageId",
+                "createdAt",
+                "day",
+                "specialty",
+                "patientDocument",
+                "patientName",
+                "appointmentDate",
+                "appointmentTime",
+                "professionalName",
+                "exam",
+                "cancelledAt"
+              ],
+              "properties": {
+                "conversationId": {
+                  "description": "Evidence conversation.",
+                  "examples": [
+                    "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+                  ],
+                  "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                  "type": "string"
+                },
+                "messageId": {
+                  "description": "Creation receipt message.",
+                  "examples": [
+                    "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+                  ],
+                  "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                  "type": "string"
+                },
+                "createdAt": {
+                  "description": "An instant in RFC 3339 format, in UTC.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "day": {
+                  "description": "A calendar day in the organization's time zone.",
+                  "format": "date",
+                  "type": "string"
+                },
+                "specialty": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "patientDocument": {
+                  "type": "string"
+                },
+                "patientName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "appointmentDate": {
+                  "description": "A calendar day in the organization's time zone.",
+                  "format": "date",
+                  "type": "string"
+                },
+                "appointmentTime": {
+                  "type": "string"
+                },
+                "professionalName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "exam": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cancelledAt": {
+                  "anyOf": [
+                    {
+                      "description": "An instant in RFC 3339 format, in UTC.",
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "hasMore",
+          "to",
+          "name",
           "rows"
         ],
         "properties": {
@@ -78455,25 +82042,6 @@ export const schemaComponents = {
         "items": {
           "type": "string"
         }
-      }
-    }
-  },
-  "RaizSignedUrl": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "url",
-      "expiresAt"
-    ],
-    "properties": {
-      "url": {
-        "$ref": "#/components/schemas/RaizHttpsUrl",
-        "description": "The signed URL. Anyone holding it has access until it expires."
-      },
-      "expiresAt": {
-        "format": "date-time",
-        "description": "When the URL stops working.",
-        "type": "string"
       }
     }
   },
@@ -79723,7 +83291,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -79852,7 +83420,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -79927,7 +83495,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -80125,7 +83693,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -80413,7 +83981,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -80542,7 +84110,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -80617,7 +84185,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -80815,7 +84383,7 @@ export const schemaComponents = {
         "default": null,
         "anyOf": [
           {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
+            "$ref": "#/components/schemas/HttpsUrl",
             "description": "An HTTPS URL."
           },
           {
@@ -83077,6 +86645,25 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SignedUrl": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "url",
+      "expiresAt"
+    ],
+    "properties": {
+      "url": {
+        "$ref": "#/components/schemas/HttpsUrl",
+        "description": "The signed URL. Anyone holding it has access until it expires."
+      },
+      "expiresAt": {
+        "format": "date-time",
+        "description": "When the URL stops working.",
+        "type": "string"
       }
     }
   },
@@ -98138,6 +101725,96 @@ export const schemaComponents = {
       }
     }
   },
+  "ComfachocoAffiliationsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Citizen identification. Other document types have not been verified.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{1,18}$",
+        "type": "string"
+      }
+    }
+  },
+  "ComfachocoConnectionsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "ComfachocoConnectionsGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "ComfachocoConnectionsVerifyInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "name",
+      "username",
+      "password",
+      "documentType",
+      "connectionId"
+    ],
+    "properties": {
+      "name": {
+        "minLength": 1,
+        "maxLength": 80,
+        "type": "string"
+      },
+      "username": {
+        "minLength": 1,
+        "maxLength": 18,
+        "pattern": "^[A-Za-z0-9]+$",
+        "type": "string"
+      },
+      "password": {
+        "minLength": 1,
+        "maxLength": 18,
+        "writeOnly": true,
+        "type": "string"
+      },
+      "documentType": {
+        "const": "CC",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    }
+  },
   "GmedicAgendaServicesListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -100502,12 +104179,121 @@ export const schemaComponents = {
           }
         ]
       },
+      "portal": {
+        "anyOf": [
+          {
+            "const": "affiliations",
+            "type": "string"
+          },
+          {
+            "const": "precursoras",
+            "type": "string"
+          }
+        ]
+      },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
         "description": "The connection id."
       }
     }
+  },
+  "NuevaEpsIngestionErrorReportsGetInput": {
+    "type": "object",
+    "properties": {
+      "ingestionErrorReportId": {
+        "$ref": "#/components/schemas/NuevaEpsUuid",
+        "description": "The ingestion error report id."
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "ingestionErrorReportId"
+    ],
+    "additionalProperties": false
+  },
+  "NuevaEpsIngestionsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "providerId": {
+        "minimum": 1,
+        "type": "integer",
+        "description": "The provider id."
+      },
+      "structureId": {
+        "minimum": 1,
+        "type": "integer",
+        "description": "The structure id."
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "providerId",
+      "structureId"
+    ],
+    "additionalProperties": false
+  },
+  "NuevaEpsIngestionsGetInput": {
+    "type": "object",
+    "properties": {
+      "ingestionId": {
+        "$ref": "#/components/schemas/NuevaEpsUuid",
+        "description": "The ingestion id."
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "ingestionId"
+    ],
+    "additionalProperties": false
+  },
+  "NuevaEpsPrecursorasGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string",
+        "description": "The connection id."
+      }
+    },
+    "additionalProperties": false
   },
   "PoliciaColombiaJudicialRecordsLookupInput": {
     "additionalProperties": false,
@@ -103118,8 +106904,21 @@ export const schemaComponents = {
       "conversationId"
     ],
     "properties": {
+      "expectedVersion": {
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1,
+        "type": "integer"
+      },
+      "expectedHandoffMessageId": {
+        "description": "The humanReviewMessageId just reviewed by the operator. A different current handoff refuses the continuation with VERSION_CONFLICT, without resuming or sending anything. Use with expectedVersion after checking that the original blocker is resolved.",
+        "examples": [
+          "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      },
       "note": {
-        "description": "A short note for the Agent about what changed (for example «Ya se pueden agendar potenciales visuales»). The Agent reads it; the contact never sees it.",
+        "description": "A short internal note about the resolved blocker, authoritative evidence, confirmed appointments and any remaining request. A note does not establish coverage, clinical equivalence, consent or a booking. Preserve explicit human requests and unresolved clinical decisions, identity conflicts or uncertain writes with the team.",
         "maxLength": 500,
         "type": "string"
       },
@@ -104429,7 +108228,7 @@ export const schemaComponents = {
         ]
       },
       "sourceUrl": {
-        "$ref": "#/components/schemas/RaizHttpsUrl",
+        "$ref": "#/components/schemas/HttpsUrl",
         "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
       },
       "status": {
@@ -104515,7 +108314,7 @@ export const schemaComponents = {
         "description": "File documents only."
       },
       "sourceUrl": {
-        "$ref": "#/components/schemas/RaizHttpsUrl",
+        "$ref": "#/components/schemas/HttpsUrl",
         "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
       },
       "status": {
@@ -105376,6 +109175,11 @@ export const schemaComponents = {
   "RaizReportsGetInput": {
     "type": "object",
     "properties": {
+      "specialty": {
+        "maxLength": 100,
+        "description": "Only booking_details: exact specialty code recorded in the booking (case-insensitive). Omit to read all specialties.",
+        "type": "string"
+      },
       "agentId": {
         "description": "Agent id.",
         "examples": [
@@ -105422,7 +109226,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "name": {
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
         "anyOf": [
           {
             "const": "conversations_daily",
@@ -105442,6 +109246,10 @@ export const schemaComponents = {
           },
           {
             "const": "booking_outcomes",
+            "type": "string"
+          },
+          {
+            "const": "booking_details",
             "type": "string"
           },
           {
@@ -109040,4 +112848,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
