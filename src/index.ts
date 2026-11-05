@@ -643,7 +643,13 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   if (values['api-key-stdin'] && values.input === '-') {
     throw new UsageError('API key and JSON input cannot share stdin; use --input file');
   }
-  const input: Record<string, unknown> = values.input ? JSON.parse(await readInput(values.input)) : {};
+  let input: Record<string, unknown>;
+  try {
+    input = values.input ? JSON.parse(await readInput(values.input)) : {};
+  } catch {
+    // JSON parser messages can quote a credential from a malformed enrollment body.
+    throw new UsageError('--input must contain a readable JSON object');
+  }
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new UsageError('--input must hold one JSON object');
   }
