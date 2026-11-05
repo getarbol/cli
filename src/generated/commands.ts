@@ -24474,7 +24474,7 @@ export const commands = {
         "flag": "date",
         "kind": "string",
         "required": false,
-        "description": "A day to look at, as YYYY-MM-DD. Omit it for the soonest day with room. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
+        "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
       },
       {
         "name": "documentNumber",
@@ -24577,7 +24577,7 @@ export const commands = {
           ]
         },
         "date": {
-          "description": "A day to look at, as YYYY-MM-DD. Omit it for the soonest day with room. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
+          "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
           "anyOf": [
             {
               "type": "string"
@@ -24730,7 +24730,7 @@ export const commands = {
       }
     },
     "title": "Find availability",
-    "description": "Find the free appointment times for one patient and one service. With no date it answers with the soonest day that has room; with a date it answers for that day. times[] are the hours you may book, otherDates[] are other days that month with room, and otherProfessionals[] are the other doctors who see this service. Offer two or three times, never the whole list.",
+    "description": "Find the free appointment times for one patient and one service. With a date it answers for that day. With no date it answers for the professional's next day with an agenda, which can be full. times[] are the hours you may book, and only free ones are ever listed; otherDates[] are other days that month with room; days[] says how every day of that month stands (available, full or no_agenda); reserved says the day's only free slot is held back; and otherProfessionals[] are the other doctors who see this service. An empty times[] does not mean the whole agenda is full: prepare_appointment searches other months. Offer two or three times, never the whole list.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -87515,6 +87515,17 @@ export const schemaComponents = {
         "items": {
           "type": "string"
         }
+      },
+      "days": {
+        "description": "Every day of that month for this professional, so a day with no hours says why. Empty only when SURA's calendar could not be read. Absent on older saved results; absence does not establish a day state.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraCalendarDay"
+        }
+      },
+      "reserved": {
+        "description": "True when the day's only free slot is held for the primary-care IPS until 24 hours before it; times leaves it out. Absent on older saved results; absence does not mean false.",
+        "type": "boolean"
       }
     }
   },
@@ -87972,6 +87983,37 @@ export const schemaComponents = {
         "type": "string",
         "deprecated": true,
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      }
+    }
+  },
+  "SuraCalendarDay": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "date",
+      "status"
+    ],
+    "properties": {
+      "date": {
+        "description": "YYYY-MM-DD.",
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "const": "available",
+            "type": "string"
+          },
+          {
+            "const": "full",
+            "type": "string"
+          },
+          {
+            "const": "no_agenda",
+            "type": "string"
+          }
+        ],
+        "description": "available: it has free slots. full: it has an agenda with none free. no_agenda: the professional has no agenda that day."
       }
     }
   },
@@ -88880,7 +88922,7 @@ export const schemaComponents = {
         ]
       },
       "date": {
-        "description": "A day to look at, as YYYY-MM-DD. Omit it for the soonest day with room. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
+        "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
         "anyOf": [
           {
             "type": "string"
@@ -92484,6 +92526,10 @@ export const schemaComponents = {
         }
       },
       "place": {
+        "type": "string"
+      },
+      "plan": {
+        "description": "The plan a refusal about coverage was judged on.",
         "type": "string"
       },
       "professionals": {
@@ -111379,7 +111425,7 @@ export const schemaComponents = {
         ]
       },
       "date": {
-        "description": "A day to look at, as YYYY-MM-DD. Omit it for the soonest day with room. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
+        "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
         "anyOf": [
           {
             "type": "string"
