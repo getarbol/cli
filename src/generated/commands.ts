@@ -8495,6 +8495,162 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "axxa coverage lookup": {
+    "operation": "axxa.coverage.lookup",
+    "sdkPath": [
+      "axxa",
+      "coverage",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "PA"
+        ]
+      },
+      {
+        "name": "serviceType",
+        "flag": "service-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "outpatient",
+          "emergency",
+          "laboratory",
+          "therapy",
+          "radiology",
+          "other"
+        ]
+      },
+      {
+        "name": "contractNumber",
+        "flag": "contract-number",
+        "kind": "string",
+        "required": false,
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+      },
+      {
+        "name": "cupsCode",
+        "flag": "cups-code",
+        "kind": "string",
+        "required": true,
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "documentType",
+        "serviceType",
+        "cupsCode"
+      ],
+      "properties": {
+        "documentNumber": {
+          "pattern": "^[A-Za-z0-9]{3,30}$",
+          "type": "string"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "TI",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "PA",
+              "type": "string"
+            }
+          ]
+        },
+        "serviceType": {
+          "anyOf": [
+            {
+              "const": "outpatient",
+              "type": "string"
+            },
+            {
+              "const": "emergency",
+              "type": "string"
+            },
+            {
+              "const": "laboratory",
+              "type": "string"
+            },
+            {
+              "const": "therapy",
+              "type": "string"
+            },
+            {
+              "const": "radiology",
+              "type": "string"
+            },
+            {
+              "const": "other",
+              "type": "string"
+            }
+          ]
+        },
+        "contractNumber": {
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The plan to read, from an eligibility lookup. Required only when the person has several.",
+          "type": "string"
+        },
+        "cupsCode": {
+          "pattern": "^[0-9A-Za-z-]{3,20}$",
+          "description": "The exact service code. Only this code is answered, never one that merely starts with it.",
+          "type": "string"
+        },
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Look up coverage of a service",
+    "description": "Read whether a person's plan and this provider cover one exact service code in one service category, whether it requires an authorization and, when both cover it, the voucher quote. AXA lists each service under one category, so service_not_found there does not mean it is not covered. Generates no authorization.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "axxa eligibility lookup": {
     "operation": "axxa.eligibility.lookup",
     "sdkPath": [
@@ -16929,7 +17085,7 @@ export const commands = {
         },
         "settings": {
           "$ref": "#/components/schemas/RaizAgentSettingsInput",
-          "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
+          "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
         },
         "status": {
           "description": "A paused Agent answers nothing and places no calls.",
@@ -17340,7 +17496,7 @@ export const commands = {
         },
         "settings": {
           "$ref": "#/components/schemas/RaizAgentSettingsInput",
-          "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
+          "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
         },
         "status": {
           "description": "A paused Agent answers nothing and places no calls.",
@@ -17413,7 +17569,7 @@ export const commands = {
       }
     },
     "title": "Update an Agent",
-    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, procedures, connection procedures or status. Omitted fields stay and `null` clears one; `settings`, `integrationTools`, `integrationProcedures`, `procedures` and `knowledgeDocumentIds` replace the whole value when given (keep each existing procedure's `id`), so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
+    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, procedures, connection procedures or status. Omitted fields stay and `null` clears one, also inside `settings`; `integrationTools`, `integrationProcedures`, `procedures` and `knowledgeDocumentIds` replace the whole value when given (keep each existing procedure's `id`), so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -17806,247 +17962,326 @@ export const commands = {
       "create"
     ],
     "pathField": null,
-    "fields": [
-      {
-        "name": "channelId",
-        "flag": "channel-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "firstMessage",
-        "flag": "first-message",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "instructions",
-        "flag": "instructions",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "maxAttempts",
-        "flag": "max-attempts",
-        "kind": "integer",
-        "required": false,
-        "description": "Calls per recipient at most, retries included. Default 1."
-      },
-      {
-        "name": "retryAfterMinutes",
-        "flag": "retry-after-minutes",
-        "kind": "integer",
-        "required": false,
-        "description": "Wait before a retry. Default 60."
-      },
-      {
-        "name": "retryOn",
-        "flag": "retry-on",
-        "kind": "list",
-        "required": false,
-        "description": "Which results earn a retry. Default `[\"no_answer\"]`.",
-        "choices": [
-          "no_answer",
-          "failure"
-        ]
-      },
-      {
-        "name": "scheduledEndAt",
-        "flag": "scheduled-end-at",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "scheduledStartAt",
-        "flag": "scheduled-start-at",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "timeZone",
-        "flag": "time-zone",
-        "kind": "string",
-        "required": false,
-        "description": "IANA time zone name."
-      },
-      {
-        "name": "agentId",
-        "flag": "agent-id",
-        "kind": "string",
-        "required": true,
-        "description": "Agent id."
-      },
-      {
-        "name": "name",
-        "flag": "name",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      }
-    ],
+    "fields": [],
     "inputSchema": {
-      "additionalProperties": false,
-      "type": "object",
-      "required": [
-        "agentId",
-        "name"
-      ],
-      "properties": {
-        "channelId": {
-          "anyOf": [
-            {
-              "description": "Channel id.",
-              "examples": [
-                "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
-              ],
-              "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "contactHours": {
-          "description": "When calls may start, in the campaign's time zone. Empty: any time.",
-          "maxItems": 14,
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/RaizContactHoursWindow",
-            "description": "On these days, calls start between `from` and `to`."
-          }
-        },
-        "firstMessage": {
-          "anyOf": [
-            {
-              "maxLength": 2000,
-              "minLength": 1,
-              "type": "string",
-              "description": "What the Agent says first on every call. Null: the Agent's own first message."
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "instructions": {
-          "anyOf": [
-            {
-              "maxLength": 8000,
-              "minLength": 1,
-              "type": "string",
-              "description": "What these calls are about, added to the Agent's instructions on every call."
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "maxAttempts": {
-          "description": "Calls per recipient at most, retries included. Default 1.",
-          "maximum": 10,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "metadata": {
-          "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
-          "maxProperties": 50,
+      "anyOf": [
+        {
+          "description": "A campaign that calls each recipient with a voice Agent. The default.",
+          "additionalProperties": false,
           "type": "object",
-          "patternProperties": {
-            "^[A-Za-z0-9_.-]{1,40}$": {
-              "maxLength": 500,
-              "type": "string"
-            }
-          }
-        },
-        "retryAfterMinutes": {
-          "description": "Wait before a retry. Default 60.",
-          "maximum": 10080,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "retryOn": {
-          "description": "Which results earn a retry. Default `[\"no_answer\"]`.",
-          "maxItems": 2,
-          "uniqueItems": true,
-          "type": "array",
-          "items": {
-            "description": "`no_answer`: nobody answered, the line was busy, or the Agent heard no one. `failure`: the call was answered but its analysis judged it unsuccessful.",
-            "anyOf": [
-              {
-                "const": "no_answer",
-                "type": "string"
-              },
-              {
-                "const": "failure",
-                "type": "string"
+          "required": [
+            "agentId",
+            "name"
+          ],
+          "properties": {
+            "channelId": {
+              "anyOf": [
+                {
+                  "description": "The line calls or messages leave from, of the campaign's kind. Null: the Agent's own.",
+                  "examples": [
+                    "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+                  ],
+                  "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contactHours": {
+              "description": "When calls may start and messages may leave, in the campaign's time zone. Empty: any time. Public holidays count like any other day: whether to reach people on one is the organization's decision.",
+              "maxItems": 14,
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RaizContactHoursWindow",
+                "description": "On these days, calls start and messages leave between `from` and `to`."
               }
-            ]
+            },
+            "metadata": {
+              "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
+              "maxProperties": 50,
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z0-9_.-]{1,40}$": {
+                  "maxLength": 500,
+                  "type": "string"
+                }
+              }
+            },
+            "scheduledEndAt": {
+              "anyOf": [
+                {
+                  "description": "Nothing new starts after this instant, retries and reminders included: when what the campaign is about has passed. Whoever is still pending then is cancelled.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scheduledStartAt": {
+              "anyOf": [
+                {
+                  "description": "Nothing starts before this instant, even once the campaign is started.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timeZone": {
+              "description": "IANA time zone name.",
+              "examples": [
+                "America/Bogota"
+              ],
+              "maxLength": 64,
+              "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
+              "type": "string"
+            },
+            "agentId": {
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "recipients": {
+              "maxItems": 10000,
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RaizCampaignRecipientInput"
+              },
+              "description": "Who to reach, unique by `address`. Each becomes `contactId`, or else the contact that owns their number (created when the organization has none), when the campaign first reaches them. Send a longer list in parts with `updateCampaign` and `addRecipients`."
+            },
+            "maxAttempts": {
+              "description": "Calls per recipient at most, retries included. Default 1.",
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "retryAfterMinutes": {
+              "description": "Wait before a retry, up to a week. Default 60. For several tries in a day use a few hours; for several in a month, a week, with `scheduledEndAt` as the last day.",
+              "maximum": 10080,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "retryOn": {
+              "description": "Which results earn another call. Default `[\"no_answer\"]`: nobody answered, busy or silence; `failure`: answered but judged unsuccessful.",
+              "maxItems": 2,
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "no_answer",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failure",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "channelType": {
+              "const": "voice",
+              "type": "string"
+            },
+            "firstMessage": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "type": "string",
+                  "description": "What the Agent says first on every call. Null: the Agent's own first message."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "instructions": {
+              "anyOf": [
+                {
+                  "maxLength": 8000,
+                  "minLength": 1,
+                  "type": "string",
+                  "description": "What these calls are about, added to the Agent's instructions on every call."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           }
         },
-        "scheduledEndAt": {
-          "anyOf": [
-            {
-              "description": "No call starts after this instant.",
-              "format": "date-time",
+        {
+          "description": "A campaign that sends each recipient an approved WhatsApp template; its text Agent answers whoever replies.",
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "agentId",
+            "name",
+            "channelType",
+            "template"
+          ],
+          "properties": {
+            "channelId": {
+              "anyOf": [
+                {
+                  "description": "The line calls or messages leave from, of the campaign's kind. Null: the Agent's own.",
+                  "examples": [
+                    "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+                  ],
+                  "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contactHours": {
+              "description": "When calls may start and messages may leave, in the campaign's time zone. Empty: any time. Public holidays count like any other day: whether to reach people on one is the organization's decision.",
+              "maxItems": 14,
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RaizContactHoursWindow",
+                "description": "On these days, calls start and messages leave between `from` and `to`."
+              }
+            },
+            "metadata": {
+              "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
+              "maxProperties": 50,
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z0-9_.-]{1,40}$": {
+                  "maxLength": 500,
+                  "type": "string"
+                }
+              }
+            },
+            "scheduledEndAt": {
+              "anyOf": [
+                {
+                  "description": "Nothing new starts after this instant, retries and reminders included: when what the campaign is about has passed. Whoever is still pending then is cancelled.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scheduledStartAt": {
+              "anyOf": [
+                {
+                  "description": "Nothing starts before this instant, even once the campaign is started.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timeZone": {
+              "description": "IANA time zone name.",
+              "examples": [
+                "America/Bogota"
+              ],
+              "maxLength": 64,
+              "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
               "type": "string"
             },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "scheduledStartAt": {
-          "anyOf": [
-            {
-              "description": "No call starts before this instant, even once the campaign is started.",
-              "format": "date-time",
+            "agentId": {
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
               "type": "string"
             },
-            {
-              "type": "null"
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "recipients": {
+              "maxItems": 10000,
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RaizCampaignRecipientInput"
+              },
+              "description": "Who to reach, unique by `address`. Each becomes `contactId`, or else the contact that owns their number (created when the organization has none), when the campaign first reaches them. Send a longer list in parts with `updateCampaign` and `addRecipients`."
+            },
+            "maxAttempts": {
+              "description": "Messages per recipient at most, reminders included. Default 2. WhatsApp penalizes a number people block or report, so keep it low.",
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "retryAfterMinutes": {
+              "description": "Wait from one message to the next, up to a week. Default 1440, a day. A person WhatsApp limited waits at least a day whatever this says.",
+              "maximum": 10080,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "retryOn": {
+              "description": "What earns another message. Default `[\"not_delivered\"]`: only when it did not arrive. Add `no_answer` to remind whoever received it and has not replied. A person who replies, or who cannot receive it, is never sent another.",
+              "maxItems": 2,
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "no_answer",
+                    "type": "string"
+                  },
+                  {
+                    "const": "not_delivered",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "channelType": {
+              "const": "whatsapp",
+              "type": "string"
+            },
+            "instructions": {
+              "anyOf": [
+                {
+                  "maxLength": 8000,
+                  "minLength": 1,
+                  "type": "string",
+                  "description": "What the Agent should know when someone replies: what the message is about and what to do next."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "template": {
+              "$ref": "#/components/schemas/RaizCampaignTemplateInput",
+              "description": "The approved template sent to each recipient. WhatsApp only allows a business to start a conversation with one."
             }
-          ]
-        },
-        "timeZone": {
-          "description": "IANA time zone name.",
-          "examples": [
-            "America/Bogota"
-          ],
-          "maxLength": 64,
-          "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-          "type": "string"
-        },
-        "agentId": {
-          "description": "Agent id.",
-          "examples": [
-            "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-          ],
-          "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-          "type": "string"
-        },
-        "name": {
-          "maxLength": 200,
-          "minLength": 1,
-          "type": "string"
-        },
-        "recipients": {
-          "maxItems": 10000,
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/RaizCampaignRecipientInput"
-          },
-          "description": "Who to call, unique by `address`. A recipient's contact is `contactId`, or else the contact that owns its number (created when the organization has none)."
+          }
         }
-      }
+      ]
     },
-    "title": "Create a call campaign",
-    "description": "Prepare an outbound call campaign for a voice Agent with up to 10000 recipients, each a phone `address` with an optional `contactId`, `variables`, `firstMessage` and `instructions`. Nobody is called until it is started. Each recipient's contact is the one it names, or the owner of its number (created when none exists). Calls happen only inside `contactHours` (in `timeZone`, the organization's by default) and between `scheduledStartAt` and `scheduledEndAt`; each recipient gets up to `maxAttempts` calls, retried `retryAfterMinutes` later after the results in `retryOn` (`no_answer`, `failure`). Starting it (REST `POST /v1/campaigns/{campaignId}/start`) is not an AI tool. Read the `run-a-campaign` skill.",
+    "title": "Create a campaign",
+    "description": "Prepare a campaign with up to 10000 recipients, each a phone `address` with an optional `contactId` and `variables`. A call campaign (the default) has a voice Agent call each one. With `channelType: whatsapp` and an approved `template`, each one is sent the template, its `parameters` filled from their `variables` (`{{name}}`), and its text Agent answers whoever replies. Nobody is reached until it is started. A list adds nobody to the organization's contacts: a recipient becomes the contact it names, or the owner of its number (created when none exists), when the campaign first reaches them. A longer list continues with `updateCampaign` and `addRecipients`. Nothing happens outside `contactHours` (in `timeZone`, the organization's by default) or outside `scheduledStartAt` and `scheduledEndAt`; each recipient gets up to `maxAttempts` attempts, `retryAfterMinutes` apart, after the results in `retryOn`. Read it with `expand=readiness` to see whether it can start. Starting it (REST `POST /v1/campaigns/{campaignId}/start`) is not an AI tool. Read the `run-a-campaign` skill.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -18065,7 +18300,7 @@ export const commands = {
         "flag": "expand",
         "kind": "string",
         "required": false,
-        "description": "Related data to include, comma-separated: `recipients`."
+        "description": "Related data to include, comma-separated: `recipients`, `readiness`."
       },
       {
         "name": "recipientsCursor",
@@ -18093,6 +18328,27 @@ export const commands = {
         "required": false,
         "description": "Maximum `recipients` items in one page. Defaults to 100.",
         "default": 100
+      },
+      {
+        "name": "recipientsQ",
+        "flag": "recipients-q",
+        "kind": "string",
+        "required": false,
+        "description": "With `expand=recipients`: only those whose number contains these digits or whose name contains this text."
+      },
+      {
+        "name": "recipientsStatus",
+        "flag": "recipients-status",
+        "kind": "string",
+        "required": false,
+        "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
+        "choices": [
+          "pending",
+          "in_progress",
+          "completed",
+          "failed",
+          "cancelled"
+        ]
       }
     ],
     "inputSchema": {
@@ -18107,11 +18363,11 @@ export const commands = {
           "type": "string"
         },
         "expand": {
-          "description": "Related data to include, comma-separated: `recipients`.",
+          "description": "Related data to include, comma-separated: `recipients`, `readiness`.",
           "examples": [
-            "recipients"
+            "recipients,readiness"
           ],
-          "pattern": "^(recipients)(,(recipients))*$",
+          "pattern": "^(recipients|readiness)(,(recipients|readiness))*$",
           "type": "string"
         },
         "recipientsCursor": {
@@ -18135,10 +18391,41 @@ export const commands = {
         },
         "recipientsLimit": {
           "description": "Maximum `recipients` items in one page. Defaults to 100.",
-          "maximum": 100,
+          "maximum": 1000,
           "minimum": 1,
           "type": "integer",
           "default": 100
+        },
+        "recipientsQ": {
+          "description": "With `expand=recipients`: only those whose number contains these digits or whose name contains this text.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "recipientsStatus": {
+          "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
+          "anyOf": [
+            {
+              "const": "pending",
+              "type": "string"
+            },
+            {
+              "const": "in_progress",
+              "type": "string"
+            },
+            {
+              "const": "completed",
+              "type": "string"
+            },
+            {
+              "const": "failed",
+              "type": "string"
+            },
+            {
+              "const": "cancelled",
+              "type": "string"
+            }
+          ]
         }
       },
       "required": [
@@ -18147,7 +18434,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a campaign",
-    "description": "Read one campaign: Agent, schedule, contact hours, retries and progress. `expand=recipients` adds its recipients in the order they were added, each with attempts, next attempt, error and latest call; continue with `recipientsCursor` (`recipientsDirection` reads the other way). Read it before `update_campaign` and send `expectedVersion`.",
+    "description": "Read one campaign: Agent, schedule, contact hours, retries, progress and, in `errorCode`, why it cannot reach anyone now. `expand=recipients` adds its recipients in the order they were added, each with attempts, next attempt, error and latest call or message; continue with `recipientsCursor` (`recipientsDirection` reads the other way). `expand=readiness` says whether it can start and lists what has to be fixed first, without reaching anyone. Read it before `update_campaign` and send `expectedVersion`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -18196,11 +18483,22 @@ export const commands = {
         "description": "Agent id."
       },
       {
+        "name": "channelType",
+        "flag": "channel-type",
+        "kind": "string",
+        "required": false,
+        "description": "How the campaign reaches people: by call or by WhatsApp.",
+        "choices": [
+          "voice",
+          "whatsapp"
+        ]
+      },
+      {
         "name": "status",
         "flag": "status",
         "kind": "string",
         "required": false,
-        "description": "`queued`: not started yet (or its start is scheduled). `running`: calling due recipients. `paused`: started, then paused; calls in progress finish. `completed`: no recipient is left to call.",
+        "description": "`queued`: not started yet (or its start is scheduled). `running`: reaching due recipients. `paused`: started, then paused; what is in progress finishes. `completed`: no recipient is left to reach.",
         "choices": [
           "queued",
           "running",
@@ -18247,8 +18545,21 @@ export const commands = {
           "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
           "type": "string"
         },
+        "channelType": {
+          "description": "How the campaign reaches people: by call or by WhatsApp.",
+          "anyOf": [
+            {
+              "const": "voice",
+              "type": "string"
+            },
+            {
+              "const": "whatsapp",
+              "type": "string"
+            }
+          ]
+        },
         "status": {
-          "description": "`queued`: not started yet (or its start is scheduled). `running`: calling due recipients. `paused`: started, then paused; calls in progress finish. `completed`: no recipient is left to call.",
+          "description": "`queued`: not started yet (or its start is scheduled). `running`: reaching due recipients. `paused`: started, then paused; what is in progress finishes. `completed`: no recipient is left to reach.",
           "anyOf": [
             {
               "const": "queued",
@@ -18280,7 +18591,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List campaigns",
-    "description": "List the organization's call campaigns, newest first, each with its progress (recipients pending, in progress, completed, failed and succeeded). Filter by `status` or `agentId`. A campaign's calls: `list_conversations` with `campaignId`; its numbers by day: `get_report` with `name: campaign_progress`.",
+    "description": "List the organization's campaigns, newest first, each with its progress (recipients pending, in progress, completed, failed and succeeded; on WhatsApp also delivered, read and replied). Filter by `channelType`, `status` or `agentId`. A campaign's calls and messages: `list_conversations` with `campaignId`; its numbers by day: `get_report` with `name: campaign_progress`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -18300,45 +18611,6 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": ""
-      },
-      {
-        "name": "firstMessage",
-        "flag": "first-message",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "instructions",
-        "flag": "instructions",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "maxAttempts",
-        "flag": "max-attempts",
-        "kind": "integer",
-        "required": false,
-        "description": "Calls per recipient at most, retries included. Default 1."
-      },
-      {
-        "name": "retryAfterMinutes",
-        "flag": "retry-after-minutes",
-        "kind": "integer",
-        "required": false,
-        "description": "Wait before a retry. Default 60."
-      },
-      {
-        "name": "retryOn",
-        "flag": "retry-on",
-        "kind": "list",
-        "required": false,
-        "description": "Which results earn a retry. Default `[\"no_answer\"]`.",
-        "choices": [
-          "no_answer",
-          "failure"
-        ]
       },
       {
         "name": "scheduledEndAt",
@@ -18376,6 +18648,27 @@ export const commands = {
         "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT."
       },
       {
+        "name": "firstMessage",
+        "flag": "first-message",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "instructions",
+        "flag": "instructions",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "maxAttempts",
+        "flag": "max-attempts",
+        "kind": "integer",
+        "required": false,
+        "description": "Calls or messages per recipient at most, retries included."
+      },
+      {
         "name": "name",
         "flag": "name",
         "kind": "string",
@@ -18388,6 +18681,25 @@ export const commands = {
         "kind": "boolean",
         "required": false,
         "description": "Pause (`true`) or resume (`false`) a started campaign. A campaign that never started is started with `startCampaign` (INVALID_STATE here)."
+      },
+      {
+        "name": "retryAfterMinutes",
+        "flag": "retry-after-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Wait before a retry or reminder, up to a week."
+      },
+      {
+        "name": "retryOn",
+        "flag": "retry-on",
+        "kind": "list",
+        "required": false,
+        "description": "What earns another attempt: `no_answer` and `failure` on a call, `no_answer` and `not_delivered` on WhatsApp.",
+        "choices": [
+          "no_answer",
+          "failure",
+          "not_delivered"
+        ]
       }
     ],
     "inputSchema": {
@@ -18400,7 +18712,7 @@ export const commands = {
         "channelId": {
           "anyOf": [
             {
-              "description": "Channel id.",
+              "description": "The line calls or messages leave from, of the campaign's kind. Null: the Agent's own.",
               "examples": [
                 "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
               ],
@@ -18413,45 +18725,13 @@ export const commands = {
           ]
         },
         "contactHours": {
-          "description": "When calls may start, in the campaign's time zone. Empty: any time.",
+          "description": "When calls may start and messages may leave, in the campaign's time zone. Empty: any time. Public holidays count like any other day: whether to reach people on one is the organization's decision.",
           "maxItems": 14,
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/RaizContactHoursWindow",
-            "description": "On these days, calls start between `from` and `to`."
+            "description": "On these days, calls start and messages leave between `from` and `to`."
           }
-        },
-        "firstMessage": {
-          "anyOf": [
-            {
-              "maxLength": 2000,
-              "minLength": 1,
-              "type": "string",
-              "description": "What the Agent says first on every call. Null: the Agent's own first message."
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "instructions": {
-          "anyOf": [
-            {
-              "maxLength": 8000,
-              "minLength": 1,
-              "type": "string",
-              "description": "What these calls are about, added to the Agent's instructions on every call."
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "maxAttempts": {
-          "description": "Calls per recipient at most, retries included. Default 1.",
-          "maximum": 10,
-          "minimum": 1,
-          "type": "integer"
         },
         "metadata": {
           "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
@@ -18464,35 +18744,10 @@ export const commands = {
             }
           }
         },
-        "retryAfterMinutes": {
-          "description": "Wait before a retry. Default 60.",
-          "maximum": 10080,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "retryOn": {
-          "description": "Which results earn a retry. Default `[\"no_answer\"]`.",
-          "maxItems": 2,
-          "uniqueItems": true,
-          "type": "array",
-          "items": {
-            "description": "`no_answer`: nobody answered, the line was busy, or the Agent heard no one. `failure`: the call was answered but its analysis judged it unsuccessful.",
-            "anyOf": [
-              {
-                "const": "no_answer",
-                "type": "string"
-              },
-              {
-                "const": "failure",
-                "type": "string"
-              }
-            ]
-          }
-        },
         "scheduledEndAt": {
           "anyOf": [
             {
-              "description": "No call starts after this instant.",
+              "description": "Nothing new starts after this instant, retries and reminders included: when what the campaign is about has passed. Whoever is still pending then is cancelled.",
               "format": "date-time",
               "type": "string"
             },
@@ -18504,7 +18759,7 @@ export const commands = {
         "scheduledStartAt": {
           "anyOf": [
             {
-              "description": "No call starts before this instant, even once the campaign is started.",
+              "description": "Nothing starts before this instant, even once the campaign is started.",
               "format": "date-time",
               "type": "string"
             },
@@ -18522,6 +18777,14 @@ export const commands = {
           "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
           "type": "string"
         },
+        "addRecipients": {
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/RaizCampaignRecipientInput"
+          },
+          "description": "Adds these recipients, before or after the start, skipping numbers the campaign already has. A list longer than one request arrives in parts this way, and repeating a part reaches nobody twice."
+        },
         "agentId": {
           "description": "Changes only before the campaign starts.",
           "examples": [
@@ -18532,6 +18795,38 @@ export const commands = {
         },
         "expectedVersion": {
           "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "firstMessage": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string",
+              "description": "Calls only: what the Agent says first on every call. Null: the Agent's own first message."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "maxLength": 8000,
+              "minLength": 1,
+              "type": "string",
+              "description": "On a call, what it is about, added to the Agent's instructions. On WhatsApp, what the Agent should know when someone replies."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxAttempts": {
+          "description": "Calls or messages per recipient at most, retries included.",
+          "maximum": 10,
           "minimum": 1,
           "type": "integer"
         },
@@ -18550,7 +18845,40 @@ export const commands = {
           "items": {
             "$ref": "#/components/schemas/RaizCampaignRecipientInput"
           },
-          "description": "Before the campaign starts: the complete set, matched by `address` (listed recipients get these values, new ones are added, missing ones are removed). Once it started: only additions, so a long list can be sent in batches; addresses already in the campaign are left as they are, listed or not."
+          "description": "Before the campaign starts: the complete set, replacing whoever was there. Once it started: only adds, skipping numbers it already has."
+        },
+        "retryAfterMinutes": {
+          "description": "Wait before a retry or reminder, up to a week.",
+          "maximum": 10080,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "retryOn": {
+          "description": "What earns another attempt: `no_answer` and `failure` on a call, `no_answer` and `not_delivered` on WhatsApp.",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "description": "On a call, `no_answer`: nobody answered, the line was busy, or the Agent heard no one; `failure`: it was answered but its analysis judged it unsuccessful. On WhatsApp, `no_answer`: it arrived and the person has not replied once `retryAfterMinutes` pass; `not_delivered`: it did not arrive.",
+            "anyOf": [
+              {
+                "const": "no_answer",
+                "type": "string"
+              },
+              {
+                "const": "failure",
+                "type": "string"
+              },
+              {
+                "const": "not_delivered",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "template": {
+          "$ref": "#/components/schemas/RaizCampaignTemplateInput",
+          "description": "WhatsApp only. On a started campaign it applies to the messages still to go."
         },
         "campaignId": {
           "description": "Campaign id.",
@@ -18563,7 +18891,7 @@ export const commands = {
       }
     },
     "title": "Update a campaign",
-    "description": "Change a campaign. Omitted fields stay. `paused: true` pauses a started campaign (no new call starts; calls in progress finish) and `paused: false` resumes it, with the same checks as starting. Before the start, `recipients` is the complete set (matched by `address`); once started it only adds, so send a long list in batches. The Agent changes only before the start, and a completed campaign accepts only its name and metadata.",
+    "description": "Change a campaign. Omitted fields stay. `paused: true` pauses a started campaign (no new call or message starts; those in progress finish) and `paused: false` resumes it, with the same checks as starting. Before the start, `recipients` is the complete set, replacing whoever was there; once started it only adds. `addRecipients` adds at any moment, which is how a list longer than one request arrives: a number the campaign already has is skipped, so repeating a part reaches nobody twice. The Agent changes only before the start, and a completed campaign accepts only its name and metadata. A change lifts the wait of a campaign held by `errorCode`: fixing a template and sending it here tries again at once.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -24444,7 +24772,7 @@ export const commands = {
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/RaizContactHoursWindow",
-                "description": "On these days, calls start between `from` and `to`."
+                "description": "On these days, calls start and messages leave between `from` and `to`."
               }
             },
             "metadata": {
@@ -24552,7 +24880,7 @@ export const commands = {
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/RaizContactHoursWindow",
-                "description": "On these days, calls start between `from` and `to`."
+                "description": "On these days, calls start and messages leave between `from` and `to`."
               }
             },
             "metadata": {
@@ -24846,7 +25174,7 @@ export const commands = {
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/RaizContactHoursWindow",
-            "description": "On these days, calls start between `from` and `to`."
+            "description": "On these days, calls start and messages leave between `from` and `to`."
           }
         },
         "expectedVersion": {
@@ -26887,9 +27215,12 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": false,
-        "description": "Document type. Defaults to CC.",
+        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "choices": [
-          "CC"
+          "CC",
+          "CE",
+          "RC",
+          "TI"
         ]
       },
       {
@@ -26932,10 +27263,22 @@ export const commands = {
           "type": "string"
         },
         "documentType": {
-          "description": "Document type. Defaults to CC.",
+          "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
           "anyOf": [
             {
               "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "TI",
               "type": "string"
             },
             {
@@ -27895,9 +28238,12 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": false,
-        "description": "Document type. Defaults to CC.",
+        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "choices": [
-          "CC"
+          "CC",
+          "CE",
+          "RC",
+          "TI"
         ]
       },
       {
@@ -27953,10 +28299,22 @@ export const commands = {
           "type": "string"
         },
         "documentType": {
-          "description": "Document type. Defaults to CC.",
+          "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
           "anyOf": [
             {
               "const": "CC",
+              "type": "string"
+            },
+            {
+              "const": "CE",
+              "type": "string"
+            },
+            {
+              "const": "RC",
+              "type": "string"
+            },
+            {
+              "const": "TI",
               "type": "string"
             },
             {
@@ -27999,7 +28357,7 @@ export const commands = {
       }
     },
     "title": "Look up an authorization",
-    "description": "Read an existing SaludWeb authorization for the exact CC patient, issuer and authorization number. Reports delivered status, dates, explicit charge type, fixed fee or copay percentage and provider-reported payments. Unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization.",
+    "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -36882,6 +37240,14 @@ export const schemaComponents = {
           },
           {
             "const": "comfachoco",
+            "type": "string"
+          },
+          {
+            "const": "oficlinic",
+            "type": "string"
+          },
+          {
+            "const": "sanitas",
             "type": "string"
           },
           {
@@ -46897,6 +47263,574 @@ export const schemaComponents = {
     }
   },
   "AxxaLookupAuthorizationsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaLoginCooldownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLDOWN": "#/components/schemas/AxxaLoginCooldownFailure"
+      }
+    }
+  },
+  "AxxaLookupCoverageBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AxxaLookupCoverageBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AxxaLookupCoverageBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaPortalChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CHANGED": "#/components/schemas/AxxaPortalChangedFailure"
+      }
+    }
+  },
+  "AxxaLookupCoverageBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceType",
+      "cupsCode"
+    ],
+    "properties": {
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{3,30}$",
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          }
+        ]
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "const": "outpatient",
+            "type": "string"
+          },
+          {
+            "const": "emergency",
+            "type": "string"
+          },
+          {
+            "const": "laboratory",
+            "type": "string"
+          },
+          {
+            "const": "therapy",
+            "type": "string"
+          },
+          {
+            "const": "radiology",
+            "type": "string"
+          },
+          {
+            "const": "other",
+            "type": "string"
+          }
+        ]
+      },
+      "contractNumber": {
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several.",
+        "type": "string"
+      },
+      "cupsCode": {
+        "pattern": "^[0-9A-Za-z-]{3,20}$",
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it.",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
+  "AxxaLookupCoverageConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AxxaLookupCoverageConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AxxaLookupCoverageConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/AxxaNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaSessionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaSessionBusyFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "NOT_CONFIGURED": "#/components/schemas/AxxaNotConfiguredFailure",
+        "SESSION_REQUIRED": "#/components/schemas/AxxaSessionRequiredFailure",
+        "SESSION_BUSY": "#/components/schemas/AxxaSessionBusyFailure"
+      }
+    }
+  },
+  "AxxaLookupCoverageForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AxxaLookupCoverageForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AxxaLookupCoverageForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaLoginRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaAccountMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "LOGIN_REJECTED": "#/components/schemas/AxxaLoginRejectedFailure",
+        "ACCOUNT_MISMATCH": "#/components/schemas/AxxaAccountMismatchFailure"
+      }
+    }
+  },
+  "AxxaLookupCoverageResult": {
+    "additionalProperties": false,
+    "description": "AXA's answer for one exact service, in one service category. Affiliation, coverage, authorization and the voucher are separate facts, and none confirms an appointment.",
+    "type": "object",
+    "required": [
+      "status",
+      "plans",
+      "selectedPlan",
+      "service",
+      "voucher",
+      "validationMessages"
+    ],
+    "properties": {
+      "status": {
+        "description": "found: the service exists in this category. service_not_found: this category does not list that code; another category may. plan_required: name one of the plans. plan_restricted: AXA offers no service search on this plan, see its notice. validation_required: see the messages.",
+        "anyOf": [
+          {
+            "const": "found",
+            "type": "string"
+          },
+          {
+            "const": "service_not_found",
+            "type": "string"
+          },
+          {
+            "const": "plan_required",
+            "type": "string"
+          },
+          {
+            "const": "plan_restricted",
+            "type": "string"
+          },
+          {
+            "const": "validation_required",
+            "type": "string"
+          }
+        ]
+      },
+      "plans": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "name",
+            "contractNumber",
+            "notice"
+          ],
+          "properties": {
+            "name": {
+              "minLength": 1,
+              "maxLength": 300,
+              "type": "string"
+            },
+            "contractNumber": {
+              "minLength": 1,
+              "maxLength": 100,
+              "type": "string"
+            },
+            "notice": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "selectedPlan": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "name",
+              "contractNumber",
+              "notice"
+            ],
+            "properties": {
+              "name": {
+                "minLength": 1,
+                "maxLength": 300,
+                "type": "string"
+              },
+              "contractNumber": {
+                "minLength": 1,
+                "maxLength": 100,
+                "type": "string"
+              },
+              "notice": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "cupsCode",
+              "description",
+              "affiliateCovered",
+              "providerCovered",
+              "authorizationRequired"
+            ],
+            "properties": {
+              "cupsCode": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "affiliateCovered": {
+                "description": "Whether the person's plan covers it.",
+                "type": "boolean"
+              },
+              "providerCovered": {
+                "description": "Whether this provider has an agreement for it.",
+                "type": "boolean"
+              },
+              "authorizationRequired": {
+                "description": "Null when AXA answers that it does not apply.",
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "voucher": {
+        "description": "Read only when both coverages hold.",
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "status",
+              "amount"
+            ],
+            "properties": {
+              "status": {
+                "description": "quoted: AXA stated an amount. not_enabled: AXA reports no voucher for this service. unavailable: AXA did not answer, which says nothing about the amount.",
+                "anyOf": [
+                  {
+                    "const": "quoted",
+                    "type": "string"
+                  },
+                  {
+                    "const": "not_enabled",
+                    "type": "string"
+                  },
+                  {
+                    "const": "unavailable",
+                    "type": "string"
+                  }
+                ]
+              },
+              "amount": {
+                "description": "COP. AXA's quote at this moment for this service: not a balance and not proof of payment.",
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "validationMessages": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "minLength": 1,
+          "maxLength": 2000,
+          "type": "string"
+        }
+      }
+    }
+  },
+  "AxxaLookupCoverageResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AxxaLookupCoverageResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AxxaLookupCoverageServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AxxaLookupCoverageServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AxxaLookupCoverageServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaCaptchaUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaCaptchaPausedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AxxaPortalUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "CAPTCHA_UNAVAILABLE": "#/components/schemas/AxxaCaptchaUnavailableFailure",
+        "CAPTCHA_PAUSED": "#/components/schemas/AxxaCaptchaPausedFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/AxxaPortalUnavailableFailure"
+      }
+    }
+  },
+  "AxxaLookupCoverageTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AxxaLookupCoverageTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AxxaLookupCoverageTooManyRequestsFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/RateLimitedFailure"
@@ -84299,6 +85233,7 @@ export const schemaComponents = {
       "attachmentReader",
       "budgetExhaustedMessage",
       "closingMessage",
+      "deferLongOperations",
       "evalGate",
       "followUpAfterMinutes",
       "followUpMessage",
@@ -84462,7 +85397,7 @@ export const schemaComponents = {
       "automaticKnowledge": {
         "anyOf": [
           {
-            "description": "Text Agents. Retrieve relevant passages from this Agent's active Knowledge before a substantive contact message, without a model tool call. Null or false: on-demand search only. Does not store contact memories or learn unreviewed answers.",
+            "description": "Text Agents. Before a substantive contact message, without a model tool call, retrieve this Agent's relevant active Knowledge: complete documents that fit, and the matching passages, marked as excerpts, of those that do not. Null or false: on-demand search only. Does not store contact memories or learn unreviewed answers.",
             "type": "boolean"
           },
           {
@@ -84510,6 +85445,17 @@ export const schemaComponents = {
             "maxLength": 1000,
             "minLength": 1,
             "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "deferLongOperations": {
+        "anyOf": [
+          {
+            "description": "Text Agents on WhatsApp, with `pollPendingOperations` on (AGENT_SETTINGS_INVALID otherwise). Nobody waits for a long read: Raíz asks a connected system that supports it to answer early that its work is pending; a reply that only started such reads ends with a fixed notice, without another model call; and the result reaches the contact when it arrives, with one honest update if it takes minutes. Null: disabled.",
+            "type": "boolean"
           },
           {
             "type": "null"
@@ -84924,7 +85870,7 @@ export const schemaComponents = {
       "automaticKnowledge": {
         "anyOf": [
           {
-            "description": "Text Agents. Retrieve relevant passages from this Agent's active Knowledge before a substantive contact message, without a model tool call. Null or false: on-demand search only. Does not store contact memories or learn unreviewed answers.",
+            "description": "Text Agents. Before a substantive contact message, without a model tool call, retrieve this Agent's relevant active Knowledge: complete documents that fit, and the matching passages, marked as excerpts, of those that do not. Null or false: on-demand search only. Does not store contact memories or learn unreviewed answers.",
             "type": "boolean"
           },
           {
@@ -84984,6 +85930,17 @@ export const schemaComponents = {
             "maxLength": 1000,
             "minLength": 1,
             "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "deferLongOperations": {
+        "anyOf": [
+          {
+            "description": "Text Agents on WhatsApp, with `pollPendingOperations` on (AGENT_SETTINGS_INVALID otherwise). Nobody waits for a long read: Raíz asks a connected system that supports it to answer early that its work is pending; a reply that only started such reads ends with a fixed notice, without another model call; and the result reaches the contact when it arrives, with one honest update if it takes minutes. Null: disabled.",
+            "type": "boolean"
           },
           {
             "type": "null"
@@ -85856,9 +86813,12 @@ export const schemaComponents = {
     "required": [
       "agentId",
       "channelId",
+      "channelType",
       "contactHours",
       "createdAt",
       "endedAt",
+      "errorAt",
+      "errorCode",
       "firstMessage",
       "id",
       "instructions",
@@ -85872,9 +86832,11 @@ export const schemaComponents = {
       "scheduledStartAt",
       "startedAt",
       "status",
+      "template",
       "timeZone",
       "updatedAt",
-      "version"
+      "version",
+      "waitingUntilAt"
     ],
     "properties": {
       "agentId": {
@@ -85888,7 +86850,7 @@ export const schemaComponents = {
       "channelId": {
         "anyOf": [
           {
-            "description": "The voice line calls leave from. Null: the Agent's own outbound line.",
+            "description": "The line calls or messages leave from. Null: the Agent's own.",
             "examples": [
               "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
             ],
@@ -85900,13 +86862,26 @@ export const schemaComponents = {
           }
         ]
       },
+      "channelType": {
+        "description": "How the campaign reaches people: by call or by WhatsApp.",
+        "anyOf": [
+          {
+            "const": "voice",
+            "type": "string"
+          },
+          {
+            "const": "whatsapp",
+            "type": "string"
+          }
+        ]
+      },
       "contactHours": {
-        "description": "When calls may start, in the campaign's time zone. Empty: any time.",
+        "description": "When calls may start and messages may leave, in the campaign's time zone. Empty: any time. Public holidays count like any other day: whether to reach people on one is the organization's decision.",
         "maxItems": 14,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RaizContactHoursWindow",
-          "description": "On these days, calls start between `from` and `to`."
+          "description": "On these days, calls start and messages leave between `from` and `to`."
         }
       },
       "createdAt": {
@@ -85919,6 +86894,29 @@ export const schemaComponents = {
           {
             "description": "An instant in RFC 3339 format, in UTC.",
             "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "errorAt": {
+        "anyOf": [
+          {
+            "description": "When `errorCode` was first seen.",
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "errorCode": {
+        "anyOf": [
+          {
+            "description": "Why the campaign cannot reach anyone now, such as `TEMPLATE_NOT_APPROVED` or `WHATSAPP_RATE_LIMITED`. Null when nothing is wrong. Cleared when a call or message gets through or the campaign changes; nobody loses an attempt to it.",
             "type": "string"
           },
           {
@@ -85985,7 +86983,7 @@ export const schemaComponents = {
         "maxItems": 2,
         "type": "array",
         "items": {
-          "description": "`no_answer`: nobody answered, the line was busy, or the Agent heard no one. `failure`: the call was answered but its analysis judged it unsuccessful.",
+          "description": "On a call, `no_answer`: nobody answered, the line was busy, or the Agent heard no one; `failure`: it was answered but its analysis judged it unsuccessful. On WhatsApp, `no_answer`: it arrived and the person has not replied once `retryAfterMinutes` pass; `not_delivered`: it did not arrive.",
           "anyOf": [
             {
               "const": "no_answer",
@@ -85993,6 +86991,10 @@ export const schemaComponents = {
             },
             {
               "const": "failure",
+              "type": "string"
+            },
+            {
+              "const": "not_delivered",
               "type": "string"
             }
           ]
@@ -86035,7 +87037,7 @@ export const schemaComponents = {
         ]
       },
       "status": {
-        "description": "`queued`: not started yet (or its start is scheduled). `running`: calling due recipients. `paused`: started, then paused; calls in progress finish. `completed`: no recipient is left to call.",
+        "description": "`queued`: not started yet (or its start is scheduled). `running`: reaching due recipients. `paused`: started, then paused; what is in progress finishes. `completed`: no recipient is left to reach.",
         "anyOf": [
           {
             "const": "queued",
@@ -86063,6 +87065,17 @@ export const schemaComponents = {
           }
         ]
       },
+      "template": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizCampaignTemplate",
+            "description": "The approved template sent to each recipient. WhatsApp only allows a business to start a conversation with one."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "timeZone": {
         "type": "string"
       },
@@ -86075,9 +87088,46 @@ export const schemaComponents = {
         "minimum": 1,
         "type": "integer"
       },
+      "waitingUntilAt": {
+        "anyOf": [
+          {
+            "description": "When it tries again after `errorCode`, later each time the same problem lasts: from fifteen minutes up to six hours.",
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "readiness": {
+        "$ref": "#/components/schemas/RaizCampaignReadiness",
+        "description": "Whether the campaign can start, checked against its Agent, line, template and recipients without reaching anyone. Present only when expanded."
+      },
       "recipients": {
         "$ref": "#/components/schemas/RaizCampaignRecipientPage",
         "description": "The campaign's recipients in the order they were added, each with its latest attempt. Present only when expanded."
+      }
+    }
+  },
+  "RaizCampaignBlocker": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "code"
+    ],
+    "properties": {
+      "address": {
+        "description": "The recipient it is about, when it is one.",
+        "type": "string"
+      },
+      "code": {
+        "description": "The error `startCampaign` would refuse with: `CAMPAIGN_AGENT_NOT_READY`, `CAMPAIGN_NO_RECIPIENTS`, `CAMPAIGN_VARIABLE_MISSING`, `CHANNEL_NOT_READY`, a `TEMPLATE_*` code, `UPSTREAM_UNAVAILABLE` or `VOICE_AGENT_NOT_READY`.",
+        "type": "string"
+      },
+      "variable": {
+        "description": "The variable it lacks, when it is one.",
+        "type": "string"
       }
     }
   },
@@ -86112,15 +87162,30 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "required": [
+      "answered",
       "completed",
+      "delivered",
       "failed",
       "inProgress",
+      "noAnswer",
       "pending",
+      "read",
       "recipients",
+      "replied",
       "succeeded"
     ],
     "properties": {
+      "answered": {
+        "description": "Calls: recipients whose latest call someone answered and its analysis judged.",
+        "minimum": 0,
+        "type": "integer"
+      },
       "completed": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "delivered": {
+        "description": "WhatsApp: recipients who received a message.",
         "minimum": 0,
         "type": "integer"
       },
@@ -86132,7 +87197,17 @@ export const schemaComponents = {
         "minimum": 0,
         "type": "integer"
       },
+      "noAnswer": {
+        "description": "Calls: recipients who failed because their calls ran out without anyone answering. A voicemail counts here.",
+        "minimum": 0,
+        "type": "integer"
+      },
       "pending": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "read": {
+        "description": "WhatsApp: recipients who read a message.",
         "minimum": 0,
         "type": "integer"
       },
@@ -86140,10 +87215,48 @@ export const schemaComponents = {
         "minimum": 0,
         "type": "integer"
       },
-      "succeeded": {
-        "description": "Recipients whose latest call's analysis judged it successful.",
+      "replied": {
+        "description": "WhatsApp: recipients who replied.",
         "minimum": 0,
         "type": "integer"
+      },
+      "succeeded": {
+        "description": "Recipients whose latest conversation's analysis judged it successful.",
+        "minimum": 0,
+        "type": "integer"
+      }
+    }
+  },
+  "RaizCampaignReadiness": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "blockers",
+      "preview",
+      "ready"
+    ],
+    "properties": {
+      "blockers": {
+        "description": "What has to be fixed first. Empty when it can start.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizCampaignBlocker"
+        }
+      },
+      "preview": {
+        "anyOf": [
+          {
+            "description": "WhatsApp: the message as the first pending recipient would read it. Null when it cannot be told yet.",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ready": {
+        "description": "Whether `startCampaign` would accept it now.",
+        "type": "boolean"
       }
     }
   },
@@ -86159,12 +87272,25 @@ export const schemaComponents = {
         "description": "Phone number in E.164 format."
       },
       "contactId": {
-        "description": "The contact the call is about. Omitted: the contact that owns `address`, created when the organization has none.",
+        "description": "The contact this recipient is. Omitted: the contact that owns `address` when the campaign first reaches them, created when the organization has none.",
         "examples": [
           "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
         ],
         "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
+      },
+      "familyName": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "description": "See `givenName`."
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "firstMessage": {
         "anyOf": [
@@ -86172,7 +87298,20 @@ export const schemaComponents = {
             "maxLength": 2000,
             "minLength": 1,
             "type": "string",
-            "description": "What the Agent says first to this recipient, instead of the campaign's."
+            "description": "What the Agent says first when calling this recipient, instead of the campaign's. Calls only: a WhatsApp campaign opens with its template."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "givenName": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "description": "The person's name, saved on their contact when the campaign first reaches them, only if the contact has no name yet."
           },
           {
             "type": "null"
@@ -86185,7 +87324,7 @@ export const schemaComponents = {
             "maxLength": 8000,
             "minLength": 1,
             "type": "string",
-            "description": "Extra instructions for this call, after the campaign's."
+            "description": "Extra instructions for this recipient, after the campaign's."
           },
           {
             "type": "null"
@@ -86193,7 +87332,7 @@ export const schemaComponents = {
         ]
       },
       "variables": {
-        "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone`, `conversation_id` and `bulletins` (the business bulletins in force), which a recipient's values never replace.",
+        "description": "Values for the `{{name}}` variables a WhatsApp template's parameters, or the Agent's instructions, first message or this campaign's texts on a call, reference. Raíz always provides `contact_name`, `contact_given_name` and `contact_phone`, and on a call also `contact_id`, `conversation_id` and `bulletins` (the business bulletins in force); a recipient's values never replace them.",
         "maxProperties": 30,
         "type": "object",
         "patternProperties": {
@@ -86225,12 +87364,17 @@ export const schemaComponents = {
             "attemptCount",
             "contactId",
             "createdAt",
+            "deliveredAt",
             "errorCode",
+            "familyName",
             "firstMessage",
+            "givenName",
             "id",
             "instructions",
             "lastAttempt",
             "nextAttemptAt",
+            "readAt",
+            "repliedAt",
             "status",
             "updatedAt",
             "variables"
@@ -86263,10 +87407,32 @@ export const schemaComponents = {
               "format": "date-time",
               "type": "string"
             },
+            "deliveredAt": {
+              "anyOf": [
+                {
+                  "description": "WhatsApp: when this person first received a message of the campaign.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "errorCode": {
               "anyOf": [
                 {
-                  "description": "Why the recipient failed: `NO_ANSWER` or `CALL_FAILED` after its last attempt, `CONTACT_SUPPRESSED` when a suppression rule forbids the number.",
+                  "description": "Why the recipient failed, or why its latest message did not arrive while it waits for a retry: `NO_ANSWER` when nobody answered, `CALL_REJECTED` when the call could not be placed, `CALL_FAILED` when it did not achieve its goal, `CONTACT_SUPPRESSED` when a suppression rule forbids the number, a `WHATSAPP_*` code on WhatsApp.",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "familyName": {
+              "anyOf": [
+                {
                   "type": "string"
                 },
                 {
@@ -86275,6 +87441,16 @@ export const schemaComponents = {
               ]
             },
             "firstMessage": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "givenName": {
               "anyOf": [
                 {
                   "type": "string"
@@ -86305,7 +87481,7 @@ export const schemaComponents = {
             "lastAttempt": {
               "anyOf": [
                 {
-                  "description": "The latest call to this recipient; its transcript is `getConversation`.",
+                  "description": "The latest call or message to this recipient; its transcript is `getConversation`.",
                   "additionalProperties": false,
                   "type": "object",
                   "required": [
@@ -86382,8 +87558,32 @@ export const schemaComponents = {
                 }
               ]
             },
+            "readAt": {
+              "anyOf": [
+                {
+                  "description": "WhatsApp: when this person first read a message of the campaign. Some people turn read receipts off.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repliedAt": {
+              "anyOf": [
+                {
+                  "description": "WhatsApp: when this person first replied.",
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "status": {
-              "description": "`pending`: waiting for its (next) call. `in_progress`: being called. `completed`: an attempt succeeded. `failed`: its attempts ran out, or it cannot be called.",
+              "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
               "anyOf": [
                 {
                   "const": "pending",
@@ -86413,7 +87613,7 @@ export const schemaComponents = {
               "type": "string"
             },
             "variables": {
-              "description": "Values for the `{{name}}` variables the Agent's instructions, first message or this campaign's texts reference. Raíz always provides `contact_name`, `contact_given_name`, `contact_id`, `contact_phone`, `conversation_id` and `bulletins` (the business bulletins in force), which a recipient's values never replace.",
+              "description": "Values for the `{{name}}` variables a WhatsApp template's parameters, or the Agent's instructions, first message or this campaign's texts on a call, reference. Raíz always provides `contact_name`, `contact_given_name` and `contact_phone`, and on a call also `contact_id`, `conversation_id` and `bulletins` (the business bulletins in force); a recipient's values never replace them.",
               "maxProperties": 30,
               "type": "object",
               "patternProperties": {
@@ -86434,6 +87634,69 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "RaizCampaignTemplate": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "language",
+      "name",
+      "parameters"
+    ],
+    "properties": {
+      "language": {
+        "description": "The template's language: WhatsApp's code (`es`, `es_MX`) or a BCP 47 tag (`es-MX`).",
+        "maxLength": 15,
+        "minLength": 2,
+        "type": "string"
+      },
+      "name": {
+        "description": "An approved template of the line's WhatsApp Business Account. Its body may have variables; a file in its header and button parameters cannot be used in a campaign.",
+        "maxLength": 512,
+        "minLength": 1,
+        "type": "string"
+      },
+      "parameters": {
+        "description": "The template's body parameters, in order. Each is a text that may reference each recipient's `variables` as `{{name}}`, for example `{{patient_name}}` or `Dr. {{doctor}}`.",
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "maxLength": 1024,
+          "type": "string"
+        }
+      }
+    }
+  },
+  "RaizCampaignTemplateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "language",
+      "name"
+    ],
+    "properties": {
+      "language": {
+        "description": "The template's language: WhatsApp's code (`es`, `es_MX`) or a BCP 47 tag (`es-MX`).",
+        "maxLength": 15,
+        "minLength": 2,
+        "type": "string"
+      },
+      "name": {
+        "description": "An approved template of the line's WhatsApp Business Account. Its body may have variables; a file in its header and button parameters cannot be used in a campaign.",
+        "maxLength": 512,
+        "minLength": 1,
+        "type": "string"
+      },
+      "parameters": {
+        "description": "The template's body parameters, in order. Each is a text that may reference each recipient's `variables` as `{{name}}`, for example `{{patient_name}}` or `Dr. {{doctor}}`.",
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "maxLength": 1024,
+          "type": "string"
+        }
       }
     }
   },
@@ -91233,7 +92496,7 @@ export const schemaComponents = {
                 "type": "string"
               },
               "message": {
-                "const": "Only a text Agent can hold a web conversation.",
+                "const": "Only a text Agent can hold a web conversation; a voice Agent only with `origin: test`, to try it by text.",
                 "type": "string"
               },
               "retryable": {
@@ -92070,6 +93333,106 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
+                "const": "CAMPAIGN_AGENT_NOT_READY",
+                "type": "string"
+              },
+              "message": {
+                "const": "The campaign's Agent must be an active text Agent: it answers whoever replies to the message.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CAMPAIGN_NO_RECIPIENTS",
+                "type": "string"
+              },
+              "message": {
+                "const": "The campaign has nobody left to reach. Add recipients first.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CAMPAIGN_VARIABLE_MISSING",
+                "type": "string"
+              },
+              "message": {
+                "const": "A recipient has no value for a variable the template's parameters use. An empty value cannot be sent on WhatsApp.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "address",
+                  "variable"
+                ],
+                "properties": {
+                  "address": {
+                    "description": "The first recipient that lacks the value.",
+                    "type": "string"
+                  },
+                  "variable": {
+                    "description": "The variable of the template's parameters it lacks.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
                 "const": "CHANNEL_AGENT_MISMATCH",
                 "type": "string"
               },
@@ -92505,6 +93868,35 @@ export const schemaComponents = {
             ],
             "properties": {
               "code": {
+                "const": "WHATSAPP_ACCOUNT_RESTRICTED",
+                "type": "string"
+              },
+              "message": {
+                "const": "WhatsApp has restricted this number or its business account. Review the account's status before sending again.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
                 "const": "WHATSAPP_AI_PAUSED",
                 "type": "string"
               },
@@ -92630,6 +94022,35 @@ export const schemaComponents = {
               },
               "retryable": {
                 "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "WHATSAPP_ENGAGEMENT_LIMITED",
+                "type": "string"
+              },
+              "message": {
+                "const": "WhatsApp limited how many marketing messages this person receives. Wait at least a day before sending again.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": true,
                 "type": "boolean"
               },
               "data": {
@@ -95914,7 +97335,7 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RaizContactHoursWindow",
-          "description": "On these days, calls start between `from` and `to`."
+          "description": "On these days, calls start and messages leave between `from` and `to`."
         }
       },
       "createdAt": {
@@ -103449,8 +104870,24 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
       },
       "incomeGroup": {
         "type": "string"
@@ -103567,8 +105004,10 @@ export const schemaComponents = {
       "issuerCode",
       "ok",
       "outcome",
+      "procedures",
       "providerCode",
-      "providerStatus"
+      "providerStatus",
+      "receivingProvider"
     ],
     "properties": {
       "ai_hint": {
@@ -103582,8 +105021,24 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
       },
       "expiresOn": {
         "description": "YYYY/MM/DD, as SURA writes it.",
@@ -103677,11 +105132,78 @@ export const schemaComponents = {
         "const": "found",
         "type": "string"
       },
+      "procedures": {
+        "description": "What it covers. Null means the portal did not establish it, never that it covers nothing.",
+        "anyOf": [
+          {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "code",
+                "description",
+                "quantity"
+              ],
+              "properties": {
+                "code": {
+                  "description": "The Suracups code SURA authorized.",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "providerCode": {
         "type": "string"
       },
       "providerStatus": {
+        "description": "ENTREGADA, POR CONVENIO or ANULADA. An ANULADA authorization no longer serves.",
         "type": "string"
+      },
+      "receivingProvider": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "branchCode",
+              "branchName",
+              "documentNumber",
+              "name"
+            ],
+            "properties": {
+              "branchCode": {
+                "type": "string"
+              },
+              "branchName": {
+                "type": "string"
+              },
+              "documentNumber": {
+                "description": "The provider's identification number, without its type.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     }
   },
@@ -105586,7 +107108,7 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/SuraAuthorization",
-        "description": "An existing, delivered authorization and the charge it states."
+        "description": "An existing authorization: the charge it states, what it covers and who must attend it."
       },
       {
         "$ref": "#/components/schemas/SuraCopayHistory",
@@ -106250,10 +107772,22 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "description": "Document type. Defaults to CC.",
+        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
             "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
             "type": "string"
           },
           {
@@ -106352,7 +107886,7 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/SuraAuthorization",
-        "description": "An existing, delivered authorization and the charge it states."
+        "description": "An existing authorization: the charge it states, what it covers and who must attend it."
       }
     ]
   },
@@ -106645,10 +108179,22 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "description": "Document type. Defaults to CC.",
+        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
             "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
             "type": "string"
           },
           {
@@ -107280,8 +108826,24 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
       },
       "ok": {
         "const": true,
@@ -118506,6 +120068,89 @@ export const schemaComponents = {
       }
     }
   },
+  "AxxaCoverageLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceType",
+      "cupsCode"
+    ],
+    "properties": {
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{3,30}$",
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          }
+        ]
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "const": "outpatient",
+            "type": "string"
+          },
+          {
+            "const": "emergency",
+            "type": "string"
+          },
+          {
+            "const": "laboratory",
+            "type": "string"
+          },
+          {
+            "const": "therapy",
+            "type": "string"
+          },
+          {
+            "const": "radiology",
+            "type": "string"
+          },
+          {
+            "const": "other",
+            "type": "string"
+          }
+        ]
+      },
+      "contractNumber": {
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several.",
+        "type": "string"
+      },
+      "cupsCode": {
+        "pattern": "^[0-9A-Za-z-]{3,20}$",
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it.",
+        "type": "string"
+      },
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "type": "string"
+      }
+    }
+  },
   "AxxaEligibilityLookupInput": {
     "additionalProperties": false,
     "type": "object",
@@ -123120,7 +124765,7 @@ export const schemaComponents = {
       },
       "settings": {
         "$ref": "#/components/schemas/RaizAgentSettingsInput",
-        "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
+        "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
       },
       "status": {
         "description": "A paused Agent answers nothing and places no calls.",
@@ -123280,7 +124925,7 @@ export const schemaComponents = {
       },
       "settings": {
         "$ref": "#/components/schemas/RaizAgentSettingsInput",
-        "description": "How the Agent behaves. In an update, the complete new settings: keys left out return to their default. Text and voice settings apply only to Agents of that modality."
+        "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
       },
       "status": {
         "description": "A paused Agent answers nothing and places no calls.",
@@ -123585,8 +125230,21 @@ export const schemaComponents = {
         "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
         "type": "string"
       },
+      "channelType": {
+        "description": "How the campaign reaches people: by call or by WhatsApp.",
+        "anyOf": [
+          {
+            "const": "voice",
+            "type": "string"
+          },
+          {
+            "const": "whatsapp",
+            "type": "string"
+          }
+        ]
+      },
       "status": {
-        "description": "`queued`: not started yet (or its start is scheduled). `running`: calling due recipients. `paused`: started, then paused; calls in progress finish. `completed`: no recipient is left to call.",
+        "description": "`queued`: not started yet (or its start is scheduled). `running`: reaching due recipients. `paused`: started, then paused; what is in progress finishes. `completed`: no recipient is left to reach.",
         "anyOf": [
           {
             "const": "queued",
@@ -123618,160 +125276,321 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "RaizCampaignsCreateInput": {
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-      "agentId",
-      "name"
-    ],
-    "properties": {
-      "channelId": {
-        "anyOf": [
-          {
-            "description": "Channel id.",
-            "examples": [
-              "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "contactHours": {
-        "description": "When calls may start, in the campaign's time zone. Empty: any time.",
-        "maxItems": 14,
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizContactHoursWindow",
-          "description": "On these days, calls start between `from` and `to`."
-        }
-      },
-      "firstMessage": {
-        "anyOf": [
-          {
-            "maxLength": 2000,
-            "minLength": 1,
-            "type": "string",
-            "description": "What the Agent says first on every call. Null: the Agent's own first message."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "instructions": {
-        "anyOf": [
-          {
-            "maxLength": 8000,
-            "minLength": 1,
-            "type": "string",
-            "description": "What these calls are about, added to the Agent's instructions on every call."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "maxAttempts": {
-        "description": "Calls per recipient at most, retries included. Default 1.",
-        "maximum": 10,
-        "minimum": 1,
-        "type": "integer"
-      },
-      "metadata": {
-        "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
-        "maxProperties": 50,
+    "anyOf": [
+      {
+        "description": "A campaign that calls each recipient with a voice Agent. The default.",
+        "additionalProperties": false,
         "type": "object",
-        "patternProperties": {
-          "^[A-Za-z0-9_.-]{1,40}$": {
-            "maxLength": 500,
-            "type": "string"
-          }
-        }
-      },
-      "retryAfterMinutes": {
-        "description": "Wait before a retry. Default 60.",
-        "maximum": 10080,
-        "minimum": 1,
-        "type": "integer"
-      },
-      "retryOn": {
-        "description": "Which results earn a retry. Default `[\"no_answer\"]`.",
-        "maxItems": 2,
-        "uniqueItems": true,
-        "type": "array",
-        "items": {
-          "description": "`no_answer`: nobody answered, the line was busy, or the Agent heard no one. `failure`: the call was answered but its analysis judged it unsuccessful.",
-          "anyOf": [
-            {
-              "const": "no_answer",
-              "type": "string"
-            },
-            {
-              "const": "failure",
-              "type": "string"
+        "required": [
+          "agentId",
+          "name"
+        ],
+        "properties": {
+          "channelId": {
+            "anyOf": [
+              {
+                "description": "The line calls or messages leave from, of the campaign's kind. Null: the Agent's own.",
+                "examples": [
+                  "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+                ],
+                "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactHours": {
+            "description": "When calls may start and messages may leave, in the campaign's time zone. Empty: any time. Public holidays count like any other day: whether to reach people on one is the organization's decision.",
+            "maxItems": 14,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaizContactHoursWindow",
+              "description": "On these days, calls start and messages leave between `from` and `to`."
             }
-          ]
+          },
+          "metadata": {
+            "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
+            "maxProperties": 50,
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z0-9_.-]{1,40}$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            }
+          },
+          "scheduledEndAt": {
+            "anyOf": [
+              {
+                "description": "Nothing new starts after this instant, retries and reminders included: when what the campaign is about has passed. Whoever is still pending then is cancelled.",
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scheduledStartAt": {
+            "anyOf": [
+              {
+                "description": "Nothing starts before this instant, even once the campaign is started.",
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeZone": {
+            "description": "IANA time zone name.",
+            "examples": [
+              "America/Bogota"
+            ],
+            "maxLength": 64,
+            "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
+            "type": "string"
+          },
+          "agentId": {
+            "description": "Agent id.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "recipients": {
+            "maxItems": 10000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaizCampaignRecipientInput"
+            },
+            "description": "Who to reach, unique by `address`. Each becomes `contactId`, or else the contact that owns their number (created when the organization has none), when the campaign first reaches them. Send a longer list in parts with `updateCampaign` and `addRecipients`."
+          },
+          "maxAttempts": {
+            "description": "Calls per recipient at most, retries included. Default 1.",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retryAfterMinutes": {
+            "description": "Wait before a retry, up to a week. Default 60. For several tries in a day use a few hours; for several in a month, a week, with `scheduledEndAt` as the last day.",
+            "maximum": 10080,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retryOn": {
+            "description": "Which results earn another call. Default `[\"no_answer\"]`: nobody answered, busy or silence; `failure`: answered but judged unsuccessful.",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "no_answer",
+                  "type": "string"
+                },
+                {
+                  "const": "failure",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "channelType": {
+            "const": "voice",
+            "type": "string"
+          },
+          "firstMessage": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string",
+                "description": "What the Agent says first on every call. Null: the Agent's own first message."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "minLength": 1,
+                "type": "string",
+                "description": "What these calls are about, added to the Agent's instructions on every call."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       },
-      "scheduledEndAt": {
-        "anyOf": [
-          {
-            "description": "No call starts after this instant.",
-            "format": "date-time",
+      {
+        "description": "A campaign that sends each recipient an approved WhatsApp template; its text Agent answers whoever replies.",
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "agentId",
+          "name",
+          "channelType",
+          "template"
+        ],
+        "properties": {
+          "channelId": {
+            "anyOf": [
+              {
+                "description": "The line calls or messages leave from, of the campaign's kind. Null: the Agent's own.",
+                "examples": [
+                  "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+                ],
+                "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactHours": {
+            "description": "When calls may start and messages may leave, in the campaign's time zone. Empty: any time. Public holidays count like any other day: whether to reach people on one is the organization's decision.",
+            "maxItems": 14,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaizContactHoursWindow",
+              "description": "On these days, calls start and messages leave between `from` and `to`."
+            }
+          },
+          "metadata": {
+            "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
+            "maxProperties": 50,
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z0-9_.-]{1,40}$": {
+                "maxLength": 500,
+                "type": "string"
+              }
+            }
+          },
+          "scheduledEndAt": {
+            "anyOf": [
+              {
+                "description": "Nothing new starts after this instant, retries and reminders included: when what the campaign is about has passed. Whoever is still pending then is cancelled.",
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scheduledStartAt": {
+            "anyOf": [
+              {
+                "description": "Nothing starts before this instant, even once the campaign is started.",
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeZone": {
+            "description": "IANA time zone name.",
+            "examples": [
+              "America/Bogota"
+            ],
+            "maxLength": 64,
+            "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
             "type": "string"
           },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "scheduledStartAt": {
-        "anyOf": [
-          {
-            "description": "No call starts before this instant, even once the campaign is started.",
-            "format": "date-time",
+          "agentId": {
+            "description": "Agent id.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
             "type": "string"
           },
-          {
-            "type": "null"
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "recipients": {
+            "maxItems": 10000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaizCampaignRecipientInput"
+            },
+            "description": "Who to reach, unique by `address`. Each becomes `contactId`, or else the contact that owns their number (created when the organization has none), when the campaign first reaches them. Send a longer list in parts with `updateCampaign` and `addRecipients`."
+          },
+          "maxAttempts": {
+            "description": "Messages per recipient at most, reminders included. Default 2. WhatsApp penalizes a number people block or report, so keep it low.",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retryAfterMinutes": {
+            "description": "Wait from one message to the next, up to a week. Default 1440, a day. A person WhatsApp limited waits at least a day whatever this says.",
+            "maximum": 10080,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "retryOn": {
+            "description": "What earns another message. Default `[\"not_delivered\"]`: only when it did not arrive. Add `no_answer` to remind whoever received it and has not replied. A person who replies, or who cannot receive it, is never sent another.",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "const": "no_answer",
+                  "type": "string"
+                },
+                {
+                  "const": "not_delivered",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "channelType": {
+            "const": "whatsapp",
+            "type": "string"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "minLength": 1,
+                "type": "string",
+                "description": "What the Agent should know when someone replies: what the message is about and what to do next."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "template": {
+            "$ref": "#/components/schemas/RaizCampaignTemplateInput",
+            "description": "The approved template sent to each recipient. WhatsApp only allows a business to start a conversation with one."
           }
-        ]
-      },
-      "timeZone": {
-        "description": "IANA time zone name.",
-        "examples": [
-          "America/Bogota"
-        ],
-        "maxLength": 64,
-        "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
-        "type": "string"
-      },
-      "agentId": {
-        "description": "Agent id.",
-        "examples": [
-          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-        "type": "string"
-      },
-      "name": {
-        "maxLength": 200,
-        "minLength": 1,
-        "type": "string"
-      },
-      "recipients": {
-        "maxItems": 10000,
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizCampaignRecipientInput"
-        },
-        "description": "Who to call, unique by `address`. A recipient's contact is `contactId`, or else the contact that owns its number (created when the organization has none)."
+        }
       }
-    }
+    ]
   },
   "RaizCampaignsGetInput": {
     "type": "object",
@@ -123785,11 +125604,11 @@ export const schemaComponents = {
         "type": "string"
       },
       "expand": {
-        "description": "Related data to include, comma-separated: `recipients`.",
+        "description": "Related data to include, comma-separated: `recipients`, `readiness`.",
         "examples": [
-          "recipients"
+          "recipients,readiness"
         ],
-        "pattern": "^(recipients)(,(recipients))*$",
+        "pattern": "^(recipients|readiness)(,(recipients|readiness))*$",
         "type": "string"
       },
       "recipientsCursor": {
@@ -123813,10 +125632,41 @@ export const schemaComponents = {
       },
       "recipientsLimit": {
         "description": "Maximum `recipients` items in one page. Defaults to 100.",
-        "maximum": 100,
+        "maximum": 1000,
         "minimum": 1,
         "type": "integer",
         "default": 100
+      },
+      "recipientsQ": {
+        "description": "With `expand=recipients`: only those whose number contains these digits or whose name contains this text.",
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+      },
+      "recipientsStatus": {
+        "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
+        "anyOf": [
+          {
+            "const": "pending",
+            "type": "string"
+          },
+          {
+            "const": "in_progress",
+            "type": "string"
+          },
+          {
+            "const": "completed",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "cancelled",
+            "type": "string"
+          }
+        ]
       }
     },
     "required": [
@@ -123834,7 +125684,7 @@ export const schemaComponents = {
       "channelId": {
         "anyOf": [
           {
-            "description": "Channel id.",
+            "description": "The line calls or messages leave from, of the campaign's kind. Null: the Agent's own.",
             "examples": [
               "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
             ],
@@ -123847,45 +125697,13 @@ export const schemaComponents = {
         ]
       },
       "contactHours": {
-        "description": "When calls may start, in the campaign's time zone. Empty: any time.",
+        "description": "When calls may start and messages may leave, in the campaign's time zone. Empty: any time. Public holidays count like any other day: whether to reach people on one is the organization's decision.",
         "maxItems": 14,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RaizContactHoursWindow",
-          "description": "On these days, calls start between `from` and `to`."
+          "description": "On these days, calls start and messages leave between `from` and `to`."
         }
-      },
-      "firstMessage": {
-        "anyOf": [
-          {
-            "maxLength": 2000,
-            "minLength": 1,
-            "type": "string",
-            "description": "What the Agent says first on every call. Null: the Agent's own first message."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "instructions": {
-        "anyOf": [
-          {
-            "maxLength": 8000,
-            "minLength": 1,
-            "type": "string",
-            "description": "What these calls are about, added to the Agent's instructions on every call."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "maxAttempts": {
-        "description": "Calls per recipient at most, retries included. Default 1.",
-        "maximum": 10,
-        "minimum": 1,
-        "type": "integer"
       },
       "metadata": {
         "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
@@ -123898,35 +125716,10 @@ export const schemaComponents = {
           }
         }
       },
-      "retryAfterMinutes": {
-        "description": "Wait before a retry. Default 60.",
-        "maximum": 10080,
-        "minimum": 1,
-        "type": "integer"
-      },
-      "retryOn": {
-        "description": "Which results earn a retry. Default `[\"no_answer\"]`.",
-        "maxItems": 2,
-        "uniqueItems": true,
-        "type": "array",
-        "items": {
-          "description": "`no_answer`: nobody answered, the line was busy, or the Agent heard no one. `failure`: the call was answered but its analysis judged it unsuccessful.",
-          "anyOf": [
-            {
-              "const": "no_answer",
-              "type": "string"
-            },
-            {
-              "const": "failure",
-              "type": "string"
-            }
-          ]
-        }
-      },
       "scheduledEndAt": {
         "anyOf": [
           {
-            "description": "No call starts after this instant.",
+            "description": "Nothing new starts after this instant, retries and reminders included: when what the campaign is about has passed. Whoever is still pending then is cancelled.",
             "format": "date-time",
             "type": "string"
           },
@@ -123938,7 +125731,7 @@ export const schemaComponents = {
       "scheduledStartAt": {
         "anyOf": [
           {
-            "description": "No call starts before this instant, even once the campaign is started.",
+            "description": "Nothing starts before this instant, even once the campaign is started.",
             "format": "date-time",
             "type": "string"
           },
@@ -123956,6 +125749,14 @@ export const schemaComponents = {
         "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
         "type": "string"
       },
+      "addRecipients": {
+        "maxItems": 10000,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizCampaignRecipientInput"
+        },
+        "description": "Adds these recipients, before or after the start, skipping numbers the campaign already has. A list longer than one request arrives in parts this way, and repeating a part reaches nobody twice."
+      },
       "agentId": {
         "description": "Changes only before the campaign starts.",
         "examples": [
@@ -123966,6 +125767,38 @@ export const schemaComponents = {
       },
       "expectedVersion": {
         "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1,
+        "type": "integer"
+      },
+      "firstMessage": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string",
+            "description": "Calls only: what the Agent says first on every call. Null: the Agent's own first message."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "instructions": {
+        "anyOf": [
+          {
+            "maxLength": 8000,
+            "minLength": 1,
+            "type": "string",
+            "description": "On a call, what it is about, added to the Agent's instructions. On WhatsApp, what the Agent should know when someone replies."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maxAttempts": {
+        "description": "Calls or messages per recipient at most, retries included.",
+        "maximum": 10,
         "minimum": 1,
         "type": "integer"
       },
@@ -123984,7 +125817,40 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizCampaignRecipientInput"
         },
-        "description": "Before the campaign starts: the complete set, matched by `address` (listed recipients get these values, new ones are added, missing ones are removed). Once it started: only additions, so a long list can be sent in batches; addresses already in the campaign are left as they are, listed or not."
+        "description": "Before the campaign starts: the complete set, replacing whoever was there. Once it started: only adds, skipping numbers it already has."
+      },
+      "retryAfterMinutes": {
+        "description": "Wait before a retry or reminder, up to a week.",
+        "maximum": 10080,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "retryOn": {
+        "description": "What earns another attempt: `no_answer` and `failure` on a call, `no_answer` and `not_delivered` on WhatsApp.",
+        "maxItems": 2,
+        "uniqueItems": true,
+        "type": "array",
+        "items": {
+          "description": "On a call, `no_answer`: nobody answered, the line was busy, or the Agent heard no one; `failure`: it was answered but its analysis judged it unsuccessful. On WhatsApp, `no_answer`: it arrived and the person has not replied once `retryAfterMinutes` pass; `not_delivered`: it did not arrive.",
+          "anyOf": [
+            {
+              "const": "no_answer",
+              "type": "string"
+            },
+            {
+              "const": "failure",
+              "type": "string"
+            },
+            {
+              "const": "not_delivered",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "template": {
+        "$ref": "#/components/schemas/RaizCampaignTemplateInput",
+        "description": "WhatsApp only. On a started campaign it applies to the messages still to go."
       },
       "campaignId": {
         "description": "Campaign id.",
@@ -127508,7 +129374,7 @@ export const schemaComponents = {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RaizContactHoursWindow",
-              "description": "On these days, calls start between `from` and `to`."
+              "description": "On these days, calls start and messages leave between `from` and `to`."
             }
           },
           "metadata": {
@@ -127616,7 +129482,7 @@ export const schemaComponents = {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RaizContactHoursWindow",
-              "description": "On these days, calls start between `from` and `to`."
+              "description": "On these days, calls start and messages leave between `from` and `to`."
             }
           },
           "metadata": {
@@ -127717,7 +129583,7 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RaizContactHoursWindow",
-          "description": "On these days, calls start between `from` and `to`."
+          "description": "On these days, calls start and messages leave between `from` and `to`."
         }
       },
       "expectedVersion": {
@@ -128916,10 +130782,22 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "description": "Document type. Defaults to CC.",
+        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
             "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
             "type": "string"
           },
           {
@@ -129504,10 +131382,22 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "description": "Document type. Defaults to CC.",
+        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
             "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
             "type": "string"
           },
           {
