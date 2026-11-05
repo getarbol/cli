@@ -8690,6 +8690,13 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": ""
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Answer with one concise Spanish text instead of structured fields."
       }
     ],
     "inputSchema": {
@@ -8712,11 +8719,15 @@ export const commands = {
         "documentNumber": {
           "pattern": "^[0-9]{1,18}$",
           "type": "string"
+        },
+        "agentMode": {
+          "description": "Answer with one concise Spanish text instead of structured fields.",
+          "type": "boolean"
         }
       }
     },
     "title": "Lookup affiliations",
-    "description": "Look up a citizen document in Comfachocó through an active organization connection. Returns found only for an exact source identity and not_found only for an explicit source negative. Provider failures are never evidence of non-affiliation. This does not verify the identity of the person presenting the document or determine eligibility.",
+    "description": "Look up a citizen document in Comfachocó through an active organization connection. Returns found only for an exact source identity and not_found only for an explicit source negative. Provider failures are never evidence of non-affiliation. This does not verify the identity of the person presenting the document or determine eligibility. Set agentMode to true to receive the same observation as one concise Spanish text in the text field instead of structured fields; failures are unchanged.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -13337,6 +13348,584 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "oficlinic affiliate-types list": {
+    "operation": "oficlinic.affiliateTypes.list",
+    "sdkPath": [
+      "oficlinic",
+      "affiliateTypes",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "regimeId",
+        "flag": "regime-id",
+        "kind": "string",
+        "required": true,
+        "description": "A regime id from list_regimes."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "regimeId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A regime id from list_regimes.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "regimeId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List affiliate types",
+    "description": "List the affiliate types e-Oficlinic offers for one regime, in the provider's order, as its booking screen loads them (cbtipoafiliado). The regime must be one list_regimes answers, or BOOKING_OPTION_NOT_FOUND. A booking takes one as classification.affiliateType, listed for its classification.regime. Which one applies to a patient is the clinic's decision, never derived here. Pass pageInfo.nextCursor with the same regimeId for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic appointments create": {
+    "operation": "oficlinic.appointments.create",
+    "sdkPath": [
+      "oficlinic",
+      "appointments",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "slotId",
+        "flag": "slot-id",
+        "kind": "string",
+        "required": true,
+        "description": "A slot id from list_booking_slots in the same flow."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "The flow's payer, repeated as a check."
+      },
+      {
+        "name": "planId",
+        "flag": "plan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A plan of the payer, from list_payer_plans."
+      },
+      {
+        "name": "subplanId",
+        "flag": "subplan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A subplan of the plan, from list_payer_subplans."
+      },
+      {
+        "name": "contractId",
+        "flag": "contract-id",
+        "kind": "string",
+        "required": false,
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "default": null
+      },
+      {
+        "name": "observations",
+        "flag": "observations",
+        "kind": "string",
+        "required": false,
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "confirm",
+        "flowId",
+        "slotId",
+        "documentType",
+        "documentNumber",
+        "payerId",
+        "planId",
+        "subplanId",
+        "classification",
+        "billing",
+        "referral"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+          "type": "string"
+        },
+        "confirm": {
+          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+          "const": true,
+          "type": "boolean"
+        },
+        "flowId": {
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+          "type": "string"
+        },
+        "slotId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A slot id from list_booking_slots in the same flow.",
+          "type": "string"
+        },
+        "documentType": {
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "const": "CC",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only.",
+          "type": "string"
+        },
+        "payerId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The flow's payer, repeated as a check.",
+          "type": "string"
+        },
+        "planId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A plan of the payer, from list_payer_plans.",
+          "type": "string"
+        },
+        "subplanId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A subplan of the plan, from list_payer_subplans.",
+          "type": "string"
+        },
+        "contractId": {
+          "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+          "anyOf": [
+            {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "classification": {
+          "additionalProperties": false,
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+          "type": "object",
+          "required": [
+            "affiliateType",
+            "regime",
+            "programId",
+            "attentionTypeId",
+            "purposeId"
+          ],
+          "properties": {
+            "affiliateType": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
+              "type": "string"
+            },
+            "regime": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
+              "type": "string"
+            },
+            "relationship": {
+              "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "salaryRange": {
+              "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "listStatus": {
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "programId": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+              "type": "string"
+            },
+            "attentionTypeId": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+              "type": "string"
+            },
+            "purposeId": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+              "type": "string"
+            }
+          }
+        },
+        "billing": {
+          "additionalProperties": false,
+          "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+          "type": "object",
+          "required": [
+            "tariff",
+            "billPrivately",
+            "billCopayments",
+            "enteredCopayment",
+            "copaymentPercentage",
+            "maxCopayment",
+            "indicatedModeratorFee",
+            "exempt",
+            "courtOrder",
+            "markExempt"
+          ],
+          "properties": {
+            "tariff": {
+              "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+              "type": "string"
+            },
+            "billPrivately": {
+              "description": "Sent as pFacturarParticular.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "billCopayments": {
+              "description": "Sent as pFacturarCopagos.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "enteredCopayment": {
+              "description": "Sent as pCopagoDigitado.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "copaymentPercentage": {
+              "description": "Sent as pPorCopagos.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxCopayment": {
+              "description": "Sent as pMaxCopago.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "indicatedModeratorFee": {
+              "description": "Sent as pvlrCuotaModeradoraIndicada.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exempt": {
+              "description": "Sent as pExento.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "courtOrder": {
+              "description": "Sent as pTutela.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "markExempt": {
+              "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
+              "type": "boolean"
+            }
+          }
+        },
+        "referral": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [],
+          "properties": {
+            "requestingProfessionalId": {
+              "description": "Sent as pProfeSol; empty when null.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "authorizationNumber": {
+              "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z-]{1,30}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "requestedByUser": {
+              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "observations": {
+          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+          "anyOf": [
+            {
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "title": "Create an appointment",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that list_booking_slots offered in an availability flow. Requires confirm true and an idempotencyKey. Before anything is written, the patient is resolved by citizenship card; the program and attention type must be the flow's, and the source must still count exactly one unit for them; the regime, affiliate type and relationship must be listed by the provider; the payer, plan, subplan and contract must be listed by the provider for the connection; the service must be configured for the slot's professional; and a fresh read must still show the slot. The classification, billing and referral values are the clinic's own provider codes, which the caller supplies explicitly: this service never guesses them, never derives them from a program and never loads the clinic's tariff matrix. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement; this path has no live receipt yet). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the same idempotencyKey and request answers the recorded outcome. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "oficlinic appointments lookup": {
     "operation": "oficlinic.appointments.lookup",
     "sdkPath": [
@@ -13375,7 +13964,7 @@ export const commands = {
         "flag": "status",
         "kind": "string",
         "required": true,
-        "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category.",
         "choices": [
           "assigned",
           "cancelled",
@@ -13409,6 +13998,14 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
         "default": 15
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
       }
     ],
     "inputSchema": {
@@ -13436,7 +14033,7 @@ export const commands = {
           "type": "string"
         },
         "status": {
-          "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+          "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category.",
           "anyOf": [
             {
               "const": "assigned",
@@ -13458,7 +14055,7 @@ export const commands = {
         },
         "cursor": {
           "minLength": 4,
-          "maxLength": 96,
+          "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
           "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
           "type": "string"
@@ -13483,11 +14080,1168 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
           "type": "integer",
           "default": 15
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
         }
       }
     },
     "title": "Lookup appointments",
-    "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by citizenship card number first, sent in the body; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. Mapped from the provider's source: a live positive answer has not been verified yet. Read-only: it never books, cancels or marks attendance. Pass pageInfo.nextCursor as cursor for more.",
+    "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by citizenship card number first, sent in the body; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. serviceNumber is the appointment's CAS, which reschedule_appointment takes for an assigned appointment. Mapped from the provider's source: a live positive answer has not been verified yet. Read-only. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic appointments reschedule": {
+    "operation": "oficlinic.appointments.reschedule",
+    "sdkPath": [
+      "oficlinic",
+      "appointments",
+      "reschedule"
+    ],
+    "pathField": "appointmentId",
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "slotId",
+        "flag": "slot-id",
+        "kind": "string",
+        "required": true,
+        "description": "A slot id from list_booking_slots in the same flow."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "The flow's payer, repeated as a check."
+      },
+      {
+        "name": "planId",
+        "flag": "plan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A plan of the payer, from list_payer_plans."
+      },
+      {
+        "name": "subplanId",
+        "flag": "subplan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A subplan of the plan, from list_payer_subplans."
+      },
+      {
+        "name": "contractId",
+        "flag": "contract-id",
+        "kind": "string",
+        "required": false,
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "default": null
+      },
+      {
+        "name": "observations",
+        "flag": "observations",
+        "kind": "string",
+        "required": false,
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "confirm",
+        "flowId",
+        "slotId",
+        "documentType",
+        "documentNumber",
+        "payerId",
+        "planId",
+        "subplanId",
+        "classification",
+        "billing",
+        "referral",
+        "cancellation",
+        "appointmentId"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+          "type": "string"
+        },
+        "confirm": {
+          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+          "const": true,
+          "type": "boolean"
+        },
+        "flowId": {
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+          "type": "string"
+        },
+        "slotId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A slot id from list_booking_slots in the same flow.",
+          "type": "string"
+        },
+        "documentType": {
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "const": "CC",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only.",
+          "type": "string"
+        },
+        "payerId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The flow's payer, repeated as a check.",
+          "type": "string"
+        },
+        "planId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A plan of the payer, from list_payer_plans.",
+          "type": "string"
+        },
+        "subplanId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A subplan of the plan, from list_payer_subplans.",
+          "type": "string"
+        },
+        "contractId": {
+          "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+          "anyOf": [
+            {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "classification": {
+          "additionalProperties": false,
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+          "type": "object",
+          "required": [
+            "affiliateType",
+            "regime",
+            "programId",
+            "attentionTypeId",
+            "purposeId"
+          ],
+          "properties": {
+            "affiliateType": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
+              "type": "string"
+            },
+            "regime": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
+              "type": "string"
+            },
+            "relationship": {
+              "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "salaryRange": {
+              "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "listStatus": {
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "programId": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+              "type": "string"
+            },
+            "attentionTypeId": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+              "type": "string"
+            },
+            "purposeId": {
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+              "type": "string"
+            }
+          }
+        },
+        "billing": {
+          "additionalProperties": false,
+          "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+          "type": "object",
+          "required": [
+            "tariff",
+            "billPrivately",
+            "billCopayments",
+            "enteredCopayment",
+            "copaymentPercentage",
+            "maxCopayment",
+            "indicatedModeratorFee",
+            "exempt",
+            "courtOrder",
+            "markExempt"
+          ],
+          "properties": {
+            "tariff": {
+              "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+              "type": "string"
+            },
+            "billPrivately": {
+              "description": "Sent as pFacturarParticular.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "billCopayments": {
+              "description": "Sent as pFacturarCopagos.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "enteredCopayment": {
+              "description": "Sent as pCopagoDigitado.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "copaymentPercentage": {
+              "description": "Sent as pPorCopagos.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxCopayment": {
+              "description": "Sent as pMaxCopago.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "indicatedModeratorFee": {
+              "description": "Sent as pvlrCuotaModeradoraIndicada.",
+              "anyOf": [
+                {
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exempt": {
+              "description": "Sent as pExento.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "courtOrder": {
+              "description": "Sent as pTutela.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "markExempt": {
+              "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
+              "type": "boolean"
+            }
+          }
+        },
+        "referral": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [],
+          "properties": {
+            "requestingProfessionalId": {
+              "description": "Sent as pProfeSol; empty when null.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "authorizationNumber": {
+              "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Za-z-]{1,30}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "requestedByUser": {
+              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "observations": {
+          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+          "anyOf": [
+            {
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cancellation": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "reason",
+            "observations"
+          ],
+          "properties": {
+            "reason": {
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
+              "type": "string"
+            },
+            "observations": {
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+              "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
+              "type": "string"
+            }
+          }
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        },
+        "appointmentId": {
+          "pattern": "^[0-9]{1,15}$",
+          "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments.",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Reschedule an appointment",
+    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by citizenship card (its CAS, serviceNumber in lookup_appointments); the cancellation reason must be exactly one list_cancellation_reasons answers; the new slot is booked first exactly as create_appointment books it; only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the same request is repeated with the same idempotencyKey, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent. agentMode true answers concise Spanish text instead.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic booking-days list": {
+    "operation": "oficlinic.bookingDays.list",
+    "sdkPath": [
+      "oficlinic",
+      "bookingDays",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": true,
+        "description": "A professional id list_booking_professionals offered in the flow."
+      },
+      {
+        "name": "roomId",
+        "flag": "room-id",
+        "kind": "string",
+        "required": true,
+        "description": "A room id list_booking_rooms offered for the professional in the flow."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "flowId": {
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+          "type": "string"
+        },
+        "professionalId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id list_booking_professionals offered in the flow.",
+          "type": "string"
+        },
+        "roomId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A room id list_booking_rooms offered for the professional in the flow.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "flowId",
+        "professionalId",
+        "roomId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List booking days",
+    "description": "List the agenda days e-Oficlinic offers for one professional and room of the flow, for the flow's payer and service (LISTAR_AGENDAS_DISPONIBLES). The room must be one list_booking_rooms offered for that professional in the same flow. An empty list is the provider's answer for this exact combination alone, never for the whole clinic. Read-only: nothing is locked. Pass pageInfo.nextCursor with the same filters for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic booking-professionals list": {
+    "operation": "oficlinic.bookingProfessionals.list",
+    "sdkPath": [
+      "oficlinic",
+      "bookingProfessionals",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "A payer id from list_payers."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "A service id, such as one search_services answers."
+      },
+      {
+        "name": "programId",
+        "flag": "program-id",
+        "kind": "string",
+        "required": true,
+        "description": "A program id from list_programs."
+      },
+      {
+        "name": "attentionTypeId",
+        "flag": "attention-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "An attention type id the program lists in list_programs, with bookable true."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "payerId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from list_payers.",
+          "type": "string"
+        },
+        "serviceId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id, such as one search_services answers.",
+          "type": "string"
+        },
+        "programId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A program id from list_programs.",
+          "type": "string"
+        },
+        "attentionTypeId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "An attention type id the program lists in list_programs, with bookable true.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "payerId",
+        "serviceId",
+        "programId",
+        "attentionTypeId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List booking professionals",
+    "description": "List the professionals e-Oficlinic schedules for one service (LISTAR_PROFESIONALES_AGENDA) and open an availability flow for that payer, service, program and attention type; every item carries the flowId the next steps take (list_booking_rooms, list_booking_days, list_booking_slots, then create_appointment). The flow keeps, server-side, the provider's own flow identifier its booking screen generates; no slot is locked or reserved by listing. The payer must be one list_payers answers, or PAYER_NOT_FOUND. The program and attention type come from list_programs, or BOOKING_OPTION_NOT_FOUND; an attention type whose source unit count is not exactly one answers PROGRAM_UNITS_NOT_SUPPORTED, since multi-unit programs are not supported. The flow expires 30 minutes after this first list. Use a configured service id (search_services, or list_services with professionalId). An empty list means the provider schedules no professional for that service now. Pass pageInfo.nextCursor with the same filters for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic booking-rooms list": {
+    "operation": "oficlinic.bookingRooms.list",
+    "sdkPath": [
+      "oficlinic",
+      "bookingRooms",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": true,
+        "description": "A professional id list_booking_professionals offered in the flow."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "flowId": {
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+          "type": "string"
+        },
+        "professionalId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id list_booking_professionals offered in the flow.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "flowId",
+        "professionalId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List booking rooms",
+    "description": "List the rooms where e-Oficlinic schedules one professional for the flow's service (LISTAR_CONSULTORIOSxPROFE_AGENDA). The professional must be one list_booking_professionals offered in the same flow, or SELECTION_NOT_AVAILABLE; an expired or unknown flow answers SELECTION_EXPIRED. Read-only: nothing is locked. Pass pageInfo.nextCursor with the same filters for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic booking-slots list": {
+    "operation": "oficlinic.bookingSlots.list",
+    "sdkPath": [
+      "oficlinic",
+      "bookingSlots",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "dayId",
+        "flag": "day-id",
+        "kind": "string",
+        "required": true,
+        "description": "A day id (the agenda id) list_booking_days offered in the flow."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "flowId": {
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+          "type": "string"
+        },
+        "dayId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A day id (the agenda id) list_booking_days offered in the flow.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+          "type": "integer",
+          "default": 50
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "flowId",
+        "dayId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List booking slots",
+    "description": "List the slots e-Oficlinic shows for one agenda day of the flow, for the flow's payer and its one-unit attention type, as its booking screen shows them (LISTAR_HORARIOS_AGENDAS_DISPONIBLES with the screen's display filter). The day must be one list_booking_days offered in the same flow. startsAt and endsAt come from the source's exact time range, and are null rather than guessed when it is unrecognized. Observed live for one agenda; the rows observed had no Estado, so status is usually null. Read-only: nothing is locked or reserved. Book one with create_appointment and its id as slotId. Pass pageInfo.nextCursor with the same filters for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic cancellation-reasons list": {
+    "operation": "oficlinic.cancellationReasons.list",
+    "sdkPath": [
+      "oficlinic",
+      "cancellationReasons",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+          "type": "integer",
+          "default": 50
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List cancellation reasons",
+    "description": "List the cancellation reasons e-Oficlinic offers (cbmotivocancelainasiste), in the provider's order. The source gives them no id: pass one exactly as cancellation.reason of reschedule_appointment, which refuses any other text with BOOKING_OPTION_NOT_FOUND. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -13582,6 +15336,14 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "The document number, digits only."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
       }
     ],
     "inputSchema": {
@@ -13606,11 +15368,380 @@ export const commands = {
           "pattern": "^[0-9]{3,15}$",
           "description": "The document number, digits only.",
           "type": "string"
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
         }
       }
     },
     "title": "Look up a patient by document",
-    "description": "Look up one patient in e-Oficlinic by citizenship card (CC) number, sent in the body and never in a URL. found answers a deliberately projected record (provider id, names, birth date, sex, address, phones, email, municipality) only when the provider returned a record with the requested document; not_found answers only the provider explicit negative. Any failure is not evidence that the patient is absent. This does not verify payer rights or the identity of the person presenting the document.",
+    "description": "Look up one patient in e-Oficlinic by citizenship card (CC) number, sent in the body and never in a URL. found answers a deliberately projected record (provider id, names, birth date, sex, address, phones, email, municipality) only when the provider returned a record with the requested document; not_found answers only the provider explicit negative. Any failure is not evidence that the patient is absent. This does not verify payer rights or the identity of the person presenting the document. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic payer-contracts list": {
+    "operation": "oficlinic.payerContracts.list",
+    "sdkPath": [
+      "oficlinic",
+      "payerContracts",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "A payer id from list_payers."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "payerId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from list_payers.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "payerId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List payer contracts",
+    "description": "List the contracts e-Oficlinic holds for one payer of the connection, in the provider's order, as its booking screen loads them (cbclientescontrato): id, names, number, validity days and active flag. Financial and internal contract fields are never returned. The payer must be one list_payers answers, or PAYER_NOT_FOUND. A contract is not proof of coverage for a patient. Pass pageInfo.nextCursor with the same payerId for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic payer-plans list": {
+    "operation": "oficlinic.payerPlans.list",
+    "sdkPath": [
+      "oficlinic",
+      "payerPlans",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "A payer id from list_payers."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "payerId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from list_payers.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "payerId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List payer plans",
+    "description": "List the plans e-Oficlinic offers for one payer of the connection, in the provider's order, as its booking screen loads them (cbclientesplan). The payer must be one list_payers answers for the connection, or PAYER_NOT_FOUND. A booking takes one of these plans. Pass pageInfo.nextCursor with the same payerId for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic payer-subplans list": {
+    "operation": "oficlinic.payerSubplans.list",
+    "sdkPath": [
+      "oficlinic",
+      "payerSubplans",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "A payer id from list_payers."
+      },
+      {
+        "name": "planId",
+        "flag": "plan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A plan id of the payer, from list_payer_plans."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "payerId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from list_payers.",
+          "type": "string"
+        },
+        "planId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A plan id of the payer, from list_payer_plans.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "payerId",
+        "planId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List payer subplans",
+    "description": "List the subplans e-Oficlinic offers for one plan of a payer, in the provider's order, as its booking screen loads them (cbclientessubplan). The payer must be the connection's and the plan one of the payer's (list_payer_plans), or PAYER_NOT_FOUND or PAYER_OPTION_NOT_FOUND. A booking takes one of these subplans. Pass pageInfo.nextCursor with the same filters for more. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -13657,6 +15788,14 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
       }
     ],
     "inputSchema": {
@@ -13669,7 +15808,7 @@ export const commands = {
         },
         "cursor": {
           "minLength": 4,
-          "maxLength": 96,
+          "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
           "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
           "type": "string"
@@ -13694,12 +15833,17 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "type": "integer",
           "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
         }
       },
       "additionalProperties": false
     },
     "title": "List payers",
-    "description": "List the payers (EPS, insurers and other contracting clients) configured in e-Oficlinic for the connection's verified company and IPS, in the provider's order. Flags the provider does not spell in a recognized way are null. Pass connectionId when the organization has several active connections, and pageInfo.nextCursor as cursor for more.",
+    "description": "List the payers (EPS, insurers and other contracting clients) configured in e-Oficlinic for the connection's verified company and IPS, in the provider's order. Flags the provider does not spell in a recognized way are null. Pass connectionId when the organization has several active connections, and pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -13746,6 +15890,14 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
       }
     ],
     "inputSchema": {
@@ -13758,7 +15910,7 @@ export const commands = {
         },
         "cursor": {
           "minLength": 4,
-          "maxLength": 96,
+          "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
           "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
           "type": "string"
@@ -13783,21 +15935,128 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "type": "integer",
           "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
         }
       },
       "additionalProperties": false
     },
     "title": "List professionals",
-    "description": "List the professionals of the e-Oficlinic account's directory, a page at a time in the provider's order: id, name, specialty and active flag. Identity documents, addresses and phones of professionals are never returned. This directory is not an availability or scheduling answer. Pass pageInfo.nextCursor as cursor for more.",
+    "description": "List the professionals of the e-Oficlinic account's directory, a page at a time in the provider's order: id, name, specialty and active flag. Identity documents, addresses and phones of professionals are never returned. This directory is not an availability or scheduling answer: list_booking_professionals answers who the provider schedules for a service. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
   },
-  "oficlinic services list": {
-    "operation": "oficlinic.services.list",
+  "oficlinic programs list": {
+    "operation": "oficlinic.programs.list",
     "sdkPath": [
       "oficlinic",
-      "services",
+      "programs",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "default": 10
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 25,
+          "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+          "type": "integer",
+          "default": 10
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List programs",
+    "description": "List the programs e-Oficlinic offers on its booking screen (cbprograma), each with the attention types it offers (cbprogramatipoatencion), in the provider's order. Opening an availability flow and booking take a program and one of its attention types whose bookable is true: the source counts exactly one unit for it. Multi-unit programs are listed and not bookable here, and a missing or unrecognized count is null, never assumed to be one. sourcePurpose and exempt are catalog facts: they decide nothing about a booking, whose purposeId and billing values stay explicit. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic regimes list": {
+    "operation": "oficlinic.regimes.list",
+    "sdkPath": [
+      "oficlinic",
+      "regimes",
       "list"
     ],
     "pathField": null,
@@ -13835,6 +16094,14 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
       }
     ],
     "inputSchema": {
@@ -13847,7 +16114,304 @@ export const commands = {
         },
         "cursor": {
           "minLength": 4,
-          "maxLength": 96,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List regimes",
+    "description": "List the regimes e-Oficlinic offers on its booking screen (cbtipousuario), in the provider's order. A booking takes one as classification.regime, and list_affiliate_types takes its id as regimeId. Which regime applies to a patient is the clinic's decision, never derived here. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic relationships list": {
+    "operation": "oficlinic.relationships.list",
+    "sdkPath": [
+      "oficlinic",
+      "relationships",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List relationships",
+    "description": "List the relationships to the policy holder e-Oficlinic offers on its booking screen (cbparentesco), in the provider's order. A booking may take one as classification.relationship. Which one applies to a patient is the clinic's decision, never derived here. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic service-catalog get": {
+    "operation": "oficlinic.serviceCatalog.get",
+    "sdkPath": [
+      "oficlinic",
+      "serviceCatalog",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get the service catalog index",
+    "description": "Read the state of the connection's local index of the e-Oficlinic service catalog that search_services ranks: whether a complete generation serves searches and when it was completed, its counts, and the progress or last failure of its sync. It never contacts the provider. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic service-catalog sync": {
+    "operation": "oficlinic.serviceCatalog.sync",
+    "sdkPath": [
+      "oficlinic",
+      "serviceCatalog",
+      "sync"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Sync the service catalog index",
+    "description": "Start building a new generation of the connection's local service index from the provider's complete master catalog, professional directory and active professionals' configured services, or resume the one building. It reads in bounded batches between other calls, checks that the provider's totals stay constant and every id appears once, and publishes the generation only when complete; until then the previous generation keeps serving searches. A sync started in the last ten minutes that did not fail is not repeated. Answers the index's state.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic services list": {
+    "operation": "oficlinic.services.list",
+    "sdkPath": [
+      "oficlinic",
+      "services",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": false,
+        "description": "A professional id from list_professionals: list the services the provider configured for that professional instead of the master catalog."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "professionalId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id from list_professionals: list the services the provider configured for that professional instead of the master catalog.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
           "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
           "type": "string"
@@ -13872,12 +16436,233 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "type": "integer",
           "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
         }
       },
       "additionalProperties": false
     },
     "title": "List services",
-    "description": "List the e-Oficlinic master service catalog (procedures and studies with their CUPS codes), a page at a time in the provider's order. It lists what the provider can register, about thirteen thousand entries: it is not contracted coverage, a payer authorization or a clinical recommendation. Pass pageInfo.nextCursor as cursor for more.",
+    "description": "List the e-Oficlinic master service catalog (procedures and studies with their CUPS codes), a page at a time in the provider's order. It lists what the provider can register, about thirteen thousand entries: it is not contracted coverage, a payer authorization or a clinical recommendation. With professionalId, it lists instead the services the provider configured for that professional (GRID_PROCEDIMIENTOS), read live: configuration, not coverage or open slots, and its cupsDescription, specialPreparation and active are null. To find a service by text, use search_services. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic services search": {
+    "operation": "oficlinic.services.search",
+    "sdkPath": [
+      "oficlinic",
+      "services",
+      "search"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
+      },
+      {
+        "name": "excludeTerms",
+        "flag": "exclude-terms",
+        "kind": "list",
+        "required": false,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+        "default": []
+      },
+      {
+        "name": "excludeServiceIds",
+        "flag": "exclude-service-ids",
+        "kind": "list",
+        "required": false,
+        "description": "Hard exclusions by service id.",
+        "default": []
+      },
+      {
+        "name": "active",
+        "flag": "active",
+        "kind": "boolean",
+        "required": false,
+        "description": "Only services whose master-catalog active flag is this value."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
+      },
+      {
+        "name": "specialty",
+        "flag": "specialty",
+        "kind": "string",
+        "required": false,
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
+      },
+      {
+        "name": "configuredOnly",
+        "flag": "configured-only",
+        "kind": "boolean",
+        "required": false,
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+        "default": true
+      },
+      {
+        "name": "includeRelated",
+        "flag": "include-related",
+        "kind": "boolean",
+        "required": false,
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+        "default": false
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "default": 10
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "q": {
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order.",
+          "type": "string"
+        },
+        "excludeTerms": {
+          "maxItems": 20,
+          "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+          "type": "array",
+          "items": {
+            "minLength": 2,
+            "maxLength": 60,
+            "type": "string"
+          },
+          "default": []
+        },
+        "excludeServiceIds": {
+          "maxItems": 100,
+          "description": "Hard exclusions by service id.",
+          "type": "array",
+          "items": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "A service id to exclude.",
+            "type": "string"
+          },
+          "default": []
+        },
+        "active": {
+          "description": "Only services whose master-catalog active flag is this value.",
+          "type": "boolean"
+        },
+        "professionalId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional.",
+          "type": "string"
+        },
+        "specialty": {
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Only services configured for an active professional whose specialty contains these words (accents ignored).",
+          "type": "string"
+        },
+        "configuredOnly": {
+          "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+          "type": "boolean",
+          "default": true
+        },
+        "includeRelated": {
+          "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+          "type": "boolean",
+          "default": false
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+          "type": "integer",
+          "default": 10
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "title": "Search services",
+    "description": "Search the e-Oficlinic services by text over the connection's local index of the provider's complete master catalog and its professionals' configured services (GRID_PROCEDIMIENTOS), read through the connection and published only when complete. Results rank by an exact provider id, code or CUPS code, then the text as a phrase of the name, every word (accents ignored, prefixes allowed), then words within a small spelling distance. excludeTerms and excludeServiceIds are hard exclusions applied before ranking: no excluded service ever comes back, related ones included. configuredOnly (true by default) keeps services configured for at least one active professional; false searches the whole master catalog, which is not coverage. includeRelated adds, below every direct match, services configured for active professionals whose specialty matches the text, marked related_specialty: it is not a claim of clinical equivalence. Nothing here is coverage, an authorization or an open slot. The first search of a connection starts building the index and answers INDEX_NOT_READY until it is complete; an older index keeps serving while a refresh builds. Pass pageInfo.nextCursor with the same filters for more. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -45019,6 +47804,18 @@ export const schemaComponents = {
       }
     }
   },
+  "ComfachocoComfachocoAffiliationText": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    }
+  },
   "ComfachocoComfachocoConnection": {
     "additionalProperties": false,
     "type": "object",
@@ -45742,6 +48539,10 @@ export const schemaComponents = {
       "documentNumber": {
         "pattern": "^[0-9]{1,18}$",
         "type": "string"
+      },
+      "agentMode": {
+        "description": "Answer with one concise Spanish text instead of structured fields.",
+        "type": "boolean"
       }
     }
   },
@@ -45752,6 +48553,9 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/ComfachocoComfachocoAffiliationFound"
+      },
+      {
+        "$ref": "#/components/schemas/ComfachocoComfachocoAffiliationText"
       }
     ]
   },
@@ -66848,6 +69652,69 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicAffiliateType": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "regimeId",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's affiliate type code (Codigo): pass it as classification.affiliateType.",
+        "type": "string"
+      },
+      "regimeId": {
+        "description": "The regime it was listed for.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The affiliate type's name (Descripcion).",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicAffiliateTypePage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicAffiliateType"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicAgentText": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "description": "Concise Spanish facts of the answer, with the ids and cursor to continue. Pending or unknown outcomes are stated as such.",
+        "type": "string"
+      }
+    }
+  },
   "OficlinicAppointment": {
     "additionalProperties": false,
     "type": "object",
@@ -66909,6 +69776,7 @@ export const schemaComponents = {
         ]
       },
       "serviceNumber": {
+        "description": "The provider's CAS number of the appointment. For an assigned appointment, it is the appointmentId a reschedule takes.",
         "anyOf": [
           {
             "type": "string"
@@ -66990,6 +69858,235 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicAppointmentBooking": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "status",
+      "verification",
+      "providerReference",
+      "date",
+      "slotId",
+      "slotLabel",
+      "professional",
+      "room",
+      "service",
+      "payer",
+      "planId",
+      "subplanId",
+      "contractId",
+      "programId",
+      "attentionTypeId",
+      "acknowledgedAt"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string"
+      },
+      "status": {
+        "description": "The provider answered a strictly positive appointment number, which its own booking screen treats as created.",
+        "const": "acknowledged",
+        "type": "string"
+      },
+      "verification": {
+        "description": "The only evidence is the provider's acknowledgement, mapped from its source; no read has verified the appointment, and this booking path has no live receipt yet.",
+        "const": "provider_acknowledgement",
+        "type": "string"
+      },
+      "providerReference": {
+        "pattern": "^[1-9][0-9]{0,11}$",
+        "description": "The appointment number the provider answered. Its relation to the CAS that appointment history shows is not verified.",
+        "type": "string"
+      },
+      "date": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "slotId": {
+        "type": "string"
+      },
+      "slotLabel": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "room": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "service": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "payer": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "planId": {
+        "type": "string"
+      },
+      "subplanId": {
+        "type": "string"
+      },
+      "contractId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "programId": {
+        "type": "string"
+      },
+      "attentionTypeId": {
+        "type": "string"
+      },
+      "acknowledgedAt": {
+        "format": "date-time",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicAppointmentNotFoundFailure": {
+    "type": "object",
+    "description": "The appointment is not among the patient's assigned appointments.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicAppointmentNotReschedulableFailure": {
+    "type": "object",
+    "description": "The appointment's day has passed or is unknown, so it is not rescheduled here.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT_NOT_RESCHEDULABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicAppointmentPage": {
     "additionalProperties": false,
     "type": "object",
@@ -67017,31 +70114,490 @@ export const schemaComponents = {
       }
     }
   },
-  "OficlinicAppointmentPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
+  "OficlinicAppointmentReschedule": {
     "additionalProperties": false,
+    "type": "object",
     "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
+      "idempotencyKey",
+      "status",
+      "newAppointment",
+      "previousAppointment"
     ],
     "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
+      "idempotencyKey": {
+        "type": "string"
+      },
+      "status": {
+        "description": "completed: the new booking and the original's cancellation were both acknowledged by the provider. partial: the new booking was acknowledged and the original's cancellation is pending, unknown or not possible; the patient may hold both appointments.",
+        "anyOf": [
+          {
+            "const": "completed",
+            "type": "string"
+          },
+          {
+            "const": "partial",
+            "type": "string"
+          }
         ]
       },
+      "newAppointment": {
+        "$ref": "#/components/schemas/OficlinicAppointmentBooking"
+      },
+      "previousAppointment": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "cancellation"
+        ],
+        "properties": {
+          "id": {
+            "description": "The original appointment's CAS.",
+            "type": "string"
+          },
+          "cancellation": {
+            "description": "confirmed: the provider answered its cancellation success (success true, requestedId 1). pending: nothing was sent yet; repeat the same request with the same idempotencyKey to continue. unknown: it was sent and its answer was lost or unrecognized; it is never resent, so check the patient's cancelled appointments. not_cancellable: the original is no longer an upcoming assigned appointment of the patient, so nothing was sent.",
+            "anyOf": [
+              {
+                "const": "confirmed",
+                "type": "string"
+              },
+              {
+                "const": "pending",
+                "type": "string"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              },
+              {
+                "const": "not_cancellable",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "OficlinicBookingDay": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "date",
+      "availableCount",
+      "professionalId",
+      "roomId",
+      "flowId"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's agenda id for the day (agendaID): pass it as dayId for its slots.",
+        "type": "string"
+      },
+      "date": {
+        "description": "The day (agendaFecha); null when the provider's format is not recognized.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "availableCount": {
+        "description": "The provider's Disponibles count; null when not a count.",
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professionalId": {
+        "type": "string"
+      },
+      "roomId": {
+        "type": "string"
+      },
+      "flowId": {
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicBookingDayPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
       "data": {
-        "$ref": "#/components/schemas/OficlinicAppointmentPage"
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingDay"
+        }
       },
-      "error": {
-        "const": null
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
       },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicBookingOptionNotFoundFailure": {
+    "type": "object",
+    "description": "The program, attention type, regime, affiliate type, relationship or cancellation reason is not one the provider lists.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BOOKING_OPTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicBookingProfessional": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "specialty",
+      "serviceId",
+      "payerId",
+      "programId",
+      "attentionTypeId",
+      "flowId",
+      "flowExpiresAt"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's professional id (profesionalID).",
+        "type": "string"
+      },
+      "name": {
+        "description": "The professional's name (profesionalDescripcion).",
+        "type": "string"
+      },
+      "specialty": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "serviceId": {
+        "description": "The service the flow was opened for.",
+        "type": "string"
+      },
+      "payerId": {
+        "description": "The payer the flow was opened for.",
+        "type": "string"
+      },
+      "programId": {
+        "description": "The program the flow was opened for.",
+        "type": "string"
+      },
+      "attentionTypeId": {
+        "description": "The one-unit attention type of the program the flow was opened for.",
+        "type": "string"
+      },
+      "flowId": {
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
+        "type": "string"
+      },
+      "flowExpiresAt": {
+        "format": "date-time",
+        "description": "When the flow expires.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicBookingProfessionalPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingProfessional"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicBookingRoom": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "professionalId",
+      "flowId"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's room code (Codigo).",
+        "type": "string"
+      },
+      "name": {
+        "description": "The room's name (Descripcion).",
+        "type": "string"
+      },
+      "professionalId": {
+        "type": "string"
+      },
+      "flowId": {
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicBookingRoomPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingRoom"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicBookingSlot": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "dayId",
+      "date",
+      "label",
+      "status",
+      "startsAt",
+      "endsAt",
+      "groupId",
+      "webBookable",
+      "priorityGroup",
+      "flowId"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's slot id (citaID): pass it as slotId to book.",
+        "type": "string"
+      },
+      "dayId": {
+        "type": "string"
+      },
+      "date": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "label": {
+        "description": "The slot as the provider describes it (citaDescripcion), usually its time.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "status": {
+        "description": "The provider's Estado value, unchanged; its values are not verified yet.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "startsAt": {
+        "description": "The exact IdCita start time on the agenda date, in America/Bogota; null if unrecognized.",
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "endsAt": {
+        "description": "The exact IdCita end time on the agenda date; no duration is inferred from the label.",
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "groupId": {
+        "minimum": 0,
+        "description": "The provider's GrupoCita identifier.",
+        "type": "integer"
+      },
+      "webBookable": {
+        "description": "The provider's citaAsignarWeb flag; it does not gate staff bookings.",
+        "type": "boolean"
+      },
+      "priorityGroup": {
+        "description": "The provider's citaGrupoPrioritario flag; it is not an availability verdict.",
+        "type": "boolean"
+      },
+      "flowId": {
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicBookingSlotPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingSlot"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicCancellationReason": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "reason"
+    ],
+    "properties": {
+      "reason": {
+        "description": "The reason as the provider lists it: pass it exactly as cancellation.reason.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicCancellationReasonPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicCancellationReason"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
   },
@@ -67419,6 +70975,949 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicCreateAppointmentBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreateAppointmentBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
+        "PATIENT_RECORD_MISMATCH": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "payerId",
+      "planId",
+      "subplanId",
+      "classification",
+      "billing",
+      "referral"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "type": "string"
+      },
+      "confirm": {
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "const": true,
+        "type": "boolean"
+      },
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "slotId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from list_booking_slots in the same flow.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The flow's payer, repeated as a check.",
+        "type": "string"
+      },
+      "planId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from list_payer_plans.",
+        "type": "string"
+      },
+      "subplanId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from list_payer_subplans.",
+        "type": "string"
+      },
+      "contractId": {
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "classification": {
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime",
+          "programId",
+          "attentionTypeId",
+          "purposeId"
+        ],
+        "properties": {
+          "affiliateType": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
+            "type": "string"
+          },
+          "regime": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
+            "type": "string"
+          },
+          "relationship": {
+            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "salaryRange": {
+            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "listStatus": {
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "programId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "type": "string"
+          },
+          "attentionTypeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "type": "string"
+          },
+          "purposeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string"
+          }
+        }
+      },
+      "billing": {
+        "additionalProperties": false,
+        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "type": "string"
+          },
+          "billPrivately": {
+            "description": "Sent as pFacturarParticular.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billCopayments": {
+            "description": "Sent as pFacturarCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enteredCopayment": {
+            "description": "Sent as pCopagoDigitado.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copaymentPercentage": {
+            "description": "Sent as pPorCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCopayment": {
+            "description": "Sent as pMaxCopago.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indicatedModeratorFee": {
+            "description": "Sent as pvlrCuotaModeradoraIndicada.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exempt": {
+            "description": "Sent as pExento.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courtOrder": {
+            "description": "Sent as pTutela.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markExempt": {
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
+            "type": "boolean"
+          }
+        }
+      },
+      "referral": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "description": "Sent as pProfeSol; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "authorizationNumber": {
+            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z-]{1,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "requestedByUser": {
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "observations": {
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "anyOf": [
+          {
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "OficlinicCreateAppointmentConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreateAppointmentConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicServiceNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "SERVICE_NOT_AVAILABLE": "#/components/schemas/OficlinicServiceNotAvailableFailure",
+        "SELECTION_NOT_AVAILABLE": "#/components/schemas/OficlinicSelectionNotAvailableFailure",
+        "IDEMPOTENCY_KEY_REUSED": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure",
+        "WRITE_TARGET_UNRESOLVED": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreateAppointmentNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerOptionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PATIENT_NOT_FOUND": "#/components/schemas/OficlinicPatientNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure",
+        "PAYER_OPTION_NOT_FOUND": "#/components/schemas/OficlinicPayerOptionNotFoundFailure",
+        "BOOKING_OPTION_NOT_FOUND": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicAppointmentBooking"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicCreateAppointmentResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicCreateAppointmentResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreateAppointmentServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
+        "WRITE_LEDGER_FULL": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreateAppointmentTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreateAppointmentUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreateAppointmentUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    }
+  },
+  "OficlinicGetServiceCatalogBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetServiceCatalogBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetServiceCatalogBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicGetServiceCatalogConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetServiceCatalogConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetServiceCatalogConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicGetServiceCatalogResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicServiceCatalog"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicGetServiceCatalogResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicGetServiceCatalogResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicIdempotencyKeyReusedFailure": {
+    "type": "object",
+    "description": "The idempotency key was already used for a different request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "IDEMPOTENCY_KEY_REUSED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicIndexNotReadyFailure": {
+    "type": "object",
+    "description": "The connection's service index is being built. Try again shortly.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "INDEX_NOT_READY"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicIndexUnavailableFailure": {
+    "type": "object",
+    "description": "The connection's service index could not be built. Staff must check the connection and sync the catalog.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "INDEX_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicInvalidCursorFailure": {
     "type": "object",
     "description": "The cursor is invalid or belongs to another list.",
@@ -67450,6 +71949,2937 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "BOOKING_OPTION_NOT_FOUND": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicAffiliateTypePage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListAffiliateTypesResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAffiliateTypesUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAffiliateTypesUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListBookingDaysBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListBookingDaysBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListBookingDaysConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "SELECTION_NOT_AVAILABLE": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingDaysNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListBookingDaysResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicBookingDayPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListBookingDaysResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingDaysTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListBookingDaysUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingDaysUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingDaysUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "SELECTION_NOT_AVAILABLE": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure",
+        "BOOKING_OPTION_NOT_FOUND": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicBookingProfessionalPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListBookingProfessionalsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingProfessionalsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingProfessionalsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "SELECTION_NOT_AVAILABLE": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicBookingRoomPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListBookingRoomsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingRoomsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingRoomsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "SELECTION_NOT_AVAILABLE": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicBookingSlotPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListBookingSlotsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListBookingSlotsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListBookingSlotsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListCancellationReasonsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListCancellationReasonsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListCancellationReasonsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicCancellationReasonPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListCancellationReasonsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListCancellationReasonsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListCancellationReasonsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListCancellationReasonsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListCancellationReasonsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListCancellationReasonsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListPayerContractsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListPayerContractsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListPayerContractsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListPayerContractsNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListPayerContractsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPayerContractPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListPayerContractsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListPayerContractsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListPayerContractsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerContractsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerContractsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListPayerPlansBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListPayerPlansBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListPayerPlansConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListPayerPlansNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListPayerPlansResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPayerPlanPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListPayerPlansResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListPayerPlansTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListPayerPlansUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerPlansUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerPlansUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
       }
     }
   },
@@ -67600,6 +75030,44 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicListPayersResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPayerPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListPayersResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListPayersResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "OficlinicListPayersServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -67687,6 +75155,379 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure",
+        "PAYER_OPTION_NOT_FOUND": "#/components/schemas/OficlinicPayerOptionNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPayerSubplanPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListPayerSubplansResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPayerSubplansUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPayerSubplansUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
       }
     }
   },
@@ -67886,6 +75727,44 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicListProfessionalsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicProfessionalPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListProfessionalsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListProfessionalsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "OficlinicListProfessionalsServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -68005,6 +75884,978 @@ export const schemaComponents = {
     }
   },
   "OficlinicListProfessionalsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListProgramsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProgramsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProgramsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListProgramsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProgramsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProgramsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListProgramsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProgramsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProgramsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListProgramsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicProgramPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListProgramsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListProgramsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProgramsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProgramsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProgramsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListProgramsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProgramsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProgramsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListProgramsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListProgramsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListProgramsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListRegimesBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRegimesBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRegimesBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListRegimesBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRegimesBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRegimesBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListRegimesConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRegimesConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRegimesConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListRegimesResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicRegimePage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListRegimesResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListRegimesResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRegimesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRegimesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRegimesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListRegimesTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRegimesTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRegimesTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListRegimesUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRegimesUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRegimesUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListRelationshipsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRelationshipsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRelationshipsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListRelationshipsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRelationshipsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRelationshipsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListRelationshipsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRelationshipsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRelationshipsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListRelationshipsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicRelationshipPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListRelationshipsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListRelationshipsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRelationshipsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRelationshipsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRelationshipsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListRelationshipsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRelationshipsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRelationshipsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListRelationshipsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListRelationshipsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListRelationshipsUnprocessableContentFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/CredentialsRejectedFailure"
@@ -68169,6 +77020,44 @@ export const schemaComponents = {
         "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
         "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
         "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListServicesResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicServiceCatalogPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListServicesResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListServicesResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -68468,7 +77357,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "status": {
-        "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category.",
         "anyOf": [
           {
             "const": "assigned",
@@ -68490,7 +77379,7 @@ export const schemaComponents = {
       },
       "cursor": {
         "minLength": 4,
-        "maxLength": 96,
+        "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
         "type": "string"
@@ -68515,6 +77404,11 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
         "type": "integer",
         "default": 15
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
       }
     }
   },
@@ -68613,6 +77507,44 @@ export const schemaComponents = {
       "mapping": {
         "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
         "PATIENT_NOT_FOUND": "#/components/schemas/OficlinicPatientNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicLookupAppointmentsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicAppointmentPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicLookupAppointmentsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicLookupAppointmentsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -68830,6 +77762,11 @@ export const schemaComponents = {
         "pattern": "^[0-9]{3,15}$",
         "description": "The document number, digits only.",
         "type": "string"
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
       }
     }
   },
@@ -68893,6 +77830,9 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/OficlinicPatientNotFound"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
       }
     ]
   },
@@ -69396,6 +78336,186 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicPayerContract": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "payerId",
+      "name",
+      "code",
+      "number",
+      "from",
+      "to",
+      "active"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's contract id (IdContrato).",
+        "type": "string"
+      },
+      "payerId": {
+        "description": "The payer the contract was listed for.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The contract's description (Descripcion), or its Contrato value when blank.",
+        "type": "string"
+      },
+      "code": {
+        "description": "The provider's Contrato value.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "number": {
+        "description": "The contract number (NroContrato).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "from": {
+        "description": "The first day (FecDesde); null when blank or in an unrecognized format.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "to": {
+        "description": "The last day (FecHasta); null when blank or in an unrecognized format.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "active": {
+        "description": "The provider's Activo flag; null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicPayerContractPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicPayerContract"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicPayerNotFoundFailure": {
+    "type": "object",
+    "description": "The payer is not configured for the connection's company and IPS.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PAYER_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicPayerOptionNotFoundFailure": {
+    "type": "object",
+    "description": "The plan, subplan or contract is not one the provider lists for the payer, or the contract is inactive.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PAYER_OPTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicPayerPage": {
     "additionalProperties": false,
     "type": "object",
@@ -69423,31 +78543,163 @@ export const schemaComponents = {
       }
     }
   },
-  "OficlinicPayerPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
+  "OficlinicPayerPlan": {
     "additionalProperties": false,
+    "type": "object",
     "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
+      "id",
+      "payerId",
+      "name",
+      "exemptFromCharge"
     ],
     "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
+      "id": {
+        "description": "The provider's plan id (IdPlan).",
+        "type": "string"
+      },
+      "payerId": {
+        "description": "The payer the plan was listed for.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The plan name (Descripcion), as the provider spells it.",
+        "type": "string"
+      },
+      "exemptFromCharge": {
+        "description": "The provider's ExentoCobro flag; null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicPayerPlanPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicPayerPlan"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicPayerSubplan": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "planId",
+      "name",
+      "billsDentalProcedures",
+      "billsMedicalProcedures",
+      "billsPreventionActivities",
+      "billsMedicalActivities"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's subplan id (IdSubPlan).",
+        "type": "string"
+      },
+      "planId": {
+        "description": "The plan the subplan was listed for.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The subplan name (Descripcion), as the provider spells it.",
+        "type": "string"
+      },
+      "billsDentalProcedures": {
+        "description": "The provider's FacturarProcOdo flag; null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
         ]
       },
+      "billsMedicalProcedures": {
+        "description": "The provider's FacturarProcMed flag; null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "billsPreventionActivities": {
+        "description": "The provider's FacturarActPyP flag; null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "billsMedicalActivities": {
+        "description": "The provider's FacturarActMed flag; null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicPayerSubplanPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
       "data": {
-        "$ref": "#/components/schemas/OficlinicPayerPage"
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicPayerSubplan"
+        }
       },
-      "error": {
-        "const": null
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
       },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
   },
@@ -69493,6 +78745,40 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicProfessionalNotFoundFailure": {
+    "type": "object",
+    "description": "The professional is not an active professional of the connection's indexed directory.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROFESSIONAL_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicProfessionalPage": {
     "additionalProperties": false,
     "type": "object",
@@ -69520,31 +78806,147 @@ export const schemaComponents = {
       }
     }
   },
-  "OficlinicProfessionalPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
+  "OficlinicProgram": {
     "additionalProperties": false,
+    "type": "object",
     "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
+      "id",
+      "name",
+      "sourcePurpose",
+      "exempt",
+      "attentionTypes"
     ],
     "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
+      "id": {
+        "description": "The provider's program id (IdPrograma): pass it as programId.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The program's name (Descripcion).",
+        "type": "string"
+      },
+      "sourcePurpose": {
+        "description": "The provider's Finalidad value, a catalog fact. It is never applied to a booking: purposeId stays explicit.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
         ]
       },
+      "exempt": {
+        "description": "The provider's Exento flag, a catalog fact and no payer policy; null for an unrecognized value.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "attentionTypes": {
+        "maxItems": 500,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "units",
+            "bookable"
+          ],
+          "properties": {
+            "id": {
+              "description": "The provider's attention type code (Codigo): pass it as attentionTypeId.",
+              "type": "string"
+            },
+            "name": {
+              "description": "The attention type's name (Descripcion).",
+              "type": "string"
+            },
+            "units": {
+              "description": "The source's NroHoras count. Null when it is missing, zero or unrecognized, which this API never reads as one.",
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bookable": {
+              "description": "Whether this service can book it: the source's count is exactly one. Multi-unit programs are not supported.",
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  },
+  "OficlinicProgramPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
       "data": {
-        "$ref": "#/components/schemas/OficlinicProfessionalPage"
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicProgram"
+        }
       },
-      "error": {
-        "const": null
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
       },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicProgramUnitsNotSupportedFailure": {
+    "type": "object",
+    "description": "The attention type's source unit count is not exactly one, and this service books one-unit programs only.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROGRAM_UNITS_NOT_SUPPORTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -69616,6 +79018,1566 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicRegime": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's regime code (Codigo): pass it as classification.regime.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The regime's name (Descripcion).",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicRegimePage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicRegime"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicRelationship": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's relationship code (Codigo): pass it as classification.relationship.",
+        "type": "string"
+      },
+      "name": {
+        "description": "The relationship's name (Descripcion).",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicRelationshipPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicRelationship"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicRescheduleAppointmentBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
+        "PATIENT_RECORD_MISMATCH": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "payerId",
+      "planId",
+      "subplanId",
+      "classification",
+      "billing",
+      "referral",
+      "cancellation"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "type": "string"
+      },
+      "confirm": {
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "const": true,
+        "type": "boolean"
+      },
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "slotId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from list_booking_slots in the same flow.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The flow's payer, repeated as a check.",
+        "type": "string"
+      },
+      "planId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from list_payer_plans.",
+        "type": "string"
+      },
+      "subplanId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from list_payer_subplans.",
+        "type": "string"
+      },
+      "contractId": {
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "classification": {
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime",
+          "programId",
+          "attentionTypeId",
+          "purposeId"
+        ],
+        "properties": {
+          "affiliateType": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
+            "type": "string"
+          },
+          "regime": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
+            "type": "string"
+          },
+          "relationship": {
+            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "salaryRange": {
+            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "listStatus": {
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "programId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "type": "string"
+          },
+          "attentionTypeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "type": "string"
+          },
+          "purposeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string"
+          }
+        }
+      },
+      "billing": {
+        "additionalProperties": false,
+        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "type": "string"
+          },
+          "billPrivately": {
+            "description": "Sent as pFacturarParticular.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billCopayments": {
+            "description": "Sent as pFacturarCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enteredCopayment": {
+            "description": "Sent as pCopagoDigitado.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copaymentPercentage": {
+            "description": "Sent as pPorCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCopayment": {
+            "description": "Sent as pMaxCopago.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indicatedModeratorFee": {
+            "description": "Sent as pvlrCuotaModeradoraIndicada.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exempt": {
+            "description": "Sent as pExento.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courtOrder": {
+            "description": "Sent as pTutela.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markExempt": {
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
+            "type": "boolean"
+          }
+        }
+      },
+      "referral": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "description": "Sent as pProfeSol; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "authorizationNumber": {
+            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z-]{1,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "requestedByUser": {
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "observations": {
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "anyOf": [
+          {
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "cancellation": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "observations"
+        ],
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
+            "type": "string"
+          },
+          "observations": {
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
+            "type": "string"
+          }
+        }
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicRescheduleAppointmentConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicServiceNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAppointmentNotReschedulableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "SERVICE_NOT_AVAILABLE": "#/components/schemas/OficlinicServiceNotAvailableFailure",
+        "SELECTION_NOT_AVAILABLE": "#/components/schemas/OficlinicSelectionNotAvailableFailure",
+        "APPOINTMENT_NOT_RESCHEDULABLE": "#/components/schemas/OficlinicAppointmentNotReschedulableFailure",
+        "IDEMPOTENCY_KEY_REUSED": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure",
+        "WRITE_TARGET_UNRESOLVED": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicRescheduleAppointmentNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerOptionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAppointmentNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PATIENT_NOT_FOUND": "#/components/schemas/OficlinicPatientNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure",
+        "PAYER_OPTION_NOT_FOUND": "#/components/schemas/OficlinicPayerOptionNotFoundFailure",
+        "APPOINTMENT_NOT_FOUND": "#/components/schemas/OficlinicAppointmentNotFoundFailure",
+        "BOOKING_OPTION_NOT_FOUND": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicAppointmentReschedule"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicRescheduleAppointmentResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicRescheduleAppointmentResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicRescheduleAppointmentServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
+        "WRITE_LEDGER_FULL": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicRescheduleAppointmentTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicRescheduleAppointmentUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicRescheduleAppointmentUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    }
+  },
+  "OficlinicSearchServicesBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchServicesBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchServicesBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicSearchServicesBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchServicesBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchServicesBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicSearchServicesBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "q": {
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order.",
+        "type": "string"
+      },
+      "excludeTerms": {
+        "maxItems": 20,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+        "type": "array",
+        "items": {
+          "minLength": 2,
+          "maxLength": 60,
+          "type": "string"
+        },
+        "default": []
+      },
+      "excludeServiceIds": {
+        "maxItems": 100,
+        "description": "Hard exclusions by service id.",
+        "type": "array",
+        "items": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id to exclude.",
+          "type": "string"
+        },
+        "default": []
+      },
+      "active": {
+        "description": "Only services whose master-catalog active flag is this value.",
+        "type": "boolean"
+      },
+      "professionalId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional.",
+        "type": "string"
+      },
+      "specialty": {
+        "minLength": 2,
+        "maxLength": 80,
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored).",
+        "type": "string"
+      },
+      "configuredOnly": {
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+        "type": "boolean",
+        "default": true
+      },
+      "includeRelated": {
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+        "type": "boolean",
+        "default": false
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "type": "integer",
+        "default": 10
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "OficlinicSearchServicesConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchServicesConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchServicesConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicIndexUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "INDEX_UNAVAILABLE": "#/components/schemas/OficlinicIndexUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicSearchServicesNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchServicesNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchServicesNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProfessionalNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PROFESSIONAL_NOT_FOUND": "#/components/schemas/OficlinicProfessionalNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicSearchServicesResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicServiceSearchPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicSearchServicesResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicSearchServicesResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchServicesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchServicesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchServicesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicIndexNotReadyFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "INDEX_NOT_READY": "#/components/schemas/OficlinicIndexNotReadyFailure"
+      }
+    }
+  },
+  "OficlinicSelectionExpiredError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSelectionExpiredFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSelectionExpiredFailure": {
+    "type": "object",
+    "description": "The availability flow expired or does not exist. List booking professionals again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SELECTION_EXPIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicSelectionNotAvailableFailure": {
+    "type": "object",
+    "description": "The professional, room, day or slot is not offered in this availability flow, or is no longer offered.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SELECTION_NOT_AVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicServiceCatalog": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "indexedAt",
+      "serviceCount",
+      "configuredServiceCount",
+      "professionalCount",
+      "activeProfessionalCount",
+      "assignmentCount",
+      "sync"
+    ],
+    "properties": {
+      "status": {
+        "description": "ready: a complete generation serves searches. stale: it serves while older than a day; a refresh is due or building. building: no complete generation yet. failed: none, and the last sync failed. not_started: no sync was ever requested.",
+        "anyOf": [
+          {
+            "const": "ready",
+            "type": "string"
+          },
+          {
+            "const": "stale",
+            "type": "string"
+          },
+          {
+            "const": "building",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          },
+          {
+            "const": "not_started",
+            "type": "string"
+          }
+        ]
+      },
+      "indexedAt": {
+        "description": "When the generation that serves searches was completed.",
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "serviceCount": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "configuredServiceCount": {
+        "description": "Master-catalog services configured for at least one active professional; configuration is not coverage.",
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professionalCount": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "activeProfessionalCount": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "assignmentCount": {
+        "description": "Configured professional/service pairs of active professionals.",
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sync": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "startedAt",
+          "finishedAt",
+          "nextAttemptAt",
+          "servicesRead",
+          "servicesTotal",
+          "professionalsRead",
+          "professionalsTotal",
+          "assignmentsRead",
+          "assignmentsTotal",
+          "failure"
+        ],
+        "properties": {
+          "status": {
+            "description": "running reads batches between other calls; waiting_retry waits out a transient failure; failed keeps the last complete generation serving, if any.",
+            "anyOf": [
+              {
+                "const": "idle",
+                "type": "string"
+              },
+              {
+                "const": "running",
+                "type": "string"
+              },
+              {
+                "const": "waiting_retry",
+                "type": "string"
+              },
+              {
+                "const": "failed",
+                "type": "string"
+              }
+            ]
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "servicesRead": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "servicesTotal": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "professionalsRead": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "professionalsTotal": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignmentsRead": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "assignmentsTotal": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "description": "Why the last attempt stopped or waits. provider_unavailable and catalog_unstable (the provider's lists moved during the sync) pass on their own; the others need the connection or the provider looked at.",
+            "anyOf": [
+              {
+                "const": "provider_unavailable",
+                "type": "string"
+              },
+              {
+                "const": "catalog_unstable",
+                "type": "string"
+              },
+              {
+                "const": "provider_changed",
+                "type": "string"
+              },
+              {
+                "const": "session_stopped",
+                "type": "string"
+              },
+              {
+                "const": "connection_unavailable",
+                "type": "string"
+              },
+              {
+                "const": "too_large",
+                "type": "string"
+              },
+              {
+                "const": "unexpected",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
   "OficlinicServiceCatalogEntry": {
     "additionalProperties": false,
     "type": "object",
@@ -69661,7 +80623,7 @@ export const schemaComponents = {
         ]
       },
       "cupsDescription": {
-        "description": "The CUPS description (CUPSDescripcion).",
+        "description": "The CUPS description (CUPSDescripcion); null in a professional's configured list, which does not carry it.",
         "anyOf": [
           {
             "type": "string"
@@ -69672,7 +80634,7 @@ export const schemaComponents = {
         ]
       },
       "specialPreparation": {
-        "description": "The provider's PreparacionEspecial value, unchanged.",
+        "description": "The provider's PreparacionEspecial value, unchanged; null in a professional's configured list.",
         "anyOf": [
           {
             "type": "string"
@@ -69683,7 +80645,7 @@ export const schemaComponents = {
         ]
       },
       "active": {
-        "description": "The provider's active flag (Activo); null for an unrecognized value.",
+        "description": "The provider's active flag (Activo, t or f); null for an unrecognized value and in a professional's configured list.",
         "anyOf": [
           {
             "type": "boolean"
@@ -69733,7 +80695,7 @@ export const schemaComponents = {
       }
     }
   },
-  "OficlinicServiceCatalogPageResponse": {
+  "OficlinicServiceCatalogResponse": {
     "type": "object",
     "description": "A successful answer.",
     "additionalProperties": false,
@@ -69751,13 +80713,223 @@ export const schemaComponents = {
         ]
       },
       "data": {
-        "$ref": "#/components/schemas/OficlinicServiceCatalogPage"
+        "$ref": "#/components/schemas/OficlinicServiceCatalog"
       },
       "error": {
         "const": null
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicServiceNotAvailableFailure": {
+    "type": "object",
+    "description": "The service is not configured for the selected professional.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SERVICE_NOT_AVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicServiceSearchPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicServiceSearchResult"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicServiceSearchResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "code",
+      "name",
+      "cupsCode",
+      "cupsDescription",
+      "specialPreparation",
+      "active",
+      "studyType",
+      "configured",
+      "professionalCount",
+      "match",
+      "relatedSpecialty",
+      "indexedAt"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's service id (IdProced).",
+        "type": "string"
+      },
+      "code": {
+        "description": "The provider's own service code (CodProced).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "name": {
+        "description": "The service name (DesProced), as the provider spells it.",
+        "type": "string"
+      },
+      "cupsCode": {
+        "description": "The CUPS code (CUPSCodigo).",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cupsDescription": {
+        "description": "The CUPS description (CUPSDescripcion); null in a professional's configured list, which does not carry it.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "specialPreparation": {
+        "description": "The provider's PreparacionEspecial value, unchanged; null in a professional's configured list.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "active": {
+        "description": "The provider's active flag (Activo, t or f); null for an unrecognized value and in a professional's configured list.",
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "studyType": {
+        "description": "The provider's TipoEstudio value, unchanged.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "configured": {
+        "description": "Whether at least one professional the provider lists as active has the service configured (GRID_PROCEDIMIENTOS) in the indexed generation. Configuration is not coverage, an authorization or an open slot.",
+        "type": "boolean"
+      },
+      "professionalCount": {
+        "minimum": 0,
+        "description": "How many active professionals have the service configured.",
+        "type": "integer"
+      },
+      "match": {
+        "description": "code: q is the service's provider id, code or CUPS code. phrase: the name contains q. words: every word (or almost every word of a long q) matched exactly or as a prefix. approximate: some word matched only within a small spelling distance. related_specialty: includeRelated added it because an active professional configured for it has a specialty matching q; it is not an equivalent procedure. filter: no q, listed in the provider's order.",
+        "anyOf": [
+          {
+            "const": "code",
+            "type": "string"
+          },
+          {
+            "const": "phrase",
+            "type": "string"
+          },
+          {
+            "const": "words",
+            "type": "string"
+          },
+          {
+            "const": "approximate",
+            "type": "string"
+          },
+          {
+            "const": "related_specialty",
+            "type": "string"
+          },
+          {
+            "const": "filter",
+            "type": "string"
+          }
+        ]
+      },
+      "relatedSpecialty": {
+        "description": "For match related_specialty, the matching specialty as the provider spells it; otherwise null.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "indexedAt": {
+        "format": "date-time",
+        "description": "When the indexed generation was completed; results never mix generations, and an older one keeps serving while a refresh builds.",
+        "type": "string"
       }
     }
   },
@@ -69776,6 +80948,179 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "SIGN_IN_OUTCOME_UNKNOWN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicSyncServiceCatalogBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSyncServiceCatalogBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSyncServiceCatalogBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicSyncServiceCatalogBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicSyncServiceCatalogConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSyncServiceCatalogConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSyncServiceCatalogConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicWriteLedgerFullFailure": {
+    "type": "object",
+    "description": "The connection's write ledger is at capacity, so no new write was sent. Recorded writes stay answerable; staff must look.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "WRITE_LEDGER_FULL"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicWriteTargetUnresolvedFailure": {
+    "type": "object",
+    "description": "An earlier write to this slot or appointment has no final outcome, so no other write to it is sent. Staff must check the provider's appointments.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "WRITE_TARGET_UNRESOLVED"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -107155,6 +118500,10 @@ export const schemaComponents = {
       "documentNumber": {
         "pattern": "^[0-9]{1,18}$",
         "type": "string"
+      },
+      "agentMode": {
+        "description": "Answer with one concise Spanish text instead of structured fields.",
+        "type": "boolean"
       }
     }
   },
@@ -109705,6 +121054,778 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "OficlinicAffiliateTypesListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "regimeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A regime id from list_regimes.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "regimeId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentsCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "payerId",
+      "planId",
+      "subplanId",
+      "classification",
+      "billing",
+      "referral"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "type": "string"
+      },
+      "confirm": {
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "const": true,
+        "type": "boolean"
+      },
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "slotId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from list_booking_slots in the same flow.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The flow's payer, repeated as a check.",
+        "type": "string"
+      },
+      "planId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from list_payer_plans.",
+        "type": "string"
+      },
+      "subplanId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from list_payer_subplans.",
+        "type": "string"
+      },
+      "contractId": {
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "classification": {
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime",
+          "programId",
+          "attentionTypeId",
+          "purposeId"
+        ],
+        "properties": {
+          "affiliateType": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
+            "type": "string"
+          },
+          "regime": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
+            "type": "string"
+          },
+          "relationship": {
+            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "salaryRange": {
+            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "listStatus": {
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "programId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "type": "string"
+          },
+          "attentionTypeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "type": "string"
+          },
+          "purposeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string"
+          }
+        }
+      },
+      "billing": {
+        "additionalProperties": false,
+        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "type": "string"
+          },
+          "billPrivately": {
+            "description": "Sent as pFacturarParticular.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billCopayments": {
+            "description": "Sent as pFacturarCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enteredCopayment": {
+            "description": "Sent as pCopagoDigitado.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copaymentPercentage": {
+            "description": "Sent as pPorCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCopayment": {
+            "description": "Sent as pMaxCopago.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indicatedModeratorFee": {
+            "description": "Sent as pvlrCuotaModeradoraIndicada.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exempt": {
+            "description": "Sent as pExento.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courtOrder": {
+            "description": "Sent as pTutela.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markExempt": {
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
+            "type": "boolean"
+          }
+        }
+      },
+      "referral": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "description": "Sent as pProfeSol; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "authorizationNumber": {
+            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z-]{1,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "requestedByUser": {
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "observations": {
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "anyOf": [
+          {
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "OficlinicAppointmentsRescheduleInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "payerId",
+      "planId",
+      "subplanId",
+      "classification",
+      "billing",
+      "referral",
+      "cancellation",
+      "appointmentId"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "type": "string"
+      },
+      "confirm": {
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "const": true,
+        "type": "boolean"
+      },
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "slotId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from list_booking_slots in the same flow.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The flow's payer, repeated as a check.",
+        "type": "string"
+      },
+      "planId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from list_payer_plans.",
+        "type": "string"
+      },
+      "subplanId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from list_payer_subplans.",
+        "type": "string"
+      },
+      "contractId": {
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "classification": {
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime",
+          "programId",
+          "attentionTypeId",
+          "purposeId"
+        ],
+        "properties": {
+          "affiliateType": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
+            "type": "string"
+          },
+          "regime": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
+            "type": "string"
+          },
+          "relationship": {
+            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "salaryRange": {
+            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "listStatus": {
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "programId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "type": "string"
+          },
+          "attentionTypeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "type": "string"
+          },
+          "purposeId": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string"
+          }
+        }
+      },
+      "billing": {
+        "additionalProperties": false,
+        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "type": "string"
+          },
+          "billPrivately": {
+            "description": "Sent as pFacturarParticular.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billCopayments": {
+            "description": "Sent as pFacturarCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enteredCopayment": {
+            "description": "Sent as pCopagoDigitado.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copaymentPercentage": {
+            "description": "Sent as pPorCopagos.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCopayment": {
+            "description": "Sent as pMaxCopago.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indicatedModeratorFee": {
+            "description": "Sent as pvlrCuotaModeradoraIndicada.",
+            "anyOf": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exempt": {
+            "description": "Sent as pExento.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courtOrder": {
+            "description": "Sent as pTutela.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markExempt": {
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
+            "type": "boolean"
+          }
+        }
+      },
+      "referral": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "description": "Sent as pProfeSol; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z._-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "authorizationNumber": {
+            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z-]{1,30}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "requestedByUser": {
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "observations": {
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "anyOf": [
+          {
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "cancellation": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "observations"
+        ],
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
+            "type": "string"
+          },
+          "observations": {
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
+            "type": "string"
+          }
+        }
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      },
+      "appointmentId": {
+        "pattern": "^[0-9]{1,15}$",
+        "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments.",
+        "type": "string"
+      }
+    }
+  },
   "OficlinicAppointmentsLookupInput": {
     "additionalProperties": false,
     "type": "object",
@@ -109730,7 +121851,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "status": {
-        "description": "assigned, cancelled, absence (no-show) or legalized (attendance registered).",
+        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category.",
         "anyOf": [
           {
             "const": "assigned",
@@ -109752,7 +121873,7 @@ export const schemaComponents = {
       },
       "cursor": {
         "minLength": 4,
-        "maxLength": 96,
+        "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
         "type": "string"
@@ -109777,8 +121898,307 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
         "type": "integer",
         "default": 15
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
       }
     }
+  },
+  "OficlinicBookingDaysListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "professionalId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A professional id list_booking_professionals offered in the flow.",
+        "type": "string"
+      },
+      "roomId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A room id list_booking_rooms offered for the professional in the flow.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "flowId",
+      "professionalId",
+      "roomId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicBookingProfessionalsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from list_payers.",
+        "type": "string"
+      },
+      "serviceId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A service id, such as one search_services answers.",
+        "type": "string"
+      },
+      "programId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A program id from list_programs.",
+        "type": "string"
+      },
+      "attentionTypeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "An attention type id the program lists in list_programs, with bookable true.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "payerId",
+      "serviceId",
+      "programId",
+      "attentionTypeId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicBookingRoomsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "professionalId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A professional id list_booking_professionals offered in the flow.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "flowId",
+      "professionalId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicBookingSlotsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "dayId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A day id (the agenda id) list_booking_days offered in the flow.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "type": "integer",
+        "default": 50
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "flowId",
+      "dayId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicCancellationReasonsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "type": "integer",
+        "default": 50
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
   },
   "OficlinicConnectionsDeleteInput": {
     "type": "object",
@@ -109830,10 +122250,15 @@ export const schemaComponents = {
         "pattern": "^[0-9]{3,15}$",
         "description": "The document number, digits only.",
         "type": "string"
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
       }
     }
   },
-  "OficlinicPayersListInput": {
+  "OficlinicPayerContractsListInput": {
     "type": "object",
     "properties": {
       "connectionId": {
@@ -109841,9 +122266,14 @@ export const schemaComponents = {
         "description": "An Account connection id of the caller's organization.",
         "type": "string"
       },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from list_payers.",
+        "type": "string"
+      },
       "cursor": {
         "minLength": 4,
-        "maxLength": 96,
+        "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
         "type": "string"
@@ -109868,6 +122298,168 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "payerId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicPayerPlansListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from list_payers.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "payerId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicPayerSubplansListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from list_payers.",
+        "type": "string"
+      },
+      "planId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan id of the payer, from list_payer_plans.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "payerId",
+      "planId"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicPayersListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
       }
     },
     "additionalProperties": false
@@ -109882,7 +122474,7 @@ export const schemaComponents = {
       },
       "cursor": {
         "minLength": 4,
-        "maxLength": 96,
+        "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
         "type": "string"
@@ -109907,11 +122499,16 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
       }
     },
     "additionalProperties": false
   },
-  "OficlinicServicesListInput": {
+  "OficlinicProgramsListInput": {
     "type": "object",
     "properties": {
       "connectionId": {
@@ -109921,7 +122518,171 @@ export const schemaComponents = {
       },
       "cursor": {
         "minLength": 4,
-        "maxLength": 96,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 25,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "type": "integer",
+        "default": 10
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicRegimesListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicRelationshipsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicServiceCatalogGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicServiceCatalogSyncInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicServicesListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "professionalId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A professional id from list_professionals: list the services the provider configured for that professional instead of the master catalog.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
         "type": "string"
@@ -109946,9 +122707,112 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
       }
     },
     "additionalProperties": false
+  },
+  "OficlinicServicesSearchInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "q": {
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order.",
+        "type": "string"
+      },
+      "excludeTerms": {
+        "maxItems": 20,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+        "type": "array",
+        "items": {
+          "minLength": 2,
+          "maxLength": 60,
+          "type": "string"
+        },
+        "default": []
+      },
+      "excludeServiceIds": {
+        "maxItems": 100,
+        "description": "Hard exclusions by service id.",
+        "type": "array",
+        "items": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id to exclude.",
+          "type": "string"
+        },
+        "default": []
+      },
+      "active": {
+        "description": "Only services whose master-catalog active flag is this value.",
+        "type": "boolean"
+      },
+      "professionalId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional.",
+        "type": "string"
+      },
+      "specialty": {
+        "minLength": 2,
+        "maxLength": 80,
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored).",
+        "type": "string"
+      },
+      "configuredOnly": {
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+        "type": "boolean",
+        "default": true
+      },
+      "includeRelated": {
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+        "type": "boolean",
+        "default": false
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "type": "integer",
+        "default": 10
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
   },
   "PoliciaColombiaJudicialRecordsLookupInput": {
     "additionalProperties": false,
@@ -118676,4 +131540,4 @@ export const schemaComponents = {
     }
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:connections:read","oficlinic:connections:write","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;

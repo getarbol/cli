@@ -1,6 +1,6 @@
 {
   "source": "project-arbol-account/src/api/connections/operations.ts",
-  "sourceCommit": "62161f98b6cf4262f174325e2399e0f39959dc73",
+  "sourceCommit": "8d31ba32fa8aec74c460f7641d70d83ea843f577",
   "sourceSha256": "ccbefdd6f3e169065ceaf205bb1a193ce1a44c1ca7ce10114b694ca9141daea6",
   "operations": [
     {
@@ -466,15 +466,15 @@
                 "type": "string"
               },
               "companyId": {
-                "pattern": "^[0-9]{1,12}$",
+                "pattern": "^[0-9]{1,9}$",
                 "type": "string"
               },
               "siteId": {
-                "pattern": "^[0-9]{1,12}$",
+                "pattern": "^[0-9]{1,9}$",
                 "type": "string"
               },
               "ipsId": {
-                "pattern": "^[0-9]{1,12}$",
+                "pattern": "^[0-9]{1,9}$",
                 "type": "string"
               },
               "session": {
@@ -835,15 +835,15 @@
             "type": "string"
           },
           "companyId": {
-            "pattern": "^[0-9]{1,12}$",
+            "pattern": "^[0-9]{1,9}$",
             "type": "string"
           },
           "siteId": {
-            "pattern": "^[0-9]{1,12}$",
+            "pattern": "^[0-9]{1,9}$",
             "type": "string"
           },
           "ipsId": {
-            "pattern": "^[0-9]{1,12}$",
+            "pattern": "^[0-9]{1,9}$",
             "type": "string"
           },
           "session": {
