@@ -26601,6 +26601,13 @@ export const commands = {
         "description": ""
       },
       {
+        "name": "providerId",
+        "flag": "provider-id",
+        "kind": "string",
+        "required": false,
+        "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default."
+      },
+      {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
@@ -26654,6 +26661,11 @@ export const commands = {
       "properties": {
         "connectionId": {
           "pattern": "^con_[0-9a-z]{26}$",
+          "type": "string"
+        },
+        "providerId": {
+          "pattern": "^[1-9][0-9]{0,8}$",
+          "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default.",
           "type": "string"
         },
         "documentType": {
@@ -26756,7 +26768,18 @@ export const commands = {
       "get"
     ],
     "pathField": "connectionId",
-    "fields": [],
+    "fields": [
+      {
+        "name": "expand",
+        "flag": "expand",
+        "kind": "string",
+        "required": false,
+        "description": "The expand.",
+        "choices": [
+          "providers"
+        ]
+      }
+    ],
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -26764,6 +26787,11 @@ export const commands = {
           "pattern": "^con_[0-9a-z]{26}$",
           "type": "string",
           "description": "The connection id."
+        },
+        "expand": {
+          "const": "providers",
+          "type": "string",
+          "description": "The expand."
         }
       },
       "required": [
@@ -26772,7 +26800,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get connection",
-    "description": "Read safe status without contacting the provider.",
+    "description": "Read safe status. expand providers reads the available business provider contexts with the retained session, without submitting credentials.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -102056,6 +102084,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SanitasConnectionRequiredFailure"
       },
       {
+        "$ref": "#/components/schemas/SanitasProviderContextRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/SanitasProviderSessionExpiredFailure"
       },
       {
@@ -102066,6 +102097,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "CONNECTION_REQUIRED": "#/components/schemas/SanitasConnectionRequiredFailure",
+        "PROVIDER_CONTEXT_REQUIRED": "#/components/schemas/SanitasProviderContextRequiredFailure",
         "PROVIDER_SESSION_EXPIRED": "#/components/schemas/SanitasProviderSessionExpiredFailure",
         "PATIENT_UNRESOLVED": "#/components/schemas/SanitasPatientUnresolvedFailure"
       }
@@ -102256,6 +102288,11 @@ export const schemaComponents = {
         "pattern": "^con_[0-9a-z]{26}$",
         "type": "string"
       },
+      "providerId": {
+        "pattern": "^[1-9][0-9]{0,8}$",
+        "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default.",
+        "type": "string"
+      },
       "documentType": {
         "anyOf": [
           {
@@ -102376,6 +102413,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SanitasConnectionRequiredFailure"
       },
       {
+        "$ref": "#/components/schemas/SanitasProviderContextRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/SanitasProviderSessionExpiredFailure"
       },
       {
@@ -102386,6 +102426,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "CONNECTION_REQUIRED": "#/components/schemas/SanitasConnectionRequiredFailure",
+        "PROVIDER_CONTEXT_REQUIRED": "#/components/schemas/SanitasProviderContextRequiredFailure",
         "PROVIDER_SESSION_EXPIRED": "#/components/schemas/SanitasProviderSessionExpiredFailure",
         "PATIENT_UNRESOLVED": "#/components/schemas/SanitasPatientUnresolvedFailure"
       }
@@ -102534,6 +102575,40 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "PROVIDER_CHALLENGE_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderContextRequiredFailure": {
+    "type": "object",
+    "description": "Select one of this connection’s provider contexts before querying affiliation.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_CONTEXT_REQUIRED"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -102853,6 +102928,7 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "id",
+      "providers",
       "status",
       "verifiedAt",
       "errorCode"
@@ -102861,6 +102937,37 @@ export const schemaComponents = {
       "id": {
         "pattern": "^con_[0-9a-z]{26}$",
         "type": "string"
+      },
+      "providers": {
+        "anyOf": [
+          {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "selected"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "selected": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "status": {
         "anyOf": [
@@ -128664,6 +128771,11 @@ export const schemaComponents = {
         "pattern": "^con_[0-9a-z]{26}$",
         "type": "string"
       },
+      "providerId": {
+        "pattern": "^[1-9][0-9]{0,8}$",
+        "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default.",
+        "type": "string"
+      },
       "documentType": {
         "anyOf": [
           {
@@ -128757,6 +128869,11 @@ export const schemaComponents = {
         "pattern": "^con_[0-9a-z]{26}$",
         "type": "string",
         "description": "The connection id."
+      },
+      "expand": {
+        "const": "providers",
+        "type": "string",
+        "description": "The expand."
       }
     },
     "required": [
