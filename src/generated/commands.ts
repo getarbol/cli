@@ -18418,7 +18418,7 @@ export const commands = {
       ]
     },
     "title": "Create a campaign",
-    "description": "Prepare a campaign with up to 10000 recipients, each a phone `address` with an optional `contactId` and `variables`. A call campaign (the default) has a voice Agent call each one. With `channelType: whatsapp` and an approved `template`, each one is sent the template, its `parameters` filled from their `variables` (`{{name}}`), and its text Agent answers whoever replies. Nobody is reached until it is started. A list adds nobody to the organization's contacts: a recipient becomes the contact it names, or the owner of its number (created when none exists), when the campaign first reaches them. A longer list continues with `updateCampaign` and `addRecipients`. Nothing happens outside `contactHours` (in `timeZone`, the organization's by default) or outside `scheduledStartAt` and `scheduledEndAt`; each recipient gets up to `maxAttempts` attempts, `retryAfterMinutes` apart, after the results in `retryOn`. Read it with `expand=readiness` to see whether it can start. Starting it (REST `POST /v1/campaigns/{campaignId}/start`) is not an AI tool. Read the `run-a-campaign` skill.",
+    "description": "Prepare a campaign with up to 10000 recipients, each a phone `address` with an optional `contactId` and `variables`. A call campaign (the default) has a voice Agent call each one. With `channelType: whatsapp` and an approved `template`, each one is sent the template, its `parameters` filled from their `variables` (`{{name}}`) and, when its header is a document, image or video, their own `header` file; its text Agent answers whoever replies. Nobody is reached until it is started. A list adds nobody to the organization's contacts: a recipient becomes the contact it names, or the owner of its number (created when none exists), when the campaign first reaches them. A longer list continues with `updateCampaign` and `addRecipients`. Nothing happens outside `contactHours` (in `timeZone`, the organization's by default) or outside `scheduledStartAt` and `scheduledEndAt`; each recipient gets up to `maxAttempts` attempts, `retryAfterMinutes` apart, after the results in `retryOn`. Read it with `expand=readiness` to see whether it can start. Starting it (REST `POST /v1/campaigns/{campaignId}/start`) is not an AI tool. Read the `run-a-campaign` skill.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -18745,6 +18745,38 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz campaigns start": {
+    "operation": "raiz.campaigns.start",
+    "sdkPath": [
+      "raiz",
+      "campaigns",
+      "start"
+    ],
+    "pathField": "campaignId",
+    "fields": [],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "campaignId"
+      ],
+      "properties": {
+        "campaignId": {
+          "description": "Campaign id.",
+          "examples": [
+            "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Start a campaign",
+    "description": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, one after another, about 30 a minute. A call campaign needs an active, published voice Agent (VOICE_AGENT_NOT_READY). A WhatsApp campaign needs an active text Agent (CAMPAIGN_AGENT_NOT_READY), a line that can send (CHANNEL_NOT_READY), an approved template whose parameters fit (a `TEMPLATE_*` code), a value for every variable (CAMPAIGN_VARIABLE_MISSING) and, when the template's header is a document, image or video, the first pending recipient's own `header` file (CAMPAIGN_HEADER_MISSING). A recipient must be pending (CAMPAIGN_NO_RECIPIENTS). `get_campaign` with `expand=readiness` lists all of this beforehand. A campaign starts once: starting a running one changes nothing, and a paused one resumes with `update_campaign` and `paused: false`. Not an AI tool: it reaches real people.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz campaigns update": {
     "operation": "raiz.campaigns.update",
     "sdkPath": [
@@ -19040,7 +19072,7 @@ export const commands = {
       }
     },
     "title": "Update a campaign",
-    "description": "Change a campaign. Omitted fields stay. `paused: true` pauses a started campaign (no new call or message starts; those in progress finish) and `paused: false` resumes it, with the same checks as starting. Before the start, `recipients` is the complete set, replacing whoever was there; once started it only adds. `addRecipients` adds at any moment, which is how a list longer than one request arrives: a number the campaign already has is skipped, so repeating a part reaches nobody twice. The Agent changes only before the start, and a completed campaign accepts only its name and metadata. A change lifts the wait of a campaign held by `errorCode`: fixing a template and sending it here tries again at once.",
+    "description": "Change a campaign. Omitted fields stay. `paused: true` pauses a started campaign (no new call or message starts; those in progress finish) and `paused: false` resumes it, with the same checks as starting. Before the start, `recipients` is the complete set, replacing whoever was there; once started it only adds. `addRecipients` adds at any moment, which is how a list longer than one request arrives: a number the campaign already has is skipped, so repeating a part reaches nobody twice, and a recipient's `header` file is stored only when its row has none (CAMPAIGN_HEADER_NOT_STORED says some were not: send those recipients again). The Agent changes only before the start, and a completed campaign accepts only its name and metadata. A change lifts the wait of a campaign held by `errorCode`: fixing a template and sending it here tries again at once.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -30514,6 +30546,59 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "visoft appointment-receipts lookup": {
+    "operation": "visoft.appointmentReceipts.lookup",
+    "sdkPath": [
+      "visoft",
+      "appointmentReceipts",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "reference",
+        "flag": "reference",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment's opaque reference, as visoft.appointments.list answered it."
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "reference"
+      ],
+      "properties": {
+        "connectionId": {
+          "minLength": 5,
+          "maxLength": 68,
+          "pattern": "^con_[0-9A-Za-z]+$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
+          "type": "string"
+        },
+        "reference": {
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
+          "description": "The appointment's opaque reference, as visoft.appointments.list answered it.",
+          "type": "string"
+        }
+      }
+    },
+    "title": "Look up an appointment receipt",
+    "description": "SIIPS's own printed receipt (ticket) of one assigned appointment, by the reference visoft.appointments.list answered: the PDF SIIPS's print action serves, unchanged, base64. It is answered only when its text names the appointment's day, hour and patient; otherwise APPOINTMENT_RECEIPT_UNAVAILABLE. Never cached. Printing changes no appointment and sends nothing to the patient.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "visoft appointments cancel": {
     "operation": "visoft.appointments.cancel",
     "sdkPath": [
@@ -31034,7 +31119,7 @@ export const commands = {
       }
     },
     "title": "List assigned appointments",
-    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the contact phone SIIPS records. Never cached. A full upstream page that cannot prove completeness is PROVIDER_UNAVAILABLE; narrow by professionalId rather than treating a partial agenda as complete. This operation changes no appointment and sends no message.",
+    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the contact phone and the state (`status`) SIIPS records. Never cached. A full upstream page that cannot prove completeness is PROVIDER_UNAVAILABLE; narrow by professionalId rather than treating a partial agenda as complete. This operation changes no appointment and sends no message.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -88067,6 +88152,10 @@ export const schemaComponents = {
           }
         ]
       },
+      "header": {
+        "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+        "description": "WhatsApp only: this recipient's file for a template whose header is a document, image or video (an appointment's receipts, a ticket), shown above its text. Kept privately with the campaign and sent with this recipient's message; a number the campaign already has keeps its first file, and replacing the whole list replaces them. A request carries at most 2 MiB: send a long list with files in parts with `addRecipients`."
+      },
       "instructions": {
         "anyOf": [
           {
@@ -88523,7 +88612,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "name": {
-        "description": "An approved template of the line's WhatsApp Business Account. Its body may have variables; a file in its header and button parameters cannot be used in a campaign.",
+        "description": "An approved template of the line's WhatsApp Business Account. Its body may have variables; when its header is a document, image or video, each recipient brings its own file (`header`). Button parameters cannot be used in a campaign.",
         "maxLength": 512,
         "minLength": 1,
         "type": "string"
@@ -88554,7 +88643,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "name": {
-        "description": "An approved template of the line's WhatsApp Business Account. Its body may have variables; a file in its header and button parameters cannot be used in a campaign.",
+        "description": "An approved template of the line's WhatsApp Business Account. Its body may have variables; when its header is a document, image or video, each recipient brings its own file (`header`). Button parameters cannot be used in a campaign.",
         "maxLength": 512,
         "minLength": 1,
         "type": "string"
@@ -94315,6 +94404,72 @@ export const schemaComponents = {
                 "additionalProperties": false,
                 "type": "object",
                 "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CAMPAIGN_HEADER_MISSING",
+                "type": "string"
+              },
+              "message": {
+                "const": "A recipient has no file that fits the template's header (a PDF for a document, JPEG or PNG for an image, MP4 for a video). Each recipient brings its own as `header`.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": "CAMPAIGN_HEADER_NOT_STORED",
+                "type": "string"
+              },
+              "message": {
+                "const": "The campaign and its recipients were saved, but some recipients' files were not. Send those recipients again with `addRecipients` on this campaign: their numbers are kept and their files stored. Do not create the campaign again.",
+                "type": "string"
+              },
+              "retryable": {
+                "const": false,
+                "type": "boolean"
+              },
+              "data": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "campaignId"
+                ],
+                "properties": {
+                  "campaignId": {
+                    "description": "The campaign, saved with its recipients.",
+                    "type": "string"
+                  }
+                }
               }
             }
           },
@@ -113661,6 +113816,7 @@ export const schemaComponents = {
       "startsAt",
       "admissionNumber",
       "attended",
+      "status",
       "purpose",
       "resource",
       "subCostCenter",
@@ -113727,6 +113883,10 @@ export const schemaComponents = {
         "description": "SIIPS's attendance mark.",
         "type": "string"
       },
+      "status": {
+        "description": "SIIPS's state of the appointment (its agenda's Estado), as stored: `S` for one requested.",
+        "type": "string"
+      },
       "purpose": {
         "description": "The purpose SIIPS records.",
         "type": "string"
@@ -113772,6 +113932,108 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "APPOINTMENT_NOT_CANCELLABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftAppointmentReceipt": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "reference",
+      "fileName",
+      "mediaType",
+      "sizeBytes",
+      "sha256",
+      "data"
+    ],
+    "properties": {
+      "reference": {
+        "description": "The reference the receipt was printed for.",
+        "type": "string"
+      },
+      "fileName": {
+        "description": "A file name made of the appointment's day and hour; never the patient's.",
+        "type": "string"
+      },
+      "mediaType": {
+        "const": "application/pdf",
+        "type": "string"
+      },
+      "sizeBytes": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "The SHA-256 of the bytes, hexadecimal.",
+        "type": "string"
+      },
+      "data": {
+        "contentEncoding": "base64",
+        "description": "The PDF, unchanged, base64.",
+        "type": "string"
+      }
+    }
+  },
+  "VisoftAppointmentReceiptResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftAppointmentReceipt"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftAppointmentReceiptUnavailableFailure": {
+    "type": "object",
+    "description": "SIIPS printed no receipt naming this appointment's day, hour and patient. Read the day's appointments again for a current reference.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT_RECEIPT_UNAVAILABLE"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -113886,6 +114148,7 @@ export const schemaComponents = {
       "patientName",
       "phone",
       "service",
+      "status",
       "attended"
     ],
     "properties": {
@@ -113918,6 +114181,10 @@ export const schemaComponents = {
         "type": "string"
       },
       "service": {
+        "type": "string"
+      },
+      "status": {
+        "description": "SIIPS's state of the appointment (its agenda's Estado), as stored: `S` for one requested and still to be attended.",
         "type": "string"
       },
       "attended": {
@@ -116745,6 +117012,164 @@ export const schemaComponents = {
     }
   },
   "VisoftListServicesUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAppointmentReceiptBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "reference"
+    ],
+    "properties": {
+      "connectionId": {
+        "minLength": 5,
+        "maxLength": 68,
+        "pattern": "^con_[0-9A-Za-z]+$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
+        "type": "string"
+      },
+      "reference": {
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
+        "description": "The appointment's opaque reference, as visoft.appointments.list answered it.",
+        "type": "string"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAppointmentReceiptNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAppointmentReceiptUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
+        "APPOINTMENT_RECEIPT_UNAVAILABLE": "#/components/schemas/VisoftAppointmentReceiptUnavailableFailure"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAppointmentReceiptUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptUnprocessableContentFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
@@ -128313,6 +128738,23 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizCampaignsStartInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "campaignId"
+    ],
+    "properties": {
+      "campaignId": {
+        "description": "Campaign id.",
+        "examples": [
+          "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "type": "string"
+      }
+    }
+  },
   "RaizChangesListInput": {
     "type": "object",
     "properties": {
@@ -135049,6 +135491,29 @@ export const schemaComponents = {
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    }
+  },
+  "VisoftAppointmentReceiptsLookupInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "reference"
+    ],
+    "properties": {
+      "connectionId": {
+        "minLength": 5,
+        "maxLength": 68,
+        "pattern": "^con_[0-9A-Za-z]+$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND.",
+        "type": "string"
+      },
+      "reference": {
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
+        "description": "The appointment's opaque reference, as visoft.appointments.list answered it.",
+        "type": "string"
       }
     }
   },
