@@ -20881,7 +20881,7 @@ export const commands = {
         "flag": "to-review",
         "kind": "boolean",
         "required": false,
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others."
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
       },
       {
         "name": "messagesMin",
@@ -21138,7 +21138,7 @@ export const commands = {
           ]
         },
         "toReview": {
-          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others.",
           "type": "boolean"
         },
         "messagesMin": {
@@ -21550,7 +21550,7 @@ export const commands = {
         "flag": "to-review",
         "kind": "boolean",
         "required": false,
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others."
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
       },
       {
         "name": "messagesMin",
@@ -21838,7 +21838,7 @@ export const commands = {
           ]
         },
         "toReview": {
-          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others.",
           "type": "boolean"
         },
         "messagesMin": {
@@ -21883,7 +21883,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List conversations",
-    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), `toReview` (what needs a person's look: not resolved, or handed to the team), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
+    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), `toReview` (evaluated failures or unresolved handoffs; explicitly resolved successes leave this queue), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -89961,6 +89961,76 @@ export const schemaComponents = {
       "toolCalls": {
         "$ref": "#/components/schemas/RaizConversationToolCalls"
       },
+      "outcomeReview": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "confirmationMessageId",
+              "evidence",
+              "outcome",
+              "reason",
+              "reviewedAt",
+              "reviewedBy"
+            ],
+            "properties": {
+              "confirmationMessageId": {
+                "anyOf": [
+                  {
+                    "description": "Message id.",
+                    "examples": [
+                      "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+                    ],
+                    "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence": {
+                "minLength": 10,
+                "maxLength": 2000,
+                "type": "string"
+              },
+              "outcome": {
+                "anyOf": [
+                  {
+                    "const": "success",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failure",
+                    "type": "string"
+                  },
+                  {
+                    "const": "unknown",
+                    "type": "string"
+                  }
+                ]
+              },
+              "reason": {
+                "minLength": 10,
+                "maxLength": 1000,
+                "type": "string"
+              },
+              "reviewedAt": {
+                "description": "An instant in RFC 3339 format, in UTC.",
+                "format": "date-time",
+                "type": "string"
+              },
+              "reviewedBy": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "analysisErrorCode": {
         "anyOf": [
           {
@@ -90747,7 +90817,7 @@ export const schemaComponents = {
         ]
       },
       "toReview": {
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others.",
         "type": "boolean"
       },
       "messagesMin": {
@@ -97708,7 +97778,7 @@ export const schemaComponents = {
                   "type": "integer"
                 },
                 "toReviewCount": {
-                  "description": "Conversations to review: escalated to the team or evaluated as a failure, each counted once.",
+                  "description": "Conversations to review: unresolved escalations or evaluated failures, each counted once. A successful conversation explicitly resolved by the team leaves this queue; its historical escalation remains counted.",
                   "minimum": 0,
                   "type": "integer"
                 }
@@ -127177,7 +127247,7 @@ export const schemaComponents = {
         ]
       },
       "toReview": {
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others.",
         "type": "boolean"
       },
       "messagesMin": {
@@ -127643,7 +127713,7 @@ export const schemaComponents = {
         ]
       },
       "toReview": {
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: the analysis says the request was not resolved, or the AI handed the conversation to the team. `false`: the others.",
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others.",
         "type": "boolean"
       },
       "messagesMin": {
