@@ -18437,7 +18437,7 @@ export const commands = {
         "flag": "expand",
         "kind": "string",
         "required": false,
-        "description": "Related data to include, comma-separated: `recipients`, `readiness`."
+        "description": "Related data to include, comma-separated: `recipients`, `readiness`, `results`."
       },
       {
         "name": "recipientsCursor",
@@ -18474,6 +18474,13 @@ export const commands = {
         "description": "With `expand=recipients`: only those whose number contains these digits or whose name contains this text."
       },
       {
+        "name": "recipientsResult",
+        "flag": "recipients-result",
+        "kind": "string",
+        "required": false,
+        "description": "With `expand=recipients`: `definitionKey=optionKey`, only those whose latest answer is that option; `definitionKey=`, only those with no answer yet."
+      },
+      {
         "name": "recipientsStatus",
         "flag": "recipients-status",
         "kind": "string",
@@ -18500,11 +18507,11 @@ export const commands = {
           "type": "string"
         },
         "expand": {
-          "description": "Related data to include, comma-separated: `recipients`, `readiness`.",
+          "description": "Related data to include, comma-separated: `recipients`, `readiness`, `results`.",
           "examples": [
-            "recipients,readiness"
+            "recipients,readiness,results"
           ],
-          "pattern": "^(recipients|readiness)(,(recipients|readiness))*$",
+          "pattern": "^(recipients|readiness|results)(,(recipients|readiness|results))*$",
           "type": "string"
         },
         "recipientsCursor": {
@@ -18539,6 +18546,11 @@ export const commands = {
           "minLength": 1,
           "type": "string"
         },
+        "recipientsResult": {
+          "description": "With `expand=recipients`: `definitionKey=optionKey`, only those whose latest answer is that option; `definitionKey=`, only those with no answer yet.",
+          "pattern": "^[a-z][a-z0-9_]{0,63}=([a-z][a-z0-9_]{0,63})?$",
+          "type": "string"
+        },
         "recipientsStatus": {
           "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
           "anyOf": [
@@ -18571,7 +18583,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a campaign",
-    "description": "Read one campaign: Agent, schedule, contact hours, retries, progress and, in `errorCode`, why it cannot reach anyone now. `expand=recipients` adds its recipients in the order they were added, each with attempts, next attempt, error and latest call or message; continue with `recipientsCursor` (`recipientsDirection` reads the other way). `expand=readiness` says whether it can start and lists what has to be fixed first, without reaching anyone. Read it before `update_campaign` and send `expectedVersion`.",
+    "description": "Read one campaign: Agent, schedule, contact hours, retries, progress and, in `errorCode`, why it cannot reach anyone now. `expand=recipients` adds its recipients in the order they were added, each with attempts, next attempt, error and latest call or message; continue with `recipientsCursor` (`recipientsDirection` reads the other way). `expand=readiness` says whether it can start and lists what has to be fixed first, without reaching anyone. `expand=results` counts what people answered, by the Agent's data definitions with options; each recipient also says their own. Read it before `update_campaign` and send `expectedVersion`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -87836,6 +87848,14 @@ export const schemaComponents = {
       "recipients": {
         "$ref": "#/components/schemas/RaizCampaignRecipientPage",
         "description": "The campaign's recipients in the order they were added, each with its latest attempt. Present only when expanded."
+      },
+      "results": {
+        "description": "What people answered, for each data definition with options their Agent collects that has an answer yet. Answers arrive when a conversation closes and is analyzed, so they can keep arriving after the campaign ends.",
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizCampaignResult"
+        }
       }
     }
   },
@@ -88061,7 +88081,7 @@ export const schemaComponents = {
         ]
       },
       "variables": {
-        "description": "Values for the `{{name}}` variables a WhatsApp template's parameters, or the Agent's instructions, first message or this campaign's texts on a call, reference. Raíz always provides `contact_name`, `contact_given_name` and `contact_phone`, and on a call also `contact_id`, `conversation_id` and `bulletins` (the business bulletins in force); a recipient's values never replace them.",
+        "description": "Values for the `{{name}}` variables a WhatsApp template's parameters, or the Agent's instructions, first message or this campaign's texts on a call, reference. A reference means the variable that is the same word, whatever its accents and case: `{{País}}` reads `pais`, and an exact name wins. Raíz always provides `contact_name`, `contact_given_name` and `contact_phone`, and on a call also `contact_id`, `conversation_id` and `bulletins` (the business bulletins in force); a recipient's values never replace them.",
         "maxProperties": 30,
         "type": "object",
         "patternProperties": {
@@ -88091,6 +88111,7 @@ export const schemaComponents = {
           "required": [
             "address",
             "attemptCount",
+            "contact",
             "contactId",
             "createdAt",
             "deliveredAt",
@@ -88104,6 +88125,7 @@ export const schemaComponents = {
             "nextAttemptAt",
             "readAt",
             "repliedAt",
+            "results",
             "status",
             "updatedAt",
             "variables"
@@ -88115,6 +88137,43 @@ export const schemaComponents = {
             "attemptCount": {
               "minimum": 0,
               "type": "integer"
+            },
+            "contact": {
+              "anyOf": [
+                {
+                  "description": "The contact this person is: the one the list named, else the one that owns the number. Null when the organization has none yet; the campaign creates it when it reaches them.",
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "description": "Contact id.",
+                      "examples": [
+                        "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+                      ],
+                      "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "description": "Their saved name, else the name they show on WhatsApp; null when the organization has neither.",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "contactId": {
               "anyOf": [
@@ -88210,7 +88269,7 @@ export const schemaComponents = {
             "lastAttempt": {
               "anyOf": [
                 {
-                  "description": "The latest call or message to this recipient; its transcript is `getConversation`.",
+                  "description": "The latest call or message to this recipient, or their answer when it came after that conversation closed; its transcript is `getConversation`.",
                   "additionalProperties": false,
                   "type": "object",
                   "required": [
@@ -88311,6 +88370,34 @@ export const schemaComponents = {
                 }
               ]
             },
+            "results": {
+              "description": "What this person answered, from their conversations: the latest for each data definition with options their Agent collects. Empty until a conversation they answered closes and is analyzed.",
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "definitionKey",
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "definitionKey": {
+                    "description": "The key of the data definition that read it.",
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "The answer, as people read it.",
+                    "type": "string"
+                  },
+                  "value": {
+                    "description": "The key of the answer's option.",
+                    "type": "string"
+                  }
+                }
+              }
+            },
             "status": {
               "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
               "anyOf": [
@@ -88342,7 +88429,7 @@ export const schemaComponents = {
               "type": "string"
             },
             "variables": {
-              "description": "Values for the `{{name}}` variables a WhatsApp template's parameters, or the Agent's instructions, first message or this campaign's texts on a call, reference. Raíz always provides `contact_name`, `contact_given_name` and `contact_phone`, and on a call also `contact_id`, `conversation_id` and `bulletins` (the business bulletins in force); a recipient's values never replace them.",
+              "description": "Values for the `{{name}}` variables a WhatsApp template's parameters, or the Agent's instructions, first message or this campaign's texts on a call, reference. A reference means the variable that is the same word, whatever its accents and case: `{{País}}` reads `pais`, and an exact name wins. Raíz always provides `contact_name`, `contact_given_name` and `contact_phone`, and on a call also `contact_id`, `conversation_id` and `bulletins` (the business bulletins in force); a recipient's values never replace them.",
               "maxProperties": 30,
               "type": "object",
               "patternProperties": {
@@ -88363,6 +88450,60 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "RaizCampaignResult": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "definition",
+      "values"
+    ],
+    "properties": {
+      "definition": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "values": {
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "key",
+            "label",
+            "people"
+          ],
+          "properties": {
+            "key": {
+              "description": "The key of the answer's option.",
+              "type": "string"
+            },
+            "label": {
+              "description": "The answer, as people read it.",
+              "type": "string"
+            },
+            "people": {
+              "description": "How many recipients it is the latest answer of. Each counts once, however many conversations they had.",
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        }
       }
     }
   },
@@ -127909,11 +128050,11 @@ export const schemaComponents = {
         "type": "string"
       },
       "expand": {
-        "description": "Related data to include, comma-separated: `recipients`, `readiness`.",
+        "description": "Related data to include, comma-separated: `recipients`, `readiness`, `results`.",
         "examples": [
-          "recipients,readiness"
+          "recipients,readiness,results"
         ],
-        "pattern": "^(recipients|readiness)(,(recipients|readiness))*$",
+        "pattern": "^(recipients|readiness|results)(,(recipients|readiness|results))*$",
         "type": "string"
       },
       "recipientsCursor": {
@@ -127946,6 +128087,11 @@ export const schemaComponents = {
         "description": "With `expand=recipients`: only those whose number contains these digits or whose name contains this text.",
         "maxLength": 200,
         "minLength": 1,
+        "type": "string"
+      },
+      "recipientsResult": {
+        "description": "With `expand=recipients`: `definitionKey=optionKey`, only those whose latest answer is that option; `definitionKey=`, only those with no answer yet.",
+        "pattern": "^[a-z][a-z0-9_]{0,63}=([a-z][a-z0-9_]{0,63})?$",
         "type": "string"
       },
       "recipientsStatus": {
