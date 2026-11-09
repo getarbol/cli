@@ -16654,6 +16654,17 @@ export const commands = {
             }
           ]
         },
+        "workflow": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/RaizAgentWorkflow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
+        },
         "modality": {
           "anyOf": [
             {
@@ -16676,7 +16687,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Create an Agent",
-    "description": "Create an Agent that talks to the organization's contacts. Choose `modality` (`voice`: phone calls; `text`: WhatsApp and web chat) and a `name`; then give it `instructions` (role, goal, limits), and optionally a `firstMessage`, `language`, `timeZone`, `settings`, Knowledge (`knowledgeDocumentIds` of ready documents from `list_knowledge_documents`) and `integrationTools` (connection + tool pairs of the organization's connections in Account, checked live: INTEGRATION_TOOL_UNAVAILABLE), `procedures` (each a trigger plus free-form Markdown or structured steps, with inline references to the Agent's tools, Knowledge and other procedures: AGENT_PROCEDURES_INVALID says where one is wrong), and for a text Agent `integrationProcedures` (connection + procedure pairs a connection publishes, checked live: INTEGRATION_PROCEDURE_UNAVAILABLE). Next: assign it to a channel with `update_channel`; a voice Agent is published in the background, so check `synced` with `get_agent`. Read the `create-agent` skill (`get_skill`) first.",
+    "description": "Create an Agent that talks to the organization's contacts. Choose `modality` (`voice`: phone calls; `text`: WhatsApp and web chat) and a `name`; then give it `instructions` (role, goal, limits), and optionally a `firstMessage`, `language`, `timeZone`, `settings`, Knowledge (`knowledgeDocumentIds` of ready documents from `list_knowledge_documents`) and `integrationTools` (connection + tool pairs of the organization's connections in Account, checked live: INTEGRATION_TOOL_UNAVAILABLE), `procedures` (each a trigger plus free-form Markdown or structured steps, with inline references to the Agent's tools, Knowledge and other procedures: AGENT_PROCEDURES_INVALID says where one is wrong), `workflow` (a conversation graph of steps and edges: AGENT_WORKFLOW_INVALID says where one is wrong), and for a text Agent `integrationProcedures` (connection + procedure pairs a connection publishes, checked live: INTEGRATION_PROCEDURE_UNAVAILABLE). Next: assign it to a channel with `update_channel`; a voice Agent is published in the background, so check `synced` with `get_agent`. Read the `create-agent` skill (`get_skill`) first.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -16708,7 +16719,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get an Agent",
-    "description": "Read one Agent's complete setup: instructions, first message, language, time zone, settings, integration tools (each with its connection and effect), Knowledge document ids, procedures (trigger plus free-form instructions or structured steps) and connection procedures, and channels. `ready` says whether it can hold conversations; for a voice Agent, `synced` says whether its phone line already runs this version, and `syncErrorCode` why not. Read it before `update_agent` and send its `version` as `expectedVersion`.",
+    "description": "Read one Agent's complete setup: instructions, first message, language, time zone, settings, integration tools (each with its connection and effect), Knowledge document ids, procedures (trigger plus free-form instructions or structured steps) and connection procedures, its workflow (a conversation graph, or null) and channels. `ready` says whether it can hold conversations; for a voice Agent, `synced` says whether its phone line already runs this version, and `syncErrorCode` why not. Read it before `update_agent` and send its `version` as `expectedVersion`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -17065,6 +17076,17 @@ export const commands = {
             }
           ]
         },
+        "workflow": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/RaizAgentWorkflow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
+        },
         "evalRunId": {
           "type": "string",
           "description": "With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content this update leaves the model reading, in which every case passed.",
@@ -17108,7 +17130,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Update an Agent",
-    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, procedures, connection procedures or status. Omitted fields stay and `null` clears one, also inside `settings`; `integrationTools`, `integrationProcedures`, `procedures` and `knowledgeDocumentIds` replace the whole value when given (keep each existing procedure's `id`), so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
+    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, procedures, connection procedures, workflow or status. Omitted fields stay and `null` clears one, also inside `settings`; `integrationTools`, `integrationProcedures`, `procedures`, `knowledgeDocumentIds` and `workflow` replace the whole value when given (keep each existing procedure's `id`), so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). A workflow is checked against the tools the Agent will have (AGENT_WORKFLOW_INVALID). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -180737,7 +180759,8 @@ export const schemaComponents = {
       "integrationTools",
       "knowledgeDocumentIds",
       "procedures",
-      "settings"
+      "settings",
+      "workflow"
     ],
     "properties": {
       "channelCount": {
@@ -181069,6 +181092,17 @@ export const schemaComponents = {
       },
       "settings": {
         "$ref": "#/components/schemas/RaizAgentSettings"
+      },
+      "workflow": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizAgentWorkflow"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The conversation graph the Agent follows beside its instructions and procedures, or null for none."
       }
     },
     "additionalProperties": false
@@ -183891,7 +183925,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "boolean",
-            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement."
+            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). A change to `workflow` is refused with EVAL_GATE_UNMET while this is true, because evaluation runs do not replay workflows yet. Null: no requirement."
           },
           {
             "type": "null"
@@ -184376,7 +184410,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "boolean",
-            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). Null: no requirement."
+            "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). A change to `workflow` is refused with EVAL_GATE_UNMET while this is true, because evaluation runs do not replay workflows yet. Null: no requirement."
           },
           {
             "type": "null"
@@ -184973,6 +185007,311 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentWorkflow": {
+    "type": "object",
+    "required": [
+      "formatVersion",
+      "nodes",
+      "startNodeId"
+    ],
+    "properties": {
+      "formatVersion": {
+        "type": "number",
+        "const": 1,
+        "description": "The format of this document."
+      },
+      "nodes": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "edges",
+                "id",
+                "instructions",
+                "type"
+              ],
+              "properties": {
+                "edges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "condition",
+                      "to"
+                    ],
+                    "properties": {
+                      "condition": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "type",
+                              "when"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "semantic"
+                              },
+                              "when": {
+                                "type": "string",
+                                "description": "A condition the Agent judges from the conversation, such as: The contact says the order already shipped.",
+                                "maxLength": 1000,
+                                "minLength": 1
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "unconditional"
+                              }
+                            },
+                            "additionalProperties": false,
+                            "description": "Always holds. A conversation node's last edge must be unconditional: its fallback, followed when no earlier condition holds."
+                          }
+                        ]
+                      },
+                      "to": {
+                        "type": "string",
+                        "examples": [
+                          "collect_details"
+                        ],
+                        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+                        "description": "The node this edge leads to."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "description": "Where the conversation goes next, tried in order: the first edge whose condition holds is followed. Each leads to a different node, and the last must be unconditional.",
+                  "maxItems": 9
+                },
+                "id": {
+                  "type": "string",
+                  "description": "The node's id within this workflow, chosen by its author. Keep it across edits: a conversation's progress refers to it.",
+                  "examples": [
+                    "collect_details"
+                  ],
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "instructions": {
+                  "type": "string",
+                  "description": "What the Agent does at this step of the conversation.",
+                  "maxLength": 10000,
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string",
+                  "const": "converse"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The Agent talks with the contact under these instructions until one of the node's edges holds."
+            },
+            {
+              "type": "object",
+              "required": [
+                "arguments",
+                "edges",
+                "id",
+                "tool",
+                "type"
+              ],
+              "properties": {
+                "arguments": {
+                  "type": "object",
+                  "patternProperties": {
+                    "^[A-Za-z0-9_-]{1,128}$": {
+                      "description": "Always this value."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Every parameter the call sends, by name, as constant JSON sent exactly as written: the model chooses none of them, and text such as `{{contact_name}}` is not filled in."
+                },
+                "edges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "condition",
+                      "to"
+                    ],
+                    "properties": {
+                      "condition": {
+                        "type": "object",
+                        "required": [
+                          "outcome",
+                          "type"
+                        ],
+                        "properties": {
+                          "outcome": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "success"
+                              },
+                              {
+                                "type": "string",
+                                "const": "failure"
+                              }
+                            ],
+                            "description": "How the node's tool call ended. A result that reports a failure and a write whose effect is unknown both count as `failure`."
+                          },
+                          "type": {
+                            "type": "string",
+                            "const": "result"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "to": {
+                        "type": "string",
+                        "examples": [
+                          "collect_details"
+                        ],
+                        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+                        "description": "The node this edge leads to."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "description": "Where the conversation goes after the call: one edge for success and one for failure, to different nodes.",
+                  "maxItems": 2
+                },
+                "id": {
+                  "type": "string",
+                  "description": "The node's id within this workflow, chosen by its author. Keep it across edits: a conversation's progress refers to it.",
+                  "examples": [
+                    "collect_details"
+                  ],
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "tool": {
+                  "type": "string",
+                  "description": "One of the Agent's assigned tools, by its tool name.",
+                  "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "tool"
+                }
+              },
+              "additionalProperties": false,
+              "description": "Runs this tool with these arguments whenever the conversation reaches the node, without asking the model."
+            },
+            {
+              "type": "object",
+              "required": [
+                "id",
+                "type"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The node's id within this workflow, chosen by its author. Keep it across edits: a conversation's progress refers to it.",
+                  "examples": [
+                    "collect_details"
+                  ],
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "type": {
+                  "type": "string",
+                  "const": "end"
+                }
+              },
+              "additionalProperties": false,
+              "description": "Finish the conversation (on a call, hang up)."
+            }
+          ]
+        },
+        "description": "The steps. Every node must be reachable from the start, the graph has no cycles, and every path finishes at an end node.",
+        "maxItems": 64,
+        "minItems": 1
+      },
+      "startNodeId": {
+        "type": "string",
+        "examples": [
+          "collect_details"
+        ],
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "description": "The node the conversation starts at."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentWorkflowInvalidFailure": {
+    "type": "object",
+    "description": "The workflow breaks the graph rules, leaves a step without a way forward, or uses a tool this Agent cannot run there. `issues` says where.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_WORKFLOW_INVALID"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailureData"
+      }
+    }
+  },
+  "RaizAgentWorkflowInvalidFailureData": {
+    "type": "object",
+    "required": [
+      "issues"
+    ],
+    "properties": {
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "path"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Why, as a label: missing_fallback, missing_result_edge, unknown_node, unknown_start_node, unreachable_node, cycle, duplicate_edge, unknown_tool, ambiguous_tool, write_tool_not_supported, unknown_parameter, missing_required_parameter…"
+            },
+            "path": {
+              "type": "string",
+              "description": "RFC 6901 pointer to the refused field, such as `/workflow/nodes/2/edges/0/to`."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 20
       }
     },
     "additionalProperties": false
@@ -191491,6 +191830,17 @@ export const schemaComponents = {
           }
         ]
       },
+      "workflow": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizAgentWorkflow"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
+      },
       "modality": {
         "anyOf": [
           {
@@ -191644,6 +191994,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
@@ -191660,6 +192013,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
         "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
@@ -193252,6 +193606,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
@@ -193310,6 +193667,7 @@ export const schemaComponents = {
         "VOICE_NOT_AVAILABLE": "#/components/schemas/RaizVoiceNotAvailableFailure",
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
@@ -194686,6 +195044,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
@@ -194744,6 +195105,7 @@ export const schemaComponents = {
         "VOICE_NOT_AVAILABLE": "#/components/schemas/RaizVoiceNotAvailableFailure",
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
@@ -198518,6 +198880,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
@@ -198576,6 +198941,7 @@ export const schemaComponents = {
         "VOICE_NOT_AVAILABLE": "#/components/schemas/RaizVoiceNotAvailableFailure",
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
@@ -209611,6 +209977,17 @@ export const schemaComponents = {
           }
         ]
       },
+      "workflow": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizAgentWorkflow"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
+      },
       "evalRunId": {
         "type": "string",
         "description": "With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content this update leaves the model reading, in which every case passed.",
@@ -209781,6 +210158,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
@@ -209797,6 +210177,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
         "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
@@ -211252,6 +211633,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
@@ -211310,6 +211694,7 @@ export const schemaComponents = {
         "VOICE_NOT_AVAILABLE": "#/components/schemas/RaizVoiceNotAvailableFailure",
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
@@ -241372,6 +241757,17 @@ export const schemaComponents = {
           }
         ]
       },
+      "workflow": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizAgentWorkflow"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
+      },
       "modality": {
         "anyOf": [
           {
@@ -241531,6 +241927,17 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "workflow": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/RaizAgentWorkflow"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
       },
       "evalRunId": {
         "type": "string",
