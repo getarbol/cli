@@ -17907,6 +17907,25 @@ export const commands = {
         "description": "With `expand=recipients`: `definitionKey=optionKey`, only those whose latest answer is that option; `definitionKey=`, only those with no answer yet."
       },
       {
+        "name": "recipientsButton",
+        "flag": "recipients-button",
+        "kind": "string",
+        "required": false,
+        "description": "With `expand=recipients`: only those whose last pressed button is this one, by its exact text."
+      },
+      {
+        "name": "recipientsReply",
+        "flag": "recipients-reply",
+        "kind": "string",
+        "required": false,
+        "description": "With `expand=recipients`, WhatsApp: how the people a message reached answered it. `button`: they pressed one of its buttons. `written`: they wrote and pressed none. `none`: they did neither (`progress.noReply`).",
+        "choices": [
+          "button",
+          "written",
+          "none"
+        ]
+      },
+      {
         "name": "recipientsStatus",
         "flag": "recipients-status",
         "kind": "string",
@@ -17976,6 +17995,29 @@ export const commands = {
           "type": "string",
           "description": "With `expand=recipients`: `definitionKey=optionKey`, only those whose latest answer is that option; `definitionKey=`, only those with no answer yet.",
           "pattern": "^[a-z][a-z0-9_]{0,63}=([a-z][a-z0-9_]{0,63})?$"
+        },
+        "recipientsButton": {
+          "type": "string",
+          "maxLength": 256,
+          "minLength": 1,
+          "description": "With `expand=recipients`: only those whose last pressed button is this one, by its exact text."
+        },
+        "recipientsReply": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "button"
+            },
+            {
+              "type": "string",
+              "const": "written"
+            },
+            {
+              "type": "string",
+              "const": "none"
+            }
+          ],
+          "description": "With `expand=recipients`, WhatsApp: how the people a message reached answered it. `button`: they pressed one of its buttons. `written`: they wrote and pressed none. `none`: they did neither (`progress.noReply`)."
         },
         "recipientsStatus": {
           "anyOf": [
@@ -18199,7 +18241,7 @@ export const commands = {
       ]
     },
     "title": "Start a campaign",
-    "description": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, one after another, about 30 a minute. A call campaign needs an active, published voice Agent (VOICE_AGENT_NOT_READY). A WhatsApp campaign needs an active text Agent (CAMPAIGN_AGENT_NOT_READY), a line that can send (CHANNEL_NOT_READY), an approved template whose parameters fit (a `TEMPLATE_*` code), a value for every variable (CAMPAIGN_VARIABLE_MISSING) and, when the template's header is a document, image or video, the first pending recipient's own `header` file (CAMPAIGN_HEADER_MISSING). A recipient must be pending (CAMPAIGN_NO_RECIPIENTS). `get_campaign` with `expand=readiness` lists all of this beforehand. A campaign starts once: starting a running one changes nothing, and a paused one resumes with `update_campaign` and `paused: false`. Not an AI tool: it reaches real people.",
+    "description": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, a few a second. A call campaign needs an active, published voice Agent (VOICE_AGENT_NOT_READY). A WhatsApp campaign needs an active text Agent (CAMPAIGN_AGENT_NOT_READY), a line that can send (CHANNEL_NOT_READY), an approved template whose parameters fit (a `TEMPLATE_*` code), a value for every variable (CAMPAIGN_VARIABLE_MISSING) and, when the template's header is a document, image or video, the first pending recipient's own `header` file (CAMPAIGN_HEADER_MISSING). A recipient must be pending (CAMPAIGN_NO_RECIPIENTS). `get_campaign` with `expand=readiness` lists all of this beforehand. A campaign starts once: starting a running one changes nothing, and a paused one resumes with `update_campaign` and `paused: false`. Not an AI tool: it reaches real people.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -30563,7 +30605,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List assigned appointments",
-    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the contact phone and the state (`status`) SIIPS records. Never cached. A full upstream page that cannot prove completeness is PROVIDER_UNAVAILABLE; narrow by professionalId rather than treating a partial agenda as complete. This operation changes no appointment and sends no message.",
+    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the patient's document number, the contact phone and the state (`status`) SIIPS records. Never cached. A full upstream page that cannot prove completeness is PROVIDER_UNAVAILABLE; narrow by professionalId rather than treating a partial agenda as complete. This operation changes no appointment and sends no message.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -32847,7 +32889,8 @@ export const schemaComponents = {
       "verifiedAt",
       "updatedAt",
       "fields",
-      "logins"
+      "logins",
+      "reminders"
     ],
     "properties": {
       "id": {
@@ -33272,6 +33315,54 @@ export const schemaComponents = {
         },
         "maxItems": 20,
         "description": "Staff only; empty for other callers."
+      },
+      "reminders": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "mode",
+              "sendAt",
+              "daysBefore"
+            ],
+            "properties": {
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "off"
+                  },
+                  {
+                    "type": "string",
+                    "const": "review"
+                  },
+                  {
+                    "type": "string",
+                    "const": "automatic"
+                  }
+                ],
+                "description": "off: nothing is prepared or sent. review: each day the list is prepared as a campaign that has not started, for a person to review and start. automatic: each day the list is prepared and sent by itself at sendAt."
+              },
+              "sendAt": {
+                "type": "string",
+                "pattern": "^(?:(?:0[6-9]|1[0-9]):(?:00|15|30|45)|20:00)$",
+                "description": "When the day's reminders go out: HH:MM, 24-hour, in the clinic's local time, every 15 minutes from 06:00 to 20:00. Every day, weekends and holidays included."
+              },
+              "daysBefore": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7,
+                "description": "On a given day, the appointments this many days ahead are reminded: 1 is the day before."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Whether, when and how far ahead this connection's appointments are reminded on WhatsApp."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Its WhatsApp appointment reminders, or null when its integration cannot feed them. Until someone changes them they are off, at 09:00, the day before."
       }
     },
     "additionalProperties": false
@@ -35580,6 +35671,10 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "sanitas"
+          },
+          {
+            "type": "string",
+            "const": "gmedic"
           },
           {
             "type": "string",
@@ -148891,7 +148986,7 @@ export const schemaComponents = {
             "opportunityIndicator": {
               "anyOf": [
                 {
-                  "minimum": 0,
+                  "minimum": -9007199254740991,
                   "maximum": 9007199254740991,
                   "type": "integer"
                 },
@@ -149236,24 +149331,9 @@ export const schemaComponents = {
             "modality": {
               "anyOf": [
                 {
-                  "anyOf": [
-                    {
-                      "const": "FACE_TO_FACE",
-                      "type": "string"
-                    },
-                    {
-                      "const": "VIRTUAL",
-                      "type": "string"
-                    },
-                    {
-                      "const": "HOME_VISIT",
-                      "type": "string"
-                    },
-                    {
-                      "const": "NOT_APPLICABLE",
-                      "type": "string"
-                    }
-                  ]
+                  "maxLength": 20000,
+                  "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown.",
+                  "type": "string"
                 },
                 {
                   "type": "null"
@@ -151027,7 +151107,7 @@ export const schemaComponents = {
       "opportunityIndicator": {
         "anyOf": [
           {
-            "minimum": 0,
+            "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "type": "integer"
           },
@@ -151372,24 +151452,9 @@ export const schemaComponents = {
       "modality": {
         "anyOf": [
           {
-            "anyOf": [
-              {
-                "const": "FACE_TO_FACE",
-                "type": "string"
-              },
-              {
-                "const": "VIRTUAL",
-                "type": "string"
-              },
-              {
-                "const": "HOME_VISIT",
-                "type": "string"
-              },
-              {
-                "const": "NOT_APPLICABLE",
-                "type": "string"
-              }
-            ]
+            "maxLength": 20000,
+            "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown.",
+            "type": "string"
           },
           {
             "type": "null"
@@ -154306,7 +154371,7 @@ export const schemaComponents = {
       "availableSessions": {
         "anyOf": [
           {
-            "minimum": 0,
+            "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "type": "integer"
           },
@@ -161168,7 +161233,7 @@ export const schemaComponents = {
             "availableSessions": {
               "anyOf": [
                 {
-                  "minimum": 0,
+                  "minimum": -9007199254740991,
                   "maximum": 9007199254740991,
                   "type": "integer"
                 },
@@ -161701,7 +161766,7 @@ export const schemaComponents = {
       "opportunityIndicator": {
         "anyOf": [
           {
-            "minimum": 0,
+            "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "type": "integer"
           },
@@ -162046,24 +162111,9 @@ export const schemaComponents = {
       "modality": {
         "anyOf": [
           {
-            "anyOf": [
-              {
-                "const": "FACE_TO_FACE",
-                "type": "string"
-              },
-              {
-                "const": "VIRTUAL",
-                "type": "string"
-              },
-              {
-                "const": "HOME_VISIT",
-                "type": "string"
-              },
-              {
-                "const": "NOT_APPLICABLE",
-                "type": "string"
-              }
-            ]
+            "maxLength": 20000,
+            "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown.",
+            "type": "string"
           },
           {
             "type": "null"
@@ -186396,11 +186446,14 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "answered",
+      "buttons",
       "completed",
       "delivered",
       "failed",
       "inProgress",
       "noAnswer",
+      "noButton",
+      "noReply",
       "pending",
       "read",
       "recipients",
@@ -186412,6 +186465,32 @@ export const schemaComponents = {
         "type": "integer",
         "description": "Calls: recipients whose latest call someone answered and its analysis judged.",
         "minimum": 0
+      },
+      "buttons": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "recipients",
+            "text"
+          ],
+          "properties": {
+            "recipients": {
+              "type": "integer",
+              "description": "How many recipients have it as their last press.",
+              "minimum": 0
+            },
+            "text": {
+              "type": "string",
+              "description": "The button's text, as the template shows it.",
+              "maxLength": 256,
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "WhatsApp: the template's quick-reply buttons people pressed, most pressed first, each with how many recipients pressed it last. A recipient counts once, under their latest press. A button nobody pressed is not listed. Read from the reply itself: a written answer is not a button.",
+        "maxItems": 50
       },
       "completed": {
         "type": "integer",
@@ -186433,6 +186512,16 @@ export const schemaComponents = {
       "noAnswer": {
         "type": "integer",
         "description": "Calls: recipients who failed because their calls ran out without anyone answering. A voicemail counts here.",
+        "minimum": 0
+      },
+      "noButton": {
+        "type": "integer",
+        "description": "WhatsApp: recipients a message reached (`deliveredAt`) who pressed none of its buttons, whether or not they wrote. People still pending, or whose message never arrived, are not counted.",
+        "minimum": 0
+      },
+      "noReply": {
+        "type": "integer",
+        "description": "WhatsApp: recipients a message reached who neither pressed a button nor wrote: `noButton` less those who answered in writing.",
         "minimum": 0
       },
       "pending": {
@@ -186598,6 +186687,7 @@ export const schemaComponents = {
           "required": [
             "address",
             "attemptCount",
+            "button",
             "contact",
             "contactId",
             "createdAt",
@@ -186624,6 +186714,35 @@ export const schemaComponents = {
             "attemptCount": {
               "type": "integer",
               "minimum": 0
+            },
+            "button": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "pressedAt",
+                    "text"
+                  ],
+                  "properties": {
+                    "pressedAt": {
+                      "type": "string",
+                      "description": "An instant in RFC 3339 format, in UTC.",
+                      "format": "date-time"
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "The button's text, as the template shows it.",
+                      "maxLength": 256,
+                      "minLength": 1
+                    }
+                  },
+                  "description": "WhatsApp: the last button of the template this person pressed, and when. A later press replaces an earlier one, also after their conversation closed. Null when they pressed none: a written answer is not a button.",
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "contact": {
               "anyOf": [
@@ -189853,7 +189972,7 @@ export const schemaComponents = {
       },
       "operatorReplied": {
         "type": "boolean",
-        "description": "A person of the organization wrote to the contact, in Raíz or in the WhatsApp Business app."
+        "description": "The organization's team wrote to the contact, in Raíz or in the WhatsApp Business app. The message a campaign or a machine client opens a conversation with is not the team's (a message's `origin`)."
       },
       "origin": {
         "anyOf": [
@@ -189882,7 +190001,7 @@ export const schemaComponents = {
             "const": "test"
           }
         ],
-        "description": "How it started: the contact reached out (`inbound`), a person of the organization started it (`manual`: in the Dashboard, or on WhatsApp in the WhatsApp Business app), a client through the API (`api`), a campaign, an import or a person-owned WhatsApp Agent trial (`test`)."
+        "description": "How it started: the contact reached out (`inbound`), a person of the organization started it (`manual`: in the Dashboard, or on WhatsApp in the WhatsApp Business app), a client through the API (`api`), a campaign, an import or a person-owned WhatsApp Agent trial (`test`). On WhatsApp, `campaign` and `api` with `direction: inbound` are the contact answering such a message after its conversation closed, which continues it."
       },
       "outcome": {
         "anyOf": [
@@ -190091,7 +190210,7 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/RaizConversationWorker",
           "description": "Who works the conversation for the organization."
         },
-        "description": "Who works the conversation for the organization, in the order each first wrote something the contact saw (those who have not yet, last): each Agent and the team that wrote in it and, while it is open or when nobody answered it, whoever has it (the assigned Agent while the AI handles it, the team otherwise). `agentId` is the Agent assigned now."
+        "description": "Who works the conversation for the organization, in the order each first wrote something the contact saw (those who have not yet, last): each Agent and the team that wrote in it and, while it is open or when nobody answered it, whoever has it (the assigned Agent while the AI handles it, the team otherwise). A campaign's message and a machine client's opening make nobody a worker: read who sent them from the message's `origin`. `agentId` is the Agent assigned now."
       },
       "toolCalls": {
         "$ref": "#/components/schemas/RaizConversationToolCalls"
@@ -191510,7 +191629,7 @@ export const schemaComponents = {
               },
               "additionalProperties": false
             },
-            "description": "The people Raíz knows wrote, in the order they first did. What the WhatsApp Business app sends counts for the team without naming anyone."
+            "description": "The people Raíz knows wrote, in the order they first did. What the WhatsApp Business app sends counts for the team without naming anyone; what a campaign or a machine client's opening sends does not count for the team."
           },
           "firstMessageAt": {
             "anyOf": [
@@ -193230,6 +193349,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelRefusedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       },
       {
@@ -193242,6 +193364,7 @@ export const schemaComponents = {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
         "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
+        "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
         "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
         "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
       }
@@ -193326,6 +193449,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/InternalFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelInternalFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelInternalFailure"
       },
       {
@@ -193339,6 +193465,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
+        "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
         "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
         "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
@@ -194193,6 +194320,12 @@ export const schemaComponents = {
             "type": "string",
             "const": "whatsapp"
           },
+          "instructions": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "description": "What the Agent should know and do if the person replies (what the message is about, what each answer means, how to speak), as a campaign recipient's `instructions`. Kept with the conversation and never sent to the person."
+          },
           "metadata": {
             "type": "object",
             "patternProperties": {
@@ -194244,9 +194377,21 @@ export const schemaComponents = {
             "description": "Free text; WhatsApp accepts it only inside the 24-hour window.",
             "maxLength": 4096,
             "minLength": 1
+          },
+          "variables": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false,
+            "maxProperties": 30,
+            "description": "What the business knows about this person, by name (an appointment's date and its reference, say), as a campaign recipient's `variables`. Kept with the conversation and never sent to the person: the Agent reads them when the person replies, and does not ask for them again. They fill nothing in the message; its template's values are `template.parameters`."
           }
         },
-        "description": "Open a WhatsApp conversation with a template or, inside the 24-hour window, a text. Give `template` or `text`.",
+        "description": "Open a WhatsApp conversation with a template or, inside the 24-hour window, a text. Give `template` or `text`. `instructions` and `variables` tell the Agent what to know when the person replies, as a campaign's row does.",
         "additionalProperties": false
       },
       {
@@ -194316,6 +194461,12 @@ export const schemaComponents = {
             "description": "Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.",
             "pattern": "^\\+[1-9][0-9]{1,14}$"
           },
+          "instructions": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "description": "On WhatsApp, what the Agent should know and do if the person replies, as a campaign recipient's `instructions`: kept with the conversation and never sent to the person. On a call, added after the profile's instructions, for that call only."
+          },
           "metadata": {
             "type": "object",
             "patternProperties": {
@@ -194349,7 +194500,7 @@ export const schemaComponents = {
               }
             },
             "additionalProperties": false,
-            "description": "Values for the `{{name}}` variables of the profile's template parameters (WhatsApp) or of the Agent's and the profile's texts (calls).",
+            "description": "Values for the `{{name}}` variables of the profile's template parameters (WhatsApp) or of the Agent's and the profile's texts (calls). On WhatsApp they are also kept with the conversation, never sent as such, for the Agent to read when the person replies, as a campaign recipient's `variables`.",
             "maxProperties": 50
           }
         },
@@ -194668,6 +194819,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelRefusedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       },
       {
@@ -194680,6 +194834,7 @@ export const schemaComponents = {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
         "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
+        "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
         "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
         "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
       }
@@ -194764,6 +194919,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/InternalFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelInternalFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelInternalFailure"
       },
       {
@@ -194777,6 +194935,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
+        "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
         "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
         "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
@@ -198504,6 +198663,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelRefusedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       },
       {
@@ -198516,6 +198678,7 @@ export const schemaComponents = {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
         "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
+        "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
         "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
         "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
       }
@@ -198600,6 +198763,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/InternalFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelInternalFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelInternalFailure"
       },
       {
@@ -198613,6 +198779,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
+        "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
         "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
         "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
@@ -204346,7 +204513,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "The person of the organization who wrote an operator message in Raíz: their member id, as Arbol Account lists it (`account.members.list`). Null when Raíz does not know who wrote it (the WhatsApp Business app, a machine client) and for every other role.",
+            "description": "The person of the organization who wrote an operator message in Raíz: their member id, as Arbol Account lists it (`account.members.list`). Null when no person of the team wrote it in Raíz (see `origin`), when a machine client did, and for every other role.",
             "maxLength": 255,
             "minLength": 1
           },
@@ -204363,9 +204530,21 @@ export const schemaComponents = {
       "origin": {
         "anyOf": [
           {
-            "type": "string",
-            "const": "business_app",
-            "description": "Where an operator message was written: `business_app` is the WhatsApp Business app (the phone app or WhatsApp Web) on a number Raíz shares. Null for messages written in Raíz and for every other role."
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "business_app"
+              },
+              {
+                "type": "string",
+                "const": "campaign"
+              },
+              {
+                "type": "string",
+                "const": "api"
+              }
+            ],
+            "description": "Where an operator message came from. `business_app`: a person of the team wrote it in the WhatsApp Business app (the phone app or WhatsApp Web) on a number Raíz shares. `campaign`: a campaign sent it, and nobody of the team wrote it; the conversation's `campaignId` names the campaign. `api`: a machine client sent it to open the conversation with `createConversation`; the conversation's `requestedBy` names the client. Null for a message written in Raíz for the team (by a person, see `memberId`, or by a machine client with `sendMessage`) and for every other role."
           },
           {
             "type": "null"
@@ -205471,6 +205650,74 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizOutboundChannelInternalFailure": {
+    "type": "object",
+    "description": "What became of the send could not be read back. Asking again never reaches the person twice.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "OUTBOUND_CHANNEL_INTERNAL"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizOutboundChannelRefusedFailure": {
+    "type": "object",
+    "description": "Only the Campaigns Worker sends through this service, and only for a recipient of a campaign of that organization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "OUTBOUND_CHANNEL_REFUSED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -211257,6 +211504,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelRefusedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       },
       {
@@ -211269,6 +211519,7 @@ export const schemaComponents = {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
         "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
+        "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
         "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
         "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
       }
@@ -211353,6 +211604,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/InternalFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizOutboundChannelInternalFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappChannelInternalFailure"
       },
       {
@@ -211366,6 +211620,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
+        "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
         "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
         "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
@@ -228494,6 +228749,7 @@ export const schemaComponents = {
       "professionalName",
       "specialty",
       "patientName",
+      "documentNumber",
       "phone",
       "service",
       "status",
@@ -228523,6 +228779,10 @@ export const schemaComponents = {
       },
       "patientName": {
         "type": "string"
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "The patient's document number, as SIIPS's agenda stores it: letters and digits only. Empty when the agenda shows none, or when its row and its reference name different documents."
       },
       "phone": {
         "type": "string",
@@ -242633,6 +242893,29 @@ export const schemaComponents = {
         "type": "string",
         "description": "With `expand=recipients`: `definitionKey=optionKey`, only those whose latest answer is that option; `definitionKey=`, only those with no answer yet.",
         "pattern": "^[a-z][a-z0-9_]{0,63}=([a-z][a-z0-9_]{0,63})?$"
+      },
+      "recipientsButton": {
+        "type": "string",
+        "maxLength": 256,
+        "minLength": 1,
+        "description": "With `expand=recipients`: only those whose last pressed button is this one, by its exact text."
+      },
+      "recipientsReply": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "button"
+          },
+          {
+            "type": "string",
+            "const": "written"
+          },
+          {
+            "type": "string",
+            "const": "none"
+          }
+        ],
+        "description": "With `expand=recipients`, WhatsApp: how the people a message reached answered it. `button`: they pressed one of its buttons. `written`: they wrote and pressed none. `none`: they did neither (`progress.noReply`)."
       },
       "recipientsStatus": {
         "anyOf": [
