@@ -184015,6 +184015,7 @@ export const schemaComponents = {
       "followUpMessage",
       "greeting",
       "handoffMessage",
+      "handoffReturnMinutes",
       "humanReplyTimeoutMinutes",
       "investigationsEnabled",
       "model",
@@ -184298,11 +184299,24 @@ export const schemaComponents = {
           }
         ]
       },
+      "handoffReturnMinutes": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "description": "Text Agents on WhatsApp. A handoff whose cause was technical (a turn that failed, or the Agent's own escalation as `technical_failure` with no write left in doubt) returns to the AI by itself when no person of the team has written this many minutes after it: the Agent reads the current state, continues the pending request and tells the contact what is true. Once per conversation, and only inside WhatsApp's 24-hour window; a handoff the contact asked for, a decision of the team's (`human_authority`), records that contradict each other (`unresolved_evidence`), an uncertain write and a spent budget always wait for a person. Null: every handoff waits for a person.",
+            "maximum": 1440,
+            "minimum": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "humanReplyTimeoutMinutes": {
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff always stays with the team until a person explicitly resumes AI. Null: only a person resumes automatic replies.",
+            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except a technical one under `handoffReturnMinutes`. Null: only a person resumes automatic replies.",
             "maximum": 1440,
             "minimum": 1
           },
@@ -184783,11 +184797,24 @@ export const schemaComponents = {
           }
         ]
       },
+      "handoffReturnMinutes": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "description": "Text Agents on WhatsApp. A handoff whose cause was technical (a turn that failed, or the Agent's own escalation as `technical_failure` with no write left in doubt) returns to the AI by itself when no person of the team has written this many minutes after it: the Agent reads the current state, continues the pending request and tells the contact what is true. Once per conversation, and only inside WhatsApp's 24-hour window; a handoff the contact asked for, a decision of the team's (`human_authority`), records that contradict each other (`unresolved_evidence`), an uncertain write and a spent budget always wait for a person. Null: every handoff waits for a person.",
+            "maximum": 1440,
+            "minimum": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "humanReplyTimeoutMinutes": {
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff always stays with the team until a person explicitly resumes AI. Null: only a person resumes automatic replies.",
+            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except a technical one under `handoffReturnMinutes`. Null: only a person resumes automatic replies.",
             "maximum": 1440,
             "minimum": 1
           },
