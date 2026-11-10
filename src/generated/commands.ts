@@ -20303,6 +20303,40 @@ export const commands = {
           "description": "A short internal note about the resolved blocker, authoritative evidence, confirmed appointments and any remaining request. A note does not establish coverage, clinical equivalence, consent or a booking. Preserve explicit human requests and unresolved clinical decisions, identity conflicts or uncertain writes with the team.",
           "maxLength": 500
         },
+        "template": {
+          "type": "object",
+          "required": [
+            "language",
+            "name"
+          ],
+          "properties": {
+            "header": {
+              "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+              "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+            },
+            "language": {
+              "type": "string",
+              "maxLength": 15,
+              "minLength": 2
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 512,
+              "minLength": 1
+            },
+            "parameters": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "description": "Body parameters, in order.",
+              "maxItems": 20
+            }
+          },
+          "additionalProperties": false,
+          "description": "An approved template of the conversation's channel that Raíz sends in this conversation now, from the team. With it the Agent does not write now: it answers when the person replies, reading `note`, so the conversation can be given back outside WhatsApp's 24-hour window. Without it the Agent continues at once, and the person must have written in the last 24 hours (WHATSAPP_WINDOW_CLOSED). Follow the template's `deliveryStatus` in the transcript."
+        },
         "conversationId": {
           "type": "string",
           "description": "Conversation id.",
@@ -20315,7 +20349,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Give a conversation back to the AI to continue",
-    "description": "Give a WhatsApp conversation the AI handed to the team back to the AI, which continues the contact's pending request now, though the contact has not written. Review the resolved blocker first; use expectedVersion and expectedHandoffMessageId to refuse a stale decision with VERSION_CONFLICT. `note` preserves the evidence and remaining request for the Agent. Only inside WhatsApp's 24-hour window, once per handoff, and for an AI handoff. Preserve explicit human requests, unresolved clinical/administrative decisions, identity conflicts and uncertain writes with the team. Not an AI tool: it makes the Agent write to a real person.",
+    "description": "Give a WhatsApp conversation the AI handed to the team back to the AI, which continues the contact's pending request now, though the contact has not written. Review the resolved blocker first; use expectedVersion and expectedHandoffMessageId to refuse a stale decision with VERSION_CONFLICT. `note` preserves the evidence and remaining request for the Agent. Inside WhatsApp's 24-hour window the Agent writes at once; outside it, give `template`: Raíz sends that approved template in the conversation and the Agent answers when the person replies (WHATSAPP_WINDOW_CLOSED without one). Once per handoff, and for an AI handoff. Preserve explicit human requests, unresolved clinical/administrative decisions, identity conflicts and uncertain writes with the team. Not an AI tool: it makes the Agent write to a real person.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -21541,6 +21575,205 @@ export const commands = {
     "title": "List conversations",
     "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), `toReview` (evaluated failures or unresolved handoffs; explicitly resolved successes leave this queue), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz conversations send": {
+    "operation": "raiz.conversations.send",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "send"
+    ],
+    "pathField": "conversationId",
+    "fields": [
+      {
+        "name": "replyToMessageId",
+        "flag": "reply-to-message-id",
+        "kind": "string",
+        "required": false,
+        "description": "A message of the same conversation to quote."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "conversationId"
+      ],
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "text",
+                  "type"
+                ],
+                "properties": {
+                  "format": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "plain"
+                      },
+                      {
+                        "type": "string",
+                        "const": "markdown"
+                      }
+                    ],
+                    "default": "plain"
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "minLength": 1
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "text"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "data",
+                  "mediaType",
+                  "type"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "description": "The file's bytes in base64, at most 5242880 bytes decoded.",
+                    "maxLength": 6990508,
+                    "minLength": 4
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "description": "The name the contact sees for a document.",
+                    "maxLength": 240,
+                    "minLength": 1,
+                    "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                  },
+                  "mediaType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "image/jpeg"
+                      },
+                      {
+                        "type": "string",
+                        "const": "image/png"
+                      },
+                      {
+                        "type": "string",
+                        "const": "application/pdf"
+                      },
+                      {
+                        "type": "string",
+                        "const": "text/plain"
+                      },
+                      {
+                        "type": "string",
+                        "const": "application/msword"
+                      },
+                      {
+                        "type": "string",
+                        "const": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      },
+                      {
+                        "type": "string",
+                        "const": "application/vnd.ms-excel"
+                      },
+                      {
+                        "type": "string",
+                        "const": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                      },
+                      {
+                        "type": "string",
+                        "const": "application/vnd.ms-powerpoint"
+                      },
+                      {
+                        "type": "string",
+                        "const": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                      }
+                    ],
+                    "description": "JPEG and PNG are sent as an image; the others as a document."
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "file"
+                  }
+                },
+                "description": "A private web or WhatsApp attachment. WhatsApp accepts one per message, with the text as its caption; web accepts multiple within the combined 5 MiB budget.",
+                "additionalProperties": false
+              }
+            ]
+          },
+          "description": "The message's parts: text and, on WhatsApp, at most one file, whose caption is the text. Give `parts` or `template`.",
+          "maxItems": 10,
+          "minItems": 1
+        },
+        "template": {
+          "type": "object",
+          "required": [
+            "language",
+            "name"
+          ],
+          "properties": {
+            "header": {
+              "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+              "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+            },
+            "language": {
+              "type": "string",
+              "maxLength": 15,
+              "minLength": 2
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 512,
+              "minLength": 1
+            },
+            "parameters": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "description": "Body parameters, in order.",
+              "maxItems": 20
+            }
+          },
+          "additionalProperties": false,
+          "description": "WhatsApp only: send an approved template of the conversation's channel instead of `parts`, the one message WhatsApp delivers when the person has not written in the last 24 hours. Like any message of the team, it pauses the Agent for this person; to have the Agent answer their reply, give the conversation back with `continueConversation` and its `template` instead."
+        },
+        "replyToMessageId": {
+          "type": "string",
+          "description": "A message of the same conversation to quote.",
+          "examples": [
+            "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Conversation id.",
+          "examples": [
+            "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Send a message",
+    "description": "Write in an open conversation. In a web conversation you write as the visitor (`role: contact`) and the Agent answers in the background; read the transcript to see the reply. On WhatsApp and in a call you write as a person of the organization (`role: operator`): the message is delivered on the channel and `deliveryStatus` follows it, and on WhatsApp it pauses the Agent for this person until resumed. On WhatsApp a message may carry one image or document (base64, up to 5 MiB) with the text as its caption; elsewhere a file fails with CHANNEL_TYPE_MISMATCH. On WhatsApp `template` sends an approved template of the channel instead, the only message WhatsApp delivers when the person has not written in the last 24 hours; a refused template sends nothing (the TEMPLATE_* codes). Not an AI tool.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -32995,10 +33228,18 @@ export const schemaComponents = {
                   {
                     "type": "string",
                     "const": "conversationUrl"
+                  },
+                  {
+                    "type": "string",
+                    "const": "verifiedContact"
+                  },
+                  {
+                    "type": "string",
+                    "const": "outboundRecipient"
                   }
                 ]
               },
-              "maxItems": 3
+              "maxItems": 5
             },
             "name": {
               "type": "string",
@@ -63880,6 +64121,19 @@ export const schemaComponents = {
               "type": "string",
               "const": "scheduling.appointment_notification",
               "description": "Discriminator for an appointment outbox entry."
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "phone_missing"
+                },
+                {
+                  "type": "string",
+                  "const": "phone_invalid"
+                }
+              ],
+              "description": "Why a failed call or WhatsApp entry that never reached the provider cannot be sent, read from the appointment's phone as it is now: none recorded, or not a valid phone number (one without a country code is read as Colombian). Absent when that phone is usable or the entry did not fail this way."
             },
             "state": {
               "anyOf": [
@@ -126012,6 +126266,19 @@ export const schemaComponents = {
               "type": "string",
               "const": "scheduling.appointment_notification",
               "description": "Discriminator for an appointment outbox entry."
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "phone_missing"
+                },
+                {
+                  "type": "string",
+                  "const": "phone_invalid"
+                }
+              ],
+              "description": "Why a failed call or WhatsApp entry that never reached the provider cannot be sent, read from the appointment's phone as it is now: none recorded, or not a valid phone number (one without a country code is read as Colombian). Absent when that phone is usable or the entry did not fail this way."
             },
             "state": {
               "anyOf": [
@@ -189466,6 +189733,40 @@ export const schemaComponents = {
         "type": "string",
         "description": "A short internal note about the resolved blocker, authoritative evidence, confirmed appointments and any remaining request. A note does not establish coverage, clinical equivalence, consent or a booking. Preserve explicit human requests and unresolved clinical decisions, identity conflicts or uncertain writes with the team.",
         "maxLength": 500
+      },
+      "template": {
+        "type": "object",
+        "required": [
+          "language",
+          "name"
+        ],
+        "properties": {
+          "header": {
+            "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+            "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 2
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": "Body parameters, in order.",
+            "maxItems": 20
+          }
+        },
+        "additionalProperties": false,
+        "description": "An approved template of the conversation's channel that Raíz sends in this conversation now, from the team. With it the Agent does not write now: it answers when the person replies, reading `note`, so the conversation can be given back outside WhatsApp's 24-hour window. Without it the Agent continues at once, and the person must have written in the last 24 hours (WHATSAPP_WINDOW_CLOSED). Follow the template's `deliveryStatus` in the transcript."
       }
     },
     "additionalProperties": false
@@ -189516,7 +189817,13 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizChannelTypeMismatchFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizTemplateNotApprovedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizWhatsappWindowClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizContactSuppressedFailure"
       },
       {
         "$ref": "#/components/schemas/RaizVersionConflictFailure"
@@ -189530,8 +189837,55 @@ export const schemaComponents = {
         "HANDOFF_ALREADY_CONTINUED": "#/components/schemas/RaizHandoffAlreadyContinuedFailure",
         "CHANNEL_NOT_READY": "#/components/schemas/RaizChannelNotReadyFailure",
         "CHANNEL_TYPE_MISMATCH": "#/components/schemas/RaizChannelTypeMismatchFailure",
+        "TEMPLATE_NOT_APPROVED": "#/components/schemas/RaizTemplateNotApprovedFailure",
         "WHATSAPP_WINDOW_CLOSED": "#/components/schemas/RaizWhatsappWindowClosedFailure",
+        "CONTACT_SUPPRESSED": "#/components/schemas/RaizContactSuppressedFailure",
         "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
+  "RaizContinueConversationNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizContinueConversationNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizContinueConversationNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizTemplateNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizResourceNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "TEMPLATE_NOT_FOUND": "#/components/schemas/RaizTemplateNotFoundFailure",
+        "RESOURCE_NOT_FOUND": "#/components/schemas/RaizResourceNotFoundFailure"
       }
     }
   },
@@ -189577,6 +189931,63 @@ export const schemaComponents = {
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizContinueConversationUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizContinueConversationUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizContinueConversationUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizTemplateHeaderMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateHeaderRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateParametersMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappMessageUnsupportedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "TEMPLATE_HEADER_MISMATCH": "#/components/schemas/RaizTemplateHeaderMismatchFailure",
+        "TEMPLATE_HEADER_REQUIRED": "#/components/schemas/RaizTemplateHeaderRequiredFailure",
+        "TEMPLATE_PARAMETERS_MISMATCH": "#/components/schemas/RaizTemplateParametersMismatchFailure",
+        "TEMPLATE_UNSUPPORTED": "#/components/schemas/RaizTemplateUnsupportedFailure",
+        "WHATSAPP_MESSAGE_UNSUPPORTED": "#/components/schemas/RaizWhatsappMessageUnsupportedFailure"
       }
     }
   },
@@ -194369,8 +194780,8 @@ export const schemaComponents = {
                 "maxItems": 20
               }
             },
-            "description": "An approved template of the channel, with its body parameters and, when its header is a document, image or video, that file (`header`). Required unless the contact wrote in the last 24 hours (WhatsApp's customer-service window).",
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "An approved template of the channel, with its body parameters and, when its header is a document, image or video, that file (`header`). Required unless the contact wrote in the last 24 hours (WhatsApp's customer-service window)."
           },
           "text": {
             "type": "string",
@@ -208335,9 +208746,7 @@ export const schemaComponents = {
   },
   "RaizSendMessageBody": {
     "type": "object",
-    "required": [
-      "parts"
-    ],
+    "required": [],
     "properties": {
       "parts": {
         "type": "array",
@@ -208452,9 +208861,43 @@ export const schemaComponents = {
             }
           ]
         },
-        "description": "The message's parts: text and, on WhatsApp, at most one file, whose caption is the text.",
+        "description": "The message's parts: text and, on WhatsApp, at most one file, whose caption is the text. Give `parts` or `template`.",
         "maxItems": 10,
         "minItems": 1
+      },
+      "template": {
+        "type": "object",
+        "required": [
+          "language",
+          "name"
+        ],
+        "properties": {
+          "header": {
+            "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+            "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 2
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": "Body parameters, in order.",
+            "maxItems": 20
+          }
+        },
+        "additionalProperties": false,
+        "description": "WhatsApp only: send an approved template of the conversation's channel instead of `parts`, the one message WhatsApp delivers when the person has not written in the last 24 hours. Like any message of the team, it pauses the Agent for this person; to have the Agent answer their reply, give the conversation back with `continueConversation` and its `template` instead."
       },
       "replyToMessageId": {
         "type": "string",
@@ -208661,7 +209104,16 @@ export const schemaComponents = {
   "RaizSendMessageUnprocessableContentFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/RaizTemplateHeaderMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateHeaderRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizTemplateParametersMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateUnsupportedFailure"
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappMediaRejectedFailure"
@@ -208676,7 +209128,10 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "TEMPLATE_HEADER_MISMATCH": "#/components/schemas/RaizTemplateHeaderMismatchFailure",
+        "TEMPLATE_HEADER_REQUIRED": "#/components/schemas/RaizTemplateHeaderRequiredFailure",
         "TEMPLATE_PARAMETERS_MISMATCH": "#/components/schemas/RaizTemplateParametersMismatchFailure",
+        "TEMPLATE_UNSUPPORTED": "#/components/schemas/RaizTemplateUnsupportedFailure",
         "WHATSAPP_MEDIA_REJECTED": "#/components/schemas/RaizWhatsappMediaRejectedFailure",
         "WHATSAPP_MESSAGE_UNSUPPORTED": "#/components/schemas/RaizWhatsappMessageUnsupportedFailure",
         "WHATSAPP_RECIPIENT_UNAVAILABLE": "#/components/schemas/RaizWhatsappRecipientUnavailableFailure"
@@ -244710,6 +245165,216 @@ export const schemaComponents = {
         "type": "string",
         "description": "A short internal note about the resolved blocker, authoritative evidence, confirmed appointments and any remaining request. A note does not establish coverage, clinical equivalence, consent or a booking. Preserve explicit human requests and unresolved clinical decisions, identity conflicts or uncertain writes with the team.",
         "maxLength": 500
+      },
+      "template": {
+        "type": "object",
+        "required": [
+          "language",
+          "name"
+        ],
+        "properties": {
+          "header": {
+            "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+            "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 2
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": "Body parameters, in order.",
+            "maxItems": 20
+          }
+        },
+        "additionalProperties": false,
+        "description": "An approved template of the conversation's channel that Raíz sends in this conversation now, from the team. With it the Agent does not write now: it answers when the person replies, reading `note`, so the conversation can be given back outside WhatsApp's 24-hour window. Without it the Agent continues at once, and the person must have written in the last 24 hours (WHATSAPP_WINDOW_CLOSED). Follow the template's `deliveryStatus` in the transcript."
+      },
+      "conversationId": {
+        "type": "string",
+        "description": "Conversation id.",
+        "examples": [
+          "cnv_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cnv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizConversationsSendInput": {
+    "type": "object",
+    "required": [
+      "conversationId"
+    ],
+    "properties": {
+      "parts": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "text",
+                "type"
+              ],
+              "properties": {
+                "format": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "plain"
+                    },
+                    {
+                      "type": "string",
+                      "const": "markdown"
+                    }
+                  ],
+                  "default": "plain"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string",
+                  "const": "text"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "data",
+                "mediaType",
+                "type"
+              ],
+              "properties": {
+                "data": {
+                  "type": "string",
+                  "contentEncoding": "base64",
+                  "description": "The file's bytes in base64, at most 5242880 bytes decoded.",
+                  "maxLength": 6990508,
+                  "minLength": 4
+                },
+                "fileName": {
+                  "type": "string",
+                  "description": "The name the contact sees for a document.",
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+                },
+                "mediaType": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "image/jpeg"
+                    },
+                    {
+                      "type": "string",
+                      "const": "image/png"
+                    },
+                    {
+                      "type": "string",
+                      "const": "application/pdf"
+                    },
+                    {
+                      "type": "string",
+                      "const": "text/plain"
+                    },
+                    {
+                      "type": "string",
+                      "const": "application/msword"
+                    },
+                    {
+                      "type": "string",
+                      "const": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    {
+                      "type": "string",
+                      "const": "application/vnd.ms-excel"
+                    },
+                    {
+                      "type": "string",
+                      "const": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    },
+                    {
+                      "type": "string",
+                      "const": "application/vnd.ms-powerpoint"
+                    },
+                    {
+                      "type": "string",
+                      "const": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                    }
+                  ],
+                  "description": "JPEG and PNG are sent as an image; the others as a document."
+                },
+                "type": {
+                  "type": "string",
+                  "const": "file"
+                }
+              },
+              "description": "A private web or WhatsApp attachment. WhatsApp accepts one per message, with the text as its caption; web accepts multiple within the combined 5 MiB budget.",
+              "additionalProperties": false
+            }
+          ]
+        },
+        "description": "The message's parts: text and, on WhatsApp, at most one file, whose caption is the text. Give `parts` or `template`.",
+        "maxItems": 10,
+        "minItems": 1
+      },
+      "template": {
+        "type": "object",
+        "required": [
+          "language",
+          "name"
+        ],
+        "properties": {
+          "header": {
+            "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+            "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 2
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "description": "Body parameters, in order.",
+            "maxItems": 20
+          }
+        },
+        "additionalProperties": false,
+        "description": "WhatsApp only: send an approved template of the conversation's channel instead of `parts`, the one message WhatsApp delivers when the person has not written in the last 24 hours. Like any message of the team, it pauses the Agent for this person; to have the Agent answer their reply, give the conversation back with `continueConversation` and its `template` instead."
+      },
+      "replyToMessageId": {
+        "type": "string",
+        "description": "A message of the same conversation to quote.",
+        "examples": [
+          "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
       },
       "conversationId": {
         "type": "string",
