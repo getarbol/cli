@@ -16207,6 +16207,123 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "oficlinic salary-ranges list": {
+    "operation": "oficlinic.salaryRanges.list",
+    "sdkPath": [
+      "oficlinic",
+      "salaryRanges",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "regimeId",
+        "flag": "regime-id",
+        "kind": "string",
+        "required": true,
+        "description": "A regime id from list_regimes."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "regimeId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A regime id from list_regimes.",
+          "type": "string"
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "regimeId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List salary ranges",
+    "description": "List the salary ranges that the e-Oficlinic registration form offers for one listed regime. The provider's code can identify a clinic-confirmed classification for scheduling. The catalog amount does not establish the patient's classification, service tariff or amount due. Pass pageInfo.nextCursor with the same regimeId for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "oficlinic service-catalog get": {
     "operation": "oficlinic.serviceCatalog.get",
     "sdkPath": [
@@ -177570,6 +177687,375 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicListSalaryRangesBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "BOOKING_OPTION_NOT_FOUND": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicSalaryRangePage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListSalaryRangesResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListSalaryRangesUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListSalaryRangesUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
   "OficlinicListServicesBadGatewayError": {
     "type": "object",
     "description": "A failed answer.",
@@ -180540,6 +181026,68 @@ export const schemaComponents = {
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
         "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
         "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    }
+  },
+  "OficlinicSalaryRange": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "regimeId",
+      "sourceModeratorFee"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's salary range code (Codigo).",
+        "type": "string"
+      },
+      "name": {
+        "description": "The range's name (Descripcion).",
+        "type": "string"
+      },
+      "regimeId": {
+        "description": "The regime the provider listed this range for.",
+        "type": "string"
+      },
+      "sourceModeratorFee": {
+        "description": "The catalog's VlrCuotaModeradora, not the amount due for a specific patient or service.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicSalaryRangePage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicSalaryRange"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
   },
@@ -243641,6 +244189,58 @@ export const schemaComponents = {
         "default": false
       }
     },
+    "additionalProperties": false
+  },
+  "OficlinicSalaryRangesListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "regimeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A regime id from list_regimes.",
+        "type": "string"
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "regimeId"
+    ],
     "additionalProperties": false
   },
   "OficlinicServiceCatalogGetInput": {
