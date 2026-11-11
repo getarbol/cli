@@ -31422,6 +31422,65 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "visoft patient-name-encodings lookup": {
+    "operation": "visoft.patientNameEncodings.lookup",
+    "sdkPath": [
+      "visoft",
+      "patientNameEncodings",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "documentNumbers",
+        "flag": "document-numbers",
+        "kind": "list",
+        "required": true,
+        "description": "Distinct patient document numbers from an authorized source."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumbers"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 68,
+          "pattern": "^con_[0-9A-Za-z]+$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "documentNumbers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,20}$",
+            "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+          },
+          "description": "Distinct patient document numbers from an authorized source.",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "secret": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Audit stored patient name encoding",
+    "description": "Read the current SIIPS records of the supplied patients and identify name fields with recognizable misdecoded Spanish accents. Returns only the affected field names and document type, without the names or document numbers. Requires the permission to correct patient records. This operation only reads records.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "visoft patients correct": {
     "operation": "visoft.patients.correct",
     "sdkPath": [
@@ -232585,6 +232644,79 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "VisoftLookupPatientNameEncodingBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupPatientNameEncodingBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupPatientNameEncodingBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftLookupPatientNameEncodingBody": {
+    "type": "object",
+    "required": [
+      "documentNumbers"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 68,
+        "pattern": "^con_[0-9A-Za-z]+$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentNumbers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "description": "Distinct patient document numbers from an authorized source.",
+        "minItems": 1,
+        "maxItems": 8,
+        "uniqueItems": true
+      }
+    },
+    "additionalProperties": false
+  },
   "VisoftPatient": {
     "type": "object",
     "required": [
@@ -232902,6 +233034,99 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
+  },
+  "VisoftPatientNameEncodingAudit": {
+    "type": "object",
+    "required": [
+      "results"
+    ],
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftPatientNameEncodingResult"
+        },
+        "description": "One result per supplied document number, in the same order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftPatientNameEncodingAuditResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftPatientNameEncodingAudit"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftPatientNameEncodingResult": {
+    "type": "object",
+    "required": [
+      "found",
+      "documentType",
+      "affectedFields"
+    ],
+    "properties": {
+      "found": {
+        "type": "boolean"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The SIIPS document type for an affected patient, or null."
+      },
+      "affectedFields": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "firstName1"
+            },
+            {
+              "type": "string",
+              "const": "firstName2"
+            },
+            {
+              "type": "string",
+              "const": "lastName1"
+            },
+            {
+              "type": "string",
+              "const": "lastName2"
+            }
+          ]
+        },
+        "description": "Stored name fields containing a recognizable misdecoded Spanish accent."
+      }
+    },
+    "additionalProperties": false
   },
   "VisoftPatientNotFoundFailure": {
     "type": "object",
@@ -251213,6 +251438,35 @@ export const schemaComponents = {
       "refresh": {
         "type": "boolean",
         "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftPatientNameEncodingsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumbers"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 68,
+        "pattern": "^con_[0-9A-Za-z]+$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentNumbers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "description": "Distinct patient document numbers from an authorized source.",
+        "minItems": 1,
+        "maxItems": 8,
+        "uniqueItems": true,
+        "secret": true
       }
     },
     "additionalProperties": false
