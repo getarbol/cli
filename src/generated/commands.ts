@@ -17930,7 +17930,7 @@ export const commands = {
         "flag": "recipients-status",
         "kind": "string",
         "required": false,
-        "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
+        "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: a call succeeded or ended normally with an inconclusive analysis; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached.",
         "choices": [
           "pending",
           "in_progress",
@@ -18042,7 +18042,7 @@ export const commands = {
               "const": "cancelled"
             }
           ],
-          "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached."
+          "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: a call succeeded or ended normally with an inconclusive analysis; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached."
         }
       },
       "required": [
@@ -27090,7 +27090,7 @@ export const commands = {
       }
     },
     "title": "Look up affiliation",
-    "description": "Read one matching member contract from an active Account connection. Unknown or unresolved is never inactive. Session cookies are reused; one renewal is admitted only on expiry. This does not authorize care.",
+    "description": "Read one matching member contract from an active Account connection. Confirmed affiliation results are reused for seven days. Unknown or unresolved is never inactive. Session cookies are reused; one renewal is admitted only on expiry. This does not authorize care.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -33123,7 +33123,8 @@ export const schemaComponents = {
       "updatedAt",
       "fields",
       "logins",
-      "reminders"
+      "reminders",
+      "arbi"
     ],
     "properties": {
       "id": {
@@ -33604,6 +33605,20 @@ export const schemaComponents = {
           }
         ],
         "description": "Its WhatsApp appointment reminders, or null when its integration cannot feed them. Until someone changes them they are off, at 09:00, the day before."
+      },
+      "arbi": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "true: Arbi may use this connection's tools, within what the person asking may do. false: Arbi neither sees nor uses it. Agents and API keys are not affected."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Whether Arbi, the organization's assistant, may use this connection. On until someone turns it off."
       }
     },
     "additionalProperties": false
@@ -187321,7 +187336,7 @@ export const schemaComponents = {
                   "const": "cancelled"
                 }
               ],
-              "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached."
+              "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: a call succeeded or ended normally with an inconclusive analysis; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached."
             },
             "updatedAt": {
               "type": "string",
@@ -194875,6 +194890,18 @@ export const schemaComponents = {
             "type": "string",
             "const": "test",
             "description": "An isolated trial: business reads run normally; business writes are recorded as denied and never reach a provider. No contact memory is loaded. Required for a voice Agent, whose model reads that its writes went through so the whole flow can be followed."
+          },
+          "variables": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false,
+            "maxProperties": 30,
+            "description": "Sample values for a voice Agent's text trial (`origin: test`). These fill the greeting and subsequent turns without contacting anyone."
           }
         },
         "description": "Open a web conversation with a text Agent, as the Dashboard playground does, or try a voice Agent by text with `origin: test`: write in it with `sendMessage` as the visitor or caller and the Agent answers. It needs no channel, phone or line and reaches nobody else.",
@@ -243422,7 +243449,7 @@ export const schemaComponents = {
             "const": "cancelled"
           }
         ],
-        "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: an attempt succeeded; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached."
+        "description": "`pending`: waiting for its (next) call or message. `in_progress`: being called, or on WhatsApp waiting for a reply until a reminder is due. `completed`: a call succeeded or ended normally with an inconclusive analysis; on WhatsApp, the message arrived. `failed`: its attempts ran out, or it cannot be reached."
       }
     },
     "required": [
