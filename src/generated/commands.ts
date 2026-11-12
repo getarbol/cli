@@ -13629,10 +13629,10 @@ export const commands = {
               ]
             },
             "copaymentPercentage": {
-              "description": "Sent as pPorCopagos.",
+              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
                   "type": "string"
                 },
                 {
@@ -13755,7 +13755,7 @@ export const commands = {
       }
     },
     "title": "Create an appointment",
-    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that list_booking_slots offered in an availability flow. Requires confirm true and an idempotencyKey. Before anything is written, the patient is resolved by citizenship card; the program and attention type must be the flow's, and the source must still count exactly one unit for them; the regime, affiliate type and relationship must be listed by the provider; the payer, plan, subplan and contract must be listed by the provider for the connection; the service must be configured for the slot's professional; and a fresh read must still show the slot. The classification, billing and referral values are the clinic's own provider codes, which the caller supplies explicitly: this service never guesses them, never derives them from a program and never loads the clinic's tariff matrix. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement; this path has no live receipt yet). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the same idempotencyKey and request answers the recorded outcome. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that list_booking_slots offered in an availability flow. Requires confirm true and an idempotencyKey. Before anything is written, the patient is resolved by citizenship card; the program and attention type must be the flow's, and the source must still count exactly one unit for them; the regime, affiliate type and relationship must be listed by the provider; the payer, plan, subplan and contract must be listed by the provider for the connection; the service must be configured for the slot's professional; and a fresh read must still show the slot. The classification, billing and referral values are the clinic's own provider codes, which the caller supplies explicitly: this service never guesses them, never derives them from a program and never loads the clinic's tariff matrix. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the same idempotencyKey and request answers the recorded outcome. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -13923,7 +13923,7 @@ export const commands = {
       }
     },
     "title": "Lookup appointments",
-    "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by citizenship card number first, sent in the body; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. serviceNumber is the appointment's CAS, which reschedule_appointment takes for an assigned appointment. Mapped from the provider's source: a live positive answer has not been verified yet. Read-only. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by citizenship card number first, sent in the body; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. serviceNumber is the appointment's CAS, which reschedule_appointment takes for an assigned appointment. Read-only. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -14260,10 +14260,10 @@ export const commands = {
               ]
             },
             "copaymentPercentage": {
-              "description": "Sent as pPorCopagos.",
+              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
                   "type": "string"
                 },
                 {
@@ -15252,6 +15252,451 @@ export const commands = {
     "title": "Get daily roster",
     "description": "Read the e-Oficlinic daily patient roster for one professional and one date in Colombia. For authorized clinic staff only. Returns scheduled time, appointment number, patient display name, service and location. A vacant slot is not an appointment. Use the professional's id from list_professionals. Page through the same professional and date with pageInfo.nextCursor; results do not cover other professionals or sites.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic patient-registration-options list": {
+    "operation": "oficlinic.patientRegistrationOptions.list",
+    "sdkPath": [
+      "oficlinic",
+      "patientRegistrationOptions",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "kind",
+        "flag": "kind",
+        "kind": "string",
+        "required": true,
+        "description": "The kind.",
+        "choices": [
+          "gender",
+          "zone",
+          "municipality"
+        ]
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "The q."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "const": "gender",
+              "type": "string"
+            },
+            {
+              "const": "zone",
+              "type": "string"
+            },
+            {
+              "const": "municipality",
+              "type": "string"
+            }
+          ],
+          "description": "The kind."
+        },
+        "q": {
+          "minLength": 1,
+          "maxLength": 100,
+          "type": "string",
+          "description": "The q."
+        },
+        "cursor": {
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "anyOf": [
+            {
+              "const": "forward",
+              "type": "string"
+            },
+            {
+              "const": "backward",
+              "type": "string"
+            }
+          ],
+          "default": "forward"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "type": "integer",
+          "default": 25
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List patient registration options",
+    "description": "Find the source codes for a patient's confirmed gender, residence zone or municipality before creating their clinic record. q filters the current provider catalog by name without accents, or exact code; use it for municipalities to keep the result short. A choice is not a fact about the patient: ask for missing profile details and never invent them. For regime, affiliate type and salary range use their dedicated lists. Pass pageInfo.nextCursor with the same kind and q for more. Read-only. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic patients create": {
+    "operation": "oficlinic.patients.create",
+    "sdkPath": [
+      "oficlinic",
+      "patients",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "firstGivenName",
+        "flag": "first-given-name",
+        "kind": "string",
+        "required": true,
+        "description": "First legal given name."
+      },
+      {
+        "name": "secondGivenName",
+        "flag": "second-given-name",
+        "kind": "string",
+        "required": false,
+        "description": "Other legal given names, if any."
+      },
+      {
+        "name": "firstFamilyName",
+        "flag": "first-family-name",
+        "kind": "string",
+        "required": true,
+        "description": "First legal surname."
+      },
+      {
+        "name": "secondFamilyName",
+        "flag": "second-family-name",
+        "kind": "string",
+        "required": false,
+        "description": "Other legal surnames, if any."
+      },
+      {
+        "name": "birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed birth date in YYYY-MM-DD."
+      },
+      {
+        "name": "genderId",
+        "flag": "gender-id",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed code from the provider's gender catalog."
+      },
+      {
+        "name": "municipalityId",
+        "flag": "municipality-id",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed municipality code from the provider's catalog."
+      },
+      {
+        "name": "zoneId",
+        "flag": "zone-id",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed code from the provider's residence zone catalog."
+      },
+      {
+        "name": "address",
+        "flag": "address",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed residence address."
+      },
+      {
+        "name": "phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed contact phone."
+      },
+      {
+        "name": "regimeId",
+        "flag": "regime-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed regime code."
+      },
+      {
+        "name": "affiliateTypeId",
+        "flag": "affiliate-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      {
+        "name": "relationshipId",
+        "flag": "relationship-id",
+        "kind": "string",
+        "required": false,
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      {
+        "name": "salaryRangeId",
+        "flag": "salary-range-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "The authorized person confirmed the patient's identity and the details to save.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "firstGivenName",
+        "firstFamilyName",
+        "birthDate",
+        "genderId",
+        "municipalityId",
+        "zoneId",
+        "address",
+        "phone",
+        "regimeId",
+        "affiliateTypeId",
+        "salaryRangeId",
+        "confirm",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "documentType": {
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "const": "CC",
+          "type": "string"
+        },
+        "documentNumber": {
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only.",
+          "type": "string"
+        },
+        "firstGivenName": {
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "First legal given name.",
+          "type": "string"
+        },
+        "secondGivenName": {
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "Other legal given names, if any.",
+          "type": "string"
+        },
+        "firstFamilyName": {
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "First legal surname.",
+          "type": "string"
+        },
+        "secondFamilyName": {
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "Other legal surnames, if any.",
+          "type": "string"
+        },
+        "birthDate": {
+          "format": "date",
+          "description": "The confirmed birth date in YYYY-MM-DD.",
+          "type": "string"
+        },
+        "genderId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The confirmed code from the provider's gender catalog.",
+          "type": "string"
+        },
+        "municipalityId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The confirmed municipality code from the provider's catalog.",
+          "type": "string"
+        },
+        "zoneId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The confirmed code from the provider's residence zone catalog.",
+          "type": "string"
+        },
+        "address": {
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "The confirmed residence address.",
+          "type": "string"
+        },
+        "phone": {
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "The confirmed contact phone.",
+          "type": "string"
+        },
+        "regimeId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed regime code.",
+          "type": "string"
+        },
+        "affiliateTypeId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed affiliate type code for this regime.",
+          "type": "string"
+        },
+        "relationshipId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The provider relationship code, required when the affiliate type is neither C nor N.",
+          "type": "string"
+        },
+        "salaryRangeId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed salary range code for this regime.",
+          "type": "string"
+        },
+        "confirm": {
+          "description": "The authorized person confirmed the patient's identity and the details to save.",
+          "const": true,
+          "type": "boolean"
+        },
+        "idempotencyKey": {
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+          "type": "string"
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "title": "Create a patient",
+    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. Requires confirm true and one idempotency key for this intent. An existing patient is never changed. An uncertain result must be checked with lookup_patient and must not be sent again. The result contains no patient data. Verify the saved patient with lookup_patient before attempting a booking. The submission follows the live-verified Cardiología scheduling form. agentMode true answers concise Spanish text instead.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -169789,7 +170234,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "verification": {
-        "description": "The only evidence is the provider's acknowledgement, mapped from its source; no read has verified the appointment, and this booking path has no live receipt yet.",
+        "description": "The only evidence is the provider's acknowledgement, mapped from its source; use appointment lookup to independently verify the saved appointment.",
         "const": "provider_acknowledgement",
         "type": "string"
       },
@@ -171624,10 +172069,10 @@ export const schemaComponents = {
             ]
           },
           "copaymentPercentage": {
-            "description": "Sent as pPorCopagos.",
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
                 "type": "string"
               },
               {
@@ -172057,6 +172502,444 @@ export const schemaComponents = {
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
         "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
         "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    }
+  },
+  "OficlinicCreatePatientBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreatePatientBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreatePatientBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
+        "PATIENT_RECORD_MISMATCH": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    }
+  },
+  "OficlinicCreatePatientBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstGivenName",
+      "firstFamilyName",
+      "birthDate",
+      "genderId",
+      "municipalityId",
+      "zoneId",
+      "address",
+      "phone",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "firstGivenName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal given name.",
+        "type": "string"
+      },
+      "secondGivenName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal given names, if any.",
+        "type": "string"
+      },
+      "firstFamilyName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal surname.",
+        "type": "string"
+      },
+      "secondFamilyName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal surnames, if any.",
+        "type": "string"
+      },
+      "birthDate": {
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD.",
+        "type": "string"
+      },
+      "genderId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's gender catalog.",
+        "type": "string"
+      },
+      "municipalityId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed municipality code from the provider's catalog.",
+        "type": "string"
+      },
+      "zoneId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's residence zone catalog.",
+        "type": "string"
+      },
+      "address": {
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address.",
+        "type": "string"
+      },
+      "phone": {
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone.",
+        "type": "string"
+      },
+      "regimeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code.",
+        "type": "string"
+      },
+      "affiliateTypeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime.",
+        "type": "string"
+      },
+      "relationshipId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N.",
+        "type": "string"
+      },
+      "salaryRangeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime.",
+        "type": "string"
+      },
+      "confirm": {
+        "description": "The authorized person confirmed the patient's identity and the details to save.",
+        "const": true,
+        "type": "boolean"
+      },
+      "idempotencyKey": {
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "type": "string"
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "OficlinicCreatePatientConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreatePatientConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreatePatientConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientAlreadyRegisteredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "PATIENT_ALREADY_REGISTERED": "#/components/schemas/OficlinicPatientAlreadyRegisteredFailure",
+        "IDEMPOTENCY_KEY_REUSED": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure",
+        "WRITE_TARGET_UNRESOLVED": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    }
+  },
+  "OficlinicCreatePatientResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRegistration"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicCreatePatientResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicCreatePatientResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreatePatientServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreatePatientServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreatePatientServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
+        "WRITE_LEDGER_FULL": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    }
+  },
+  "OficlinicCreatePatientTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreatePatientTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreatePatientTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicCreatePatientUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicCreatePatientUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicCreatePatientUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicRegistrationOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "REGISTRATION_OPTION_NOT_FOUND": "#/components/schemas/OficlinicRegistrationOptionNotFoundFailure"
       }
     }
   },
@@ -174936,6 +175819,330 @@ export const schemaComponents = {
     }
   },
   "OficlinicListCancellationReasonsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPatientRegistrationOptionsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPatientRegistrationOptionsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPatientRegistrationOptionsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicRegistrationOptionPage"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicListPatientRegistrationOptionsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicListPatientRegistrationOptionsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPatientRegistrationOptionsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPatientRegistrationOptionsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListPatientRegistrationOptionsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListPatientRegistrationOptionsUnprocessableContentFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/CredentialsRejectedFailure"
@@ -179326,6 +180533,40 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicPatientAlreadyRegisteredFailure": {
+    "type": "object",
+    "description": "A patient with this document is already registered.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_ALREADY_REGISTERED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicPatientFound": {
     "additionalProperties": false,
     "type": "object",
@@ -179435,6 +180676,24 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicPatientRegistration": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "status",
+      "verification"
+    ],
+    "properties": {
+      "status": {
+        "const": "created",
+        "type": "string"
+      },
+      "verification": {
+        "const": "provider_acknowledgement",
+        "type": "string"
       }
     }
   },
@@ -180243,6 +181502,83 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicRegistrationOption": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  },
+  "OficlinicRegistrationOptionNotFoundFailure": {
+    "type": "object",
+    "description": "The provider's patient form did not offer one of the selected options.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "REGISTRATION_OPTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "OficlinicRegistrationOptionPage": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicRegistrationOption"
+        }
+      },
+      "object": {
+        "description": "Discriminator for a resource list response.",
+        "const": "list",
+        "type": "string"
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
   "OficlinicRelationship": {
     "additionalProperties": false,
     "type": "object",
@@ -180562,10 +181898,10 @@ export const schemaComponents = {
             ]
           },
           "copaymentPercentage": {
-            "description": "Sent as pPorCopagos.",
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
                 "type": "string"
               },
               {
@@ -242750,10 +244086,10 @@ export const schemaComponents = {
             ]
           },
           "copaymentPercentage": {
-            "description": "Sent as pPorCopagos.",
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
                 "type": "string"
               },
               {
@@ -243171,10 +244507,10 @@ export const schemaComponents = {
             ]
           },
           "copaymentPercentage": {
-            "description": "Sent as pPorCopagos.",
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
                 "type": "string"
               },
               {
@@ -243778,6 +245114,211 @@ export const schemaComponents = {
       "professionalId"
     ],
     "additionalProperties": false
+  },
+  "OficlinicPatientRegistrationOptionsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "const": "gender",
+            "type": "string"
+          },
+          {
+            "const": "zone",
+            "type": "string"
+          },
+          {
+            "const": "municipality",
+            "type": "string"
+          }
+        ],
+        "description": "The kind."
+      },
+      "q": {
+        "minLength": 1,
+        "maxLength": 100,
+        "type": "string",
+        "description": "The q."
+      },
+      "cursor": {
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
+        "type": "string"
+      },
+      "direction": {
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "backward",
+            "type": "string"
+          }
+        ],
+        "default": "forward"
+      },
+      "limit": {
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "type": "integer",
+        "default": 25
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "kind"
+    ],
+    "additionalProperties": false
+  },
+  "OficlinicPatientsCreateInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstGivenName",
+      "firstFamilyName",
+      "birthDate",
+      "genderId",
+      "municipalityId",
+      "zoneId",
+      "address",
+      "phone",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "documentType": {
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "const": "CC",
+        "type": "string"
+      },
+      "documentNumber": {
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only.",
+        "type": "string"
+      },
+      "firstGivenName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal given name.",
+        "type": "string"
+      },
+      "secondGivenName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal given names, if any.",
+        "type": "string"
+      },
+      "firstFamilyName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal surname.",
+        "type": "string"
+      },
+      "secondFamilyName": {
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal surnames, if any.",
+        "type": "string"
+      },
+      "birthDate": {
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD.",
+        "type": "string"
+      },
+      "genderId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's gender catalog.",
+        "type": "string"
+      },
+      "municipalityId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed municipality code from the provider's catalog.",
+        "type": "string"
+      },
+      "zoneId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's residence zone catalog.",
+        "type": "string"
+      },
+      "address": {
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address.",
+        "type": "string"
+      },
+      "phone": {
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone.",
+        "type": "string"
+      },
+      "regimeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code.",
+        "type": "string"
+      },
+      "affiliateTypeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime.",
+        "type": "string"
+      },
+      "relationshipId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N.",
+        "type": "string"
+      },
+      "salaryRangeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime.",
+        "type": "string"
+      },
+      "confirm": {
+        "description": "The authorized person confirmed the patient's identity and the details to save.",
+        "const": true,
+        "type": "boolean"
+      },
+      "idempotencyKey": {
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "type": "string"
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
   },
   "OficlinicPatientsLookupInput": {
     "additionalProperties": false,
@@ -253915,4 +255456,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
