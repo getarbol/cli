@@ -28039,8 +28039,8 @@ export const commands = {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
-        "required": false,
-        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
+        "required": true,
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
         "choices": [
           "CC",
           "CE",
@@ -28077,72 +28077,70 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
-        "documentNumber"
+        "documentNumber",
+        "documentType"
       ],
       "properties": {
         "documentNumber": {
-          "description": "Exact document number.",
-          "type": "string"
+          "type": "string",
+          "description": "Exact document number."
         },
         "documentType": {
-          "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
           "anyOf": [
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "TI",
-              "type": "string"
-            },
-            {
-              "type": "null"
+              "type": "string",
+              "const": "TI"
             }
-          ]
+          ],
+          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up eligibility",
-    "description": "Look up affiliate rights by exact document. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
+    "description": "Look up affiliate rights by exact document. Verified results for the same document and connection are reused for seven days. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -28263,7 +28261,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -28271,124 +28268,123 @@ export const commands = {
       ],
       "properties": {
         "documentNumber": {
-          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-          "type": "string"
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "ASI",
-              "type": "string"
+              "type": "string",
+              "const": "ASI"
             },
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CD",
-              "type": "string"
+              "type": "string",
+              "const": "CD"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "CN",
-              "type": "string"
+              "type": "string",
+              "const": "CN"
             },
             {
-              "const": "DE",
-              "type": "string"
+              "type": "string",
+              "const": "DE"
             },
             {
-              "const": "IFE",
-              "type": "string"
+              "type": "string",
+              "const": "IFE"
             },
             {
-              "const": "MS",
-              "type": "string"
+              "type": "string",
+              "const": "MS"
             },
             {
-              "const": "NIT",
-              "type": "string"
+              "type": "string",
+              "const": "NIT"
             },
             {
-              "const": "NUIP",
-              "type": "string"
+              "type": "string",
+              "const": "NUIP"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             },
             {
-              "const": "PC",
-              "type": "string"
+              "type": "string",
+              "const": "PC"
             },
             {
-              "const": "PD",
-              "type": "string"
+              "type": "string",
+              "const": "PD"
             },
             {
-              "const": "PE",
-              "type": "string"
+              "type": "string",
+              "const": "PE"
             },
             {
-              "const": "PF",
-              "type": "string"
+              "type": "string",
+              "const": "PF"
             },
             {
-              "const": "PT",
-              "type": "string"
+              "type": "string",
+              "const": "PT"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "RCP",
-              "type": "string"
+              "type": "string",
+              "const": "RCP"
             },
             {
-              "const": "RES",
-              "type": "string"
+              "type": "string",
+              "const": "RES"
             },
             {
-              "const": "SC",
-              "type": "string"
+              "type": "string",
+              "const": "SC"
             },
             {
-              "const": "TE",
-              "type": "string"
+              "type": "string",
+              "const": "TE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             }
           ],
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "reason": {
-          "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one.",
           "anyOf": [
             {
-              "const": "patient_request",
-              "type": "string"
+              "type": "string",
+              "const": "patient_request"
             },
             {
-              "const": "reschedule",
-              "type": "string"
+              "type": "string",
+              "const": "reschedule"
             },
             {
-              "const": "provider_request",
-              "type": "string"
+              "type": "string",
+              "const": "provider_request"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one."
         },
         "serviceId": {
-          "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you.",
           "anyOf": [
             {
               "type": "string"
@@ -28396,12 +28392,13 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you."
         },
         "startsAt": {
+          "type": "string",
           "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-          "type": "string"
+          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
         },
         "date": {
           "type": "string",
@@ -28414,34 +28411,35 @@ export const commands = {
           "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Cancel an appointment",
     "description": "Cancel one appointment the patient already has, identified by its moment: startsAt, exactly as list_appointments answered it (or the former date and time). Confirm with the caller which appointment, in their own words, before calling. Only appointments at this clinic can be cancelled here. ok:true with cancelled:true means it is gone; anything else means it is not, so never tell the caller it was cancelled without that.",
@@ -28574,7 +28572,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -28583,7 +28580,6 @@ export const commands = {
       ],
       "properties": {
         "areaId": {
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
           "anyOf": [
             {
               "type": "string"
@@ -28591,107 +28587,107 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "documentNumber": {
-          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-          "type": "string"
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "ASI",
-              "type": "string"
+              "type": "string",
+              "const": "ASI"
             },
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CD",
-              "type": "string"
+              "type": "string",
+              "const": "CD"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "CN",
-              "type": "string"
+              "type": "string",
+              "const": "CN"
             },
             {
-              "const": "DE",
-              "type": "string"
+              "type": "string",
+              "const": "DE"
             },
             {
-              "const": "IFE",
-              "type": "string"
+              "type": "string",
+              "const": "IFE"
             },
             {
-              "const": "MS",
-              "type": "string"
+              "type": "string",
+              "const": "MS"
             },
             {
-              "const": "NIT",
-              "type": "string"
+              "type": "string",
+              "const": "NIT"
             },
             {
-              "const": "NUIP",
-              "type": "string"
+              "type": "string",
+              "const": "NUIP"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             },
             {
-              "const": "PC",
-              "type": "string"
+              "type": "string",
+              "const": "PC"
             },
             {
-              "const": "PD",
-              "type": "string"
+              "type": "string",
+              "const": "PD"
             },
             {
-              "const": "PE",
-              "type": "string"
+              "type": "string",
+              "const": "PE"
             },
             {
-              "const": "PF",
-              "type": "string"
+              "type": "string",
+              "const": "PF"
             },
             {
-              "const": "PT",
-              "type": "string"
+              "type": "string",
+              "const": "PT"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "RCP",
-              "type": "string"
+              "type": "string",
+              "const": "RCP"
             },
             {
-              "const": "RES",
-              "type": "string"
+              "type": "string",
+              "const": "RES"
             },
             {
-              "const": "SC",
-              "type": "string"
+              "type": "string",
+              "const": "SC"
             },
             {
-              "const": "TE",
-              "type": "string"
+              "type": "string",
+              "const": "TE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             }
           ],
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "idempotencyKey": {
-          "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer.",
           "anyOf": [
             {
               "type": "string"
@@ -28699,10 +28695,10 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer."
         },
         "professional": {
-          "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's.",
           "anyOf": [
             {
               "type": "string"
@@ -28710,16 +28706,17 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
         },
         "serviceId": {
-          "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
-          "type": "string"
+          "type": "string",
+          "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
         },
         "startsAt": {
+          "type": "string",
           "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-          "type": "string"
+          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
         },
         "date": {
           "type": "string",
@@ -28732,34 +28729,35 @@ export const commands = {
           "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Book an appointment",
     "description": "Book one appointment at an exact moment for one patient: startsAt, exactly as an option or the ready booking arguments answered it (or the former date and time). Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that find_availability just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
@@ -28870,7 +28868,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -28878,156 +28875,157 @@ export const commands = {
       ],
       "properties": {
         "documentNumber": {
-          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-          "type": "string"
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "ASI",
-              "type": "string"
+              "type": "string",
+              "const": "ASI"
             },
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CD",
-              "type": "string"
+              "type": "string",
+              "const": "CD"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "CN",
-              "type": "string"
+              "type": "string",
+              "const": "CN"
             },
             {
-              "const": "DE",
-              "type": "string"
+              "type": "string",
+              "const": "DE"
             },
             {
-              "const": "IFE",
-              "type": "string"
+              "type": "string",
+              "const": "IFE"
             },
             {
-              "const": "MS",
-              "type": "string"
+              "type": "string",
+              "const": "MS"
             },
             {
-              "const": "NIT",
-              "type": "string"
+              "type": "string",
+              "const": "NIT"
             },
             {
-              "const": "NUIP",
-              "type": "string"
+              "type": "string",
+              "const": "NUIP"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             },
             {
-              "const": "PC",
-              "type": "string"
+              "type": "string",
+              "const": "PC"
             },
             {
-              "const": "PD",
-              "type": "string"
+              "type": "string",
+              "const": "PD"
             },
             {
-              "const": "PE",
-              "type": "string"
+              "type": "string",
+              "const": "PE"
             },
             {
-              "const": "PF",
-              "type": "string"
+              "type": "string",
+              "const": "PF"
             },
             {
-              "const": "PT",
-              "type": "string"
+              "type": "string",
+              "const": "PT"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "RCP",
-              "type": "string"
+              "type": "string",
+              "const": "RCP"
             },
             {
-              "const": "RES",
-              "type": "string"
+              "type": "string",
+              "const": "RES"
             },
             {
-              "const": "SC",
-              "type": "string"
+              "type": "string",
+              "const": "SC"
             },
             {
-              "const": "TE",
-              "type": "string"
+              "type": "string",
+              "const": "TE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             }
           ],
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List appointments",
     "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to cancel_appointment. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use find_availability); a document the portal does not know answers found:false instead, never an empty page.",
@@ -29062,8 +29060,8 @@ export const commands = {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
-        "required": false,
-        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
+        "required": true,
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
         "choices": [
           "CC",
           "CE",
@@ -29107,79 +29105,77 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "authorizationNumber",
         "documentNumber",
+        "documentType",
         "issuerCode"
       ],
       "properties": {
         "authorizationNumber": {
-          "description": "Authorization number after the hyphen in the authorization identifier.",
-          "type": "string"
+          "type": "string",
+          "description": "Authorization number after the hyphen in the authorization identifier."
         },
         "documentNumber": {
-          "description": "Exact patient document number.",
-          "type": "string"
+          "type": "string",
+          "description": "Exact patient document number."
         },
         "documentType": {
-          "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
           "anyOf": [
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "TI",
-              "type": "string"
-            },
-            {
-              "type": "null"
+              "type": "string",
+              "const": "TI"
             }
-          ]
+          ],
+          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
         },
         "issuerCode": {
-          "description": "Issuer code before the hyphen in the authorization identifier.",
-          "type": "string"
+          "type": "string",
+          "description": "Issuer code before the hyphen in the authorization identifier."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up an authorization",
     "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization.",
@@ -29291,7 +29287,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -29300,7 +29295,6 @@ export const commands = {
       ],
       "properties": {
         "areaId": {
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
           "anyOf": [
             {
               "type": "string"
@@ -29308,10 +29302,10 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "date": {
-          "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
           "anyOf": [
             {
               "type": "string"
@@ -29319,107 +29313,107 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
         },
         "documentNumber": {
-          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-          "type": "string"
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "ASI",
-              "type": "string"
+              "type": "string",
+              "const": "ASI"
             },
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CD",
-              "type": "string"
+              "type": "string",
+              "const": "CD"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "CN",
-              "type": "string"
+              "type": "string",
+              "const": "CN"
             },
             {
-              "const": "DE",
-              "type": "string"
+              "type": "string",
+              "const": "DE"
             },
             {
-              "const": "IFE",
-              "type": "string"
+              "type": "string",
+              "const": "IFE"
             },
             {
-              "const": "MS",
-              "type": "string"
+              "type": "string",
+              "const": "MS"
             },
             {
-              "const": "NIT",
-              "type": "string"
+              "type": "string",
+              "const": "NIT"
             },
             {
-              "const": "NUIP",
-              "type": "string"
+              "type": "string",
+              "const": "NUIP"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             },
             {
-              "const": "PC",
-              "type": "string"
+              "type": "string",
+              "const": "PC"
             },
             {
-              "const": "PD",
-              "type": "string"
+              "type": "string",
+              "const": "PD"
             },
             {
-              "const": "PE",
-              "type": "string"
+              "type": "string",
+              "const": "PE"
             },
             {
-              "const": "PF",
-              "type": "string"
+              "type": "string",
+              "const": "PF"
             },
             {
-              "const": "PT",
-              "type": "string"
+              "type": "string",
+              "const": "PT"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "RCP",
-              "type": "string"
+              "type": "string",
+              "const": "RCP"
             },
             {
-              "const": "RES",
-              "type": "string"
+              "type": "string",
+              "const": "RES"
             },
             {
-              "const": "SC",
-              "type": "string"
+              "type": "string",
+              "const": "SC"
             },
             {
-              "const": "TE",
-              "type": "string"
+              "type": "string",
+              "const": "TE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             }
           ],
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "professional": {
-          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
           "anyOf": [
             {
               "type": "string"
@@ -29427,41 +29421,43 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
         },
         "serviceId": {
-          "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
-          "type": "string"
+          "type": "string",
+          "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Find availability",
     "description": "Find the free appointment times for one patient and one service. With a date it answers for that day. With no date it answers for the professional's next day with an agenda, which can be full. times[] are the hours you may book, and only free ones are ever listed; otherDates[] are other days that month with room; days[] says how every day of that month stands (available, full or no_agenda); reserved says the day's only free slot is held back; and otherProfessionals[] are the other doctors who see this service. An empty times[] does not mean the whole agenda is full: prepare_appointment searches other months. Offer two or three times, never the whole list.",
@@ -29635,7 +29631,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -29644,7 +29639,6 @@ export const commands = {
       ],
       "properties": {
         "areaId": {
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
           "anyOf": [
             {
               "type": "string"
@@ -29652,10 +29646,10 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "date": {
-          "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
           "anyOf": [
             {
               "type": "string"
@@ -29663,123 +29657,123 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
         },
         "documentNumber": {
-          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-          "type": "string"
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "ASI",
-              "type": "string"
+              "type": "string",
+              "const": "ASI"
             },
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CD",
-              "type": "string"
+              "type": "string",
+              "const": "CD"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "CN",
-              "type": "string"
+              "type": "string",
+              "const": "CN"
             },
             {
-              "const": "DE",
-              "type": "string"
+              "type": "string",
+              "const": "DE"
             },
             {
-              "const": "IFE",
-              "type": "string"
+              "type": "string",
+              "const": "IFE"
             },
             {
-              "const": "MS",
-              "type": "string"
+              "type": "string",
+              "const": "MS"
             },
             {
-              "const": "NIT",
-              "type": "string"
+              "type": "string",
+              "const": "NIT"
             },
             {
-              "const": "NUIP",
-              "type": "string"
+              "type": "string",
+              "const": "NUIP"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             },
             {
-              "const": "PC",
-              "type": "string"
+              "type": "string",
+              "const": "PC"
             },
             {
-              "const": "PD",
-              "type": "string"
+              "type": "string",
+              "const": "PD"
             },
             {
-              "const": "PE",
-              "type": "string"
+              "type": "string",
+              "const": "PE"
             },
             {
-              "const": "PF",
-              "type": "string"
+              "type": "string",
+              "const": "PF"
             },
             {
-              "const": "PT",
-              "type": "string"
+              "type": "string",
+              "const": "PT"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "RCP",
-              "type": "string"
+              "type": "string",
+              "const": "RCP"
             },
             {
-              "const": "RES",
-              "type": "string"
+              "type": "string",
+              "const": "RES"
             },
             {
-              "const": "SC",
-              "type": "string"
+              "type": "string",
+              "const": "SC"
             },
             {
-              "const": "TE",
-              "type": "string"
+              "type": "string",
+              "const": "TE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             }
           ],
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "allowOtherProfessionals": {
-          "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
           "anyOf": [
             {
-              "const": "true",
-              "type": "string"
+              "type": "string",
+              "const": "true"
             },
             {
-              "const": "false",
-              "type": "string"
+              "type": "string",
+              "const": "false"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter."
         },
         "fromDate": {
-          "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day.",
           "anyOf": [
             {
               "type": "string"
@@ -29787,10 +29781,10 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
         },
         "timeFrom": {
-          "description": "Earliest acceptable time, HH:mm, inclusive.",
           "anyOf": [
             {
               "type": "string"
@@ -29798,10 +29792,10 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Earliest acceptable time, HH:mm, inclusive."
         },
         "timeUntil": {
-          "description": "Latest acceptable time, HH:mm, inclusive.",
           "anyOf": [
             {
               "type": "string"
@@ -29809,30 +29803,30 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Latest acceptable time, HH:mm, inclusive."
         },
         "limit": {
-          "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity.",
           "anyOf": [
             {
-              "const": "1",
-              "type": "string"
+              "type": "string",
+              "const": "1"
             },
             {
-              "const": "2",
-              "type": "string"
+              "type": "string",
+              "const": "2"
             },
             {
-              "const": "3",
-              "type": "string"
+              "type": "string",
+              "const": "3"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity."
         },
         "latestDate": {
-          "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date.",
           "anyOf": [
             {
               "type": "string"
@@ -29840,26 +29834,26 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date."
         },
         "mode": {
-          "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment.",
           "anyOf": [
             {
-              "const": "schedule",
-              "type": "string"
+              "type": "string",
+              "const": "schedule"
             },
             {
-              "const": "reschedule",
-              "type": "string"
+              "type": "string",
+              "const": "reschedule"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment."
         },
         "professional": {
-          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
           "anyOf": [
             {
               "type": "string"
@@ -29867,41 +29861,43 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
         },
         "serviceId": {
-          "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers.",
-          "type": "string"
+          "type": "string",
+          "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Prepare an appointment",
     "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of chaining list_appointments, lookup_patient, list_services and find_availability. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use fromDate for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate book_appointment call. Existing-appointment-only questions still use list_appointments.",
@@ -29928,25 +29924,25 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId"
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
-          "type": "string"
+          "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Remove a SURA connection",
     "description": "Drop one of the organization's SURA connections, by its connectionId: every portal user's session, cooldown and flow lock. Account calls it before it forgets the connection; operations on it then answer CONNECTION_NOT_FOUND or CONNECTION_NOT_CONFIGURED. Its booking ledger stays.",
@@ -29973,25 +29969,25 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId"
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
-          "type": "string"
+          "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Get a SURA connection",
     "description": "One of the organization's SURA connections, by its connectionId: its status, the portal, the institution it schedules in, each portal user's status with its masked username, and when SURA last accepted a login. Never a credential.",
@@ -30045,41 +30041,41 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List the SURA connections",
     "description": "The organization's SURA connections, as Account lists them, a page at a time in the order of their ids, each with where it stands and its portal users' status. Never a credential.",
@@ -30131,7 +30127,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId",
@@ -30140,48 +30135,44 @@ export const commands = {
       ],
       "properties": {
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
-          "type": "string"
+          "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's."
         },
         "name": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 120,
-          "description": "The name the organization gives the connection.",
-          "type": "string"
+          "description": "The name the organization gives the connection."
         },
         "portal": {
           "anyOf": [
             {
-              "const": "agenda",
-              "type": "string"
+              "type": "string",
+              "const": "agenda"
             },
             {
-              "const": "saludweb",
-              "type": "string"
+              "type": "string",
+              "const": "saludweb"
             }
           ],
           "description": "Which portal its logins log in to; by default the connection's own, or agenda."
         },
         "institutionId": {
+          "type": "string",
           "pattern": "^\\d{1,32}$",
-          "description": "Agenda only: the institution (IPS) the connection schedules in, which every login must see. Without it, the connection keeps its own, or takes the one its first login sees when it sees one.",
-          "type": "string"
+          "description": "Agenda only: the institution (IPS) the connection schedules in, which every login must see. Without it, the connection keeps its own, or takes the one its first login sees when it sees one."
         },
         "logins": {
-          "minItems": 1,
-          "maxItems": 5,
-          "description": "The SURA users to prove: one real login each, in turn. A connection holds one to five distinct users; users it already holds and that are not sent stay as they are. The same user cannot appear in two of the organization's connections.",
           "type": "array",
           "items": {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "username",
@@ -30190,32 +30181,37 @@ export const commands = {
             ],
             "properties": {
               "username": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 120,
                 "pattern": "^[^\\r\\n]+$",
-                "description": "The username a person signs in to the SURA portal with.",
-                "type": "string"
+                "description": "The username a person signs in to the SURA portal with."
               },
               "password": {
+                "type": "string",
                 "secret": true,
                 "minLength": 1,
                 "maxLength": 512,
                 "pattern": "^[^\\r\\n]+$",
-                "description": "Its password, exactly as typed.",
-                "type": "string"
+                "description": "Its password, exactly as typed."
               },
               "totpSecret": {
+                "type": "string",
                 "secret": true,
                 "minLength": 16,
                 "maxLength": 256,
                 "pattern": "^[A-Za-z2-7 =-]+$",
-                "description": "The user's authenticator setup key: the Base32 text SURA shows when an authenticator app is added. Spaces are ignored. Account stores it sealed; it generates every login's code.",
-                "type": "string"
+                "description": "The user's authenticator setup key: the Base32 text SURA shows when an authenticator app is added. Spaces are ignored. Account stores it sealed; it generates every login's code."
               }
-            }
-          }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "The SURA users to prove: one real login each, in turn. A connection holds one to five distinct users; users it already holds and that are not sent stay as they are. The same user cannot appear in two of the organization's connections."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Verify a SURA connection",
     "description": "Prove a SURA connection before Account seals it: each portal user sent is asked once, with a real login, and keeps the session it opens. Answers active when at least one user is accepted (with the object the connection runs on, and each user's answer), institution_required when the Agenda users see several institutions (call again naming one, with the same users: no second login), or rejected when SURA refused every user. A refused login is never retried, and changes nothing.",
@@ -30285,7 +30281,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -30293,57 +30288,116 @@ export const commands = {
       ],
       "properties": {
         "documentNumber": {
-          "description": "Exact patient document number.",
-          "type": "string"
+          "type": "string",
+          "description": "Exact patient document number."
         },
         "documentType": {
-          "description": "Document type. Defaults to CC.",
           "anyOf": [
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Document type. Defaults to CC."
         },
         "year": {
-          "description": "Explicit four-digit year for copay history, from 2000 to 2099.",
-          "type": "string"
+          "type": "string",
+          "description": "Explicit four-digit year for copay history, from 2000 to 2099."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List copay history",
     "description": "Read the exact CC patient's annual copay utilization history. Accumulated copays are historical amounts, not an outstanding balance or a current voucher quote. No history does not imply exemption. Incomplete or unknown provider responses fail closed. Never updates accumulated copays.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "sura operation-tasks cancel": {
+    "operation": "sura.operationTasks.cancel",
+    "sdkPath": [
+      "sura",
+      "operationTasks",
+      "cancel"
+    ],
+    "pathField": "taskId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "taskId"
+      ],
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Cancel a task",
+    "description": "Cancel a task you started that has not started running; one that has runs to its end.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "sura operation-tasks get": {
+    "operation": "sura.operationTasks.get",
+    "sdkPath": [
+      "sura",
+      "operationTasks",
+      "get"
+    ],
+    "pathField": "taskId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "taskId"
+      ],
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Read a task",
+    "description": "Read a task you started: whether it still works, then the operation's value or failure.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -30386,45 +30440,45 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "operationId"
       ],
       "properties": {
         "operationId": {
-          "description": "The operationId of the pending answer, exactly as it was returned.",
-          "type": "string"
+          "type": "string",
+          "description": "The operationId of the pending answer, exactly as it was returned."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Get an operation",
     "description": "Get the result of an earlier call that answered status \"pending\", by its operationId. SURA's portal does one thing at a time per account, so a call may wait its turn; it keeps running even if you stop waiting. Call this after retryAfterSeconds. It waits briefly and answers pending again while the operation is still running. Repeating the original call with the same arguments also returns the same operation.",
@@ -30508,7 +30562,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -30516,131 +30569,132 @@ export const commands = {
       ],
       "properties": {
         "documentNumber": {
-          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-          "type": "string"
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "ASI",
-              "type": "string"
+              "type": "string",
+              "const": "ASI"
             },
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CD",
-              "type": "string"
+              "type": "string",
+              "const": "CD"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "CN",
-              "type": "string"
+              "type": "string",
+              "const": "CN"
             },
             {
-              "const": "DE",
-              "type": "string"
+              "type": "string",
+              "const": "DE"
             },
             {
-              "const": "IFE",
-              "type": "string"
+              "type": "string",
+              "const": "IFE"
             },
             {
-              "const": "MS",
-              "type": "string"
+              "type": "string",
+              "const": "MS"
             },
             {
-              "const": "NIT",
-              "type": "string"
+              "type": "string",
+              "const": "NIT"
             },
             {
-              "const": "NUIP",
-              "type": "string"
+              "type": "string",
+              "const": "NUIP"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             },
             {
-              "const": "PC",
-              "type": "string"
+              "type": "string",
+              "const": "PC"
             },
             {
-              "const": "PD",
-              "type": "string"
+              "type": "string",
+              "const": "PD"
             },
             {
-              "const": "PE",
-              "type": "string"
+              "type": "string",
+              "const": "PE"
             },
             {
-              "const": "PF",
-              "type": "string"
+              "type": "string",
+              "const": "PF"
             },
             {
-              "const": "PT",
-              "type": "string"
+              "type": "string",
+              "const": "PT"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "RCP",
-              "type": "string"
+              "type": "string",
+              "const": "RCP"
             },
             {
-              "const": "RES",
-              "type": "string"
+              "type": "string",
+              "const": "RES"
             },
             {
-              "const": "SC",
-              "type": "string"
+              "type": "string",
+              "const": "SC"
             },
             {
-              "const": "TE",
-              "type": "string"
+              "type": "string",
+              "const": "TE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             }
           ],
           "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up a patient",
     "description": "Find one patient by exact document type and number. The match is exact: there is no partial or name search. found:false is an expected result, not an error — confirm the document type and the number with the caller and try again. Returns the patient's names, age, sex, city, entitlement status, and primaryIps: the primary-care IPS SURA has assigned to this person, read from the portal so the caller never has to know it. The health plan is never a question for the caller: the portal assigns the coverage itself and the appointment tools read it from the live form, so do not ask which plan or coverage to use and do not pass one anywhere.",
@@ -30727,14 +30781,12 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "serviceId"
       ],
       "properties": {
         "areaId": {
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
           "anyOf": [
             {
               "type": "string"
@@ -30742,67 +30794,69 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "serviceId": {
+          "type": "string",
           "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments.",
-          "pattern": "^[0-9]{1,20}$",
-          "type": "string"
+          "pattern": "^[0-9]{1,20}$"
         },
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List registered professionals",
     "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain serviceId and optionally areaId from list_services. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use prepare_appointment with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with operations.get); it is never an outage.",
@@ -30869,7 +30923,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "professional",
@@ -30877,57 +30930,58 @@ export const commands = {
       ],
       "properties": {
         "professional": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "description": "The professional name or an unambiguous part of it. Resolved against this connection’s registered directory; never a patient identity.",
-          "type": "string"
+          "description": "The professional name or an unambiguous part of it. Resolved against this connection’s registered directory; never a patient identity."
         },
         "date": {
+          "type": "string",
           "format": "date",
-          "description": "The calendar day to inspect, YYYY-MM-DD, in the clinic’s timezone.",
-          "type": "string"
+          "description": "The calendar day to inspect, YYYY-MM-DD, in the clinic’s timezone."
         },
         "serviceId": {
-          "description": "Optional exact service id or unambiguous service name. Omit to inspect every service in which this professional is registered at this connection’s institution.",
           "anyOf": [
             {
-              "maxLength": 200,
-              "type": "string"
+              "type": "string",
+              "maxLength": 200
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Optional exact service id or unambiguous service name. Omit to inspect every service in which this professional is registered at this connection’s institution."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up a professional schedule",
     "description": "Read a professional’s generated schedule and capacity on one date without a patient document. Omit serviceId to inspect all their registered services at the connection’s institution. Distinguishes a full day from no schedule, an ungenerated period, blocked capacity and a generated period not offered. Returns real configured hours and created, offered, assigned, available and blocked counts. Counts are administrative capacity, never patient eligibility or a booking proposal. Does not create periods, change hours, book or cancel appointments. Use bookingOptions.lookup with the patient before offering a bookable slot. A technical failure never means no schedule.",
@@ -31007,12 +31061,10 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "areaId": {
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
           "anyOf": [
             {
               "type": "string"
@@ -31020,62 +31072,64 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-          "type": "boolean"
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
         },
         "connectionId": {
+          "type": "string",
           "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
           "maxLength": 128,
-          "minLength": 1,
-          "type": "string"
+          "minLength": 1
         },
         "channel": {
           "anyOf": [
             {
-              "const": "voice",
-              "type": "string"
+              "type": "string",
+              "const": "voice"
             },
             {
-              "const": "whatsapp",
-              "type": "string"
+              "type": "string",
+              "const": "whatsapp"
             },
             {
-              "const": "web",
-              "type": "string"
+              "type": "string",
+              "const": "web"
             }
           ],
           "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List services",
     "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the areaId it belongs to, as a page ordered by areaId and then id: up to 25 by default (limit up to 100), and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor before deciding a service is not offered. Match the caller's own words to a service here rather than inventing one, and carry both id and areaId into find_availability; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with operations.get); it is never an outage.",
@@ -225402,7 +225456,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "SuraAffiliation": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "active",
@@ -225419,15 +225472,15 @@ export const schemaComponents = {
     ],
     "properties": {
       "active": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "affiliateType": {
         "type": "string"
       },
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "documentNumber": {
         "type": "string"
@@ -225435,20 +225488,20 @@ export const schemaComponents = {
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ]
       },
@@ -225456,12 +225509,12 @@ export const schemaComponents = {
         "type": "string"
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "outcome": {
-        "const": "eligible",
-        "type": "string"
+        "type": "string",
+        "const": "eligible"
       },
       "plans": {
         "type": "string"
@@ -225472,10 +225525,10 @@ export const schemaComponents = {
       "providerStatus": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAppointment": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "cancellable",
@@ -225489,44 +225542,44 @@ export const schemaComponents = {
     ],
     "properties": {
       "cancellable": {
-        "description": "False for an appointment at another clinic: read it out, but it cannot be cancelled here.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "False for an appointment at another clinic: read it out, but it cannot be cancelled here."
       },
       "date": {
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28.",
         "type": "string",
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28.",
         "deprecated": true
       },
       "place": {
-        "description": "The clinic it is at. Say it only when the caller asks where.",
-        "type": "string"
+        "type": "string",
+        "description": "The clinic it is at. Say it only when the caller asks where."
       },
       "professional": {
-        "description": "Say it only when the caller asks who.",
-        "type": "string"
+        "type": "string",
+        "description": "Say it only when the caller asks who."
       },
       "service": {
-        "description": "What it is for: read it out with the date and the time.",
-        "type": "string"
+        "type": "string",
+        "description": "What it is for: read it out with the date and the time."
       },
       "serviceId": {
-        "description": "Internal; never read it out.",
-        "type": "string"
+        "type": "string",
+        "description": "Internal; never read it out."
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The appointment's moment, with the clinic's offset: cancel it with this value.",
-        "type": "string"
+        "description": "The appointment's moment, with the clinic's offset: cancel it with this value."
       },
       "time": {
-        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28.",
         "type": "string",
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28.",
         "deprecated": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAppointmentPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -225535,25 +225588,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraAppointment"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAuthorization": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -225574,8 +225627,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "authorizationNumber": {
         "type": "string"
@@ -225586,29 +225639,28 @@ export const schemaComponents = {
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ]
       },
       "expiresOn": {
-        "description": "YYYY/MM/DD, as SURA writes it.",
-        "type": "string"
+        "type": "string",
+        "description": "YYYY/MM/DD, as SURA writes it."
       },
       "fees": {
-        "additionalProperties": true,
         "type": "object",
         "required": [
           "affiliateReportedPaidAmount",
@@ -225632,8 +225684,8 @@ export const schemaComponents = {
             ]
           },
           "chargeType": {
-            "description": "COPAGO, CUOTA MODERADORA or COTIZANTE EXENTO.",
-            "type": "string"
+            "type": "string",
+            "description": "COPAGO, CUOTA MODERADORA, COTIZANTE EXENTO or NO VERIFICADO."
           },
           "copayMaximumAmount": {
             "type": "null"
@@ -225649,8 +225701,8 @@ export const schemaComponents = {
             ]
           },
           "currency": {
-            "const": "COP",
-            "type": "string"
+            "type": "string",
+            "const": "COP"
           },
           "fixedFeeAmount": {
             "anyOf": [
@@ -225675,34 +225727,32 @@ export const schemaComponents = {
           "outstandingBalance": {
             "type": "null"
           }
-        }
+        },
+        "additionalProperties": true
       },
       "incomeGroup": {
         "type": "string"
       },
       "issuedOn": {
-        "description": "YYYY/MM/DD, as SURA writes it.",
-        "type": "string"
+        "type": "string",
+        "description": "YYYY/MM/DD, as SURA writes it."
       },
       "issuerCode": {
         "type": "string"
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "outcome": {
-        "const": "found",
-        "type": "string"
+        "type": "string",
+        "const": "found"
       },
       "procedures": {
-        "description": "What it covers. Null means the portal did not establish it, never that it covers nothing.",
         "anyOf": [
           {
-            "maxItems": 100,
             "type": "array",
             "items": {
-              "additionalProperties": false,
               "type": "object",
               "required": [
                 "code",
@@ -225711,35 +225761,37 @@ export const schemaComponents = {
               ],
               "properties": {
                 "code": {
-                  "description": "The Suracups code SURA authorized.",
-                  "type": "string"
+                  "type": "string",
+                  "description": "The Suracups code SURA authorized."
                 },
                 "description": {
                   "type": "string"
                 },
                 "quantity": {
-                  "minimum": 1,
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 1
                 }
-              }
-            }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 100
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "What it covers. Null means the portal did not establish it, never that it covers nothing."
       },
       "providerCode": {
         "type": "string"
       },
       "providerStatus": {
-        "description": "ENTREGADA, POR CONVENIO or ANULADA. An ANULADA authorization no longer serves.",
-        "type": "string"
+        "type": "string",
+        "description": "ENTREGADA, POR CONVENIO, ANULADA or PAGADA. An ANULADA authorization no longer serves."
       },
       "receivingProvider": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "branchCode",
@@ -225755,23 +225807,24 @@ export const schemaComponents = {
                 "type": "string"
               },
               "documentNumber": {
-                "description": "The provider's identification number, without its type.",
-                "type": "string"
+                "type": "string",
+                "description": "The provider's identification number, without its type."
               },
               "name": {
                 "type": "string"
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAvailability": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -225787,14 +225840,14 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "date": {
         "anyOf": [
           {
-            "description": "The day shown, YYYY-MM-DD.",
-            "type": "string"
+            "type": "string",
+            "description": "The day shown, YYYY-MM-DD."
           },
           {
             "type": "null"
@@ -225802,22 +225855,22 @@ export const schemaComponents = {
         ]
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "otherDates": {
-        "description": "Other days that month with room.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Other days that month with room."
       },
       "otherProfessionals": {
-        "description": "Other doctors who see this service.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Other doctors who see this service."
       },
       "patient": {
         "$ref": "#/components/schemas/SuraAvailabilityPatient"
@@ -225825,8 +225878,8 @@ export const schemaComponents = {
       "plan": {
         "anyOf": [
           {
-            "description": "The coverage the portal itself applied.",
-            "type": "string"
+            "type": "string",
+            "description": "The coverage the portal itself applied."
           },
           {
             "type": "null"
@@ -225854,27 +225907,27 @@ export const schemaComponents = {
         ]
       },
       "times": {
-        "description": "The hours that may be booked that day, HH:MM.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "The hours that may be booked that day, HH:MM."
       },
       "days": {
-        "description": "Every day of that month for this professional, so a day with no hours says why. Empty only when SURA's calendar could not be read. Absent on older saved results; absence does not establish a day state.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraCalendarDay"
-        }
+        },
+        "description": "Every day of that month for this professional, so a day with no hours says why. Empty only when SURA's calendar could not be read. Absent on older saved results; absence does not establish a day state."
       },
       "reserved": {
-        "description": "True when the day's only free slot is held for the primary-care IPS until 24 hours before it; times leaves it out. Absent on older saved results; absence does not mean false.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "True when the day's only free slot is held for the primary-care IPS until 24 hours before it; times leaves it out. Absent on older saved results; absence does not mean false."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAvailabilityPatient": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -225895,18 +225948,18 @@ export const schemaComponents = {
       "primaryIps": {
         "anyOf": [
           {
-            "description": "The primary-care IPS SURA has assigned to the patient.",
-            "type": "string"
+            "type": "string",
+            "description": "The primary-care IPS SURA has assigned to the patient."
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAvailableDay": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "date",
@@ -225919,7 +225972,8 @@ export const schemaComponents = {
       "professional": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraBookAppointmentBadGatewayError": {
     "type": "object",
@@ -225971,7 +226025,6 @@ export const schemaComponents = {
     }
   },
   "SuraBookAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -225980,7 +226033,6 @@ export const schemaComponents = {
     ],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -225988,107 +226040,107 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "idempotencyKey": {
-        "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer.",
         "anyOf": [
           {
             "type": "string"
@@ -226096,10 +226148,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer."
       },
       "professional": {
-        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's.",
         "anyOf": [
           {
             "type": "string"
@@ -226107,16 +226159,17 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
       },
       "serviceId": {
-        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
-        "type": "string"
+        "type": "string",
+        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
       },
       "date": {
         "type": "string",
@@ -226129,34 +226182,35 @@ export const schemaComponents = {
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraBookAppointmentConflictError": {
     "type": "object",
@@ -226252,7 +226306,6 @@ export const schemaComponents = {
     }
   },
   "SuraBookedAppointment": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -226268,12 +226321,12 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "booked": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "date": {
         "type": "string",
@@ -226281,12 +226334,12 @@ export const schemaComponents = {
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "patient": {
-        "description": "The patient's full name.",
-        "type": "string"
+        "type": "string",
+        "description": "The patient's full name."
       },
       "plan": {
         "anyOf": [
@@ -226319,19 +226372,19 @@ export const schemaComponents = {
         ]
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The appointment's moment, with the clinic's offset.",
-        "type": "string"
+        "description": "The appointment's moment, with the clinic's offset."
       },
       "time": {
         "type": "string",
         "deprecated": true,
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraCalendarDay": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "date",
@@ -226339,27 +226392,28 @@ export const schemaComponents = {
     ],
     "properties": {
       "date": {
-        "description": "YYYY-MM-DD.",
-        "type": "string"
+        "type": "string",
+        "description": "YYYY-MM-DD."
       },
       "status": {
         "anyOf": [
           {
-            "const": "available",
-            "type": "string"
+            "type": "string",
+            "const": "available"
           },
           {
-            "const": "full",
-            "type": "string"
+            "type": "string",
+            "const": "full"
           },
           {
-            "const": "no_agenda",
-            "type": "string"
+            "type": "string",
+            "const": "no_agenda"
           }
         ],
         "description": "available: it has free slots. full: it has an agenda with none free. no_agenda: the professional has no agenda that day."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraCancelAppointmentBadGatewayError": {
     "type": "object",
@@ -226411,7 +226465,6 @@ export const schemaComponents = {
     }
   },
   "SuraCancelAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -226419,124 +226472,123 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "reason": {
-        "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one.",
         "anyOf": [
           {
-            "const": "patient_request",
-            "type": "string"
+            "type": "string",
+            "const": "patient_request"
           },
           {
-            "const": "reschedule",
-            "type": "string"
+            "type": "string",
+            "const": "reschedule"
           },
           {
-            "const": "provider_request",
-            "type": "string"
+            "type": "string",
+            "const": "provider_request"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one."
       },
       "serviceId": {
-        "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you.",
         "anyOf": [
           {
             "type": "string"
@@ -226544,12 +226596,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you."
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
       },
       "date": {
         "type": "string",
@@ -226562,34 +226615,35 @@ export const schemaComponents = {
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraCancelAppointmentConflictError": {
     "type": "object",
@@ -226685,7 +226739,6 @@ export const schemaComponents = {
     }
   },
   "SuraCancelledAppointment": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -226698,12 +226751,12 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "cancelled": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "date": {
         "type": "string",
@@ -226711,26 +226764,26 @@ export const schemaComponents = {
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "service": {
         "type": "string"
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The appointment's moment, with the clinic's offset.",
-        "type": "string"
+        "description": "The appointment's moment, with the clinic's offset."
       },
       "time": {
         "type": "string",
         "deprecated": true,
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraConnection": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -226747,83 +226800,82 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 128,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
-        "type": "string"
+        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's."
       },
       "status": {
         "anyOf": [
           {
-            "const": "not_configured",
-            "type": "string"
+            "type": "string",
+            "const": "not_configured"
           },
           {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           {
-            "const": "institution_required",
-            "type": "string"
+            "type": "string",
+            "const": "institution_required"
           },
           {
-            "const": "failed",
-            "type": "string"
+            "type": "string",
+            "const": "failed"
           }
         ],
         "description": "not_configured: Account lists the connection but SURA holds no login for it. active: operations run on it, on any of its active logins. institution_required: its logins are verified and the Agenda account sees several institutions; choose one with sura.connections.verify. failed: every login failed its last login; errorCode says why."
       },
       "errorCode": {
-        "description": "Why a failed connection failed: CREDENTIALS_REJECTED (SURA refused a stored login: save the current one), PROVIDER_SESSION_CONFLICT (another session holds the account; retried after retryAt), PROVIDER_UNAVAILABLE (SURA did not answer; retried after retryAt). Null otherwise, and for a state that could not be read.",
         "anyOf": [
           {
-            "const": "CREDENTIALS_REJECTED",
-            "type": "string"
+            "type": "string",
+            "const": "CREDENTIALS_REJECTED"
           },
           {
-            "const": "PROVIDER_SESSION_CONFLICT",
-            "type": "string"
+            "type": "string",
+            "const": "PROVIDER_SESSION_CONFLICT"
           },
           {
-            "const": "PROVIDER_UNAVAILABLE",
-            "type": "string"
+            "type": "string",
+            "const": "PROVIDER_UNAVAILABLE"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Why a failed connection failed: CREDENTIALS_REJECTED (SURA refused a stored login: save the current one), PROVIDER_SESSION_CONFLICT (another session holds the account; retried after retryAt), PROVIDER_UNAVAILABLE (SURA did not answer; retried after retryAt). Null otherwise, and for a state that could not be read."
       },
       "portal": {
-        "description": "Which SURA portal its logins log in to; null when SURA holds no login for it.",
         "anyOf": [
           {
-            "const": "agenda",
-            "type": "string"
+            "type": "string",
+            "const": "agenda"
           },
           {
-            "const": "saludweb",
-            "type": "string"
+            "type": "string",
+            "const": "saludweb"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Which SURA portal its logins log in to; null when SURA holds no login for it."
       },
       "username": {
-        "description": "Its first login's masked username; null when SURA holds no login for it.",
         "anyOf": [
           {
-            "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer.",
-            "type": "string"
+            "type": "string",
+            "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer."
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Its first login's masked username; null when SURA holds no login for it."
       },
       "institution": {
-        "description": "The institution (IPS) every login of the connection schedules in; null until one is chosen, and always for SaludWeb.",
         "anyOf": [
           {
             "$ref": "#/components/schemas/SuraInstitution",
@@ -226832,57 +226884,56 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The institution (IPS) every login of the connection schedules in; null until one is chosen, and always for SaludWeb."
       },
       "institutions": {
-        "description": "Every institution its logins could schedule in when the connection was saved.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraInstitution",
           "description": "An institution (IPS) the SURA account can schedule in."
-        }
+        },
+        "description": "Every institution its logins could schedule in when the connection was saved."
       },
       "verifiedAt": {
-        "description": "When SURA last accepted one of its logins.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "When SURA last accepted one of its logins."
       },
       "retryAt": {
-        "description": "When a failed connection may log in again, while that time is ahead.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "When a failed connection may log in again, while that time is ahead."
       },
       "updatedAt": {
-        "description": "When the connection was last saved.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "When the connection was last saved."
       },
       "logins": {
-        "description": "Each portal user of the connection, so an administrator sees which one needs attention.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "username",
@@ -226893,70 +226944,73 @@ export const schemaComponents = {
           ],
           "properties": {
             "username": {
-              "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer.",
-              "type": "string"
+              "type": "string",
+              "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer."
             },
             "status": {
               "anyOf": [
                 {
-                  "const": "active",
-                  "type": "string"
+                  "type": "string",
+                  "const": "active"
                 },
                 {
-                  "const": "failed",
-                  "type": "string"
+                  "type": "string",
+                  "const": "failed"
                 }
               ],
               "description": "active: operations run on it. failed: its last login failed; errorCode says why."
             },
             "errorCode": {
-              "description": "Why a failed login failed; null otherwise.",
               "anyOf": [
                 {
-                  "const": "CREDENTIALS_REJECTED",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CREDENTIALS_REJECTED"
                 },
                 {
-                  "const": "PROVIDER_SESSION_CONFLICT",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PROVIDER_SESSION_CONFLICT"
                 },
                 {
-                  "const": "PROVIDER_UNAVAILABLE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PROVIDER_UNAVAILABLE"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Why a failed login failed; null otherwise."
             },
             "verifiedAt": {
-              "description": "When SURA last accepted this login: its last save, or a later session renewal.",
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "When SURA last accepted this login: its last save, or a later session renewal."
             },
             "retryAt": {
-              "description": "When a failed login may log in again, while that time is ahead.",
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "When a failed login may log in again, while that time is ahead."
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Each portal user of the connection, so an administrator sees which one needs attention."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraConnectionNotConfiguredFailure": {
     "type": "object",
@@ -226993,7 +227047,6 @@ export const schemaComponents = {
     }
   },
   "SuraConnectionPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -227002,23 +227055,24 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraConnection",
           "description": "One of the organization's SURA connections. Never a credential."
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraConnectionPageResponse": {
     "type": "object",
@@ -227078,7 +227132,6 @@ export const schemaComponents = {
     }
   },
   "SuraCopayEntry": {
-    "additionalProperties": true,
     "type": "object",
     "required": [
       "authorizationNumber",
@@ -227113,8 +227166,8 @@ export const schemaComponents = {
         ]
       },
       "issuedOn": {
-        "description": "YYYY/MM/DD, as SURA writes it.",
-        "type": "string"
+        "type": "string",
+        "description": "YYYY/MM/DD, as SURA writes it."
       },
       "planComplementaryAmount": {
         "anyOf": [
@@ -227129,10 +227182,10 @@ export const schemaComponents = {
       "providerStatus": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": true
   },
   "SuraCopayHistory": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "accumulatedCopayAmount",
@@ -227147,23 +227200,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "accumulatedCopayAmount": {
-        "description": "Historical total for the year, not a balance to pay.",
-        "type": "number"
+        "type": "number",
+        "description": "Historical total for the year, not a balance to pay."
       },
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "currency": {
-        "const": "COP",
-        "type": "string"
+        "type": "string",
+        "const": "COP"
       },
       "documentNumber": {
         "type": "string"
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       },
       "entries": {
         "type": "array",
@@ -227172,29 +227225,59 @@ export const schemaComponents = {
         }
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "outcome": {
-        "const": "found",
-        "type": "string"
+        "type": "string",
+        "const": "found"
       },
       "year": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraDeleteConnectionBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       }
-    }
+    },
+    "additionalProperties": false
+  },
+  "SuraFailure": {
+    "type": "object",
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "type": "object",
+        "properties": {},
+        "description": "Diagnostics the code declares; empty for most codes."
+      }
+    },
+    "additionalProperties": false
   },
   "SuraFindAvailabilityBadGatewayError": {
     "type": "object",
@@ -227246,7 +227329,6 @@ export const schemaComponents = {
     }
   },
   "SuraFindAvailabilityBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -227255,7 +227337,6 @@ export const schemaComponents = {
     ],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -227263,10 +227344,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "date": {
-        "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
         "anyOf": [
           {
             "type": "string"
@@ -227274,107 +227355,107 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
       },
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "professional": {
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
         "anyOf": [
           {
             "type": "string"
@@ -227382,41 +227463,43 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
       },
       "serviceId": {
-        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
-        "type": "string"
+        "type": "string",
+        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraFindAvailabilityConflictError": {
     "type": "object",
@@ -227712,7 +227795,6 @@ export const schemaComponents = {
     }
   },
   "SuraInstitution": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -227720,13 +227802,14 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The institution (IPS) id the portal uses.",
-        "type": "string"
+        "type": "string",
+        "description": "The institution (IPS) id the portal uses."
       },
       "name": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraListAppointmentsBadGatewayError": {
     "type": "object",
@@ -227778,7 +227861,6 @@ export const schemaComponents = {
     }
   },
   "SuraListAppointmentsBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -227786,156 +227868,157 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraListAppointmentsConflictError": {
     "type": "object",
@@ -228218,7 +228301,6 @@ export const schemaComponents = {
     }
   },
   "SuraLoginVerification": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "username",
@@ -228227,46 +228309,47 @@ export const schemaComponents = {
     ],
     "properties": {
       "username": {
-        "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer.",
-        "type": "string"
+        "type": "string",
+        "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer."
       },
       "status": {
         "anyOf": [
           {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           {
-            "const": "rejected",
-            "type": "string"
+            "type": "string",
+            "const": "rejected"
           }
         ]
       },
       "visitorId": {
-        "description": "The stable trusted device used by an accepted login; Account seals it with that login.",
-        "type": "string"
+        "type": "string",
+        "description": "The stable trusted device used by an accepted login; Account seals it with that login."
       },
       "errorCode": {
-        "description": "Why SURA refused this login; null when it was accepted.",
         "anyOf": [
           {
-            "const": "CREDENTIALS_REJECTED",
-            "type": "string"
+            "type": "string",
+            "const": "CREDENTIALS_REJECTED"
           },
           {
-            "const": "PROVIDER_SESSION_CONFLICT",
-            "type": "string"
+            "type": "string",
+            "const": "PROVIDER_SESSION_CONFLICT"
           },
           {
-            "const": "PROVIDER_UNAVAILABLE",
-            "type": "string"
+            "type": "string",
+            "const": "PROVIDER_UNAVAILABLE"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Why SURA refused this login; null when it was accepted."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraLookupAuthorizationBadGatewayError": {
     "type": "object",
@@ -228318,79 +228401,77 @@ export const schemaComponents = {
     }
   },
   "SuraLookupAuthorizationBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "authorizationNumber",
       "documentNumber",
+      "documentType",
       "issuerCode"
     ],
     "properties": {
       "authorizationNumber": {
-        "description": "Authorization number after the hyphen in the authorization identifier.",
-        "type": "string"
+        "type": "string",
+        "description": "Authorization number after the hyphen in the authorization identifier."
       },
       "documentNumber": {
-        "description": "Exact patient document number.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact patient document number."
       },
       "documentType": {
-        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "TI",
-            "type": "string"
-          },
-          {
-            "type": "null"
+            "type": "string",
+            "const": "TI"
           }
-        ]
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
       },
       "issuerCode": {
-        "description": "Issuer code before the hyphen in the authorization identifier.",
-        "type": "string"
+        "type": "string",
+        "description": "Issuer code before the hyphen in the authorization identifier."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraLookupAuthorizationConflictError": {
     "type": "object",
@@ -228531,7 +228612,6 @@ export const schemaComponents = {
     }
   },
   "SuraLookupCopayHistoryBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -228539,54 +228619,55 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Exact patient document number.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact patient document number."
       },
       "documentType": {
-        "description": "Document type. Defaults to CC.",
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Document type. Defaults to CC."
       },
       "year": {
-        "description": "Explicit four-digit year for copay history, from 2000 to 2099.",
-        "type": "string"
+        "type": "string",
+        "description": "Explicit four-digit year for copay history, from 2000 to 2099."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraLookupCopayHistoryConflictError": {
     "type": "object",
@@ -228731,69 +228812,67 @@ export const schemaComponents = {
     }
   },
   "SuraLookupEligibilityBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
-      "documentNumber"
+      "documentNumber",
+      "documentType"
     ],
     "properties": {
       "documentNumber": {
-        "description": "Exact document number.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact document number."
       },
       "documentType": {
-        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "TI",
-            "type": "string"
-          },
-          {
-            "type": "null"
+            "type": "string",
+            "const": "TI"
           }
-        ]
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraLookupEligibilityConflictError": {
     "type": "object",
@@ -228938,7 +229017,6 @@ export const schemaComponents = {
     }
   },
   "SuraLookupPatientBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -228946,131 +229024,132 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraLookupPatientConflictError": {
     "type": "object",
@@ -229215,7 +229294,6 @@ export const schemaComponents = {
     }
   },
   "SuraLookupScheduleBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "professional",
@@ -229223,57 +229301,58 @@ export const schemaComponents = {
     ],
     "properties": {
       "professional": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "The professional name or an unambiguous part of it. Resolved against this connection’s registered directory; never a patient identity.",
-        "type": "string"
+        "description": "The professional name or an unambiguous part of it. Resolved against this connection’s registered directory; never a patient identity."
       },
       "date": {
+        "type": "string",
         "format": "date",
-        "description": "The calendar day to inspect, YYYY-MM-DD, in the clinic’s timezone.",
-        "type": "string"
+        "description": "The calendar day to inspect, YYYY-MM-DD, in the clinic’s timezone."
       },
       "serviceId": {
-        "description": "Optional exact service id or unambiguous service name. Omit to inspect every service in which this professional is registered at this connection’s institution.",
         "anyOf": [
           {
-            "maxLength": 200,
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Optional exact service id or unambiguous service name. Omit to inspect every service in which this professional is registered at this connection’s institution."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraLookupScheduleConflictError": {
     "type": "object",
@@ -229365,7 +229444,6 @@ export const schemaComponents = {
     }
   },
   "SuraNoContract": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "active",
@@ -229382,8 +229460,8 @@ export const schemaComponents = {
         "type": "null"
       },
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "documentNumber": {
         "type": "string"
@@ -229391,30 +229469,30 @@ export const schemaComponents = {
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ]
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "outcome": {
-        "const": "noContract",
-        "type": "string"
+        "type": "string",
+        "const": "noContract"
       },
       "providerCode": {
         "type": "string"
@@ -229422,10 +229500,10 @@ export const schemaComponents = {
       "providerStatus": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraNoCopayHistory": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "accumulatedCopayAmount",
@@ -229444,34 +229522,34 @@ export const schemaComponents = {
         "type": "null"
       },
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "currency": {
-        "const": "COP",
-        "type": "string"
+        "type": "string",
+        "const": "COP"
       },
       "documentNumber": {
         "type": "string"
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       },
       "entries": {
-        "maxItems": 0,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraCopayEntry"
-        }
+        },
+        "maxItems": 0
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "outcome": {
-        "const": "noCopayHistory",
-        "type": "string"
+        "type": "string",
+        "const": "noCopayHistory"
       },
       "providerCode": {
         "type": "string"
@@ -229479,10 +229557,10 @@ export const schemaComponents = {
       "year": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraOpening": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "date",
@@ -229502,17 +229580,104 @@ export const schemaComponents = {
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The opening's moment, with the clinic's offset: book it with appointments.create.",
-        "type": "string"
+        "description": "The opening's moment, with the clinic's offset: book it with appointments.create."
       },
       "professional": {
         "type": "string"
       }
+    },
+    "additionalProperties": false
+  },
+  "SuraOperationTask": {
+    "type": "object",
+    "required": [
+      "taskId",
+      "status",
+      "createdAt",
+      "lastUpdatedAt",
+      "ttlMs",
+      "pollIntervalMs"
+    ],
+    "properties": {
+      "taskId": {
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "working"
+          },
+          {
+            "type": "string",
+            "const": "completed"
+          },
+          {
+            "type": "string",
+            "const": "failed"
+          },
+          {
+            "type": "string",
+            "const": "cancelled"
+          }
+        ]
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "lastUpdatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "ttlMs": {
+        "type": "integer"
+      },
+      "pollIntervalMs": {
+        "type": "integer"
+      },
+      "result": {
+        "description": "The operation's value, once completed."
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraFailure",
+        "description": "The operation's failure, once failed."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraOperationTaskResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SuraOperationTask",
+        "description": "A call that goes on after it was answered."
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
     }
   },
   "SuraPatient": {
-    "additionalProperties": true,
     "type": "object",
     "required": [
       "age",
@@ -229564,7 +229729,6 @@ export const schemaComponents = {
         "type": "string"
       },
       "documentType": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -229577,7 +229741,8 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "entitlementStatus": {
         "anyOf": [
@@ -229615,8 +229780,8 @@ export const schemaComponents = {
       "plan": {
         "anyOf": [
           {
-            "description": "The coverage the portal assigns itself.",
-            "type": "string"
+            "type": "string",
+            "description": "The coverage the portal assigns itself."
           },
           {
             "type": "null"
@@ -229626,8 +229791,8 @@ export const schemaComponents = {
       "primaryIps": {
         "anyOf": [
           {
-            "description": "The primary-care IPS SURA has assigned to the patient.",
-            "type": "string"
+            "type": "string",
+            "description": "The primary-care IPS SURA has assigned to the patient."
           },
           {
             "type": "null"
@@ -229654,10 +229819,10 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": true
   },
   "SuraPatientFound": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -229667,24 +229832,24 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "found": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "patient": {
         "$ref": "#/components/schemas/SuraPatient"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPatientNotFound": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -229695,8 +229860,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "documentNumber": {
         "type": "string"
@@ -229705,17 +229870,17 @@ export const schemaComponents = {
         "type": "string"
       },
       "found": {
-        "const": false,
-        "type": "boolean"
+        "type": "boolean",
+        "const": false
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPendingResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -229727,31 +229892,32 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "operationId": {
-        "description": "Pass it to operations.get, or repeat the identical call, to receive the result.",
-        "type": "string"
+        "type": "string",
+        "description": "Pass it to operations.get, or repeat the identical call, to receive the result."
       },
       "position": {
+        "type": "integer",
         "description": "Place in the connection's queue; 0 while it runs.",
-        "minimum": 0,
-        "type": "integer"
+        "minimum": 0
       },
       "retryAfterSeconds": {
-        "minimum": 1,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 1
       },
       "status": {
-        "const": "pending",
-        "type": "string"
+        "type": "string",
+        "const": "pending"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPortalCredentialsRejectedFailure": {
     "type": "object",
@@ -229856,7 +230022,6 @@ export const schemaComponents = {
     }
   },
   "SuraPreparationAvailable": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -229876,14 +230041,14 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "date": {
         "anyOf": [
           {
-            "description": "The day shown, YYYY-MM-DD.",
-            "type": "string"
+            "type": "string",
+            "description": "The day shown, YYYY-MM-DD."
           },
           {
             "type": "null"
@@ -229891,22 +230056,22 @@ export const schemaComponents = {
         ]
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "otherDates": {
-        "description": "Other days that month with room.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Other days that month with room."
       },
       "otherProfessionals": {
-        "description": "Other doctors who see this service.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Other doctors who see this service."
       },
       "patient": {
         "$ref": "#/components/schemas/SuraAvailabilityPatient"
@@ -229914,8 +230079,8 @@ export const schemaComponents = {
       "plan": {
         "anyOf": [
           {
-            "description": "The coverage the portal itself applied.",
-            "type": "string"
+            "type": "string",
+            "description": "The coverage the portal itself applied."
           },
           {
             "type": "null"
@@ -229943,47 +230108,46 @@ export const schemaComponents = {
         ]
       },
       "times": {
-        "description": "The hours that may be booked that day, HH:MM.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "The hours that may be booked that day, HH:MM."
       },
       "options": {
-        "maxItems": 3,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraOpening"
-        }
+        },
+        "maxItems": 3
       },
       "nextDates": {
-        "description": "Known available calendar days, not verified hours and not reservations.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraAvailableDay"
-        }
+        },
+        "description": "Known available calendar days, not verified hours and not reservations."
       },
       "searchComplete": {
-        "description": "False when the bounded search stopped before establishing the requested nearest options.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "False when the bounded search stopped before establishing the requested nearest options."
       },
       "requestedProfessionalAvailable": {
-        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service."
       },
       "requestedDateAvailable": {
-        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it."
       },
       "appointments": {
-        "description": "The patient's pending appointments of the requested service.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraAppointment"
-        }
+        },
+        "description": "The patient's pending appointments of the requested service."
       },
       "booking": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "date",
@@ -230014,92 +230178,92 @@ export const schemaComponents = {
           "documentType": {
             "anyOf": [
               {
-                "const": "ASI",
-                "type": "string"
+                "type": "string",
+                "const": "ASI"
               },
               {
-                "const": "CC",
-                "type": "string"
+                "type": "string",
+                "const": "CC"
               },
               {
-                "const": "CD",
-                "type": "string"
+                "type": "string",
+                "const": "CD"
               },
               {
-                "const": "CE",
-                "type": "string"
+                "type": "string",
+                "const": "CE"
               },
               {
-                "const": "CN",
-                "type": "string"
+                "type": "string",
+                "const": "CN"
               },
               {
-                "const": "DE",
-                "type": "string"
+                "type": "string",
+                "const": "DE"
               },
               {
-                "const": "IFE",
-                "type": "string"
+                "type": "string",
+                "const": "IFE"
               },
               {
-                "const": "MS",
-                "type": "string"
+                "type": "string",
+                "const": "MS"
               },
               {
-                "const": "NIT",
-                "type": "string"
+                "type": "string",
+                "const": "NIT"
               },
               {
-                "const": "NUIP",
-                "type": "string"
+                "type": "string",
+                "const": "NUIP"
               },
               {
-                "const": "PA",
-                "type": "string"
+                "type": "string",
+                "const": "PA"
               },
               {
-                "const": "PC",
-                "type": "string"
+                "type": "string",
+                "const": "PC"
               },
               {
-                "const": "PD",
-                "type": "string"
+                "type": "string",
+                "const": "PD"
               },
               {
-                "const": "PE",
-                "type": "string"
+                "type": "string",
+                "const": "PE"
               },
               {
-                "const": "PF",
-                "type": "string"
+                "type": "string",
+                "const": "PF"
               },
               {
-                "const": "PT",
-                "type": "string"
+                "type": "string",
+                "const": "PT"
               },
               {
-                "const": "RC",
-                "type": "string"
+                "type": "string",
+                "const": "RC"
               },
               {
-                "const": "RCP",
-                "type": "string"
+                "type": "string",
+                "const": "RCP"
               },
               {
-                "const": "RES",
-                "type": "string"
+                "type": "string",
+                "const": "RES"
               },
               {
-                "const": "SC",
-                "type": "string"
+                "type": "string",
+                "const": "SC"
               },
               {
-                "const": "TE",
-                "type": "string"
+                "type": "string",
+                "const": "TE"
               },
               {
-                "const": "TI",
-                "type": "string"
+                "type": "string",
+                "const": "TI"
               }
             ],
             "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
@@ -230118,16 +230282,17 @@ export const schemaComponents = {
             "type": "string"
           },
           "startsAt": {
+            "type": "string",
             "format": "date-time",
-            "description": "The first opening's moment, with the clinic's offset.",
-            "type": "string"
+            "description": "The first opening's moment, with the clinic's offset."
           },
           "time": {
             "type": "string",
             "deprecated": true,
             "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "searched": {
         "type": "array",
@@ -230136,13 +230301,13 @@ export const schemaComponents = {
         }
       },
       "status": {
-        "const": "available",
-        "type": "string"
+        "type": "string",
+        "const": "available"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPreparationExistingAppointment": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -230152,28 +230317,28 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "appointments": {
-        "description": "The patient's pending appointments of the requested service.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraAppointment"
-        }
+        },
+        "description": "The patient's pending appointments of the requested service."
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "status": {
-        "const": "existing_appointment",
-        "type": "string"
+        "type": "string",
+        "const": "existing_appointment"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPreparationNoSlots": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -230192,14 +230357,14 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "date": {
         "anyOf": [
           {
-            "description": "The day shown, YYYY-MM-DD.",
-            "type": "string"
+            "type": "string",
+            "description": "The day shown, YYYY-MM-DD."
           },
           {
             "type": "null"
@@ -230207,22 +230372,22 @@ export const schemaComponents = {
         ]
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "otherDates": {
-        "description": "Other days that month with room.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Other days that month with room."
       },
       "otherProfessionals": {
-        "description": "Other doctors who see this service.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Other doctors who see this service."
       },
       "patient": {
         "$ref": "#/components/schemas/SuraAvailabilityPatient"
@@ -230230,8 +230395,8 @@ export const schemaComponents = {
       "plan": {
         "anyOf": [
           {
-            "description": "The coverage the portal itself applied.",
-            "type": "string"
+            "type": "string",
+            "description": "The coverage the portal itself applied."
           },
           {
             "type": "null"
@@ -230259,44 +230424,44 @@ export const schemaComponents = {
         ]
       },
       "times": {
-        "description": "The hours that may be booked that day, HH:MM.",
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "The hours that may be booked that day, HH:MM."
       },
       "options": {
-        "maxItems": 3,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraOpening"
-        }
+        },
+        "maxItems": 3
       },
       "nextDates": {
-        "description": "Known available calendar days, not verified hours and not reservations.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraAvailableDay"
-        }
+        },
+        "description": "Known available calendar days, not verified hours and not reservations."
       },
       "searchComplete": {
-        "description": "False when the bounded search stopped before establishing the requested nearest options.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "False when the bounded search stopped before establishing the requested nearest options."
       },
       "requestedProfessionalAvailable": {
-        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service."
       },
       "requestedDateAvailable": {
-        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it."
       },
       "appointments": {
-        "description": "The patient's pending appointments of the requested service.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraAppointment"
-        }
+        },
+        "description": "The patient's pending appointments of the requested service."
       },
       "searched": {
         "type": "array",
@@ -230305,13 +230470,13 @@ export const schemaComponents = {
         }
       },
       "status": {
-        "const": "no_slots_in_checked_scope",
-        "type": "string"
+        "type": "string",
+        "const": "no_slots_in_checked_scope"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPreparationPatientNotFound": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -230323,8 +230488,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "documentNumber": {
         "type": "string"
@@ -230333,18 +230498,19 @@ export const schemaComponents = {
         "type": "string"
       },
       "found": {
-        "const": false,
-        "type": "boolean"
+        "type": "boolean",
+        "const": false
       },
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "status": {
-        "const": "patient_not_found",
-        "type": "string"
+        "type": "string",
+        "const": "patient_not_found"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPrepareAppointmentBadGatewayError": {
     "type": "object",
@@ -230396,7 +230562,6 @@ export const schemaComponents = {
     }
   },
   "SuraPrepareAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -230405,7 +230570,6 @@ export const schemaComponents = {
     ],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -230413,10 +230577,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "date": {
-        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
         "anyOf": [
           {
             "type": "string"
@@ -230424,123 +230588,123 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
       },
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "allowOtherProfessionals": {
-        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
         "anyOf": [
           {
-            "const": "true",
-            "type": "string"
+            "type": "string",
+            "const": "true"
           },
           {
-            "const": "false",
-            "type": "string"
+            "type": "string",
+            "const": "false"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter."
       },
       "fromDate": {
-        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day.",
         "anyOf": [
           {
             "type": "string"
@@ -230548,10 +230712,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
       },
       "timeFrom": {
-        "description": "Earliest acceptable time, HH:mm, inclusive.",
         "anyOf": [
           {
             "type": "string"
@@ -230559,10 +230723,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Earliest acceptable time, HH:mm, inclusive."
       },
       "timeUntil": {
-        "description": "Latest acceptable time, HH:mm, inclusive.",
         "anyOf": [
           {
             "type": "string"
@@ -230570,30 +230734,30 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Latest acceptable time, HH:mm, inclusive."
       },
       "limit": {
-        "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity.",
         "anyOf": [
           {
-            "const": "1",
-            "type": "string"
+            "type": "string",
+            "const": "1"
           },
           {
-            "const": "2",
-            "type": "string"
+            "type": "string",
+            "const": "2"
           },
           {
-            "const": "3",
-            "type": "string"
+            "type": "string",
+            "const": "3"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity."
       },
       "latestDate": {
-        "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date.",
         "anyOf": [
           {
             "type": "string"
@@ -230601,26 +230765,26 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date."
       },
       "mode": {
-        "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment.",
         "anyOf": [
           {
-            "const": "schedule",
-            "type": "string"
+            "type": "string",
+            "const": "schedule"
           },
           {
-            "const": "reschedule",
-            "type": "string"
+            "type": "string",
+            "const": "reschedule"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment."
       },
       "professional": {
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
         "anyOf": [
           {
             "type": "string"
@@ -230628,41 +230792,43 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
       },
       "serviceId": {
-        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPrepareAppointmentConflictError": {
     "type": "object",
@@ -230770,7 +230936,6 @@ export const schemaComponents = {
     }
   },
   "SuraProfessional": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -230783,8 +230948,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "Opaque directory identity. Use name, not this id, when requesting availability.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque directory identity. Use name, not this id, when requesting availability."
       },
       "name": {
         "type": "string"
@@ -230799,17 +230964,17 @@ export const schemaComponents = {
         "type": "string"
       },
       "registered": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "availabilityChecked": {
-        "const": false,
-        "type": "boolean"
+        "type": "boolean",
+        "const": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraProfessionalPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -230818,22 +230983,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraProfessional"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraProfessionalPageResponse": {
     "type": "object",
@@ -230864,7 +231030,6 @@ export const schemaComponents = {
     }
   },
   "SuraRefusal": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ai_hint",
@@ -230873,8 +231038,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "appointments": {
         "type": "array",
@@ -230889,19 +231054,19 @@ export const schemaComponents = {
         "type": "string"
       },
       "error": {
-        "description": "One English sentence for a developer.",
-        "type": "string"
+        "type": "string",
+        "description": "One English sentence for a developer."
       },
       "errorCode": {
-        "description": "Stable code, such as SLOT_TAKEN, PORTAL_BUSY or OPERATION_UNCONFIRMED.",
-        "type": "string"
+        "type": "string",
+        "description": "Stable code, such as SLOT_TAKEN, PORTAL_BUSY or OPERATION_UNCONFIRMED."
       },
       "month": {
         "type": "string"
       },
       "ok": {
-        "const": false,
-        "type": "boolean"
+        "type": "boolean",
+        "const": false
       },
       "options": {
         "type": "array",
@@ -230913,8 +231078,8 @@ export const schemaComponents = {
         "type": "string"
       },
       "plan": {
-        "description": "The plan a refusal about coverage was judged on.",
-        "type": "string"
+        "type": "string",
+        "description": "The plan a refusal about coverage was judged on."
       },
       "professionals": {
         "type": "array",
@@ -230950,10 +231115,10 @@ export const schemaComponents = {
       "today": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraSchedule": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "ok",
@@ -230968,20 +231133,20 @@ export const schemaComponents = {
     ],
     "properties": {
       "ok": {
-        "const": true,
-        "type": "boolean"
+        "type": "boolean",
+        "const": true
       },
       "ai_hint": {
-        "description": "Spanish guidance for the model: what to do next.",
-        "type": "string"
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
       },
       "date": {
-        "format": "date",
-        "type": "string"
+        "type": "string",
+        "format": "date"
       },
       "observedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "institutionId": {
         "type": "string"
@@ -231001,10 +231166,10 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/SuraServiceSchedule"
         }
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraScheduleCapacity": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "createdCount",
@@ -231015,34 +231180,34 @@ export const schemaComponents = {
     ],
     "properties": {
       "createdCount": {
+        "type": "integer",
         "minimum": 0,
-        "maximum": 10000000,
-        "type": "integer"
+        "maximum": 10000000
       },
       "offeredCount": {
+        "type": "integer",
         "minimum": 0,
-        "maximum": 10000000,
-        "type": "integer"
+        "maximum": 10000000
       },
       "assignedCount": {
+        "type": "integer",
         "minimum": 0,
-        "maximum": 10000000,
-        "type": "integer"
+        "maximum": 10000000
       },
       "availableCount": {
+        "type": "integer",
         "minimum": 0,
-        "maximum": 10000000,
-        "type": "integer"
+        "maximum": 10000000
       },
       "blockedCount": {
+        "type": "integer",
         "minimum": 0,
-        "maximum": 10000000,
-        "type": "integer"
+        "maximum": 10000000
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraScheduleHours": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "dayOfWeek",
@@ -231054,9 +231219,9 @@ export const schemaComponents = {
     ],
     "properties": {
       "dayOfWeek": {
+        "type": "integer",
         "minimum": 0,
-        "maximum": 6,
-        "type": "integer"
+        "maximum": 6
       },
       "timeFrom": {
         "type": "string"
@@ -231065,50 +231230,50 @@ export const schemaComponents = {
         "type": "string"
       },
       "durationMinutes": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 1440,
-        "type": "integer"
+        "maximum": 1440
       },
       "patientsPerSlot": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 200,
-        "type": "integer"
+        "maximum": 200
       },
       "generated": {
         "type": "boolean"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraScheduleStatus": {
     "anyOf": [
       {
-        "const": "available",
-        "type": "string"
+        "type": "string",
+        "const": "available"
       },
       {
-        "const": "full",
-        "type": "string"
+        "type": "string",
+        "const": "full"
       },
       {
-        "const": "blocked",
-        "type": "string"
+        "type": "string",
+        "const": "blocked"
       },
       {
-        "const": "not_scheduled",
-        "type": "string"
+        "type": "string",
+        "const": "not_scheduled"
       },
       {
-        "const": "not_generated",
-        "type": "string"
+        "type": "string",
+        "const": "not_generated"
       },
       {
-        "const": "not_offered",
-        "type": "string"
+        "type": "string",
+        "const": "not_offered"
       }
     ]
   },
   "SuraSearchedDay": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "date",
@@ -231135,10 +231300,10 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraService": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "areaId",
@@ -231159,10 +231324,10 @@ export const schemaComponents = {
       "name": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraServicePage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -231171,22 +231336,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SuraService"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraServicePageResponse": {
     "type": "object",
@@ -231217,7 +231383,6 @@ export const schemaComponents = {
     }
   },
   "SuraServiceSchedule": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "serviceId",
@@ -231242,7 +231407,6 @@ export const schemaComponents = {
       "periods": {
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "fromDate",
@@ -231253,12 +231417,12 @@ export const schemaComponents = {
           ],
           "properties": {
             "fromDate": {
-              "format": "date",
-              "type": "string"
+              "type": "string",
+              "format": "date"
             },
             "untilDate": {
-              "format": "date",
-              "type": "string"
+              "type": "string",
+              "format": "date"
             },
             "generated": {
               "type": "boolean"
@@ -231266,16 +231430,16 @@ export const schemaComponents = {
             "generationStatus": {
               "anyOf": [
                 {
-                  "const": "generated",
-                  "type": "string"
+                  "type": "string",
+                  "const": "generated"
                 },
                 {
-                  "const": "not_generated",
-                  "type": "string"
+                  "type": "string",
+                  "const": "not_generated"
                 },
                 {
-                  "const": "partially_generated",
-                  "type": "string"
+                  "type": "string",
+                  "const": "partially_generated"
                 }
               ]
             },
@@ -231285,10 +231449,12 @@ export const schemaComponents = {
                 "$ref": "#/components/schemas/SuraScheduleHours"
               }
             }
-          }
+          },
+          "additionalProperties": false
         }
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraToolRefusedError": {
     "type": "object",
@@ -231353,7 +231519,6 @@ export const schemaComponents = {
     }
   },
   "SuraToolRefusedFailureData": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "reason",
@@ -231362,33 +231527,33 @@ export const schemaComponents = {
     ],
     "properties": {
       "reason": {
+        "type": "string",
         "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
-        "description": "Why, as a stable code: NO_SERVICES, PORTAL_BUSY, OPERATION_PENDING…",
-        "type": "string"
+        "description": "Why, as a stable code: NO_SERVICES, PORTAL_BUSY, OPERATION_PENDING…"
       },
       "detail": {
-        "description": "What was refused, in English, for logs and people.",
-        "type": "string"
+        "type": "string",
+        "description": "What was refused, in English, for logs and people."
       },
       "guidance": {
-        "description": "What an Agent does next, in the language it speaks to the person.",
-        "type": "string"
+        "type": "string",
+        "description": "What an Agent does next, in the language it speaks to the person."
       },
       "say": {
-        "description": "A sentence an Agent may say to the person as it is.",
-        "type": "string"
+        "type": "string",
+        "description": "A sentence an Agent may say to the person as it is."
       },
       "details": {
-        "description": "What the refusal offers to continue (the choices, the operation to poll), as the guidance names it.",
         "type": "object",
         "patternProperties": {
-          "^(.*)$": {}
-        }
+          "^.*$": {}
+        },
+        "description": "What the refusal offers to continue (the choices, the operation to poll), as the guidance names it."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraVerifyConnectionBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "name",
@@ -231396,41 +231561,37 @@ export const schemaComponents = {
     ],
     "properties": {
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "name": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 120,
-        "description": "The name the organization gives the connection.",
-        "type": "string"
+        "description": "The name the organization gives the connection."
       },
       "portal": {
         "anyOf": [
           {
-            "const": "agenda",
-            "type": "string"
+            "type": "string",
+            "const": "agenda"
           },
           {
-            "const": "saludweb",
-            "type": "string"
+            "type": "string",
+            "const": "saludweb"
           }
         ],
         "description": "Which portal its logins log in to; by default the connection's own, or agenda."
       },
       "institutionId": {
+        "type": "string",
         "pattern": "^\\d{1,32}$",
-        "description": "Agenda only: the institution (IPS) the connection schedules in, which every login must see. Without it, the connection keeps its own, or takes the one its first login sees when it sees one.",
-        "type": "string"
+        "description": "Agenda only: the institution (IPS) the connection schedules in, which every login must see. Without it, the connection keeps its own, or takes the one its first login sees when it sees one."
       },
       "logins": {
-        "minItems": 1,
-        "maxItems": 5,
-        "description": "The SURA users to prove: one real login each, in turn. A connection holds one to five distinct users; users it already holds and that are not sent stay as they are. The same user cannot appear in two of the organization's connections.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "username",
@@ -231439,36 +231600,39 @@ export const schemaComponents = {
           ],
           "properties": {
             "username": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 120,
               "pattern": "^[^\\r\\n]+$",
-              "description": "The username a person signs in to the SURA portal with.",
-              "type": "string"
+              "description": "The username a person signs in to the SURA portal with."
             },
             "password": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 512,
               "pattern": "^[^\\r\\n]+$",
-              "description": "Its password, exactly as typed.",
-              "type": "string"
+              "description": "Its password, exactly as typed."
             },
             "totpSecret": {
+              "type": "string",
               "minLength": 16,
               "maxLength": 256,
               "pattern": "^[A-Za-z2-7 =-]+$",
-              "description": "The user's authenticator setup key: the Base32 text SURA shows when an authenticator app is added. Spaces are ignored. Account stores it sealed; it generates every login's code.",
-              "type": "string"
+              "description": "The user's authenticator setup key: the Base32 text SURA shows when an authenticator app is added. Spaces are ignored. Account stores it sealed; it generates every login's code."
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 5,
+        "description": "The SURA users to prove: one real login each, in turn. A connection holds one to five distinct users; users it already holds and that are not sent stay as they are. The same user cannot appear in two of the organization's connections."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraVerifyConnectionResult": {
     "anyOf": [
       {
-        "additionalProperties": false,
-        "description": "At least one login was accepted: Account may seal the accepted ones.",
         "type": "object",
         "required": [
           "status",
@@ -231480,8 +231644,8 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           "institution": {
             "anyOf": [
@@ -231495,29 +231659,29 @@ export const schemaComponents = {
             ]
           },
           "stateRef": {
-            "description": "The object the connection runs on, for Account's directory.",
-            "type": "string"
+            "type": "string",
+            "description": "The object the connection runs on, for Account's directory."
           },
           "summary": {
-            "description": "One line for an administrator: the portal, the institution, the users refused.",
-            "type": "string"
+            "type": "string",
+            "description": "One line for an administrator: the portal, the institution, the users refused."
           },
           "username": {
-            "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer.",
-            "type": "string"
+            "type": "string",
+            "description": "The portal username's first two characters followed by •••, or its first one when it has four or fewer."
           },
           "logins": {
-            "description": "Each login of the save, in the order sent: SURA's answer to it.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SuraLoginVerification"
-            }
+            },
+            "description": "Each login of the save, in the order sent: SURA's answer to it."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "At least one login was accepted: Account may seal the accepted ones."
       },
       {
-        "additionalProperties": false,
-        "description": "The logins are verified and see several institutions: call again with institutionId and the same logins; their sessions are reused, with no second login.",
         "type": "object",
         "required": [
           "status",
@@ -231526,29 +231690,29 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "institution_required",
-            "type": "string"
+            "type": "string",
+            "const": "institution_required"
           },
           "institutions": {
-            "description": "The institutions every accepted login can schedule in: call again naming one.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SuraInstitution",
               "description": "An institution (IPS) the SURA account can schedule in."
-            }
+            },
+            "description": "The institutions every accepted login can schedule in: call again naming one."
           },
           "logins": {
-            "description": "Each login of the save, in the order sent: SURA's answer to it.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SuraLoginVerification"
-            }
+            },
+            "description": "Each login of the save, in the order sent: SURA's answer to it."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "The logins are verified and see several institutions: call again with institutionId and the same logins; their sessions are reused, with no second login."
       },
       {
-        "additionalProperties": false,
-        "description": "SURA refused every login. Nothing was kept, and nothing is retried.",
         "type": "object",
         "required": [
           "status",
@@ -231557,33 +231721,35 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "rejected",
-            "type": "string"
+            "type": "string",
+            "const": "rejected"
           },
           "errorCode": {
             "anyOf": [
               {
-                "const": "CREDENTIALS_REJECTED",
-                "type": "string"
+                "type": "string",
+                "const": "CREDENTIALS_REJECTED"
               },
               {
-                "const": "PROVIDER_SESSION_CONFLICT",
-                "type": "string"
+                "type": "string",
+                "const": "PROVIDER_SESSION_CONFLICT"
               },
               {
-                "const": "PROVIDER_UNAVAILABLE",
-                "type": "string"
+                "type": "string",
+                "const": "PROVIDER_UNAVAILABLE"
               }
             ]
           },
           "logins": {
-            "description": "Each login of the save, in the order sent: SURA's answer to it.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SuraLoginVerification"
-            }
+            },
+            "description": "Each login of the save, in the order sent: SURA's answer to it."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "SURA refused every login. Nothing was kept, and nothing is retried."
       }
     ]
   },
@@ -252570,72 +252736,69 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "SuraAffiliationsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
-      "documentNumber"
+      "documentNumber",
+      "documentType"
     ],
     "properties": {
       "documentNumber": {
-        "description": "Exact document number.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact document number."
       },
       "documentType": {
-        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "TI",
-            "type": "string"
-          },
-          {
-            "type": "null"
+            "type": "string",
+            "const": "TI"
           }
-        ]
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAppointmentsCreateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -252644,7 +252807,6 @@ export const schemaComponents = {
     ],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -252652,107 +252814,107 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "idempotencyKey": {
-        "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer.",
         "anyOf": [
           {
             "type": "string"
@@ -252760,10 +252922,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer."
       },
       "professional": {
-        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's.",
         "anyOf": [
           {
             "type": "string"
@@ -252771,16 +252933,17 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
       },
       "serviceId": {
-        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
-        "type": "string"
+        "type": "string",
+        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
       },
       "date": {
         "type": "string",
@@ -252793,37 +252956,37 @@ export const schemaComponents = {
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAppointmentsCancelInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -252831,124 +252994,123 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "reason": {
-        "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one.",
         "anyOf": [
           {
-            "const": "patient_request",
-            "type": "string"
+            "type": "string",
+            "const": "patient_request"
           },
           {
-            "const": "reschedule",
-            "type": "string"
+            "type": "string",
+            "const": "reschedule"
           },
           {
-            "const": "provider_request",
-            "type": "string"
+            "type": "string",
+            "const": "provider_request"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one."
       },
       "serviceId": {
-        "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you.",
         "anyOf": [
           {
             "type": "string"
@@ -252956,12 +253118,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you."
       },
       "startsAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
-        "type": "string"
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
       },
       "date": {
         "type": "string",
@@ -252974,37 +253137,37 @@ export const schemaComponents = {
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAppointmentsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -253012,234 +253175,232 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAuthorizationsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "authorizationNumber",
       "documentNumber",
+      "documentType",
       "issuerCode"
     ],
     "properties": {
       "authorizationNumber": {
-        "description": "Authorization number after the hyphen in the authorization identifier.",
-        "type": "string"
+        "type": "string",
+        "description": "Authorization number after the hyphen in the authorization identifier."
       },
       "documentNumber": {
-        "description": "Exact patient document number.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact patient document number."
       },
       "documentType": {
-        "description": "Document type. Defaults to CC. CE, RC and TI are read through the same form.",
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "TI",
-            "type": "string"
-          },
-          {
-            "type": "null"
+            "type": "string",
+            "const": "TI"
           }
-        ]
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
       },
       "issuerCode": {
-        "description": "Issuer code before the hyphen in the authorization identifier.",
-        "type": "string"
+        "type": "string",
+        "description": "Issuer code before the hyphen in the authorization identifier."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraAvailabilityLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -253248,7 +253409,6 @@ export const schemaComponents = {
     ],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -253256,10 +253416,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "date": {
-        "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
         "anyOf": [
           {
             "type": "string"
@@ -253267,107 +253427,107 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A day to look at, as YYYY-MM-DD. Omit it to start from the professional's next day with an agenda. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
       },
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "professional": {
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
         "anyOf": [
           {
             "type": "string"
@@ -253375,44 +253535,45 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
       },
       "serviceId": {
-        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
-        "type": "string"
+        "type": "string",
+        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraBookingOptionsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -253421,7 +253582,6 @@ export const schemaComponents = {
     ],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -253429,10 +253589,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "date": {
-        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling.",
         "anyOf": [
           {
             "type": "string"
@@ -253440,123 +253600,123 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
       },
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "allowOtherProfessionals": {
-        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
         "anyOf": [
           {
-            "const": "true",
-            "type": "string"
+            "type": "string",
+            "const": "true"
           },
           {
-            "const": "false",
-            "type": "string"
+            "type": "string",
+            "const": "false"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter."
       },
       "fromDate": {
-        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day.",
         "anyOf": [
           {
             "type": "string"
@@ -253564,10 +253724,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
       },
       "timeFrom": {
-        "description": "Earliest acceptable time, HH:mm, inclusive.",
         "anyOf": [
           {
             "type": "string"
@@ -253575,10 +253735,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Earliest acceptable time, HH:mm, inclusive."
       },
       "timeUntil": {
-        "description": "Latest acceptable time, HH:mm, inclusive.",
         "anyOf": [
           {
             "type": "string"
@@ -253586,30 +253746,30 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Latest acceptable time, HH:mm, inclusive."
       },
       "limit": {
-        "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity.",
         "anyOf": [
           {
-            "const": "1",
-            "type": "string"
+            "type": "string",
+            "const": "1"
           },
           {
-            "const": "2",
-            "type": "string"
+            "type": "string",
+            "const": "2"
           },
           {
-            "const": "3",
-            "type": "string"
+            "type": "string",
+            "const": "3"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity."
       },
       "latestDate": {
-        "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date.",
         "anyOf": [
           {
             "type": "string"
@@ -253617,26 +253777,26 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date."
       },
       "mode": {
-        "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment.",
         "anyOf": [
           {
-            "const": "schedule",
-            "type": "string"
+            "type": "string",
+            "const": "schedule"
           },
           {
-            "const": "reschedule",
-            "type": "string"
+            "type": "string",
+            "const": "reschedule"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment."
       },
       "professional": {
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
         "anyOf": [
           {
             "type": "string"
@@ -253644,123 +253804,124 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
       },
       "serviceId": {
-        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraConnectionsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraConnectionsGetInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId"
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 128,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
-        "type": "string"
+        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraConnectionsDeleteInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId"
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 128,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
-        "type": "string"
+        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraConnectionsVerifyInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -253769,48 +253930,44 @@ export const schemaComponents = {
     ],
     "properties": {
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 128,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's.",
-        "type": "string"
+        "description": "The connection's id, as Account lists it; it must be one of the caller's own organization's."
       },
       "name": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 120,
-        "description": "The name the organization gives the connection.",
-        "type": "string"
+        "description": "The name the organization gives the connection."
       },
       "portal": {
         "anyOf": [
           {
-            "const": "agenda",
-            "type": "string"
+            "type": "string",
+            "const": "agenda"
           },
           {
-            "const": "saludweb",
-            "type": "string"
+            "type": "string",
+            "const": "saludweb"
           }
         ],
         "description": "Which portal its logins log in to; by default the connection's own, or agenda."
       },
       "institutionId": {
+        "type": "string",
         "pattern": "^\\d{1,32}$",
-        "description": "Agenda only: the institution (IPS) the connection schedules in, which every login must see. Without it, the connection keeps its own, or takes the one its first login sees when it sees one.",
-        "type": "string"
+        "description": "Agenda only: the institution (IPS) the connection schedules in, which every login must see. Without it, the connection keeps its own, or takes the one its first login sees when it sees one."
       },
       "logins": {
-        "minItems": 1,
-        "maxItems": 5,
-        "description": "The SURA users to prove: one real login each, in turn. A connection holds one to five distinct users; users it already holds and that are not sent stay as they are. The same user cannot appear in two of the organization's connections.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "username",
@@ -253819,35 +253976,39 @@ export const schemaComponents = {
           ],
           "properties": {
             "username": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 120,
               "pattern": "^[^\\r\\n]+$",
-              "description": "The username a person signs in to the SURA portal with.",
-              "type": "string"
+              "description": "The username a person signs in to the SURA portal with."
             },
             "password": {
+              "type": "string",
               "secret": true,
               "minLength": 1,
               "maxLength": 512,
               "pattern": "^[^\\r\\n]+$",
-              "description": "Its password, exactly as typed.",
-              "type": "string"
+              "description": "Its password, exactly as typed."
             },
             "totpSecret": {
+              "type": "string",
               "secret": true,
               "minLength": 16,
               "maxLength": 256,
               "pattern": "^[A-Za-z2-7 =-]+$",
-              "description": "The user's authenticator setup key: the Base32 text SURA shows when an authenticator app is added. Spaces are ignored. Account stores it sealed; it generates every login's code.",
-              "type": "string"
+              "description": "The user's authenticator setup key: the Base32 text SURA shows when an authenticator app is added. Spaces are ignored. Account stores it sealed; it generates every login's code."
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 5,
+        "description": "The SURA users to prove: one real login each, in turn. A connection holds one to five distinct users; users it already holds and that are not sent stay as they are. The same user cannot appear in two of the organization's connections."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraCopaysLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -253855,98 +254016,126 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Exact patient document number.",
-        "type": "string"
+        "type": "string",
+        "description": "Exact patient document number."
       },
       "documentType": {
-        "description": "Document type. Defaults to CC.",
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Document type. Defaults to CC."
       },
       "year": {
-        "description": "Explicit four-digit year for copay history, from 2000 to 2099.",
-        "type": "string"
+        "type": "string",
+        "description": "Explicit four-digit year for copay history, from 2000 to 2099."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
+  },
+  "SuraOperationTasksGetInput": {
+    "type": "object",
+    "required": [
+      "taskId"
+    ],
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraOperationTasksCancelInput": {
+    "type": "object",
+    "required": [
+      "taskId"
+    ],
+    "properties": {
+      "taskId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false
   },
   "SuraOperationsGetInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "operationId"
     ],
     "properties": {
       "operationId": {
-        "description": "The operationId of the pending answer, exactly as it was returned.",
-        "type": "string"
+        "type": "string",
+        "description": "The operationId of the pending answer, exactly as it was returned."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraPatientsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -253954,141 +254143,140 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits.",
-        "type": "string"
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "ASI",
-            "type": "string"
+            "type": "string",
+            "const": "ASI"
           },
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CD",
-            "type": "string"
+            "type": "string",
+            "const": "CD"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "CN",
-            "type": "string"
+            "type": "string",
+            "const": "CN"
           },
           {
-            "const": "DE",
-            "type": "string"
+            "type": "string",
+            "const": "DE"
           },
           {
-            "const": "IFE",
-            "type": "string"
+            "type": "string",
+            "const": "IFE"
           },
           {
-            "const": "MS",
-            "type": "string"
+            "type": "string",
+            "const": "MS"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "NUIP",
-            "type": "string"
+            "type": "string",
+            "const": "NUIP"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PC",
-            "type": "string"
+            "type": "string",
+            "const": "PC"
           },
           {
-            "const": "PD",
-            "type": "string"
+            "type": "string",
+            "const": "PD"
           },
           {
-            "const": "PE",
-            "type": "string"
+            "type": "string",
+            "const": "PE"
           },
           {
-            "const": "PF",
-            "type": "string"
+            "type": "string",
+            "const": "PF"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "RCP",
-            "type": "string"
+            "type": "string",
+            "const": "RCP"
           },
           {
-            "const": "RES",
-            "type": "string"
+            "type": "string",
+            "const": "RES"
           },
           {
-            "const": "SC",
-            "type": "string"
+            "type": "string",
+            "const": "SC"
           },
           {
-            "const": "TE",
-            "type": "string"
+            "type": "string",
+            "const": "TE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           }
         ],
         "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraProfessionalsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "serviceId"
     ],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -254096,70 +254284,71 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "serviceId": {
+        "type": "string",
         "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments.",
-        "pattern": "^[0-9]{1,20}$",
-        "type": "string"
+        "pattern": "^[0-9]{1,20}$"
       },
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraSchedulesLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "professional",
@@ -254167,65 +254356,64 @@ export const schemaComponents = {
     ],
     "properties": {
       "professional": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "The professional name or an unambiguous part of it. Resolved against this connection’s registered directory; never a patient identity.",
-        "type": "string"
+        "description": "The professional name or an unambiguous part of it. Resolved against this connection’s registered directory; never a patient identity."
       },
       "date": {
+        "type": "string",
         "format": "date",
-        "description": "The calendar day to inspect, YYYY-MM-DD, in the clinic’s timezone.",
-        "type": "string"
+        "description": "The calendar day to inspect, YYYY-MM-DD, in the clinic’s timezone."
       },
       "serviceId": {
-        "description": "Optional exact service id or unambiguous service name. Omit to inspect every service in which this professional is registered at this connection’s institution.",
         "anyOf": [
           {
-            "maxLength": 200,
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Optional exact service id or unambiguous service name. Omit to inspect every service in which this professional is registered at this connection’s institution."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SuraServicesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "areaId": {
-        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "anyOf": [
           {
             "type": "string"
@@ -254233,62 +254421,64 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "type": "boolean"
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
       },
       "connectionId": {
+        "type": "string",
         "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
         "maxLength": 128,
-        "minLength": 1,
-        "type": "string"
+        "minLength": 1
       },
       "channel": {
         "anyOf": [
           {
-            "const": "voice",
-            "type": "string"
+            "type": "string",
+            "const": "voice"
           },
           {
-            "const": "whatsapp",
-            "type": "string"
+            "type": "string",
+            "const": "whatsapp"
           },
           {
-            "const": "web",
-            "type": "string"
+            "type": "string",
+            "const": "web"
           }
         ],
         "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "VisoftAppointmentReceiptsLookupInput": {
     "type": "object",
