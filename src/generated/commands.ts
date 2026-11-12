@@ -14978,6 +14978,184 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "oficlinic booking-slots search": {
+    "operation": "oficlinic.bookingSlots.search",
+    "sdkPath": [
+      "oficlinic",
+      "bookingSlots",
+      "search"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "A payer id from list_payers."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "A service id, such as one search_services answers."
+      },
+      {
+        "name": "programId",
+        "flag": "program-id",
+        "kind": "string",
+        "required": true,
+        "description": "A program id from list_programs."
+      },
+      {
+        "name": "attentionTypeId",
+        "flag": "attention-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "An attention type id the program lists in list_programs, with bookable true."
+      },
+      {
+        "name": "professionalIds",
+        "flag": "professional-ids",
+        "kind": "list",
+        "required": false,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+        "default": []
+      },
+      {
+        "name": "roomIds",
+        "flag": "room-ids",
+        "kind": "list",
+        "required": false,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+        "default": []
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": false,
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
+      },
+      {
+        "name": "slotsPerRoom",
+        "flag": "slots-per-room",
+        "kind": "integer",
+        "required": false,
+        "description": "The most slots answered for each room, nearest first.",
+        "default": 3
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "payerId",
+        "serviceId",
+        "programId",
+        "attentionTypeId"
+      ],
+      "properties": {
+        "connectionId": {
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization.",
+          "type": "string"
+        },
+        "payerId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from list_payers.",
+          "type": "string"
+        },
+        "serviceId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id, such as one search_services answers.",
+          "type": "string"
+        },
+        "programId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A program id from list_programs.",
+          "type": "string"
+        },
+        "attentionTypeId": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "An attention type id the program lists in list_programs, with bookable true.",
+          "type": "string"
+        },
+        "professionalIds": {
+          "maxItems": 20,
+          "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+          "type": "array",
+          "items": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "A professional id an earlier search or list answered.",
+            "type": "string"
+          },
+          "default": []
+        },
+        "roomIds": {
+          "maxItems": 20,
+          "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+          "type": "array",
+          "items": {
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "A room id an earlier search or list answered.",
+            "type": "string"
+          },
+          "default": []
+        },
+        "from": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past.",
+          "type": "string"
+        },
+        "to": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day.",
+          "type": "string"
+        },
+        "slotsPerRoom": {
+          "minimum": 1,
+          "maximum": 20,
+          "description": "The most slots answered for each room, nearest first.",
+          "type": "integer",
+          "default": 3
+        },
+        "agentMode": {
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "title": "Search booking slots",
+    "description": "Find the nearest real slots e-Oficlinic offers for one payer, service, program and attention type, in one call: it opens an availability flow, reads the professionals the provider schedules for the service, their rooms and each combination's agenda days, then the slots of the earliest days, and answers up to slotsPerRoom future slots for each room with the professional, the room, the day and the flowId and slotId that book it. Use it instead of walking list_booking_professionals, list_booking_rooms, list_booking_days and list_booking_slots. Without from it starts today in Colombia; for one requested day pass that day as both from and to. professionalIds keeps a named professional; roomIds keeps the rooms of one site, since a room is the place of care and this provider names the site only in the room's name. dates lists every agenda day with availability found in those days, at most 60, so another date can be offered and searched next. Slots already past are left out. complete false means a bound stopped the search early (at most 40 professionals, 60 professional and room combinations, 16 agenda days read for slots, and 8 seconds): narrow the filters, and never present the result as the nearest. An empty slots list concerns this payer, service and filters only. The payer must be one list_payers answers, or PAYER_NOT_FOUND; the program and attention type come from list_programs, or BOOKING_OPTION_NOT_FOUND, and an attention type that is not exactly one unit answers PROGRAM_UNITS_NOT_SUPPORTED. Read-only: nothing is locked or reserved. The flow expires 30 minutes after the search; for create_appointment or reschedule_appointment, copy the selected slot's flowId and slotId verbatim. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "oficlinic cancellation-reasons list": {
     "operation": "oficlinic.cancellationReasons.list",
     "sdkPath": [
@@ -17508,6 +17686,38 @@ export const commands = {
     "description": "Create an Agent that talks to the organization's contacts. Choose `modality` (`voice`: phone calls; `text`: WhatsApp and web chat) and a `name`; then give it `instructions` (role, goal, limits), and optionally a `firstMessage`, `language`, `timeZone`, `settings`, Knowledge (`knowledgeDocumentIds` of ready documents from `list_knowledge_documents`) and `integrationTools` (connection + tool pairs of the organization's connections in Account, checked live: INTEGRATION_TOOL_UNAVAILABLE), `procedures` (each a trigger plus free-form Markdown or structured steps, with inline references to the Agent's tools, Knowledge and other procedures: AGENT_PROCEDURES_INVALID says where one is wrong), `workflow` (a conversation graph of steps and edges: AGENT_WORKFLOW_INVALID says where one is wrong), and for a text Agent `integrationProcedures` (connection + procedure pairs a connection publishes, checked live: INTEGRATION_PROCEDURE_UNAVAILABLE). Next: assign it to a channel with `update_channel`; a voice Agent is published in the background, so check `synced` with `get_agent`. Read the `create-agent` skill (`get_skill`) first.",
     "effect": "write",
     "confirmation": null,
+    "hidden": false
+  },
+  "raiz agents delete": {
+    "operation": "raiz.agents.delete",
+    "sdkPath": [
+      "raiz",
+      "agents",
+      "delete"
+    ],
+    "pathField": "agentId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "description": "Agent id.",
+          "examples": [
+            "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        }
+      },
+      "required": [
+        "agentId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Delete an Agent",
+    "description": "Delete an Agent for good; its conversations remain. Refused with AGENT_IN_USE while a channel or an active campaign uses it: unassign its channels (`update_channel` with `agentId: null`) or finish the campaign first. Not an AI tool; to stop an Agent without deleting it, pause it with `update_agent` (`status: paused`).",
+    "effect": "delete",
+    "confirmation": "Delete an Agent. This cannot be undone.",
     "hidden": false
   },
   "raiz agents get": {
@@ -25056,7 +25266,7 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account."
       },
       {
         "name": "timeZone",
@@ -25079,6 +25289,8 @@ export const commands = {
         },
         "name": {
           "type": "string",
+          "deprecated": true,
+          "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account.",
           "maxLength": 200,
           "minLength": 1
         },
@@ -25427,7 +25639,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Update the organization",
-    "description": "Change the organization's name, default language, time zone or settings. Settings merge: an omitted setting stays and `null` returns it to its default; `notifications.recipients` is replaced as a whole. Fails with TIME_ZONE_UNKNOWN when the time zone is not a valid IANA zone (for example `America/Bogota`).",
+    "description": "Change the organization's default language, time zone or settings. Edit the organization's name in Arbol Account. Settings merge: an omitted setting stays and `null` returns it to its default; `notifications.recipients` is replaced as a whole. Fails with TIME_ZONE_UNKNOWN when the time zone is not a valid IANA zone (for example `America/Bogota`).",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -170635,6 +170847,76 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicBookingDateOffer": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "dayId",
+      "date",
+      "availableCount",
+      "slotsListed",
+      "professional",
+      "room"
+    ],
+    "properties": {
+      "dayId": {
+        "description": "The provider's agenda id (agendaID): pass it as dayId for its slots.",
+        "type": "string"
+      },
+      "date": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "availableCount": {
+        "description": "The provider's Disponibles count; null when not a count.",
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "slotsListed": {
+        "description": "Whether this search read the day's slots; its future ones are in slots.",
+        "type": "boolean"
+      },
+      "professional": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "room": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
   "OficlinicBookingDay": {
     "additionalProperties": false,
     "type": "object",
@@ -170989,6 +171271,107 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicBookingSlotOffer": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "flowId",
+      "dayId",
+      "date",
+      "label",
+      "startsAt",
+      "endsAt",
+      "professional",
+      "room"
+    ],
+    "properties": {
+      "id": {
+        "description": "The provider's slot id (citaID): pass it as slotId to book.",
+        "type": "string"
+      },
+      "flowId": {
+        "description": "The availability flow of this slot: pass it with slotId to book.",
+        "type": "string"
+      },
+      "dayId": {
+        "description": "The provider's agenda id of the slot's day.",
+        "type": "string"
+      },
+      "date": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The slot's day in Colombia.",
+        "type": "string"
+      },
+      "label": {
+        "description": "The slot as the provider describes it (citaDescripcion), usually its time.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "startsAt": {
+        "description": "The slot's exact start in America/Bogota; null if unrecognized.",
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "endsAt": {
+        "description": "The slot's exact end; null if unrecognized.",
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "room": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
   "OficlinicBookingSlotPage": {
     "additionalProperties": false,
     "type": "object",
@@ -171013,6 +171396,66 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicBookingSlotSearch": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "flowId",
+      "flowExpiresAt",
+      "from",
+      "to",
+      "complete",
+      "slots",
+      "dates"
+    ],
+    "properties": {
+      "flowId": {
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
+        "type": "string"
+      },
+      "flowExpiresAt": {
+        "format": "date-time",
+        "description": "When the flow expires.",
+        "type": "string"
+      },
+      "from": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first day searched.",
+        "type": "string"
+      },
+      "to": {
+        "description": "The last day searched; null when open.",
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "complete": {
+        "description": "false when a bound stopped the search before every matching professional, room and day was read: nearer slots may exist.",
+        "type": "boolean"
+      },
+      "slots": {
+        "description": "The nearest future slots of each room, earliest first.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingSlotOffer"
+        }
+      },
+      "dates": {
+        "description": "The agenda days with availability in the searched days, earliest first.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingDateOffer"
+        }
       }
     }
   },
@@ -182478,6 +182921,468 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsBody": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "payerId",
+      "serviceId",
+      "programId",
+      "attentionTypeId"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from list_payers.",
+        "type": "string"
+      },
+      "serviceId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A service id, such as one search_services answers.",
+        "type": "string"
+      },
+      "programId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A program id from list_programs.",
+        "type": "string"
+      },
+      "attentionTypeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "An attention type id the program lists in list_programs, with bookable true.",
+        "type": "string"
+      },
+      "professionalIds": {
+        "maxItems": 20,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+        "type": "array",
+        "items": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id an earlier search or list answered.",
+          "type": "string"
+        },
+        "default": []
+      },
+      "roomIds": {
+        "maxItems": 20,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+        "type": "array",
+        "items": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A room id an earlier search or list answered.",
+          "type": "string"
+        },
+        "default": []
+      },
+      "from": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past.",
+        "type": "string"
+      },
+      "to": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day.",
+        "type": "string"
+      },
+      "slotsPerRoom": {
+        "minimum": 1,
+        "maximum": 20,
+        "description": "The most slots answered for each room, nearest first.",
+        "type": "integer",
+        "default": 3
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "SELECTION_NOT_AVAILABLE": "#/components/schemas/OficlinicSelectionNotAvailableFailure"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPayerNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PAYER_NOT_FOUND": "#/components/schemas/OficlinicPayerNotFoundFailure",
+        "BOOKING_OPTION_NOT_FOUND": "#/components/schemas/OficlinicBookingOptionNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicBookingSlotSearch"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicSearchBookingSlotsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicSearchBookingSlotsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicSearchBookingSlotsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
       }
     }
   },
@@ -216832,6 +217737,8 @@ export const schemaComponents = {
       },
       "name": {
         "type": "string",
+        "deprecated": true,
+        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account.",
         "maxLength": 200,
         "minLength": 1
       },
@@ -245156,6 +246063,87 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
+  "OficlinicBookingSlotsSearchInput": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "payerId",
+      "serviceId",
+      "programId",
+      "attentionTypeId"
+    ],
+    "properties": {
+      "connectionId": {
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization.",
+        "type": "string"
+      },
+      "payerId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from list_payers.",
+        "type": "string"
+      },
+      "serviceId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A service id, such as one search_services answers.",
+        "type": "string"
+      },
+      "programId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A program id from list_programs.",
+        "type": "string"
+      },
+      "attentionTypeId": {
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "An attention type id the program lists in list_programs, with bookable true.",
+        "type": "string"
+      },
+      "professionalIds": {
+        "maxItems": 20,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+        "type": "array",
+        "items": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id an earlier search or list answered.",
+          "type": "string"
+        },
+        "default": []
+      },
+      "roomIds": {
+        "maxItems": 20,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+        "type": "array",
+        "items": {
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A room id an earlier search or list answered.",
+          "type": "string"
+        },
+        "default": []
+      },
+      "from": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past.",
+        "type": "string"
+      },
+      "to": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day.",
+        "type": "string"
+      },
+      "slotsPerRoom": {
+        "minimum": 1,
+        "maximum": 20,
+        "description": "The most slots answered for each room, nearest first.",
+        "type": "integer",
+        "default": 3
+      },
+      "agentMode": {
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
   "OficlinicCancellationReasonsListInput": {
     "type": "object",
     "properties": {
@@ -246575,6 +247563,23 @@ export const schemaComponents = {
         "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
       }
     },
+    "additionalProperties": false
+  },
+  "RaizAgentsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "agentId": {
+        "type": "string",
+        "description": "Agent id.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      }
+    },
+    "required": [
+      "agentId"
+    ],
     "additionalProperties": false
   },
   "RaizBulletinsListInput": {
@@ -250775,6 +251780,8 @@ export const schemaComponents = {
       },
       "name": {
         "type": "string",
+        "deprecated": true,
+        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account.",
         "maxLength": 200,
         "minLength": 1
       },
