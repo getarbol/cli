@@ -28676,6 +28676,16 @@ export const commands = {
         "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       {
+        "name": "coveragePlan",
+        "flag": "coverage-plan",
+        "kind": "string",
+        "required": false,
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
+        "choices": [
+          "POS"
+        ]
+      },
+      {
         "name": "documentNumber",
         "flag": "document-number",
         "kind": "string",
@@ -28801,6 +28811,18 @@ export const commands = {
             }
           ],
           "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "coveragePlan": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "POS"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
         },
         "documentNumber": {
           "type": "string",
@@ -29694,6 +29716,16 @@ export const commands = {
         "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
       {
+        "name": "coveragePlan",
+        "flag": "coverage-plan",
+        "kind": "string",
+        "required": false,
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
+        "choices": [
+          "POS"
+        ]
+      },
+      {
         "name": "date",
         "flag": "date",
         "kind": "string",
@@ -29860,6 +29892,18 @@ export const commands = {
             }
           ],
           "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "coveragePlan": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "POS"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
         },
         "date": {
           "anyOf": [
@@ -189211,6 +189255,210 @@ export const schemaComponents = {
       "voiceId"
     ],
     "properties": {
+      "backgroundSound": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "sound"
+            ],
+            "properties": {
+              "sound": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "office1"
+                  },
+                  {
+                    "type": "string",
+                    "const": "office2"
+                  },
+                  {
+                    "type": "string",
+                    "const": "restaurant"
+                  },
+                  {
+                    "type": "string",
+                    "const": "city"
+                  }
+                ],
+                "description": "The place: `office1`, `office2`, `restaurant` or `city`."
+              },
+              "volume": {
+                "type": "integer",
+                "default": 15,
+                "description": "How loud it plays next to the Agent's voice, from 1 to 100. The default, 15, is subtle.",
+                "maximum": 100,
+                "minimum": 1
+              }
+            },
+            "description": "A place that sounds behind the Agent's voice for the whole call, so it sounds less like a quiet studio. Only the caller hears it: it never reaches the transcript. Null turns it off. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "capacity": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "callsPerDay",
+              "maxHoldSeconds",
+              "simultaneousCalls"
+            ],
+            "properties": {
+              "callsPerDay": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "The most calls this Agent takes in a day. Null: Arbol's limit, 100000.",
+                    "maximum": 100000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxHoldSeconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "How long a caller waits on hold for a free place when the Agent is at its limit, before the call is refused. Null: no hold, the call is refused at once.",
+                    "maximum": 1800,
+                    "minimum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "simultaneousCalls": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "The most calls this Agent is on at once, the calls it places included. Null: no limit of its own.",
+                    "maximum": 1000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "How many calls the Agent takes and how long a caller waits on hold when it is at its limit. Null applies Arbol's defaults: no limit of its own, 100000 calls a day, and a hold of up to 180 seconds. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "guardrails": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "blockManipulation",
+              "blockedTopics",
+              "rules",
+              "stayOnTopic"
+            ],
+            "properties": {
+              "blockManipulation": {
+                "type": "boolean",
+                "description": "End a call in which the caller tries to make the Agent ignore its instructions."
+              },
+              "blockedTopics": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "sexual"
+                    },
+                    {
+                      "type": "string",
+                      "const": "violence"
+                    },
+                    {
+                      "type": "string",
+                      "const": "harassment"
+                    },
+                    {
+                      "type": "string",
+                      "const": "selfHarm"
+                    },
+                    {
+                      "type": "string",
+                      "const": "profanity"
+                    },
+                    {
+                      "type": "string",
+                      "const": "religionOrPolitics"
+                    },
+                    {
+                      "type": "string",
+                      "const": "medicalAndLegal"
+                    }
+                  ]
+                },
+                "description": "Subjects the Agent must not speak about; a reply that touches one ends the call. Careful with `medicalAndLegal`: it can end the calls of an Agent whose work is to talk about specialties, exams or prescriptions. For `no clinical advice`, a rule of your own says it more exactly.",
+                "maxItems": 7,
+                "uniqueItems": true
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "blocks",
+                    "name"
+                  ],
+                  "properties": {
+                    "blocks": {
+                      "type": "string",
+                      "description": "What the rule blocks, in plain words: `Any diagnosis, dose or treatment recommendation`.",
+                      "maxLength": 1000,
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "A short name for the rule.",
+                      "maxLength": 80,
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "The organization's own rules. Each one is checked against every reply of the Agent, and a reply that breaks one ends the call.",
+                "maxItems": 5
+              },
+              "stayOnTopic": {
+                "type": "boolean",
+                "description": "Remind the Agent of its instructions throughout a long call, so it stays on its subject. It never ends a call."
+              }
+            },
+            "description": "Checks that run beside the Agent's instructions on every call. Every check other than `stayOnTopic` ends the call when it triggers, and the caller may hear the start of the reply before it is cut. Null turns every check off. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ignoreBackgroundVoices": {
+        "type": "boolean",
+        "description": "Keep other people talking near the caller out of the conversation, so they neither answer for the caller nor interrupt the Agent. False turns it off. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
+      },
+      "keypadInput": {
+        "type": "boolean",
+        "description": "Let callers type on their phone's keypad. What they type reaches the Agent as their message, and the Agent is told it may ask for a number that is long or easy to mishear (an identification number, a phone number) to be typed, ending with #. False ignores the keypad. On for an Agent that never set it; left out of a write, the Agent keeps its current value. Phone calls only. Applies to future calls once the Agent is published."
+      },
       "keywords": {
         "type": "array",
         "items": {
@@ -189221,6 +189469,19 @@ export const schemaComponents = {
         "description": "Names and terms the transcriber should favor (people, places, products).",
         "maxItems": 50,
         "uniqueItems": true
+      },
+      "maxDurationMessage": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "What the Agent says when a call reaches `maxDurationSeconds`, instead of the line going silent. Null: it says nothing. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published.",
+            "maxLength": 300,
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "maxDurationSeconds": {
         "anyOf": [
@@ -189234,6 +189495,44 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "nonInterruptingWords": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1
+        },
+        "description": "Short words a caller says while listening (`ajá`, `sí`, `ok`) that must not cut the Agent off. Matched whole, whatever the case. An empty list removes them all. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published.",
+        "maxItems": 50,
+        "uniqueItems": true
+      },
+      "pronunciations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "spokenAs",
+            "term"
+          ],
+          "properties": {
+            "spokenAs": {
+              "type": "string",
+              "description": "How to say it, written the way it sounds: `Yeison`, `ce pe a pe`.",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "term": {
+              "type": "string",
+              "description": "The word or phrase as the Agent writes it: a surname, a site, a medicine. Matched as a whole word, whatever the case.",
+              "maxLength": 64,
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "How the Agent pronounces the organization's own words: each `term` is spoken as its `spokenAs`. Terms are matched whatever their case, so a term repeated in another case keeps only its first entry. An empty list removes them all. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published.",
+        "maxItems": 100
       },
       "recordCalls": {
         "type": "boolean",
@@ -189283,6 +189582,23 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "replyTiming": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "patient"
+          },
+          {
+            "type": "string",
+            "const": "normal"
+          },
+          {
+            "type": "string",
+            "const": "quick"
+          }
+        ],
+        "description": "How soon the Agent replies once the caller pauses: `patient` waits longer, for people who think aloud or speak slowly; `normal`; `quick` replies sooner. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
       },
       "responseDelayMessages": {
         "type": "boolean",
@@ -189340,9 +189656,29 @@ export const schemaComponents = {
       "toolCallSound": {
         "anyOf": [
           {
-            "type": "string",
-            "const": "typing",
-            "description": "Play a typing sound while this Agent's tools execute. Null disables the sound; omitted preserves the current setting. Applies to future calls after synchronization."
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "typing"
+              },
+              {
+                "type": "string",
+                "const": "music1"
+              },
+              {
+                "type": "string",
+                "const": "music2"
+              },
+              {
+                "type": "string",
+                "const": "music3"
+              },
+              {
+                "type": "string",
+                "const": "music4"
+              }
+            ],
+            "description": "What the caller hears while one of the Agent's tools runs, instead of silence: `typing` (a keyboard) or waiting music (`music1` to `music4`). Null: silence. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
           },
           {
             "type": "null"
@@ -189361,6 +189697,23 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "uninterruptibleGreeting": {
+        "type": "boolean",
+        "description": "Say the first message whole: the caller cannot cut it off. For a greeting that carries a notice the caller must hear. False lets the caller interrupt it. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
+      },
+      "voiceVersion": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "classic"
+          },
+          {
+            "type": "string",
+            "const": "turbo"
+          }
+        ],
+        "description": "Which version of the voice speaks. `classic` (what every Agent has spoken with) or `turbo`: it answers sooner and with more expression, ignores `speed`, and a voice can sound somewhat different in it. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
       },
       "backupModels": {
         "anyOf": [
@@ -226950,6 +227303,18 @@ export const schemaComponents = {
         ],
         "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+      },
       "documentNumber": {
         "type": "string",
         "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
@@ -231067,6 +231432,18 @@ export const schemaComponents = {
           "areaId": {
             "type": "string"
           },
+          "coveragePlan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "POS"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+          },
           "date": {
             "anyOf": [
               {
@@ -231486,6 +231863,18 @@ export const schemaComponents = {
           }
         ],
         "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
       },
       "date": {
         "anyOf": [
@@ -253824,6 +254213,18 @@ export const schemaComponents = {
         ],
         "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
       },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+      },
       "documentNumber": {
         "type": "string",
         "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
@@ -254598,6 +254999,18 @@ export const schemaComponents = {
           }
         ],
         "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
       },
       "date": {
         "anyOf": [
