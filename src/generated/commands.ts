@@ -8688,6 +8688,20 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
+        "name": "bookingRoute",
+        "flag": "booking-route",
+        "kind": "string",
+        "required": false,
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "choices": [
+          "PRIVATE",
+          "AXA_PREPAID",
+          "AXA_ARL",
+          "PONAL_STARKEY",
+          "EPS_SURA"
+        ]
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -8847,6 +8861,31 @@ export const commands = {
             }
           }
         },
+        "bookingRoute": {
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+          "anyOf": [
+            {
+              "const": "PRIVATE",
+              "type": "string"
+            },
+            {
+              "const": "AXA_PREPAID",
+              "type": "string"
+            },
+            {
+              "const": "AXA_ARL",
+              "type": "string"
+            },
+            {
+              "const": "PONAL_STARKEY",
+              "type": "string"
+            },
+            {
+              "const": "EPS_SURA",
+              "type": "string"
+            }
+          ]
+        },
         "connectionId": {
           "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string"
@@ -8854,7 +8893,7 @@ export const commands = {
       }
     },
     "title": "Create appointment",
-    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "description": "Create a patient appointment. For agents at clinics using colored booking windows, send bookingRoute with the verified payment route. The connector selects the appointment color and rechecks the entire interval. Reconcile unknown outcomes before repeating.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -9022,6 +9061,20 @@ export const commands = {
     "pathField": "appointmentId",
     "fields": [
       {
+        "name": "bookingRoute",
+        "flag": "booking-route",
+        "kind": "string",
+        "required": false,
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "choices": [
+          "PRIVATE",
+          "AXA_PREPAID",
+          "AXA_ARL",
+          "PONAL_STARKEY",
+          "EPS_SURA"
+        ]
+      },
+      {
         "name": "color",
         "flag": "color",
         "kind": "string",
@@ -9120,6 +9173,31 @@ export const commands = {
         "appointmentId": {
           "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string"
+        },
+        "bookingRoute": {
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+          "anyOf": [
+            {
+              "const": "PRIVATE",
+              "type": "string"
+            },
+            {
+              "const": "AXA_PREPAID",
+              "type": "string"
+            },
+            {
+              "const": "AXA_ARL",
+              "type": "string"
+            },
+            {
+              "const": "PONAL_STARKEY",
+              "type": "string"
+            },
+            {
+              "const": "EPS_SURA",
+              "type": "string"
+            }
+          ]
         },
         "color": {
           "anyOf": [
@@ -9284,7 +9362,7 @@ export const commands = {
       }
     },
     "title": "Update appointment",
-    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "description": "Update a patient appointment. For agents at clinics using colored booking windows, send the verified bookingRoute when changing the time. Reconcile unknown outcomes before repeating.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -9324,6 +9402,20 @@ export const commands = {
         "required": false,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      },
+      {
+        "name": "bookingRoute",
+        "flag": "booking-route",
+        "kind": "string",
+        "required": false,
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "choices": [
+          "PRIVATE",
+          "AXA_PREPAID",
+          "AXA_ARL",
+          "PONAL_STARKEY",
+          "EPS_SURA"
+        ]
       },
       {
         "name": "agendaId",
@@ -9403,6 +9495,31 @@ export const commands = {
           "type": "integer",
           "default": 25
         },
+        "bookingRoute": {
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+          "anyOf": [
+            {
+              "const": "PRIVATE",
+              "type": "string"
+            },
+            {
+              "const": "AXA_PREPAID",
+              "type": "string"
+            },
+            {
+              "const": "AXA_ARL",
+              "type": "string"
+            },
+            {
+              "const": "PONAL_STARKEY",
+              "type": "string"
+            },
+            {
+              "const": "EPS_SURA",
+              "type": "string"
+            }
+          ]
+        },
         "agendaId": {
           "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string"
@@ -9436,7 +9553,7 @@ export const commands = {
       }
     },
     "title": "List availability",
-    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "description": "List available intervals. At clinics using colored booking windows, send the verified bookingRoute. Check the full duration within a returned interval and a compatible agenda.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -13197,8 +13314,8 @@ export const commands = {
         "name": "idempotencyKey",
         "flag": "idempotency-key",
         "kind": "string",
-        "required": true,
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       {
         "name": "confirm",
@@ -13225,7 +13342,6 @@ export const commands = {
       "required": [
         "documentType",
         "documentNumber",
-        "idempotencyKey",
         "confirm",
         "cancellation",
         "appointmentId"
@@ -13250,7 +13366,7 @@ export const commands = {
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
           "type": "string"
         },
         "confirm": {
@@ -13294,7 +13410,7 @@ export const commands = {
       }
     },
     "title": "Cancel an appointment",
-    "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by citizenship card. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. The same idempotency key and request return the recorded result without sending again. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again. agentMode true answers concise Spanish text instead.",
+    "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by citizenship card. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -13319,8 +13435,8 @@ export const commands = {
         "name": "idempotencyKey",
         "flag": "idempotency-key",
         "kind": "string",
-        "required": true,
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       {
         "name": "confirm",
@@ -13344,7 +13460,7 @@ export const commands = {
         "flag": "slot-id",
         "kind": "string",
         "required": true,
-        "description": "A slot id from list_booking_slots in the same flow."
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
       },
       {
         "name": "documentType",
@@ -13367,8 +13483,8 @@ export const commands = {
         "name": "payerId",
         "flag": "payer-id",
         "kind": "string",
-        "required": true,
-        "description": "The flow's payer, repeated as a check."
+        "required": false,
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
       },
       {
         "name": "planId",
@@ -13389,8 +13505,7 @@ export const commands = {
         "flag": "contract-id",
         "kind": "string",
         "required": false,
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
-        "default": null
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
       },
       {
         "name": "observations",
@@ -13413,18 +13528,14 @@ export const commands = {
       "additionalProperties": false,
       "type": "object",
       "required": [
-        "idempotencyKey",
         "confirm",
         "flowId",
         "slotId",
         "documentType",
         "documentNumber",
-        "payerId",
         "planId",
         "subplanId",
-        "classification",
-        "billing",
-        "referral"
+        "classification"
       ],
       "properties": {
         "connectionId": {
@@ -13436,7 +13547,7 @@ export const commands = {
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
           "type": "string"
         },
         "confirm": {
@@ -13451,7 +13562,7 @@ export const commands = {
         },
         "slotId": {
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A slot id from list_booking_slots in the same flow.",
+          "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
           "type": "string"
         },
         "documentType": {
@@ -13466,7 +13577,7 @@ export const commands = {
         },
         "payerId": {
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The flow's payer, repeated as a check.",
+          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
           "type": "string"
         },
         "planId": {
@@ -13480,7 +13591,7 @@ export const commands = {
           "type": "string"
         },
         "contractId": {
-          "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+          "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
           "anyOf": [
             {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -13489,19 +13600,15 @@ export const commands = {
             {
               "type": "null"
             }
-          ],
-          "default": null
+          ]
         },
         "classification": {
           "additionalProperties": false,
-          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
           "type": "object",
           "required": [
             "affiliateType",
-            "regime",
-            "programId",
-            "attentionTypeId",
-            "purposeId"
+            "regime"
           ],
           "properties": {
             "affiliateType": {
@@ -13515,7 +13622,7 @@ export const commands = {
               "type": "string"
             },
             "relationship": {
-              "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+              "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -13528,7 +13635,7 @@ export const commands = {
               "default": null
             },
             "salaryRange": {
-              "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+              "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -13541,7 +13648,7 @@ export const commands = {
               "default": null
             },
             "listStatus": {
-              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -13555,24 +13662,25 @@ export const commands = {
             },
             "programId": {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
               "type": "string"
             },
             "attentionTypeId": {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
               "type": "string"
             },
             "purposeId": {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-              "type": "string"
+              "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+              "type": "string",
+              "default": "10"
             }
           }
         },
         "billing": {
           "additionalProperties": false,
-          "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
           "type": "object",
           "required": [
             "tariff",
@@ -13589,7 +13697,7 @@ export const commands = {
           "properties": {
             "tariff": {
               "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
               "type": "string"
             },
             "billPrivately": {
@@ -13696,6 +13804,7 @@ export const commands = {
         },
         "referral": {
           "additionalProperties": false,
+          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
           "type": "object",
           "required": [],
           "properties": {
@@ -13713,7 +13822,7 @@ export const commands = {
               "default": null
             },
             "authorizationNumber": {
-              "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -13755,7 +13864,7 @@ export const commands = {
       }
     },
     "title": "Create an appointment",
-    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that list_booking_slots offered in an availability flow. Requires confirm true and an idempotencyKey. Before anything is written, the patient is resolved by citizenship card; the program and attention type must be the flow's, and the source must still count exactly one unit for them; the regime, affiliate type and relationship must be listed by the provider; the payer, plan, subplan and contract must be listed by the provider for the connection; the service must be configured for the slot's professional; and a fresh read must still show the slot. The classification, billing and referral values are the clinic's own provider codes, which the caller supplies explicitly: this service never guesses them, never derives them from a program and never loads the clinic's tariff matrix. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the same idempotencyKey and request answers the recorded outcome. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that search_booking_slots or list_booking_slots offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's flowId and slotId; the patient's documentType and documentNumber; the payer's planId and subplanId (list_payer_plans, list_payer_subplans); and in classification the patient's regime and affiliateType (list_regimes, list_affiliate_types) and, for copayments, salaryRange (list_salary_ranges). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: contractId when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.listStatus when the payer uses an attention list; referral.authorizationNumber when the payer requires authorization; a classification.salaryRange the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by citizenship card; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -13948,8 +14057,8 @@ export const commands = {
         "name": "idempotencyKey",
         "flag": "idempotency-key",
         "kind": "string",
-        "required": true,
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       {
         "name": "confirm",
@@ -13973,7 +14082,7 @@ export const commands = {
         "flag": "slot-id",
         "kind": "string",
         "required": true,
-        "description": "A slot id from list_booking_slots in the same flow."
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
       },
       {
         "name": "documentType",
@@ -13996,8 +14105,8 @@ export const commands = {
         "name": "payerId",
         "flag": "payer-id",
         "kind": "string",
-        "required": true,
-        "description": "The flow's payer, repeated as a check."
+        "required": false,
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
       },
       {
         "name": "planId",
@@ -14018,8 +14127,7 @@ export const commands = {
         "flag": "contract-id",
         "kind": "string",
         "required": false,
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
-        "default": null
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
       },
       {
         "name": "observations",
@@ -14042,18 +14150,14 @@ export const commands = {
       "additionalProperties": false,
       "type": "object",
       "required": [
-        "idempotencyKey",
         "confirm",
         "flowId",
         "slotId",
         "documentType",
         "documentNumber",
-        "payerId",
         "planId",
         "subplanId",
         "classification",
-        "billing",
-        "referral",
         "cancellation",
         "appointmentId"
       ],
@@ -14067,7 +14171,7 @@ export const commands = {
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
           "type": "string"
         },
         "confirm": {
@@ -14082,7 +14186,7 @@ export const commands = {
         },
         "slotId": {
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A slot id from list_booking_slots in the same flow.",
+          "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
           "type": "string"
         },
         "documentType": {
@@ -14097,7 +14201,7 @@ export const commands = {
         },
         "payerId": {
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The flow's payer, repeated as a check.",
+          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
           "type": "string"
         },
         "planId": {
@@ -14111,7 +14215,7 @@ export const commands = {
           "type": "string"
         },
         "contractId": {
-          "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+          "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
           "anyOf": [
             {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -14120,19 +14224,15 @@ export const commands = {
             {
               "type": "null"
             }
-          ],
-          "default": null
+          ]
         },
         "classification": {
           "additionalProperties": false,
-          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
           "type": "object",
           "required": [
             "affiliateType",
-            "regime",
-            "programId",
-            "attentionTypeId",
-            "purposeId"
+            "regime"
           ],
           "properties": {
             "affiliateType": {
@@ -14146,7 +14246,7 @@ export const commands = {
               "type": "string"
             },
             "relationship": {
-              "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+              "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -14159,7 +14259,7 @@ export const commands = {
               "default": null
             },
             "salaryRange": {
-              "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+              "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -14172,7 +14272,7 @@ export const commands = {
               "default": null
             },
             "listStatus": {
-              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -14186,24 +14286,25 @@ export const commands = {
             },
             "programId": {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
               "type": "string"
             },
             "attentionTypeId": {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
               "type": "string"
             },
             "purposeId": {
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-              "type": "string"
+              "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+              "type": "string",
+              "default": "10"
             }
           }
         },
         "billing": {
           "additionalProperties": false,
-          "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
           "type": "object",
           "required": [
             "tariff",
@@ -14220,7 +14321,7 @@ export const commands = {
           "properties": {
             "tariff": {
               "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
               "type": "string"
             },
             "billPrivately": {
@@ -14327,6 +14428,7 @@ export const commands = {
         },
         "referral": {
           "additionalProperties": false,
+          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
           "type": "object",
           "required": [],
           "properties": {
@@ -14344,7 +14446,7 @@ export const commands = {
               "default": null
             },
             "authorizationNumber": {
-              "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -14414,7 +14516,7 @@ export const commands = {
       }
     },
     "title": "Reschedule an appointment",
-    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by citizenship card (its CAS, serviceNumber in lookup_appointments); the cancellation reason must be exactly one list_cancellation_reasons answers; the new slot is booked first exactly as create_appointment books it; only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the same request is repeated with the same idempotencyKey, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent. agentMode true answers concise Spanish text instead.",
+    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by citizenship card (its CAS, serviceNumber in lookup_appointments); the cancellation reason must be exactly one list_cancellation_reasons answers; the new slot is booked first exactly as create_appointment books it, from the same input: the new slot's flowId and slotId, the patient's document, the payer's planId and subplanId, and in classification the patient's regime, affiliateType and, for copayments, salaryRange. The service resolves the payer, program, attention type, purpose, contract and billing with its tariff from the flow and the provider's own data, as create_appointment describes; BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved, nothing was written and the original is untouched: send it and repeat. Only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the identical request is repeated, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -15725,8 +15827,8 @@ export const commands = {
         "name": "idempotencyKey",
         "flag": "idempotency-key",
         "kind": "string",
-        "required": true,
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       {
         "name": "agentMode",
@@ -15754,8 +15856,7 @@ export const commands = {
         "regimeId",
         "affiliateTypeId",
         "salaryRangeId",
-        "confirm",
-        "idempotencyKey"
+        "confirm"
       ],
       "properties": {
         "connectionId": {
@@ -15862,7 +15963,7 @@ export const commands = {
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
           "type": "string"
         },
         "agentMode": {
@@ -15873,7 +15974,7 @@ export const commands = {
       }
     },
     "title": "Create a patient",
-    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. Requires confirm true and one idempotency key for this intent. An existing patient is never changed. An uncertain result must be checked with lookup_patient and must not be sent again. The result contains no patient data. Verify the saved patient with lookup_patient before attempting a booking. The submission follows the live-verified Cardiología scheduling form. agentMode true answers concise Spanish text instead.",
+    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with lookup_patient and must not be sent again. The result contains no patient data. Verify the saved patient with lookup_patient before attempting a booking. The submission follows the live-verified Cardiología scheduling form. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -28120,7 +28221,7 @@ export const commands = {
       }
     },
     "title": "Look up affiliation",
-    "description": "Read one matching member contract from an active Account connection. Confirmed affiliation results are reused for seven days. Unknown or unresolved is never inactive. Session cookies are reused; one renewal is admitted only on expiry. This does not authorize care.",
+    "description": "Read one matching member contract from an active Account connection. Confirmed affiliation results are reused for seven days. When the provider lists no contract for the document in the company, the answer is outcome noContract with active null: an answer, not a failure and not inactive, so confirm the document number and the company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -151608,6 +151709,74 @@ export const schemaComponents = {
       }
     }
   },
+  "GmedicBookingColorRequiredFailure": {
+    "type": "object",
+    "description": "This booking requires a verified free interval in the clinic’s correct blue or gray window. Check availability with the required booking color or refer the request to reception.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BOOKING_COLOR_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "GmedicBookingInProgressFailure": {
+    "type": "object",
+    "description": "Another appointment change is in progress. Check the agenda again before trying to book.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BOOKING_IN_PROGRESS"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "GmedicBranchOfficesPage": {
     "additionalProperties": false,
     "type": "object",
@@ -152341,9 +152510,83 @@ export const schemaComponents = {
           }
         }
       },
+      "bookingRoute": {
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "anyOf": [
+          {
+            "const": "PRIVATE",
+            "type": "string"
+          },
+          {
+            "const": "AXA_PREPAID",
+            "type": "string"
+          },
+          {
+            "const": "AXA_ARL",
+            "type": "string"
+          },
+          {
+            "const": "PONAL_STARKEY",
+            "type": "string"
+          },
+          {
+            "const": "EPS_SURA",
+            "type": "string"
+          }
+        ]
+      },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string"
+      }
+    }
+  },
+  "GmedicCreateAppointmentConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/GmedicCreateAppointmentConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "GmedicCreateAppointmentConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/GmedicNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/GmedicBookingColorRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/GmedicBookingInProgressFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "NOT_CONFIGURED": "#/components/schemas/GmedicNotConfiguredFailure",
+        "BOOKING_COLOR_REQUIRED": "#/components/schemas/GmedicBookingColorRequiredFailure",
+        "BOOKING_IN_PROGRESS": "#/components/schemas/GmedicBookingInProgressFailure"
       }
     }
   },
@@ -157093,6 +157336,51 @@ export const schemaComponents = {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
         "PROVIDER_ACCESS_REJECTED": "#/components/schemas/GmedicProviderAccessRejectedFailure",
         "PROVIDER_RESPONSE_INVALID": "#/components/schemas/GmedicProviderResponseInvalidFailure"
+      }
+    }
+  },
+  "GmedicListAvailabilityConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/GmedicListAvailabilityConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "GmedicListAvailabilityConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/GmedicNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/GmedicBookingColorRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "NOT_CONFIGURED": "#/components/schemas/GmedicNotConfiguredFailure",
+        "BOOKING_COLOR_REQUIRED": "#/components/schemas/GmedicBookingColorRequiredFailure"
       }
     }
   },
@@ -162840,6 +163128,31 @@ export const schemaComponents = {
     "type": "object",
     "required": [],
     "properties": {
+      "bookingRoute": {
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "anyOf": [
+          {
+            "const": "PRIVATE",
+            "type": "string"
+          },
+          {
+            "const": "AXA_PREPAID",
+            "type": "string"
+          },
+          {
+            "const": "AXA_ARL",
+            "type": "string"
+          },
+          {
+            "const": "PONAL_STARKEY",
+            "type": "string"
+          },
+          {
+            "const": "EPS_SURA",
+            "type": "string"
+          }
+        ]
+      },
       "color": {
         "anyOf": [
           {
@@ -162999,6 +163312,55 @@ export const schemaComponents = {
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string"
+      }
+    }
+  },
+  "GmedicUpdateAppointmentConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/GmedicUpdateAppointmentConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "GmedicUpdateAppointmentConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/GmedicNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/GmedicBookingColorRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/GmedicBookingInProgressFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "NOT_CONFIGURED": "#/components/schemas/GmedicNotConfiguredFailure",
+        "BOOKING_COLOR_REQUIRED": "#/components/schemas/GmedicBookingColorRequiredFailure",
+        "BOOKING_IN_PROGRESS": "#/components/schemas/GmedicBookingInProgressFailure"
       }
     }
   },
@@ -171503,6 +171865,40 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicBookingValueUnresolvedFailure": {
+    "type": "object",
+    "description": "A value the booking needs could not be resolved from the provider's own data, so the caller must supply it: a contract, a relationship, a list status, an authorization number, a salary range the regime lists, or the billing values. Nothing was written.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BOOKING_VALUE_UNRESOLVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicCancelAppointmentBadGatewayError": {
     "type": "object",
     "description": "A failed answer.",
@@ -171562,7 +171958,6 @@ export const schemaComponents = {
     "required": [
       "documentType",
       "documentNumber",
-      "idempotencyKey",
       "confirm",
       "cancellation"
     ],
@@ -171586,7 +171981,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "confirm": {
@@ -172394,18 +172789,14 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "idempotencyKey",
       "confirm",
       "flowId",
       "slotId",
       "documentType",
       "documentNumber",
-      "payerId",
       "planId",
       "subplanId",
-      "classification",
-      "billing",
-      "referral"
+      "classification"
     ],
     "properties": {
       "connectionId": {
@@ -172417,7 +172808,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "confirm": {
@@ -172432,7 +172823,7 @@ export const schemaComponents = {
       },
       "slotId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from list_booking_slots in the same flow.",
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
         "type": "string"
       },
       "documentType": {
@@ -172447,7 +172838,7 @@ export const schemaComponents = {
       },
       "payerId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The flow's payer, repeated as a check.",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
         "type": "string"
       },
       "planId": {
@@ -172461,7 +172852,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -172470,19 +172861,15 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ],
-        "default": null
+        ]
       },
       "classification": {
         "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
-          "regime",
-          "programId",
-          "attentionTypeId",
-          "purposeId"
+          "regime"
         ],
         "properties": {
           "affiliateType": {
@@ -172496,7 +172883,7 @@ export const schemaComponents = {
             "type": "string"
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -172509,7 +172896,7 @@ export const schemaComponents = {
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -172522,7 +172909,7 @@ export const schemaComponents = {
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -172536,24 +172923,25 @@ export const schemaComponents = {
           },
           "programId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
             "type": "string"
           },
           "attentionTypeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
             "type": "string"
           },
           "purposeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string"
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string",
+            "default": "10"
           }
         }
       },
       "billing": {
         "additionalProperties": false,
-        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -172570,7 +172958,7 @@ export const schemaComponents = {
         "properties": {
           "tariff": {
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
             "type": "string"
           },
           "billPrivately": {
@@ -172677,6 +173065,7 @@ export const schemaComponents = {
       },
       "referral": {
         "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
@@ -172694,7 +173083,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -173033,6 +173422,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
       },
       {
+        "$ref": "#/components/schemas/OficlinicBookingValueUnresolvedFailure"
+      },
+      {
         "$ref": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
       }
     ],
@@ -173042,6 +173434,7 @@ export const schemaComponents = {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
         "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "BOOKING_VALUE_UNRESOLVED": "#/components/schemas/OficlinicBookingValueUnresolvedFailure",
         "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
       }
     }
@@ -173116,8 +173509,7 @@ export const schemaComponents = {
       "regimeId",
       "affiliateTypeId",
       "salaryRangeId",
-      "confirm",
-      "idempotencyKey"
+      "confirm"
     ],
     "properties": {
       "connectionId": {
@@ -173224,7 +173616,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "agentMode": {
@@ -182222,18 +182614,14 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "idempotencyKey",
       "confirm",
       "flowId",
       "slotId",
       "documentType",
       "documentNumber",
-      "payerId",
       "planId",
       "subplanId",
       "classification",
-      "billing",
-      "referral",
       "cancellation"
     ],
     "properties": {
@@ -182246,7 +182634,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "confirm": {
@@ -182261,7 +182649,7 @@ export const schemaComponents = {
       },
       "slotId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from list_booking_slots in the same flow.",
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
         "type": "string"
       },
       "documentType": {
@@ -182276,7 +182664,7 @@ export const schemaComponents = {
       },
       "payerId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The flow's payer, repeated as a check.",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
         "type": "string"
       },
       "planId": {
@@ -182290,7 +182678,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -182299,19 +182687,15 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ],
-        "default": null
+        ]
       },
       "classification": {
         "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
-          "regime",
-          "programId",
-          "attentionTypeId",
-          "purposeId"
+          "regime"
         ],
         "properties": {
           "affiliateType": {
@@ -182325,7 +182709,7 @@ export const schemaComponents = {
             "type": "string"
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -182338,7 +182722,7 @@ export const schemaComponents = {
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -182351,7 +182735,7 @@ export const schemaComponents = {
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -182365,24 +182749,25 @@ export const schemaComponents = {
           },
           "programId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
             "type": "string"
           },
           "attentionTypeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
             "type": "string"
           },
           "purposeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string"
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string",
+            "default": "10"
           }
         }
       },
       "billing": {
         "additionalProperties": false,
-        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -182399,7 +182784,7 @@ export const schemaComponents = {
         "properties": {
           "tariff": {
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
             "type": "string"
           },
           "billPrivately": {
@@ -182506,6 +182891,7 @@ export const schemaComponents = {
       },
       "referral": {
         "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
@@ -182523,7 +182909,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -182893,6 +183279,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
       },
       {
+        "$ref": "#/components/schemas/OficlinicBookingValueUnresolvedFailure"
+      },
+      {
         "$ref": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
       }
     ],
@@ -182902,6 +183291,7 @@ export const schemaComponents = {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
         "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "BOOKING_VALUE_UNRESOLVED": "#/components/schemas/OficlinicBookingValueUnresolvedFailure",
         "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
       }
     }
@@ -225730,6 +226120,45 @@ export const schemaComponents = {
       }
     }
   },
+  "SanitasLookupAffiliationResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SanitasSanitasAffiliation"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasSanitasNoContract",
+        "description": "Sanitas listed no contract for the document in the company. It does not mean inactive: confirm the document number and the company with the person."
+      }
+    ]
+  },
+  "SanitasLookupAffiliationResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "SanitasLookupAffiliationServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -225826,7 +226255,7 @@ export const schemaComponents = {
   },
   "SanitasPatientUnresolvedFailure": {
     "type": "object",
-    "description": "The provider did not return one matching contract. Coverage is unknown.",
+    "description": "The provider listed several contracts for this document in this company and none was chosen. Coverage is unknown.",
     "additionalProperties": false,
     "required": [
       "code",
@@ -226193,34 +226622,6 @@ export const schemaComponents = {
       }
     }
   },
-  "SanitasSanitasAffiliationResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SanitasSanitasAffiliation"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "SanitasSanitasConnection": {
     "additionalProperties": false,
     "type": "object",
@@ -226327,6 +226728,115 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasSanitasNoContract": {
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "company",
+      "checkedAt",
+      "active",
+      "outcome"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "const": "AS",
+            "type": "string"
+          },
+          {
+            "const": "CC",
+            "type": "string"
+          },
+          {
+            "const": "CD",
+            "type": "string"
+          },
+          {
+            "const": "CE",
+            "type": "string"
+          },
+          {
+            "const": "CN",
+            "type": "string"
+          },
+          {
+            "const": "MS",
+            "type": "string"
+          },
+          {
+            "const": "NI",
+            "type": "string"
+          },
+          {
+            "const": "NU",
+            "type": "string"
+          },
+          {
+            "const": "PA",
+            "type": "string"
+          },
+          {
+            "const": "PD",
+            "type": "string"
+          },
+          {
+            "const": "PE",
+            "type": "string"
+          },
+          {
+            "const": "PT",
+            "type": "string"
+          },
+          {
+            "const": "RC",
+            "type": "string"
+          },
+          {
+            "const": "SC",
+            "type": "string"
+          },
+          {
+            "const": "TI",
+            "type": "string"
+          }
+        ]
+      },
+      "documentNumber": {
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "type": "string"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "const": "sanitas",
+            "type": "string"
+          },
+          {
+            "const": "colsanitas",
+            "type": "string"
+          },
+          {
+            "const": "medisanitas",
+            "type": "string"
+          }
+        ]
+      },
+      "checkedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "active": {
+        "type": "null"
+      },
+      "outcome": {
+        "const": "noContract",
+        "type": "string"
       }
     }
   },
@@ -243047,6 +243557,31 @@ export const schemaComponents = {
           }
         }
       },
+      "bookingRoute": {
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "anyOf": [
+          {
+            "const": "PRIVATE",
+            "type": "string"
+          },
+          {
+            "const": "AXA_PREPAID",
+            "type": "string"
+          },
+          {
+            "const": "AXA_ARL",
+            "type": "string"
+          },
+          {
+            "const": "PONAL_STARKEY",
+            "type": "string"
+          },
+          {
+            "const": "EPS_SURA",
+            "type": "string"
+          }
+        ]
+      },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string"
@@ -243063,6 +243598,31 @@ export const schemaComponents = {
       "appointmentId": {
         "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string"
+      },
+      "bookingRoute": {
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "anyOf": [
+          {
+            "const": "PRIVATE",
+            "type": "string"
+          },
+          {
+            "const": "AXA_PREPAID",
+            "type": "string"
+          },
+          {
+            "const": "AXA_ARL",
+            "type": "string"
+          },
+          {
+            "const": "PONAL_STARKEY",
+            "type": "string"
+          },
+          {
+            "const": "EPS_SURA",
+            "type": "string"
+          }
+        ]
       },
       "color": {
         "anyOf": [
@@ -243260,6 +243820,31 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "type": "integer",
         "default": 25
+      },
+      "bookingRoute": {
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "anyOf": [
+          {
+            "const": "PRIVATE",
+            "type": "string"
+          },
+          {
+            "const": "AXA_PREPAID",
+            "type": "string"
+          },
+          {
+            "const": "AXA_ARL",
+            "type": "string"
+          },
+          {
+            "const": "PONAL_STARKEY",
+            "type": "string"
+          },
+          {
+            "const": "EPS_SURA",
+            "type": "string"
+          }
+        ]
       },
       "agendaId": {
         "pattern": "^[1-9][0-9]{0,14}$",
@@ -245332,18 +245917,14 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "idempotencyKey",
       "confirm",
       "flowId",
       "slotId",
       "documentType",
       "documentNumber",
-      "payerId",
       "planId",
       "subplanId",
-      "classification",
-      "billing",
-      "referral"
+      "classification"
     ],
     "properties": {
       "connectionId": {
@@ -245355,7 +245936,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "confirm": {
@@ -245370,7 +245951,7 @@ export const schemaComponents = {
       },
       "slotId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from list_booking_slots in the same flow.",
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
         "type": "string"
       },
       "documentType": {
@@ -245385,7 +245966,7 @@ export const schemaComponents = {
       },
       "payerId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The flow's payer, repeated as a check.",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
         "type": "string"
       },
       "planId": {
@@ -245399,7 +245980,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245408,19 +245989,15 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ],
-        "default": null
+        ]
       },
       "classification": {
         "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
-          "regime",
-          "programId",
-          "attentionTypeId",
-          "purposeId"
+          "regime"
         ],
         "properties": {
           "affiliateType": {
@@ -245434,7 +246011,7 @@ export const schemaComponents = {
             "type": "string"
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245447,7 +246024,7 @@ export const schemaComponents = {
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245460,7 +246037,7 @@ export const schemaComponents = {
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245474,24 +246051,25 @@ export const schemaComponents = {
           },
           "programId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
             "type": "string"
           },
           "attentionTypeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
             "type": "string"
           },
           "purposeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string"
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string",
+            "default": "10"
           }
         }
       },
       "billing": {
         "additionalProperties": false,
-        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -245508,7 +246086,7 @@ export const schemaComponents = {
         "properties": {
           "tariff": {
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
             "type": "string"
           },
           "billPrivately": {
@@ -245615,6 +246193,7 @@ export const schemaComponents = {
       },
       "referral": {
         "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
@@ -245632,7 +246211,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -245679,7 +246258,6 @@ export const schemaComponents = {
     "required": [
       "documentType",
       "documentNumber",
-      "idempotencyKey",
       "confirm",
       "cancellation",
       "appointmentId"
@@ -245704,7 +246282,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "confirm": {
@@ -245751,18 +246329,14 @@ export const schemaComponents = {
     "additionalProperties": false,
     "type": "object",
     "required": [
-      "idempotencyKey",
       "confirm",
       "flowId",
       "slotId",
       "documentType",
       "documentNumber",
-      "payerId",
       "planId",
       "subplanId",
       "classification",
-      "billing",
-      "referral",
       "cancellation",
       "appointmentId"
     ],
@@ -245776,7 +246350,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "confirm": {
@@ -245791,7 +246365,7 @@ export const schemaComponents = {
       },
       "slotId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from list_booking_slots in the same flow.",
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
         "type": "string"
       },
       "documentType": {
@@ -245806,7 +246380,7 @@ export const schemaComponents = {
       },
       "payerId": {
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The flow's payer, repeated as a check.",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
         "type": "string"
       },
       "planId": {
@@ -245820,7 +246394,7 @@ export const schemaComponents = {
         "type": "string"
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive; null (the default) sends none.",
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245829,19 +246403,15 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ],
-        "default": null
+        ]
       },
       "classification": {
         "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. Never guessed: the caller supplies them.",
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
-          "regime",
-          "programId",
-          "attentionTypeId",
-          "purposeId"
+          "regime"
         ],
         "properties": {
           "affiliateType": {
@@ -245855,7 +246425,7 @@ export const schemaComponents = {
             "type": "string"
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. Otherwise one list_relationships answers.",
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245868,7 +246438,7 @@ export const schemaComponents = {
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245881,7 +246451,7 @@ export const schemaComponents = {
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked.",
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z._-]{1,32}$",
@@ -245895,24 +246465,25 @@ export const schemaComponents = {
           },
           "programId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Required: the program the availability flow was opened for, from list_programs.",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
             "type": "string"
           },
           "attentionTypeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for, from list_programs. The source's request has no field for it: it decides the slot list's unit count, and it is part of this write's recorded request.",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
             "type": "string"
           },
           "purposeId": {
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pFinalidad (sysFinalidad). Required. The screen's source of it is a hidden control, so no catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string"
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "type": "string",
+            "default": "10"
           }
         }
       },
       "billing": {
         "additionalProperties": false,
-        "description": "Billing values of the clinic's tariff matrix. Never guessed: the caller supplies them as the clinic's workflow defines them.",
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -245929,7 +246500,7 @@ export const schemaComponents = {
         "properties": {
           "tariff": {
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required.",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
             "type": "string"
           },
           "billPrivately": {
@@ -246036,6 +246607,7 @@ export const schemaComponents = {
       },
       "referral": {
         "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
@@ -246053,7 +246625,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number, when the payer requires one; empty when null.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -246745,8 +247317,7 @@ export const schemaComponents = {
       "regimeId",
       "affiliateTypeId",
       "salaryRangeId",
-      "confirm",
-      "idempotencyKey"
+      "confirm"
     ],
     "properties": {
       "connectionId": {
@@ -246853,7 +247424,7 @@ export const schemaComponents = {
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "A key the caller chooses once per intended write, such as a UUID. Repeating it with the same request answers the recorded outcome and never writes again; another request with it answers IDEMPOTENCY_KEY_REUSED.",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
         "type": "string"
       },
       "agentMode": {
