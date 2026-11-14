@@ -261,6 +261,46 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "account billing get": {
+    "operation": "account.billing.get",
+    "sdkPath": [
+      "account",
+      "billing",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "Get billing",
+    "description": "The organization's wallet in credits (one credit is one US dollar): credits left, granted and spent in the current period, whether running out stops service, its plans and the card a top-up charges.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account billing-portal-sessions create": {
+    "operation": "account.billingPortalSessions.create",
+    "sdkPath": [
+      "account",
+      "billingPortalSessions",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "Open the card portal",
+    "description": "A session of Stripe's portal, where the organization's people change its saved card and download its card receipts.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "account colombian-records lookup": {
     "operation": "account.colombianRecords.lookup",
     "sdkPath": [
@@ -1312,6 +1352,189 @@ export const commands = {
     },
     "title": "List the roles of each product",
     "description": "Each product's roles with their permissions on its API, and whether the caller may grant each product's roles.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account usage-summary get": {
+    "operation": "account.usageSummary.get",
+    "sdkPath": [
+      "account",
+      "usageSummary",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "Start of the range; the current month by default."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": false,
+        "description": "End of the range; now by default."
+      },
+      {
+        "name": "groupBy",
+        "flag": "group-by",
+        "kind": "string",
+        "required": false,
+        "description": "Breaks each feature down; by product by default.",
+        "choices": [
+          "product",
+          "channel"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Start of the range; the current month by default."
+        },
+        "to": {
+          "type": "string",
+          "format": "date-time",
+          "description": "End of the range; now by default."
+        },
+        "groupBy": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "product"
+            },
+            {
+              "type": "string",
+              "const": "channel"
+            }
+          ],
+          "description": "Breaks each feature down; by product by default."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get the usage summary",
+    "description": "What the organization used in a range, the current month by default: each metered feature in its own units (minutes, conversations, lookups…), broken down by product or channel, and the credits its wallet paid.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account wallet-top-ups create": {
+    "operation": "account.walletTopUps.create",
+    "sdkPath": [
+      "account",
+      "walletTopUps",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "credits",
+        "flag": "credits",
+        "kind": "integer",
+        "required": true,
+        "description": "Credits to buy, at one US dollar each."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "credits"
+      ],
+      "properties": {
+        "credits": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 10000,
+          "description": "Credits to buy, at one US dollar each."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Top up the wallet",
+    "description": "Buys credits at one US dollar each. The organization's saved card is charged at once; without one, or when the bank asks to confirm, the answer is Stripe's page to pay on. Never repeated on its own: a lost answer is OUTCOME_UNKNOWN, and the wallet's transactions say whether it was paid.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account wallet-transactions list": {
+    "operation": "account.walletTransactions.list",
+    "sdkPath": [
+      "account",
+      "walletTransactions",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List wallet transactions",
+    "description": "What moved the organization's wallet, newest first: top-ups, plan grants and renewals, adjustments Arbol made, and the credits spent, one entry per UTC day, each with the balance right after it. Listed forward only.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -34368,6 +34591,369 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AccountBilling": {
+    "type": "object",
+    "required": [
+      "status",
+      "balance",
+      "granted",
+      "used",
+      "unlimited",
+      "overageAllowed",
+      "enforced",
+      "nextResetAt",
+      "plans",
+      "card",
+      "topUp"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "new"
+          }
+        ],
+        "description": "`new`: the organization has no wallet yet; its first use or top-up opens one."
+      },
+      "balance": {
+        "type": "number",
+        "description": "Credits left in the wallet; one credit is one US dollar."
+      },
+      "granted": {
+        "type": "number",
+        "description": "Credits the wallet received in the current period, top-ups included."
+      },
+      "used": {
+        "type": "number",
+        "description": "Credits spent in the current period."
+      },
+      "unlimited": {
+        "type": "boolean",
+        "description": "The plan never stops usage for lack of credits."
+      },
+      "overageAllowed": {
+        "type": "boolean",
+        "description": "Usage continues below zero, up to any limit agreed, and is settled later."
+      },
+      "enforced": {
+        "type": "boolean",
+        "description": "Whether running out stops service now; until it does, a refusal is only recorded."
+      },
+      "nextResetAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the plan's included credits renew."
+      },
+      "plans": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountBillingPlan"
+        },
+        "maxItems": 50
+      },
+      "card": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "brand",
+              "last4"
+            ],
+            "properties": {
+              "brand": {
+                "type": "string"
+              },
+              "last4": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The card a top-up charges without asking for one."
+      },
+      "topUp": {
+        "type": "object",
+        "required": [
+          "minimum",
+          "maximum"
+        ],
+        "properties": {
+          "minimum": {
+            "type": "integer"
+          },
+          "maximum": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The credits one top-up may buy, in whole credits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountBillingNotConfiguredFailure": {
+    "type": "object",
+    "description": "Billing is not configured yet.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BILLING_NOT_CONFIGURED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "AccountBillingPlan": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "status",
+      "pastDue",
+      "currentPeriodEndsAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The plan's id in Autumn, such as `arbol_prepaid` or a customer's own plan."
+      },
+      "name": {
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "scheduled"
+          }
+        ]
+      },
+      "pastDue": {
+        "type": "boolean",
+        "description": "A card payment of the plan failed and is still owed."
+      },
+      "currentPeriodEndsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the current period ends."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountBillingPortalSession": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Stripe's portal, for the organization's cards and receipts."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountBillingPortalSessionResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountBillingPortalSession"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountBillingPortalUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountBillingPortalUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountBillingPortalUnavailableFailure": {
+    "type": "object",
+    "description": "The organization has no card payments to manage yet.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BILLING_PORTAL_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "AccountBillingResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountBilling"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountBillingUnavailableFailure": {
+    "type": "object",
+    "description": "The billing service did not answer.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BILLING_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "AccountColombiaLookupPresentation": {
     "anyOf": [
       {
@@ -35304,6 +35890,55 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountCreateBillingPortalSessionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountCreateBillingPortalSessionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountCreateBillingPortalSessionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    }
+  },
   "AccountCreateInvitationBody": {
     "type": "object",
     "required": [
@@ -35683,6 +36318,70 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountCreateWalletTopUpBody": {
+    "type": "object",
+    "required": [
+      "credits"
+    ],
+    "properties": {
+      "credits": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 10000,
+        "description": "Credits to buy, at one US dollar each."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountCreateWalletTopUpServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountCreateWalletTopUpServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountCreateWalletTopUpServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
       }
     }
   },
@@ -36147,6 +36846,55 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountGetBillingServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountGetBillingServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountGetBillingServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    }
+  },
   "AccountGetCurrentOrganizationServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -36193,6 +36941,55 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountGetUsageSummaryServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountGetUsageSummaryServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountGetUsageSummaryServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
       }
     }
   },
@@ -36883,6 +37680,55 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountListWalletTransactionsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountListWalletTransactionsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountListWalletTransactionsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
       }
     }
   },
@@ -38073,6 +38919,68 @@ export const schemaComponents = {
       }
     ]
   },
+  "AccountTopUpDeclinedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountTopUpDeclinedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountTopUpDeclinedFailure": {
+    "type": "object",
+    "description": "The card was not charged: the payment was declined.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "TOP_UP_DECLINED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "AccountUpdateMemberBody": {
     "type": "object",
     "required": [
@@ -38281,6 +39189,386 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "AccountUsageFeature": {
+    "type": "object",
+    "required": [
+      "feature",
+      "units",
+      "events",
+      "groups"
+    ],
+    "properties": {
+      "feature": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice_minutes"
+          },
+          {
+            "type": "string",
+            "const": "telephony_minutes"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp_conversations"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp_messages"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp_templates"
+          },
+          {
+            "type": "string",
+            "const": "tool_calls"
+          },
+          {
+            "type": "string",
+            "const": "ai_cost"
+          },
+          {
+            "type": "string",
+            "const": "phone_numbers"
+          },
+          {
+            "type": "string",
+            "const": "sisben_lookups"
+          },
+          {
+            "type": "string",
+            "const": "agenda_plan"
+          },
+          {
+            "type": "string",
+            "const": "agenda_users"
+          },
+          {
+            "type": "string",
+            "const": "support_fee"
+          }
+        ]
+      },
+      "units": {
+        "type": "number",
+        "description": "What was used, in the feature's units: minutes, conversations, lookups… For `ai_cost`, the model calls."
+      },
+      "events": {
+        "type": "integer",
+        "description": "How many reports made it up."
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "key",
+            "units"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "The product (`raiz`) or channel (`voice`)."
+            },
+            "units": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountUsageSummary": {
+    "type": "object",
+    "required": [
+      "from",
+      "to",
+      "groupBy",
+      "credits",
+      "features"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "to": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "groupBy": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "product"
+          },
+          {
+            "type": "string",
+            "const": "channel"
+          }
+        ]
+      },
+      "credits": {
+        "type": "number",
+        "description": "Credits the wallet paid in the range."
+      },
+      "features": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountUsageFeature"
+        },
+        "maxItems": 12
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountUsageSummaryResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountUsageSummary"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountWalletTopUp": {
+    "type": "object",
+    "required": [
+      "status",
+      "checkoutUrl"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "paid"
+          },
+          {
+            "type": "string",
+            "const": "checkout"
+          }
+        ],
+        "description": "`paid`: the saved card was charged and the credits are in the wallet; `checkout`: pay on `checkoutUrl`."
+      },
+      "checkoutUrl": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Stripe's page to pay on, for `checkout`."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountWalletTopUpResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountWalletTopUp"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountWalletTransaction": {
+    "type": "object",
+    "required": [
+      "id",
+      "kind",
+      "occurredAt",
+      "endsAt",
+      "count",
+      "amount",
+      "balanceAfter",
+      "approximate"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "usage"
+          },
+          {
+            "type": "string",
+            "const": "top_up"
+          },
+          {
+            "type": "string",
+            "const": "plan"
+          },
+          {
+            "type": "string",
+            "const": "reset"
+          },
+          {
+            "type": "string",
+            "const": "adjustment"
+          }
+        ],
+        "description": "`usage`: credits spent, one entry per UTC day; `top_up`: credits bought; `plan`: a plan's grant or change; `reset`: the plan's period renewed; `adjustment`: a change Arbol made."
+      },
+      "occurredAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it happened; for a day of usage, its first use."
+      },
+      "endsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "For a day of usage, its last use."
+      },
+      "count": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "For usage, how many reports it groups."
+      },
+      "amount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Credits it added (positive) or took (negative); null when Autumn could not tell."
+      },
+      "balanceAfter": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Credits left right after it."
+      },
+      "approximate": {
+        "type": "boolean",
+        "description": "Its amounts are Autumn’s estimate, not an exact record."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountWalletTransactionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountWalletTransaction"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountWalletTransactionPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountWalletTransactionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
   },
   "AdresAffiliationPresentation": {
     "anyOf": [
@@ -239890,6 +241178,16 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AccountBillingGetInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "AccountBillingPortalSessionsCreateInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
   "AccountColombianRecordsLookupInput": {
     "type": "object",
     "required": [
@@ -240360,6 +241658,82 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "AccountRolesListInput": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountUsageSummaryGetInput": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Start of the range; the current month by default."
+      },
+      "to": {
+        "type": "string",
+        "format": "date-time",
+        "description": "End of the range; now by default."
+      },
+      "groupBy": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "product"
+          },
+          {
+            "type": "string",
+            "const": "channel"
+          }
+        ],
+        "description": "Breaks each feature down; by product by default."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountWalletTopUpsCreateInput": {
+    "type": "object",
+    "required": [
+      "credits"
+    ],
+    "properties": {
+      "credits": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 10000,
+        "description": "Credits to buy, at one US dollar each."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountWalletTransactionsListInput": {
     "type": "object",
     "required": [],
     "properties": {
@@ -258805,4 +260179,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
