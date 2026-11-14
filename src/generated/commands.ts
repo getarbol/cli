@@ -34748,7 +34748,9 @@ export const schemaComponents = {
       "name",
       "status",
       "pastDue",
-      "currentPeriodEndsAt"
+      "currentPeriodEndsAt",
+      "price",
+      "rates"
     ],
     "properties": {
       "id": {
@@ -34785,6 +34787,115 @@ export const schemaComponents = {
           }
         ],
         "description": "When the current period ends."
+      },
+      "price": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "amount",
+              "currency",
+              "interval"
+            ],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "description": "Fixed plan price in US dollars, before tax."
+              },
+              "currency": {
+                "type": "string",
+                "const": "USD"
+              },
+              "interval": {
+                "type": "string",
+                "description": "Billing interval, such as month or year."
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "feature",
+            "creditsPerUnit",
+            "conditions"
+          ],
+          "properties": {
+            "feature": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "voice_minutes"
+                },
+                {
+                  "type": "string",
+                  "const": "telephony_minutes"
+                },
+                {
+                  "type": "string",
+                  "const": "whatsapp_conversations"
+                },
+                {
+                  "type": "string",
+                  "const": "whatsapp_messages"
+                },
+                {
+                  "type": "string",
+                  "const": "whatsapp_templates"
+                },
+                {
+                  "type": "string",
+                  "const": "tool_calls"
+                },
+                {
+                  "type": "string",
+                  "const": "ai_cost"
+                },
+                {
+                  "type": "string",
+                  "const": "phone_numbers"
+                },
+                {
+                  "type": "string",
+                  "const": "sisben_lookups"
+                },
+                {
+                  "type": "string",
+                  "const": "agenda_plan"
+                },
+                {
+                  "type": "string",
+                  "const": "agenda_users"
+                },
+                {
+                  "type": "string",
+                  "const": "support_fee"
+                }
+              ]
+            },
+            "creditsPerUnit": {
+              "type": "number"
+            },
+            "conditions": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 200,
+        "description": "Usage rates from the live plan. Conditional rows override the base rate for matching events."
       }
     },
     "additionalProperties": false
