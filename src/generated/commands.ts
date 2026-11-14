@@ -21562,6 +21562,32 @@ export const commands = {
         ]
       },
       {
+        "name": "waitingOn",
+        "flag": "waiting-on",
+        "kind": "string",
+        "required": false,
+        "description": "Open conversations by who they wait for, as each conversation's `waitingOn` says: `ai`, `team` (the team's cases to answer) or `contact`. Closed conversations never match.",
+        "choices": [
+          "ai",
+          "team",
+          "contact"
+        ]
+      },
+      {
+        "name": "assignee",
+        "flag": "assignee",
+        "kind": "string",
+        "required": false,
+        "description": "Conversations by the case's owner: a member id, `me` (the person calling) or `none` (nobody has it). With `waitingOn=team`: one person's cases to answer, or the ones nobody took."
+      },
+      {
+        "name": "unattended",
+        "flag": "unattended",
+        "kind": "boolean",
+        "required": false,
+        "description": "`true`: conversations that closed for inactivity with a handoff nobody of the team answered."
+      },
+      {
         "name": "origin",
         "flag": "origin",
         "kind": "string",
@@ -21733,7 +21759,7 @@ export const commands = {
         "flag": "group-by",
         "kind": "string",
         "required": false,
-        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact)."
+        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `waitingOn` (who each open conversation waits for: `ai`, `team` or `contact`; null for the closed ones), `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact)."
       }
     ],
     "inputSchema": {
@@ -21818,6 +21844,33 @@ export const commands = {
             }
           ],
           "description": "Who works the conversation now. `ai`: calls and web chats, open WhatsApp conversations the AI answers (assigned to it and not paused), and closed ones the AI answered. `team`: open WhatsApp conversations the organization's people answer (not assigned to the AI, or paused) and closed ones they answered. Unlike `handling`, a conversation the AI answered and then handed to people is `team` while open."
+        },
+        "waitingOn": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "ai"
+            },
+            {
+              "type": "string",
+              "const": "team"
+            },
+            {
+              "type": "string",
+              "const": "contact"
+            }
+          ],
+          "description": "Open conversations by who they wait for, as each conversation's `waitingOn` says: `ai`, `team` (the team's cases to answer) or `contact`. Closed conversations never match."
+        },
+        "assignee": {
+          "type": "string",
+          "description": "Conversations by the case's owner: a member id, `me` (the person calling) or `none` (nobody has it). With `waitingOn=team`: one person's cases to answer, or the ones nobody took.",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "unattended": {
+          "type": "boolean",
+          "description": "`true`: conversations that closed for inactivity with a handoff nobody of the team answered."
         },
         "origin": {
           "type": "string",
@@ -21981,14 +22034,14 @@ export const commands = {
         },
         "groupBy": {
           "type": "string",
-          "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
-          "pattern": "^(outcome|status|channel|agent|sentiment|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$"
+          "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `waitingOn` (who each open conversation waits for: `ai`, `team` or `contact`; null for the closed ones), `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
+          "pattern": "^(outcome|status|channel|agent|sentiment|waitingOn|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$"
         }
       },
       "additionalProperties": false
     },
     "title": "Count conversations",
-    "description": "Count the conversations `list_conversations` returns for the same filters (every filter it takes, without `sort`), up to 10,000: `capped` then says at least that many match. `averageMessageCount` and `averageDurationSeconds` are their average length. `groupBy` also divides them, largest group first, each with its outcomes: by `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` (which Agent tools they used, and in how many a tool failed), `toolError` (why calls of `toolName` failed) or `fact:<definition key>` (such as the reason for contact). Use it to answer how many conversations match, or how they divide, instead of paging through the list; for volumes per day use `get_report`.",
+    "description": "Count the conversations `list_conversations` returns for the same filters (every filter it takes, without `sort`), up to 10,000: `capped` then says at least that many match. `averageMessageCount` and `averageDurationSeconds` are their average length. `groupBy` also divides them, largest group first, each with its outcomes: by `outcome`, `status`, `channel`, `agent`, `sentiment`, `waitingOn` (who each open conversation waits for: the AI, the team or the contact), `tool` (which Agent tools they used, and in how many a tool failed), `toolError` (why calls of `toolName` failed) or `fact:<definition key>` (such as the reason for contact). Use it to answer how many conversations match, or how they divide, instead of paging through the list; for volumes per day use `get_report`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -22039,7 +22092,7 @@ export const commands = {
         "flag": "expand",
         "kind": "string",
         "required": false,
-        "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`."
+        "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`, `history`."
       },
       {
         "name": "messagesCursor",
@@ -22082,11 +22135,11 @@ export const commands = {
         },
         "expand": {
           "type": "string",
-          "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`.",
+          "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`, `history`.",
           "examples": [
-            "messages,recording,diagnostics"
+            "messages,recording,diagnostics,history"
           ],
-          "pattern": "^(messages|recording|diagnostics)(,(messages|recording|diagnostics))*$"
+          "pattern": "^(messages|recording|diagnostics|history)(,(messages|recording|diagnostics|history))*$"
         },
         "messagesCursor": {
           "type": "string",
@@ -22121,7 +22174,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a conversation",
-    "description": "Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), and `expand=recording` for a short-lived link to the call recording. Staff may also request `expand=diagnostics` for bounded live call-termination evidence; this additionally requires raiz:staff:operate and never changes the conversation. The `review-conversation` skill explains how to read and summarize one.",
+    "description": "Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), `expand=recording` for a short-lived link to the call recording, and `expand=history` for the case's history: the handoff to the team, who took it or was given it, the return to the AI and the closing. `waitingOn` says who an open conversation waits for (the AI, the team or the contact) and `assigneeId` who has its case. Staff may also request `expand=diagnostics` for bounded live call-termination evidence; this additionally requires raiz:staff:operate and never changes the conversation. The `review-conversation` skill explains how to read and summarize one.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -22230,6 +22283,32 @@ export const commands = {
           "ai",
           "team"
         ]
+      },
+      {
+        "name": "waitingOn",
+        "flag": "waiting-on",
+        "kind": "string",
+        "required": false,
+        "description": "Open conversations by who they wait for, as each conversation's `waitingOn` says: `ai`, `team` (the team's cases to answer) or `contact`. Closed conversations never match.",
+        "choices": [
+          "ai",
+          "team",
+          "contact"
+        ]
+      },
+      {
+        "name": "assignee",
+        "flag": "assignee",
+        "kind": "string",
+        "required": false,
+        "description": "Conversations by the case's owner: a member id, `me` (the person calling) or `none` (nobody has it). With `waitingOn=team`: one person's cases to answer, or the ones nobody took."
+      },
+      {
+        "name": "unattended",
+        "flag": "unattended",
+        "kind": "boolean",
+        "required": false,
+        "description": "`true`: conversations that closed for inactivity with a handoff nobody of the team answered."
       },
       {
         "name": "origin",
@@ -22520,6 +22599,33 @@ export const commands = {
           ],
           "description": "Who works the conversation now. `ai`: calls and web chats, open WhatsApp conversations the AI answers (assigned to it and not paused), and closed ones the AI answered. `team`: open WhatsApp conversations the organization's people answer (not assigned to the AI, or paused) and closed ones they answered. Unlike `handling`, a conversation the AI answered and then handed to people is `team` while open."
         },
+        "waitingOn": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "ai"
+            },
+            {
+              "type": "string",
+              "const": "team"
+            },
+            {
+              "type": "string",
+              "const": "contact"
+            }
+          ],
+          "description": "Open conversations by who they wait for, as each conversation's `waitingOn` says: `ai`, `team` (the team's cases to answer) or `contact`. Closed conversations never match."
+        },
+        "assignee": {
+          "type": "string",
+          "description": "Conversations by the case's owner: a member id, `me` (the person calling) or `none` (nobody has it). With `waitingOn=team`: one person's cases to answer, or the ones nobody took.",
+          "maxLength": 255,
+          "minLength": 1
+        },
+        "unattended": {
+          "type": "boolean",
+          "description": "`true`: conversations that closed for inactivity with a handoff nobody of the team answered."
+        },
         "origin": {
           "type": "string",
           "description": "Comma-separated origins.",
@@ -22702,7 +22808,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List conversations",
-    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), `toReview` (evaluated failures or unresolved handoffs; explicitly resolved successes leave this queue), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
+    "description": "Find calls, WhatsApp chats and web chats. Filter by `contactId` (as counterpart or subject), `agentId`, `channelId`, `channelType`, `status`, `conversationDirection`, `origin`, `outcome`, `sentiment`, `handling` (`ai` or `team`: whether the AI takes part; `escalated`: handed to the team by the AI), `worker` (`ai` or `team`: who answers it now), `waitingOn` (`ai`, `team` or `contact`: who an open conversation waits for; `team` lists the cases a person has to answer), `assignee` (a member id, `me` or `none`: whose case it is), `unattended` (closed with a handoff nobody of the team answered), the Agent's tools (`toolName`, `toolStatus`: which tool it called and how the call ended), a captured fact (`factDefinition`, `factValue`), `assessment` (`failed` or `passed`), `toReview` (evaluated failures or unresolved handoffs; explicitly resolved successes leave this queue), length (`messagesMin`, `messagesMax`, `durationMin`, `durationMax`), `campaignId`, `profileId`, `requestedBy` and start time (`startedAfter`, `startedBefore`); `q` searches participant identities (names, profile names, usernames, phones, emails and documents), visible messages, titles, summaries and exact conversation references; `count_conversations` counts every match. Each item already carries its title, summary, outcome, sentiment, workers and tool calls (how many, how many failed, the latest failure), often enough to answer. `sort`: `started` (newest first), `last_message` (latest activity first) or `changed`, the feed of status, outcome and analysis changes, oldest first, that systems poll from a saved `pageInfo.nextCursor` (a deleted conversation appears once with `deletedAt`). Next: `get_conversation` for a transcript.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -22930,6 +23036,13 @@ export const commands = {
         "description": "WhatsApp only: pause or resume automatic replies for this recipient until their open conversation closes. Resuming answers what the contact wrote in this conversation after the last real answer."
       },
       {
+        "name": "assigneeId",
+        "flag": "assignee-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
         "name": "contactId",
         "flag": "contact-id",
         "kind": "string",
@@ -22988,6 +23101,19 @@ export const commands = {
         "aiPaused": {
           "type": "boolean",
           "description": "WhatsApp only: pause or resume automatic replies for this recipient until their open conversation closes. Resuming answers what the contact wrote in this conversation after the last real answer."
+        },
+        "assigneeId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Give the case to a person of the organization, by their member id as Arbol Account lists it (`listAssignees` names the people who can take one); `me` takes it for the person calling; `null` leaves it with nobody. Its new owner is told by email. History keeps who had it and who passed it on.",
+              "maxLength": 255,
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "contactId": {
           "anyOf": [
@@ -23077,7 +23203,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Update a conversation",
-    "description": "Change a conversation's title, summary, metadata, contact or subject, or close it (`status: closed`), which starts its analysis. A title or summary written here always wins over the generated one. A call closes by itself (CALL_IN_PROGRESS); a web chat cannot close while the Agent is replying (REPLY_IN_PROGRESS, retry shortly). On WhatsApp, `aiEnabled` activates or pauses AI only for this open conversation and leaves future episodes unchanged; `aiPaused` pauses or resumes the Agent for this person until their open conversation closes. Activating or resuming answers what the contact wrote after the last real answer, the team's or the Agent's (a wait notice is not one).",
+    "description": "Change a conversation's title, summary, metadata, contact or subject, give its case to a person of the organization (`assigneeId`: a member id from `listAssignees`, `me`, or `null` for nobody; its new owner is told by email), or close it (`status: closed`), which starts its analysis. A title or summary written here always wins over the generated one. A call closes by itself (CALL_IN_PROGRESS); a web chat cannot close while the Agent is replying (REPLY_IN_PROGRESS, retry shortly). On WhatsApp, `aiEnabled` activates or pauses AI only for this open conversation and leaves future episodes unchanged; `aiPaused` pauses or resumes the Agent for this person until their open conversation closes (one a person handles closes by itself after the Agent's `teamCloseAfterMinutes` without messages). Activating or resuming answers what the contact wrote after the last real answer, the team's or the Agent's (a wait notice is not one).",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -25634,6 +25760,19 @@ export const commands = {
                     }
                   ]
                 },
+                "firstReplyMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                      "maximum": 1440,
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "frequency": {
                   "anyOf": [
                     {
@@ -26348,9 +26487,10 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
         "choices": [
           "conversations_daily",
+          "handoffs_daily",
           "pqrsf_daily",
           "tool_calls_daily",
           "tool_calls",
@@ -26430,6 +26570,10 @@ export const commands = {
             },
             {
               "type": "string",
+              "const": "handoffs_daily"
+            },
+            {
+              "type": "string",
               "const": "pqrsf_daily"
             },
             {
@@ -26457,7 +26601,7 @@ export const commands = {
               "const": "campaign_progress"
             }
           ],
-          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates)."
+          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates)."
         },
         "to": {
           "type": "string",
@@ -26471,7 +26615,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a report",
-    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `booking_details` (verified individual creation receipts with patient, specialty, appointments and later recorded cancellations; also requires conversation read/write permission; filter specialty by its recorded code), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; createdCount counts new appointments created by the AI, not confirmations of existing appointments; confirmedCount is its compatibility alias and must not be added again; reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), `pqrsf_daily` (PQRSF classification, confirmed informational resolution and correct referrals from current pqrsf_* facts; unknown and pending analysis remain visible; excludes tests/imports/deleted records), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
+    "description": "Get the numbers behind a question. `name`: `conversations_daily` (conversations the AI took part in, per day), `handoffs_daily` (the conversations the AI handed to the team per day, Agent and person: how many a person answered, how many within the organization's first-reply time and how soon on average, how many still wait, how many closed with nobody answering and how many went back to the AI; filter `agentId`), `booking_details` (verified individual creation receipts with patient, specialty, appointments and later recorded cancellations; also requires conversation read/write permission; filter specialty by its recorded code), `booking_outcomes` (verified saved booking receipts by completion day and integration, excluding tests, imports and deleted conversations; createdCount counts new appointments created by the AI, not confirmations of existing appointments; confirmedCount is its compatibility alias and must not be added again; reschedules, cancellations, failures, pending and unverified results separately), `tool_calls_daily` (Agent tool calls per day), `tool_calls` (each call, newest first), `assessment_results_daily` (assessment results per day), `pqrsf_daily` (PQRSF classification, confirmed informational resolution and correct referrals from current pqrsf_* facts; unknown and pending analysis remain visible; excludes tests/imports/deleted records), each over days in the organization's time zone (`from`, `to`; the last 30 days by default), or `campaign_progress`. Narrow with `agentId`, `channelType`, `campaignId` or `definitionId`; unsupported filters fail. At most 1000 rows: `hasMore` means split the range or filter. Booking outcomes return no partial totals when their evidence scan exceeds its bound. Conversation success and completed tool calls never establish a booking; these are historical receipts, not the provider's current appointment status.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -34438,7 +34582,7 @@ export const schemaComponents = {
       },
       "portal": {
         "type": "string",
-        "description": "The independent portal this account connects to."
+        "description": "Which of the provider's independent sites this connection reaches."
       },
       "name": {
         "type": "string"
@@ -75716,6 +75860,7 @@ export const schemaComponents = {
   "AgendaGetOrganizationResult": {
     "type": "object",
     "required": [
+      "holidays",
       "modules",
       "name",
       "object",
@@ -75723,11 +75868,85 @@ export const schemaComponents = {
       "version"
     ],
     "properties": {
+      "holidays": {
+        "type": "object",
+        "required": [
+          "country",
+          "exceptions",
+          "mode"
+        ],
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "CO"
+              },
+              {
+                "type": "string",
+                "const": "MX"
+              },
+              {
+                "type": "string",
+                "const": "PE"
+              },
+              {
+                "type": "string",
+                "const": "CL"
+              }
+            ],
+            "description": "Country whose national holidays apply, as an ISO 3166-1 alpha-2 code."
+          },
+          "exceptions": {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "closed"
+                  },
+                  {
+                    "type": "string",
+                    "const": "notice"
+                  },
+                  {
+                    "type": "string",
+                    "const": "hidden"
+                  }
+                ],
+                "description": "What a holiday does: closed offers no availability that day, notice only shows it on the agenda and when booking, hidden neither shows nor changes anything."
+              }
+            },
+            "description": "Holidays that do something else than `mode`, by holiday id."
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "closed"
+              },
+              {
+                "type": "string",
+                "const": "notice"
+              },
+              {
+                "type": "string",
+                "const": "hidden"
+              }
+            ],
+            "description": "What a holiday does: closed offers no availability that day, notice only shows it on the agenda and when booking, hidden neither shows nor changes anything."
+          }
+        },
+        "additionalProperties": false,
+        "description": "National holidays of the organization: the country, what a holiday does and its exceptions. They apply only while the holidays module is on."
+      },
       "modules": {
         "type": "object",
         "required": [
           "customFields",
           "files",
+          "holidays",
           "locations",
           "notifications",
           "reports",
@@ -75742,6 +75961,10 @@ export const schemaComponents = {
           "files": {
             "type": "boolean",
             "description": "Show patient and appointment documents without deleting stored files when disabled."
+          },
+          "holidays": {
+            "type": "boolean",
+            "description": "Apply the national holidays of the configured country: closed days offer no availability, noticed days are only shown. Disabling changes nothing stored."
           },
           "locations": {
             "type": "boolean",
@@ -122387,6 +122610,74 @@ export const schemaComponents = {
         "minimum": 0,
         "description": "Organization settings version last observed; zero before the first save. A concurrent edit produces a conflict."
       },
+      "holidays": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "CO"
+              },
+              {
+                "type": "string",
+                "const": "MX"
+              },
+              {
+                "type": "string",
+                "const": "PE"
+              },
+              {
+                "type": "string",
+                "const": "CL"
+              }
+            ],
+            "description": "Country whose national holidays apply, as an ISO 3166-1 alpha-2 code."
+          },
+          "exceptions": {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "closed"
+                  },
+                  {
+                    "type": "string",
+                    "const": "notice"
+                  },
+                  {
+                    "type": "string",
+                    "const": "hidden"
+                  }
+                ],
+                "description": "What a holiday does: closed offers no availability that day, notice only shows it on the agenda and when booking, hidden neither shows nor changes anything."
+              }
+            },
+            "description": "Holidays that do something else than `mode`, by holiday id."
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "closed"
+              },
+              {
+                "type": "string",
+                "const": "notice"
+              },
+              {
+                "type": "string",
+                "const": "hidden"
+              }
+            ],
+            "description": "What a holiday does: closed offers no availability that day, notice only shows it on the agenda and when booking, hidden neither shows nor changes anything."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Only supplied holiday settings are changed. Supplied exceptions replace the stored ones; an exception naming a holiday the country does not have is dropped."
+      },
       "modules": {
         "type": "object",
         "properties": {
@@ -122397,6 +122688,10 @@ export const schemaComponents = {
           "files": {
             "type": "boolean",
             "description": "Show patient and appointment documents without deleting stored files when disabled."
+          },
+          "holidays": {
+            "type": "boolean",
+            "description": "Apply the national holidays of the configured country: closed days offer no availability, noticed days are only shown. Disabling changes nothing stored."
           },
           "locations": {
             "type": "boolean",
@@ -122794,6 +123089,7 @@ export const schemaComponents = {
   "AgendaSaveOrganizationResult": {
     "type": "object",
     "required": [
+      "holidays",
       "modules",
       "name",
       "object",
@@ -122801,11 +123097,85 @@ export const schemaComponents = {
       "version"
     ],
     "properties": {
+      "holidays": {
+        "type": "object",
+        "required": [
+          "country",
+          "exceptions",
+          "mode"
+        ],
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "CO"
+              },
+              {
+                "type": "string",
+                "const": "MX"
+              },
+              {
+                "type": "string",
+                "const": "PE"
+              },
+              {
+                "type": "string",
+                "const": "CL"
+              }
+            ],
+            "description": "Country whose national holidays apply, as an ISO 3166-1 alpha-2 code."
+          },
+          "exceptions": {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "closed"
+                  },
+                  {
+                    "type": "string",
+                    "const": "notice"
+                  },
+                  {
+                    "type": "string",
+                    "const": "hidden"
+                  }
+                ],
+                "description": "What a holiday does: closed offers no availability that day, notice only shows it on the agenda and when booking, hidden neither shows nor changes anything."
+              }
+            },
+            "description": "Holidays that do something else than `mode`, by holiday id."
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "closed"
+              },
+              {
+                "type": "string",
+                "const": "notice"
+              },
+              {
+                "type": "string",
+                "const": "hidden"
+              }
+            ],
+            "description": "What a holiday does: closed offers no availability that day, notice only shows it on the agenda and when booking, hidden neither shows nor changes anything."
+          }
+        },
+        "additionalProperties": false,
+        "description": "National holidays of the organization: the country, what a holiday does and its exceptions. They apply only while the holidays module is on."
+      },
       "modules": {
         "type": "object",
         "required": [
           "customFields",
           "files",
+          "holidays",
           "locations",
           "notifications",
           "reports",
@@ -122820,6 +123190,10 @@ export const schemaComponents = {
           "files": {
             "type": "boolean",
             "description": "Show patient and appointment documents without deleting stored files when disabled."
+          },
+          "holidays": {
+            "type": "boolean",
+            "description": "Apply the national holidays of the configured country: closed days offer no availability, noticed days are only shown. Disabling changes nothing stored."
           },
           "locations": {
             "type": "boolean",
@@ -188546,6 +188920,7 @@ export const schemaComponents = {
       "reasoningEffort",
       "replyChoices",
       "sessionCloseAfterMinutes",
+      "teamCloseAfterMinutes",
       "temperature",
       "toolDiscovery",
       "voice"
@@ -188987,7 +189362,20 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents. Close a conversation after this many minutes without messages. Null: 1440 on WhatsApp, 30 on web.",
+            "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and the summaries of their earlier conversations. A WhatsApp conversation a person of the team handles follows `teamCloseAfterMinutes` instead.",
+            "maximum": 10080,
+            "minimum": 5
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "teamCloseAfterMinutes": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "description": "Text Agents on WhatsApp. Close a conversation a person of the team handles (a handoff the AI made, the AI paused for the recipient, or the AI off for the conversation) after this many minutes without messages, whether the team answered or not. One that closes with a handoff nobody of the team answered is `unattended` and stays among the conversations to review. Closing ends the recipient's pause, so their next message opens a new conversation with the AI. Null: 1440.",
             "maximum": 10080,
             "minimum": 5
           },
@@ -189485,7 +189873,20 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents. Close a conversation after this many minutes without messages. Null: 1440 on WhatsApp, 30 on web.",
+            "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and the summaries of their earlier conversations. A WhatsApp conversation a person of the team handles follows `teamCloseAfterMinutes` instead.",
+            "maximum": 10080,
+            "minimum": 5
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "teamCloseAfterMinutes": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "description": "Text Agents on WhatsApp. Close a conversation a person of the team handles (a handoff the AI made, the AI paused for the recipient, or the AI off for the conversation) after this many minutes without messages, whether the team answered or not. One that closes with a handoff nobody of the team answered is `unattended` and stays among the conversations to review. Closing ends the recipient's pause, so their next message opens a new conversation with the AI. Null: 1440.",
             "maximum": 10080,
             "minimum": 5
           },
@@ -190487,6 +190888,169 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "RaizAssignee": {
+    "type": "object",
+    "required": [
+      "email",
+      "id",
+      "name",
+      "picture",
+      "self"
+    ],
+    "properties": {
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "The person's member id, as Arbol Account lists it (`account.members.list`): the value `assigneeId` takes."
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "picture": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "A link to their picture."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "self": {
+        "type": "boolean",
+        "description": "The person calling."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAssigneeList": {
+    "type": "object",
+    "required": [
+      "data",
+      "object"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizAssignee"
+        },
+        "description": "By name. An organization's team is a short list: all of it."
+      },
+      "object": {
+        "type": "string",
+        "const": "list"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAssigneeListResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAssigneeList"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAssigneeUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizAssigneeUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAssigneeUnavailableFailure": {
+    "type": "object",
+    "description": "That person cannot take conversations in this organization. `listAssignees` names who can.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "ASSIGNEE_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
   },
   "RaizBulletin": {
     "type": "object",
@@ -194857,6 +195421,9 @@ export const schemaComponents = {
       "aiPaused",
       "aiPausedBy",
       "analyzedAt",
+      "assignedAt",
+      "assignedBy",
+      "assigneeId",
       "campaignId",
       "campaignRecipientId",
       "channelAddress",
@@ -194892,8 +195459,11 @@ export const schemaComponents = {
       "summaryAuthor",
       "title",
       "titleAuthor",
+      "unattended",
       "updatedAt",
       "version",
+      "waitingOn",
+      "waitingSinceAt",
       "workers",
       "toolCalls",
       "analysisErrorCode",
@@ -194968,6 +195538,40 @@ export const schemaComponents = {
             "type": "string",
             "description": "An instant in RFC 3339 format, in UTC.",
             "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "assignedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "An instant in RFC 3339 format, in UTC.",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "assignedBy": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Who gave the case to its owner: a member id, the owner's own when they took it."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "assigneeId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The case's owner: the person of the organization who took the conversation or was given it, by their member id as Arbol Account lists it (`account.members.list`). Null while nobody has it. It stays when the AI resumes, so a later handoff of the same conversation returns to the same person."
           },
           {
             "type": "null"
@@ -195461,6 +196065,10 @@ export const schemaComponents = {
           }
         ]
       },
+      "unattended": {
+        "type": "boolean",
+        "description": "It closed for inactivity with a handoff nobody of the team answered. Such a conversation is also one to review (`toReview`)."
+      },
       "updatedAt": {
         "type": "string",
         "description": "An instant in RFC 3339 format, in UTC.",
@@ -195469,6 +196077,42 @@ export const schemaComponents = {
       "version": {
         "type": "integer",
         "minimum": 1
+      },
+      "waitingOn": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "ai"
+              },
+              {
+                "type": "string",
+                "const": "team"
+              },
+              {
+                "type": "string",
+                "const": "contact"
+              }
+            ],
+            "description": "Who an open conversation waits for. `ai`: the AI attends it. While a person of the team handles it (a pending handoff, the AI paused for the recipient or off for the conversation): `team` when the contact wrote after the last answer or nobody of the team answered the handoff, `contact` when a person answered last. Null once closed."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "waitingSinceAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Since when it waits for the team or the contact (RFC 3339): the first message nobody answered, or the last answer. Null while the AI attends it and once closed.",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "workers": {
         "type": "array",
@@ -195600,6 +196244,13 @@ export const schemaComponents = {
       "diagnostics": {
         "$ref": "#/components/schemas/RaizConversationDiagnostics",
         "description": "Staff-only, live read of a call's provider termination evidence. Never includes provider identifiers, credentials, transcript content or free-form error text. Unavailable evidence is explicit and does not change the stored conversation."
+      },
+      "history": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizConversationEvent"
+        },
+        "description": "The case's history, oldest first: the handoff, who took it or was given it, the return to the AI, a person's pause or resume, and the closing. Present only when expanded. Who answered the contact is in `workers` and in each message's `memberId`."
       },
       "messages": {
         "$ref": "#/components/schemas/RaizMessagePage",
@@ -195886,6 +196537,128 @@ export const schemaComponents = {
       },
       "terminationReasonPresent": {
         "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizConversationEvent": {
+    "type": "object",
+    "required": [
+      "at",
+      "author",
+      "authorId",
+      "kind"
+    ],
+    "properties": {
+      "assigneeId": {
+        "type": "string",
+        "description": "For `assigned`: the member who has the case from then on."
+      },
+      "at": {
+        "type": "string",
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time"
+      },
+      "author": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "person"
+          },
+          {
+            "type": "string",
+            "const": "ai"
+          },
+          {
+            "type": "string",
+            "const": "system"
+          },
+          {
+            "type": "string",
+            "const": "import"
+          },
+          {
+            "type": "string",
+            "const": "provider"
+          }
+        ],
+        "description": "Who did it: a `person` of the organization, the `ai`, or the `system` (a rule, such as the inactivity close)."
+      },
+      "authorId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The member id of the person, or the Agent's id; null for the system."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "automatic": {
+        "type": "boolean",
+        "description": "For `returned_to_ai`: nobody of the team asked for it; an unanswered technical handoff came back by itself."
+      },
+      "closeReason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "handed_off"
+          },
+          {
+            "type": "string",
+            "const": "assigned"
+          },
+          {
+            "type": "string",
+            "const": "unassigned"
+          },
+          {
+            "type": "string",
+            "const": "returned_to_ai"
+          },
+          {
+            "type": "string",
+            "const": "ai_paused"
+          },
+          {
+            "type": "string",
+            "const": "ai_resumed"
+          },
+          {
+            "type": "string",
+            "const": "closed"
+          }
+        ],
+        "description": "`handed_off`: the AI passed the conversation to the team (`messageId` is its handoff message). `assigned`: a person took the case or was given it (`authorId` is who decided, `assigneeId` who has it, `previousAssigneeId` who had it). `unassigned`: it was left with nobody. `returned_to_ai`: the team gave it back to the AI. `ai_paused`, `ai_resumed`: a person paused or resumed the AI for the recipient. `closed`: it closed, with `closeReason`."
+      },
+      "messageId": {
+        "type": "string",
+        "description": "Message id.",
+        "examples": [
+          "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "previousAssigneeId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     "additionalProperties": false
@@ -196447,6 +197220,33 @@ export const schemaComponents = {
           }
         ],
         "description": "Who works the conversation now. `ai`: calls and web chats, open WhatsApp conversations the AI answers (assigned to it and not paused), and closed ones the AI answered. `team`: open WhatsApp conversations the organization's people answer (not assigned to the AI, or paused) and closed ones they answered. Unlike `handling`, a conversation the AI answered and then handed to people is `team` while open."
+      },
+      "waitingOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ai"
+          },
+          {
+            "type": "string",
+            "const": "team"
+          },
+          {
+            "type": "string",
+            "const": "contact"
+          }
+        ],
+        "description": "Open conversations by who they wait for, as each conversation's `waitingOn` says: `ai`, `team` (the team's cases to answer) or `contact`. Closed conversations never match."
+      },
+      "assignee": {
+        "type": "string",
+        "description": "Conversations by the case's owner: a member id, `me` (the person calling) or `none` (nobody has it). With `waitingOn=team`: one person's cases to answer, or the ones nobody took.",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "unattended": {
+        "type": "boolean",
+        "description": "`true`: conversations that closed for inactivity with a handoff nobody of the team answered."
       },
       "origin": {
         "type": "string",
@@ -198817,6 +199617,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizCampaignHeaderNotStoredFailure"
       },
       {
@@ -198833,6 +199636,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
         "CAMPAIGN_HEADER_NOT_STORED": "#/components/schemas/RaizCampaignHeaderNotStoredFailure",
         "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
         "FEEDBACK_PROPOSAL_UNAVAILABLE": "#/components/schemas/RaizFeedbackProposalUnavailableFailure",
@@ -198923,6 +199727,9 @@ export const schemaComponents = {
   },
   "RaizCreateChannelUnprocessableContentFailure": {
     "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAssigneeUnavailableFailure"
+      },
       {
         "$ref": "#/components/schemas/RaizContactUnreachableFailure"
       },
@@ -199035,6 +199842,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "ASSIGNEE_UNAVAILABLE": "#/components/schemas/RaizAssigneeUnavailableFailure",
         "CONTACT_UNREACHABLE": "#/components/schemas/RaizContactUnreachableFailure",
         "DAILY_REPORT_RECIPIENTS_MISSING": "#/components/schemas/RaizDailyReportRecipientsMissingFailure",
         "DEFINITION_OPTIONS_INVALID": "#/components/schemas/RaizDefinitionOptionsInvalidFailure",
@@ -200299,6 +201107,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizCampaignHeaderNotStoredFailure"
       },
       {
@@ -200315,6 +201126,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
         "CAMPAIGN_HEADER_NOT_STORED": "#/components/schemas/RaizCampaignHeaderNotStoredFailure",
         "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
         "FEEDBACK_PROPOSAL_UNAVAILABLE": "#/components/schemas/RaizFeedbackProposalUnavailableFailure",
@@ -200405,6 +201217,9 @@ export const schemaComponents = {
   },
   "RaizCreateConversationUnprocessableContentFailure": {
     "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAssigneeUnavailableFailure"
+      },
       {
         "$ref": "#/components/schemas/RaizContactUnreachableFailure"
       },
@@ -200517,6 +201332,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "ASSIGNEE_UNAVAILABLE": "#/components/schemas/RaizAssigneeUnavailableFailure",
         "CONTACT_UNREACHABLE": "#/components/schemas/RaizContactUnreachableFailure",
         "DAILY_REPORT_RECIPIENTS_MISSING": "#/components/schemas/RaizDailyReportRecipientsMissingFailure",
         "DEFINITION_OPTIONS_INVALID": "#/components/schemas/RaizDefinitionOptionsInvalidFailure",
@@ -204143,6 +204959,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizCampaignHeaderNotStoredFailure"
       },
       {
@@ -204159,6 +204978,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
         "CAMPAIGN_HEADER_NOT_STORED": "#/components/schemas/RaizCampaignHeaderNotStoredFailure",
         "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
         "FEEDBACK_PROPOSAL_UNAVAILABLE": "#/components/schemas/RaizFeedbackProposalUnavailableFailure",
@@ -204249,6 +205069,9 @@ export const schemaComponents = {
   },
   "RaizDeleteChannelUnprocessableContentFailure": {
     "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAssigneeUnavailableFailure"
+      },
       {
         "$ref": "#/components/schemas/RaizContactUnreachableFailure"
       },
@@ -204361,6 +205184,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "ASSIGNEE_UNAVAILABLE": "#/components/schemas/RaizAssigneeUnavailableFailure",
         "CONTACT_UNREACHABLE": "#/components/schemas/RaizContactUnreachableFailure",
         "DAILY_REPORT_RECIPIENTS_MISSING": "#/components/schemas/RaizDailyReportRecipientsMissingFailure",
         "DEFINITION_OPTIONS_INVALID": "#/components/schemas/RaizDefinitionOptionsInvalidFailure",
@@ -207985,6 +208809,51 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizListAssigneesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListAssigneesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListAssigneesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure"
+      }
+    }
+  },
   "RaizListBulletinsBadRequestError": {
     "type": "object",
     "description": "A failed answer.",
@@ -210808,6 +211677,7 @@ export const schemaComponents = {
               "escalations",
               "failedOutcomes",
               "failures",
+              "firstReplyMinutes",
               "frequency",
               "phones",
               "recipients"
@@ -210824,6 +211694,12 @@ export const schemaComponents = {
               "failures": {
                 "type": "boolean",
                 "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default true)."
+              },
+              "firstReplyMinutes": {
+                "type": "integer",
+                "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                "maximum": 1440,
+                "minimum": 0
               },
               "frequency": {
                 "anyOf": [
@@ -212147,6 +213023,142 @@ export const schemaComponents = {
                 "toReviewCount": {
                   "type": "integer",
                   "description": "Conversations to review: unresolved escalations or evaluated failures, each counted once. A successful conversation explicitly resolved by the team leaves this queue; its historical escalation remains counted.",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "from",
+          "hasMore",
+          "to",
+          "name",
+          "rows"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "More than 1000 rows matched: narrow the range or the filters."
+          },
+          "to": {
+            "type": "string",
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "const": "handoffs_daily"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "agentId",
+                "agentName",
+                "answeredCount",
+                "answeredInTimeCount",
+                "avgFirstReplySeconds",
+                "day",
+                "handoffCount",
+                "memberId",
+                "returnedCount",
+                "unattendedCount",
+                "waitingCount"
+              ],
+              "properties": {
+                "agentId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Agent id.",
+                      "examples": [
+                        "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+                      ],
+                      "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "agentName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "answeredCount": {
+                  "type": "integer",
+                  "description": "Handoffs a person of the team answered.",
+                  "minimum": 0
+                },
+                "answeredInTimeCount": {
+                  "type": "integer",
+                  "description": "Of those, the ones answered within the organization's first-reply time (`settings.notifications.firstReplyMinutes`, as it is set now).",
+                  "minimum": 0
+                },
+                "avgFirstReplySeconds": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "description": "Average seconds from the handoff to the first message of a person of the team; null when none was answered."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "day": {
+                  "type": "string",
+                  "description": "A calendar day in the organization's time zone.",
+                  "format": "date"
+                },
+                "handoffCount": {
+                  "type": "integer",
+                  "description": "Conversations the AI handed to the team that day, each once, by the handoff it keeps (its last).",
+                  "minimum": 0
+                },
+                "memberId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Who answered first, else the case's owner: a member id, as Arbol Account lists it. Null when nobody is named: nobody answered an unassigned case, or the answer came from the WhatsApp Business app."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "returnedCount": {
+                  "type": "integer",
+                  "description": "Handoffs the team gave back to the AI.",
+                  "minimum": 0
+                },
+                "unattendedCount": {
+                  "type": "integer",
+                  "description": "Handoffs that closed with nobody of the team answering and without going back to the AI.",
+                  "minimum": 0
+                },
+                "waitingCount": {
+                  "type": "integer",
+                  "description": "Handoffs still open that nobody of the team answered.",
                   "minimum": 0
                 }
               },
@@ -214880,6 +215892,40 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizTeamUnavailableFailure": {
+    "type": "object",
+    "description": "The organization's team cannot be read right now. Try again shortly.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "TEAM_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "RaizTemplate": {
     "type": "object",
     "required": [
@@ -217028,6 +218074,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizCampaignHeaderNotStoredFailure"
       },
       {
@@ -217044,6 +218093,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
         "CAMPAIGN_HEADER_NOT_STORED": "#/components/schemas/RaizCampaignHeaderNotStoredFailure",
         "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
         "FEEDBACK_PROPOSAL_UNAVAILABLE": "#/components/schemas/RaizFeedbackProposalUnavailableFailure",
@@ -217134,6 +218184,9 @@ export const schemaComponents = {
   },
   "RaizUpdateChannelUnprocessableContentFailure": {
     "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAssigneeUnavailableFailure"
+      },
       {
         "$ref": "#/components/schemas/RaizContactUnreachableFailure"
       },
@@ -217246,6 +218299,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "ASSIGNEE_UNAVAILABLE": "#/components/schemas/RaizAssigneeUnavailableFailure",
         "CONTACT_UNREACHABLE": "#/components/schemas/RaizContactUnreachableFailure",
         "DAILY_REPORT_RECIPIENTS_MISSING": "#/components/schemas/RaizDailyReportRecipientsMissingFailure",
         "DEFINITION_OPTIONS_INVALID": "#/components/schemas/RaizDefinitionOptionsInvalidFailure",
@@ -217563,6 +218617,19 @@ export const schemaComponents = {
         "type": "boolean",
         "description": "WhatsApp only: pause or resume automatic replies for this recipient until their open conversation closes. Resuming answers what the contact wrote in this conversation after the last real answer."
       },
+      "assigneeId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Give the case to a person of the organization, by their member id as Arbol Account lists it (`listAssignees` names the people who can take one); `me` takes it for the person calling; `null` leaves it with nobody. Its new owner is told by email. History keeps who had it and who passed it on.",
+            "maxLength": 255,
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "contactId": {
         "anyOf": [
           {
@@ -217737,6 +218804,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
       }
     ],
@@ -217744,6 +218814,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
         "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
       }
     }
@@ -218718,6 +219789,19 @@ export const schemaComponents = {
                   {
                     "type": "boolean",
                     "description": "Email the recipients when the AI could not answer: a WhatsApp reply that ended with the fallback message, or a call that failed or in which one of the Agent's functions failed (default true)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "firstReplyMinutes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                    "maximum": 1440,
+                    "minimum": 0
                   },
                   {
                     "type": "null"
@@ -250638,6 +251722,33 @@ export const schemaComponents = {
         ],
         "description": "Who works the conversation now. `ai`: calls and web chats, open WhatsApp conversations the AI answers (assigned to it and not paused), and closed ones the AI answered. `team`: open WhatsApp conversations the organization's people answer (not assigned to the AI, or paused) and closed ones they answered. Unlike `handling`, a conversation the AI answered and then handed to people is `team` while open."
       },
+      "waitingOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ai"
+          },
+          {
+            "type": "string",
+            "const": "team"
+          },
+          {
+            "type": "string",
+            "const": "contact"
+          }
+        ],
+        "description": "Open conversations by who they wait for, as each conversation's `waitingOn` says: `ai`, `team` (the team's cases to answer) or `contact`. Closed conversations never match."
+      },
+      "assignee": {
+        "type": "string",
+        "description": "Conversations by the case's owner: a member id, `me` (the person calling) or `none` (nobody has it). With `waitingOn=team`: one person's cases to answer, or the ones nobody took.",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "unattended": {
+        "type": "boolean",
+        "description": "`true`: conversations that closed for inactivity with a handoff nobody of the team answered."
+      },
       "origin": {
         "type": "string",
         "description": "Comma-separated origins.",
@@ -250832,11 +251943,11 @@ export const schemaComponents = {
       },
       "expand": {
         "type": "string",
-        "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`.",
+        "description": "Related data to include, comma-separated: `messages`, `recording`, `diagnostics`, `history`.",
         "examples": [
-          "messages,recording,diagnostics"
+          "messages,recording,diagnostics,history"
         ],
-        "pattern": "^(messages|recording|diagnostics)(,(messages|recording|diagnostics))*$"
+        "pattern": "^(messages|recording|diagnostics|history)(,(messages|recording|diagnostics|history))*$"
       },
       "messagesCursor": {
         "type": "string",
@@ -250883,6 +251994,19 @@ export const schemaComponents = {
       "aiPaused": {
         "type": "boolean",
         "description": "WhatsApp only: pause or resume automatic replies for this recipient until their open conversation closes. Resuming answers what the contact wrote in this conversation after the last real answer."
+      },
+      "assigneeId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Give the case to a person of the organization, by their member id as Arbol Account lists it (`listAssignees` names the people who can take one); `me` takes it for the person calling; `null` leaves it with nobody. Its new owner is told by email. History keeps who had it and who passed it on.",
+            "maxLength": 255,
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "contactId": {
         "anyOf": [
@@ -251316,6 +252440,33 @@ export const schemaComponents = {
         ],
         "description": "Who works the conversation now. `ai`: calls and web chats, open WhatsApp conversations the AI answers (assigned to it and not paused), and closed ones the AI answered. `team`: open WhatsApp conversations the organization's people answer (not assigned to the AI, or paused) and closed ones they answered. Unlike `handling`, a conversation the AI answered and then handed to people is `team` while open."
       },
+      "waitingOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ai"
+          },
+          {
+            "type": "string",
+            "const": "team"
+          },
+          {
+            "type": "string",
+            "const": "contact"
+          }
+        ],
+        "description": "Open conversations by who they wait for, as each conversation's `waitingOn` says: `ai`, `team` (the team's cases to answer) or `contact`. Closed conversations never match."
+      },
+      "assignee": {
+        "type": "string",
+        "description": "Conversations by the case's owner: a member id, `me` (the person calling) or `none` (nobody has it). With `waitingOn=team`: one person's cases to answer, or the ones nobody took.",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "unattended": {
+        "type": "boolean",
+        "description": "`true`: conversations that closed for inactivity with a handoff nobody of the team answered."
+      },
       "origin": {
         "type": "string",
         "description": "Comma-separated origins.",
@@ -251478,8 +252629,8 @@ export const schemaComponents = {
       },
       "groupBy": {
         "type": "string",
-        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
-        "pattern": "^(outcome|status|channel|agent|sentiment|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$"
+        "description": "`outcome`, `status`, `channel` (type), `agent`, `sentiment`, `waitingOn` (who each open conversation waits for: `ai`, `team` or `contact`; null for the closed ones), `tool` (each Agent tool and the conversations that used it; null for those that used none), `toolError` (failed calls, of `toolName` when given, by error) or `fact:<definition key>` (the current value of that definition, such as the reason for contact).",
+        "pattern": "^(outcome|status|channel|agent|sentiment|waitingOn|tool|toolError|fact:[a-z][a-z0-9_]{0,63})$"
       }
     },
     "additionalProperties": false
@@ -252984,6 +254135,19 @@ export const schemaComponents = {
                   }
                 ]
               },
+              "firstReplyMinutes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                    "maximum": 1440,
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "frequency": {
                 "anyOf": [
                   {
@@ -253543,6 +254707,10 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "handoffs_daily"
+          },
+          {
+            "type": "string",
             "const": "pqrsf_daily"
           },
           {
@@ -253570,7 +254738,7 @@ export const schemaComponents = {
             "const": "campaign_progress"
           }
         ],
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates)."
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates)."
       },
       "to": {
         "type": "string",
