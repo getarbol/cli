@@ -34868,6 +34868,10 @@ export const schemaComponents = {
                 },
                 {
                   "type": "string",
+                  "const": "postconsultations"
+                },
+                {
+                  "type": "string",
                   "const": "agenda_plan"
                 },
                 {
@@ -39350,6 +39354,10 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "postconsultations"
+          },
+          {
+            "type": "string",
             "const": "agenda_plan"
           },
           {
@@ -39433,7 +39441,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/AccountUsageFeature"
         },
-        "maxItems": 12
+        "maxItems": 13
       }
     },
     "additionalProperties": false
