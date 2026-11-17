@@ -32405,7 +32405,7 @@ export const commands = {
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 100,
+          "maximum": 500,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "default": 25
         },
@@ -32434,7 +32434,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List assigned appointments",
-    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the patient's document number, the contact phone and the state (`status`) SIIPS records. Never cached. A full upstream page that cannot prove completeness is PROVIDER_UNAVAILABLE; narrow by professionalId rather than treating a partial agenda as complete. This operation changes no appointment and sends no message.",
+    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the patient's document number, the contact phone and the state (`status`) SIIPS records. The centre-wide list covers the professionals in its live directory. Each agenda is checked against the daily assigned report; an incomplete read is PROVIDER_UNAVAILABLE. Never cached. This operation changes no appointment and sends no message.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -259326,7 +259326,7 @@ export const schemaComponents = {
       "limit": {
         "type": "integer",
         "minimum": 1,
-        "maximum": 100,
+        "maximum": 500,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
       },
