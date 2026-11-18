@@ -498,6 +498,35 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "account connections refresh": {
+    "operation": "account.connections.refresh",
+    "sdkPath": [
+      "account",
+      "connections",
+      "refresh"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "connectionId"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "description": "A connection's id: con_ and 26 characters, stable and unique across the platform."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Read a custom server's tools again now",
+    "description": "Read the organization's own server again now, as Account does by itself every 30 minutes, so a deploy of the server reaches its agents at their next turn. What a tool says and takes follows the server. A new tool, or one that now writes or writes through more integrations, waits for Arbol staff and counts as held, as its writes do until Arbol verifies the server's domain. A server's deploy calls this with an API key holding account:connections:write.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "account invitations create": {
     "operation": "account.invitations.create",
     "sdkPath": [
@@ -1353,6 +1382,218 @@ export const commands = {
     "title": "List the roles of each product",
     "description": "Each product's roles with their permissions on its API, and whether the caller may grant each product's roles.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account servers create": {
+    "operation": "account.servers.create",
+    "sdkPath": [
+      "account",
+      "servers",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
+      },
+      {
+        "name": "url",
+        "flag": "url",
+        "kind": "string",
+        "required": true,
+        "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+      },
+      {
+        "name": "transport",
+        "flag": "transport",
+        "kind": "string",
+        "required": false,
+        "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves.",
+        "choices": [
+          "http",
+          "mcp"
+        ]
+      },
+      {
+        "name": "authHeader",
+        "flag": "auth-header",
+        "kind": "string",
+        "required": false,
+        "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+      },
+      {
+        "name": "secret",
+        "flag": "secret",
+        "kind": "string",
+        "required": true,
+        "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name",
+        "url",
+        "secret"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "pattern": "^https://[^?#]+$",
+          "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+        },
+        "transport": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "http"
+            },
+            {
+              "type": "string",
+              "const": "mcp"
+            }
+          ],
+          "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves."
+        },
+        "authHeader": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
+              "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+        },
+        "secret": {
+          "type": "string",
+          "secret": true,
+          "writeOnly": true,
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\r\\n]+$",
+          "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Register the organization's own server",
+    "description": "Register an organization's own server as one of its connections, read again as servers.discover reads it. Its agents may use its reads at once; its writes wait until Arbol verifies that the server's domain belongs to the organization. The secret is kept encrypted, sent only to this server and never shown again.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account servers discover": {
+    "operation": "account.servers.discover",
+    "sdkPath": [
+      "account",
+      "servers",
+      "discover"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "url",
+        "flag": "url",
+        "kind": "string",
+        "required": true,
+        "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+      },
+      {
+        "name": "transport",
+        "flag": "transport",
+        "kind": "string",
+        "required": false,
+        "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves.",
+        "choices": [
+          "http",
+          "mcp"
+        ]
+      },
+      {
+        "name": "authHeader",
+        "flag": "auth-header",
+        "kind": "string",
+        "required": false,
+        "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+      },
+      {
+        "name": "secret",
+        "flag": "secret",
+        "kind": "string",
+        "required": true,
+        "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "url",
+        "secret"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "pattern": "^https://[^?#]+$",
+          "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+        },
+        "transport": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "http"
+            },
+            {
+              "type": "string",
+              "const": "mcp"
+            }
+          ],
+          "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves."
+        },
+        "authHeader": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
+              "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+        },
+        "secret": {
+          "type": "string",
+          "secret": true,
+          "writeOnly": true,
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\r\\n]+$",
+          "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Read the organization's own server",
+    "description": "Read an organization's own server before registering it: its https address and the secret it admits calls with. Account finds whether it serves an OpenAPI document or MCP, and which header the secret travels in, and answers the tools an agent would get. Its writes wait until Arbol verifies that the server's domain belongs to the organization. Nothing is stored. It is a write because it sends the secret to the server.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -17908,7 +18149,7 @@ export const commands = {
           "items": {
             "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
           },
-          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). Each is saved with its current definition. In an update, the complete new set.",
+          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
           "maxItems": 200
         },
         "knowledgeDocumentIds": {
@@ -18362,7 +18603,7 @@ export const commands = {
           "items": {
             "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
           },
-          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). Each is saved with its current definition. In an update, the complete new set.",
+          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
           "maxItems": 200
         },
         "knowledgeDocumentIds": {
@@ -25893,6 +26134,10 @@ export const commands = {
                           },
                           {
                             "type": "string",
+                            "const": "spam-blocked"
+                          },
+                          {
+                            "type": "string",
                             "const": "template-approved"
                           },
                           {
@@ -25907,7 +26152,7 @@ export const commands = {
                       },
                       "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                       "uniqueItems": true,
-                      "maxItems": 17
+                      "maxItems": 18
                     },
                     {
                       "type": "null"
@@ -26057,6 +26302,149 @@ export const commands = {
                       "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                       "maxItems": 10,
                       "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "protection": {
+              "type": "object",
+              "properties": {
+                "spamHours": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                      "maximum": 720,
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "voiceCallsPerHour": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                      "maximum": 1000,
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "voiceEnabled": {
+                  "anyOf": [
+                    {
+                      "type": "boolean",
+                      "description": "Whether callers can fall into spam (default true). False: no call is ever refused for what its number consumed."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "voiceMinutesPerDay": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                      "maximum": 1440,
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "voiceSilentCallsPerHour": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                      "maximum": 1000,
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "webConversationTokens": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                      "maximum": 1000000000000,
+                      "minimum": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "webEnabled": {
+                  "anyOf": [
+                    {
+                      "type": "boolean",
+                      "description": "Whether web chat visitors can fall into spam (default true)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "webMessagesPerDay": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                      "maximum": 100000,
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "whatsappConversationTokens": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                      "maximum": 1000000000000,
+                      "minimum": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "whatsappEnabled": {
+                  "anyOf": [
+                    {
+                      "type": "boolean",
+                      "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "whatsappRepliesPerHour": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                      "maximum": 10000,
+                      "minimum": 1
                     },
                     {
                       "type": "null"
@@ -35508,6 +35896,179 @@ export const schemaComponents = {
         },
         "maxItems": 200
       },
+      "heldTools": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "description",
+            "input",
+            "effect"
+          ],
+          "properties": {
+            "runtimeInputs": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "connectionId"
+                  },
+                  {
+                    "type": "string",
+                    "const": "channel"
+                  },
+                  {
+                    "type": "string",
+                    "const": "conversationUrl"
+                  },
+                  {
+                    "type": "string",
+                    "const": "verifiedContact"
+                  },
+                  {
+                    "type": "string",
+                    "const": "outboundRecipient"
+                  }
+                ]
+              },
+              "maxItems": 5
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "The tool name an agent calls: the MCP tool name, or the OpenAPI operationId."
+            },
+            "operation": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The published operation (arbol only): sura.appointments.create."
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 8000
+            },
+            "input": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {}
+              },
+              "description": "The tool's input, as a JSON Schema object."
+            },
+            "effect": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "read"
+                },
+                {
+                  "type": "string",
+                  "const": "write"
+                }
+              ],
+              "description": "read changes nothing; write may."
+            },
+            "rpcMethod": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The owner's own method for the operation on its native RPC entrypoint (arbol only): bookAppointment for sura.appointments.create, or null when it serves none."
+            },
+            "writesThrough": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,63}$"
+              },
+              "maxItems": 10,
+              "description": "The Arbol integrations this tool writes through (custom only): Raíz fences them jointly."
+            },
+            "rest": {
+              "type": "object",
+              "required": [
+                "method",
+                "path"
+              ],
+              "properties": {
+                "method": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "GET"
+                    },
+                    {
+                      "type": "string",
+                      "const": "POST"
+                    },
+                    {
+                      "type": "string",
+                      "const": "PUT"
+                    },
+                    {
+                      "type": "string",
+                      "const": "PATCH"
+                    },
+                    {
+                      "type": "string",
+                      "const": "DELETE"
+                    }
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "additionalProperties": false,
+              "description": "The REST request the tool is: its method and path template."
+            },
+            "capabilities": {
+              "type": "object",
+              "required": [
+                "match",
+                "scopes"
+              ],
+              "properties": {
+                "match": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "any"
+                    },
+                    {
+                      "type": "string",
+                      "const": "all"
+                    }
+                  ]
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 20
+                }
+              },
+              "additionalProperties": false,
+              "description": "The scopes its caller needs (arbol only), as the release admits it: any one of them, or all."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 200,
+        "description": "A custom server's tools that agents do not get yet: its writes, until Arbol verifies that the server's domain belongs to the organization."
+      },
       "skills": {
         "type": "array",
         "items": {
@@ -35756,6 +36317,130 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AccountConnectionNameTakenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountConnectionNameTakenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountConnectionNameTakenFailure": {
+    "type": "object",
+    "description": "Another connection of this integration already has this name.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NAME_TAKEN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "AccountConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "This connection does not exist.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "AccountConnectionPage": {
     "type": "object",
     "required": [
@@ -35803,6 +36488,35 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/AccountConnectionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountConnectionResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountConnection",
+        "description": "One connection of an integration: what it is, its state and the tools it offers."
       },
       "error": {
         "const": null
@@ -36436,6 +37150,62 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountCreateServerBody": {
+    "type": "object",
+    "required": [
+      "name",
+      "url",
+      "secret"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^https://[^?#]+$",
+        "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+      },
+      "transport": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "http"
+          },
+          {
+            "type": "string",
+            "const": "mcp"
+          }
+        ],
+        "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves."
+      },
+      "authHeader": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
+            "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+      },
+      "secret": {
+        "type": "string",
+        "writeOnly": true,
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^[^\\r\\n]+$",
+        "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
+      }
+    },
+    "additionalProperties": false
+  },
   "AccountCreateWalletTopUpBody": {
     "type": "object",
     "required": [
@@ -36674,6 +37444,114 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
+  },
+  "AccountCustomServerUnreachableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountCustomServerUnreachableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountCustomServerUnreachableFailure": {
+    "type": "object",
+    "description": "The server's tools could not be read.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CUSTOM_SERVER_UNREACHABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountCustomServerUnreachableFailureData"
+      }
+    }
+  },
+  "AccountCustomServerUnreachableFailureData": {
+    "type": "object",
+    "required": [
+      "reason"
+    ],
+    "properties": {
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "destination"
+          },
+          {
+            "type": "string",
+            "const": "redirect"
+          },
+          {
+            "type": "string",
+            "const": "status"
+          },
+          {
+            "type": "string",
+            "const": "too_large"
+          },
+          {
+            "type": "string",
+            "const": "timeout"
+          },
+          {
+            "type": "string",
+            "const": "network"
+          },
+          {
+            "type": "string",
+            "const": "document"
+          },
+          {
+            "type": "string",
+            "const": "no_tools"
+          }
+        ],
+        "description": "What stopped the read."
+      }
+    },
+    "additionalProperties": false
   },
   "AccountDeleteApiKeyServiceUnavailableError": {
     "type": "object",
@@ -36961,6 +37839,57 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountDiscoverServersBody": {
+    "type": "object",
+    "required": [
+      "url",
+      "secret"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^https://[^?#]+$",
+        "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+      },
+      "transport": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "http"
+          },
+          {
+            "type": "string",
+            "const": "mcp"
+          }
+        ],
+        "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves."
+      },
+      "authHeader": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
+            "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+      },
+      "secret": {
+        "type": "string",
+        "writeOnly": true,
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^[^\\r\\n]+$",
+        "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
+      }
+    },
+    "additionalProperties": false
+  },
   "AccountGetBillingServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -37196,6 +38125,68 @@ export const schemaComponents = {
         "type": "boolean",
         "enum": [
           true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "AccountIntegrationUnsupportedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountIntegrationUnsupportedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountIntegrationUnsupportedFailure": {
+    "type": "object",
+    "description": "This integration's connections are not managed from Account.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "INTEGRATION_UNSUPPORTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
         ],
         "description": "Whether repeating the same request may succeed."
       },
@@ -38604,6 +39595,70 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountRefreshConnectionResult": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "updated",
+      "tools",
+      "held",
+      "toolsVersion"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "description": "A connection's id: con_ and 26 characters, stable and unique across the platform."
+      },
+      "updated": {
+        "type": "boolean",
+        "description": "Whether this read changed the connection's tools."
+      },
+      "tools": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many tools the connection offers now."
+      },
+      "held": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many tools the server offers that wait for Arbol staff: new ones, ones that now write or write through more integrations, and its writes until Arbol verifies the server's domain."
+      },
+      "toolsVersion": {
+        "type": "string",
+        "description": "The version of the connection's tools, which changes with them."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountRefreshConnectionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountRefreshConnectionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "AccountRegistryInstallation": {
     "type": "object",
     "required": [
@@ -38729,6 +39784,362 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountServerDiscovery": {
+    "type": "object",
+    "required": [
+      "transport",
+      "authHeader",
+      "tools",
+      "skills",
+      "skipped",
+      "toolsVersion",
+      "baseUrl"
+    ],
+    "properties": {
+      "transport": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "http"
+          },
+          {
+            "type": "string",
+            "const": "mcp"
+          }
+        ],
+        "description": "What the address serves: an OpenAPI document (http) or an MCP endpoint (mcp)."
+      },
+      "authHeader": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The header the secret travels in, or null for Authorization: Bearer."
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "description",
+            "input",
+            "effect"
+          ],
+          "properties": {
+            "runtimeInputs": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "connectionId"
+                  },
+                  {
+                    "type": "string",
+                    "const": "channel"
+                  },
+                  {
+                    "type": "string",
+                    "const": "conversationUrl"
+                  },
+                  {
+                    "type": "string",
+                    "const": "verifiedContact"
+                  },
+                  {
+                    "type": "string",
+                    "const": "outboundRecipient"
+                  }
+                ]
+              },
+              "maxItems": 5
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "The tool name an agent calls: the MCP tool name, or the OpenAPI operationId."
+            },
+            "operation": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "The published operation (arbol only): sura.appointments.create."
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 8000
+            },
+            "input": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {}
+              },
+              "description": "The tool's input, as a JSON Schema object."
+            },
+            "effect": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "read"
+                },
+                {
+                  "type": "string",
+                  "const": "write"
+                }
+              ],
+              "description": "read changes nothing; write may."
+            },
+            "rpcMethod": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The owner's own method for the operation on its native RPC entrypoint (arbol only): bookAppointment for sura.appointments.create, or null when it serves none."
+            },
+            "writesThrough": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,63}$"
+              },
+              "maxItems": 10,
+              "description": "The Arbol integrations this tool writes through (custom only): Raíz fences them jointly."
+            },
+            "rest": {
+              "type": "object",
+              "required": [
+                "method",
+                "path"
+              ],
+              "properties": {
+                "method": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "GET"
+                    },
+                    {
+                      "type": "string",
+                      "const": "POST"
+                    },
+                    {
+                      "type": "string",
+                      "const": "PUT"
+                    },
+                    {
+                      "type": "string",
+                      "const": "PATCH"
+                    },
+                    {
+                      "type": "string",
+                      "const": "DELETE"
+                    }
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "additionalProperties": false,
+              "description": "The REST request the tool is: its method and path template."
+            },
+            "capabilities": {
+              "type": "object",
+              "required": [
+                "match",
+                "scopes"
+              ],
+              "properties": {
+                "match": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "any"
+                    },
+                    {
+                      "type": "string",
+                      "const": "all"
+                    }
+                  ]
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 20
+                }
+              },
+              "additionalProperties": false,
+              "description": "The scopes its caller needs (arbol only), as the release admits it: any one of them, or all."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 200,
+        "description": "The tools an agent would get. Its reads are offered once the server is registered; its writes wait until Arbol verifies that the server's domain belongs to the organization."
+      },
+      "skills": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "description",
+            "instructions"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "^[^\\r\\n]+$",
+              "description": "One line: what the procedure achieves and when to load it."
+            },
+            "instructions": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30000,
+              "description": "The Markdown procedure."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 32
+      },
+      "skipped": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "reason"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "no_operation_id"
+                },
+                {
+                  "type": "string",
+                  "const": "invalid_name"
+                },
+                {
+                  "type": "string",
+                  "const": "duplicate_name"
+                },
+                {
+                  "type": "string",
+                  "const": "non_json_body"
+                },
+                {
+                  "type": "string",
+                  "const": "unsupported_parameter"
+                },
+                {
+                  "type": "string",
+                  "const": "parameter_conflict"
+                },
+                {
+                  "type": "string",
+                  "const": "unresolvable_schema"
+                },
+                {
+                  "type": "string",
+                  "const": "no_read_only_hint"
+                },
+                {
+                  "type": "string",
+                  "const": "invalid_input_schema"
+                },
+                {
+                  "type": "string",
+                  "const": "too_many"
+                },
+                {
+                  "type": "string",
+                  "const": "invalid_skill"
+                },
+                {
+                  "type": "string",
+                  "const": "duplicate_skill"
+                },
+                {
+                  "type": "string",
+                  "const": "too_many_skills"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "An operation, tool or skill that is not offered, and why."
+        },
+        "maxItems": 500
+      },
+      "toolsVersion": {
+        "type": "string"
+      },
+      "baseUrl": {
+        "type": "string",
+        "description": "Where the tools' requests go."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountServerDiscoveryResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountServerDiscovery",
+        "description": "An organization's own server as Account read it, before it is registered."
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -187652,7 +189063,7 @@ export const schemaComponents = {
             },
             "digest": {
               "type": "string",
-              "description": "The digest of the definition the Agent was saved with. When the connection's tool (`listConnections`) has another digest, the tool changed: the Agent keeps this definition until it is saved again.",
+              "description": "The digest of the definition the Agent was saved with. The Agent runs the tool as its connection lists it now (`listConnections`): another digest there only says the tool changed since.",
               "maxLength": 64,
               "minLength": 1
             },
@@ -187683,7 +189094,7 @@ export const schemaComponents = {
           },
           "additionalProperties": false
         },
-        "description": "The integrations' tools the Agent may call, each on the connection it runs on, with the definition it was saved with.",
+        "description": "The integrations' tools the Agent may call, each on the connection it runs on. The Agent runs each as its connection lists it now.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -190324,6 +191735,7 @@ export const schemaComponents = {
       "pauseOnHumanReply",
       "policy",
       "pollPendingOperations",
+      "protection",
       "reasoningEffort",
       "replyChoices",
       "sessionCloseAfterMinutes",
@@ -190716,6 +192128,80 @@ export const schemaComponents = {
           {
             "type": "boolean",
             "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Raíz checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "protection": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "spamHours": {
+                "type": "integer",
+                "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                "maximum": 720,
+                "minimum": 1
+              },
+              "voiceCallsPerHour": {
+                "type": "integer",
+                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              "voiceEnabled": {
+                "type": "boolean",
+                "description": "Whether callers can fall into spam (default true). False: no call is ever refused for what its number consumed."
+              },
+              "voiceMinutesPerDay": {
+                "type": "integer",
+                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                "maximum": 1440,
+                "minimum": 1
+              },
+              "voiceSilentCallsPerHour": {
+                "type": "integer",
+                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              "webConversationTokens": {
+                "type": "integer",
+                "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                "maximum": 1000000000000,
+                "minimum": 10000
+              },
+              "webEnabled": {
+                "type": "boolean",
+                "description": "Whether web chat visitors can fall into spam (default true)."
+              },
+              "webMessagesPerDay": {
+                "type": "integer",
+                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                "maximum": 100000,
+                "minimum": 1
+              },
+              "whatsappConversationTokens": {
+                "type": "integer",
+                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "maximum": 1000000000000,
+                "minimum": 10000
+              },
+              "whatsappEnabled": {
+                "type": "boolean",
+                "description": "Whether WhatsApp contacts can fall into spam (default true)."
+              },
+              "whatsappRepliesPerHour": {
+                "type": "integer",
+                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                "maximum": 10000,
+                "minimum": 1
+              }
+            },
+            "description": "This Agent's own spam limits, written whole: each limit it names replaces the organization's (`settings.protection` of the organization) for the Agent's conversations and calls, and one left out keeps the organization's. Null: the organization's limits.",
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -191227,6 +192713,80 @@ export const schemaComponents = {
           {
             "type": "boolean",
             "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Raíz checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "protection": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "spamHours": {
+                "type": "integer",
+                "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                "maximum": 720,
+                "minimum": 1
+              },
+              "voiceCallsPerHour": {
+                "type": "integer",
+                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              "voiceEnabled": {
+                "type": "boolean",
+                "description": "Whether callers can fall into spam (default true). False: no call is ever refused for what its number consumed."
+              },
+              "voiceMinutesPerDay": {
+                "type": "integer",
+                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                "maximum": 1440,
+                "minimum": 1
+              },
+              "voiceSilentCallsPerHour": {
+                "type": "integer",
+                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              "webConversationTokens": {
+                "type": "integer",
+                "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                "maximum": 1000000000000,
+                "minimum": 10000
+              },
+              "webEnabled": {
+                "type": "boolean",
+                "description": "Whether web chat visitors can fall into spam (default true)."
+              },
+              "webMessagesPerDay": {
+                "type": "integer",
+                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                "maximum": 100000,
+                "minimum": 1
+              },
+              "whatsappConversationTokens": {
+                "type": "integer",
+                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "maximum": 1000000000000,
+                "minimum": 10000
+              },
+              "whatsappEnabled": {
+                "type": "boolean",
+                "description": "Whether WhatsApp contacts can fall into spam (default true)."
+              },
+              "whatsappRepliesPerHour": {
+                "type": "integer",
+                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                "maximum": 10000,
+                "minimum": 1
+              }
+            },
+            "description": "This Agent's own spam limits, written whole: each limit it names replaces the organization's (`settings.protection` of the organization) for the Agent's conversations and calls, and one left out keeps the organization's. Null: the organization's limits.",
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -191805,10 +193365,18 @@ export const schemaComponents = {
       "silenceEndCallTimeoutSeconds": {
         "anyOf": [
           {
-            "type": "integer",
-            "description": "Hang up after this much caller silence. Null: the platform default.",
-            "maximum": 600,
-            "minimum": 10
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "integer",
+                "maximum": 600,
+                "minimum": 10
+              }
+            ],
+            "description": "Hang up after this many seconds (10 to 600) without the caller speaking. `0`: never hang up on silence. Null: the platform default, 120 seconds."
           },
           {
             "type": "null"
@@ -195436,7 +197004,7 @@ export const schemaComponents = {
       },
       "toolsVersion": {
         "type": "string",
-        "description": "The version of the connection's tool list; an Agent keeps the definitions it was saved with until it is saved again."
+        "description": "The version of the connection's tool list. An Agent always runs the tools as the connection lists them now."
       }
     },
     "additionalProperties": false
@@ -199356,7 +200924,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). Each is saved with its current definition. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -212918,6 +214486,7 @@ export const schemaComponents = {
           "dailyReport",
           "productNotices",
           "notifications",
+          "protection",
           "whatsapp"
         ],
         "properties": {
@@ -213043,6 +214612,10 @@ export const schemaComponents = {
                     },
                     {
                       "type": "string",
+                      "const": "spam-blocked"
+                    },
+                    {
+                      "type": "string",
                       "const": "template-approved"
                     },
                     {
@@ -213057,7 +214630,7 @@ export const schemaComponents = {
                 },
                 "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                 "uniqueItems": true,
-                "maxItems": 17
+                "maxItems": 18
               },
               "recipients": {
                 "type": "array",
@@ -213153,6 +214726,85 @@ export const schemaComponents = {
                 "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                 "maxItems": 10,
                 "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          },
+          "protection": {
+            "type": "object",
+            "required": [
+              "spamHours",
+              "voiceCallsPerHour",
+              "voiceEnabled",
+              "voiceMinutesPerDay",
+              "voiceSilentCallsPerHour",
+              "webConversationTokens",
+              "webEnabled",
+              "webMessagesPerDay",
+              "whatsappConversationTokens",
+              "whatsappEnabled",
+              "whatsappRepliesPerHour"
+            ],
+            "properties": {
+              "spamHours": {
+                "type": "integer",
+                "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                "maximum": 720,
+                "minimum": 1
+              },
+              "voiceCallsPerHour": {
+                "type": "integer",
+                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              "voiceEnabled": {
+                "type": "boolean",
+                "description": "Whether callers can fall into spam (default true). False: no call is ever refused for what its number consumed."
+              },
+              "voiceMinutesPerDay": {
+                "type": "integer",
+                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                "maximum": 1440,
+                "minimum": 1
+              },
+              "voiceSilentCallsPerHour": {
+                "type": "integer",
+                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                "maximum": 1000,
+                "minimum": 1
+              },
+              "webConversationTokens": {
+                "type": "integer",
+                "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                "maximum": 1000000000000,
+                "minimum": 10000
+              },
+              "webEnabled": {
+                "type": "boolean",
+                "description": "Whether web chat visitors can fall into spam (default true)."
+              },
+              "webMessagesPerDay": {
+                "type": "integer",
+                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                "maximum": 100000,
+                "minimum": 1
+              },
+              "whatsappConversationTokens": {
+                "type": "integer",
+                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "maximum": 1000000000000,
+                "minimum": 10000
+              },
+              "whatsappEnabled": {
+                "type": "boolean",
+                "description": "Whether WhatsApp contacts can fall into spam (default true)."
+              },
+              "whatsappRepliesPerHour": {
+                "type": "integer",
+                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                "maximum": 10000,
+                "minimum": 1
               }
             },
             "additionalProperties": false
@@ -216751,16 +218403,59 @@ export const schemaComponents = {
   "RaizSuppression": {
     "type": "object",
     "required": [
+      "cause",
       "countryCode",
       "createdAt",
+      "expiresAt",
       "id",
       "ipNetwork",
       "kind",
       "phone",
       "phonePrefix",
-      "reason"
+      "reason",
+      "scope"
     ],
     "properties": {
+      "cause": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "VOICE_CALLS"
+              },
+              {
+                "type": "string",
+                "const": "VOICE_MINUTES"
+              },
+              {
+                "type": "string",
+                "const": "VOICE_SILENT_CALLS"
+              },
+              {
+                "type": "string",
+                "const": "WEB_MESSAGES"
+              },
+              {
+                "type": "string",
+                "const": "WEB_TOKENS"
+              },
+              {
+                "type": "string",
+                "const": "WHATSAPP_REPLIES"
+              },
+              {
+                "type": "string",
+                "const": "WHATSAPP_TOKENS"
+              }
+            ],
+            "description": "The limit someone passed to fall into spam: `VOICE_CALLS` (`voiceCallsPerHour`), `VOICE_MINUTES` (`voiceMinutesPerDay`), `VOICE_SILENT_CALLS` (`voiceSilentCallsPerHour`), `WEB_MESSAGES` (`webMessagesPerDay`), `WEB_TOKENS` (`webConversationTokens`), `WHATSAPP_REPLIES` (`whatsappRepliesPerHour`) or `WHATSAPP_TOKENS` (`whatsappConversationTokens`)."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "countryCode": {
         "anyOf": [
           {
@@ -216777,6 +218472,18 @@ export const schemaComponents = {
         "type": "string",
         "description": "An instant in RFC 3339 format, in UTC.",
         "format": "date-time"
+      },
+      "expiresAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "description": "When a spam rule stops applying. An expired rule is no longer listed. Null: a rule a person wrote, which applies until deleted."
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "id": {
         "type": "string",
@@ -216841,6 +218548,30 @@ export const schemaComponents = {
       },
       "reason": {
         "type": "string"
+      },
+      "scope": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "voice"
+              },
+              {
+                "type": "string",
+                "const": "whatsapp"
+              },
+              {
+                "type": "string",
+                "const": "web"
+              }
+            ],
+            "description": "The one channel a spam rule applies to, and only to what arrives on it: calls from the number are not answered (`voice`), the AI does not reply to the contact while their messages are still stored (`whatsapp`), or the visitor cannot open or continue a chat (`web`). Messages and calls the organization sends are never held back by spam."
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     "additionalProperties": false
@@ -217933,7 +219664,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). Each is saved with its current definition. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -221112,6 +222843,10 @@ export const schemaComponents = {
                         },
                         {
                           "type": "string",
+                          "const": "spam-blocked"
+                        },
+                        {
+                          "type": "string",
                           "const": "template-approved"
                         },
                         {
@@ -221126,7 +222861,7 @@ export const schemaComponents = {
                     },
                     "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                     "uniqueItems": true,
-                    "maxItems": 17
+                    "maxItems": 18
                   },
                   {
                     "type": "null"
@@ -221276,6 +223011,149 @@ export const schemaComponents = {
                     "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "protection": {
+            "type": "object",
+            "properties": {
+              "spamHours": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                    "maximum": 720,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceCallsPerHour": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                    "maximum": 1000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceEnabled": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether callers can fall into spam (default true). False: no call is ever refused for what its number consumed."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceMinutesPerDay": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                    "maximum": 1440,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceSilentCallsPerHour": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                    "maximum": 1000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "webConversationTokens": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                    "maximum": 1000000000000,
+                    "minimum": 10000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "webEnabled": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether web chat visitors can fall into spam (default true)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "webMessagesPerDay": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                    "maximum": 100000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappConversationTokens": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                    "maximum": 1000000000000,
+                    "minimum": 10000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappEnabled": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappRepliesPerHour": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                    "maximum": 10000,
+                    "minimum": 1
                   },
                   {
                     "type": "null"
@@ -241406,6 +243284,20 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AccountConnectionsRefreshInput": {
+    "type": "object",
+    "required": [
+      "connectionId"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "description": "A connection's id: con_ and 26 characters, stable and unique across the platform."
+      }
+    },
+    "additionalProperties": false
+  },
   "AccountInvitationsListInput": {
     "type": "object",
     "required": [],
@@ -241804,6 +243696,115 @@ export const schemaComponents = {
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountServersCreateInput": {
+    "type": "object",
+    "required": [
+      "name",
+      "url",
+      "secret"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^https://[^?#]+$",
+        "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+      },
+      "transport": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "http"
+          },
+          {
+            "type": "string",
+            "const": "mcp"
+          }
+        ],
+        "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves."
+      },
+      "authHeader": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
+            "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+      },
+      "secret": {
+        "type": "string",
+        "secret": true,
+        "writeOnly": true,
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^[^\\r\\n]+$",
+        "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountServersDiscoverInput": {
+    "type": "object",
+    "required": [
+      "url",
+      "secret"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^https://[^?#]+$",
+        "description": "The OpenAPI document or the MCP endpoint: https, at a public address, without a query or a fragment."
+      },
+      "transport": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "http"
+          },
+          {
+            "type": "string",
+            "const": "mcp"
+          }
+        ],
+        "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP). Leave it out and Account finds which the address serves."
+      },
+      "authHeader": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
+            "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The header the secret travels in, or null for Authorization: Bearer. Leave it out and Account uses the API key header the server's OpenAPI document declares, else Authorization: Bearer."
+      },
+      "secret": {
+        "type": "string",
+        "secret": true,
+        "writeOnly": true,
+        "minLength": 1,
+        "maxLength": 4096,
+        "pattern": "^[^\\r\\n]+$",
+        "description": "The secret the server admits calls with. Arbol keeps it encrypted, sends it only to this server and never shows it again."
       }
     },
     "additionalProperties": false
@@ -250812,7 +252813,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). Each is saved with its current definition. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -250983,7 +252984,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). Each is saved with its current definition. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -255538,6 +257539,10 @@ export const schemaComponents = {
                         },
                         {
                           "type": "string",
+                          "const": "spam-blocked"
+                        },
+                        {
+                          "type": "string",
                           "const": "template-approved"
                         },
                         {
@@ -255552,7 +257557,7 @@ export const schemaComponents = {
                     },
                     "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                     "uniqueItems": true,
-                    "maxItems": 17
+                    "maxItems": 18
                   },
                   {
                     "type": "null"
@@ -255702,6 +257707,149 @@ export const schemaComponents = {
                     "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "protection": {
+            "type": "object",
+            "properties": {
+              "spamHours": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                    "maximum": 720,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceCallsPerHour": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                    "maximum": 1000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceEnabled": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether callers can fall into spam (default true). False: no call is ever refused for what its number consumed."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceMinutesPerDay": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                    "maximum": 1440,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "voiceSilentCallsPerHour": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                    "maximum": 1000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "webConversationTokens": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                    "maximum": 1000000000000,
+                    "minimum": 10000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "webEnabled": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether web chat visitors can fall into spam (default true)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "webMessagesPerDay": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                    "maximum": 100000,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappConversationTokens": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                    "maximum": 1000000000000,
+                    "minimum": 10000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappEnabled": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappRepliesPerHour": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                    "maximum": 10000,
+                    "minimum": 1
                   },
                   {
                     "type": "null"
