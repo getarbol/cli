@@ -136,6 +136,31 @@ or 403; reconcile an uncertain write before repeating it.
 to a command; it must be an HTTPS origin. Everything else about signing in is discovered from it, and a
 profile keeps the API it was created for.
 
+## Your organization's own servers
+
+An organization registers its own servers in Arbol Account as custom connections: an MCP server, or
+an HTTP API its OpenAPI document describes. The API serves each one at routes of its own, and these
+hand-written commands call them with your login:
+
+```sh
+arbol account connections list                     # the connections and their ids (con_…)
+arbol connections tools list <connectionId>        # its tools: name, description, input, read-only or not
+arbol connections tools run <connectionId> buscar_citas --arguments '{"documento":"123"}'
+arbol connections tools run <connectionId> crear_cita --input cita.json
+```
+
+`tools list` reads the connection's MCP endpoint (`POST /v1/connections/{connectionId}/mcp`,
+`tools/list`), which names the tools exactly as the API runs them. `tools run` sends one tool's
+arguments, a JSON object given inline with `--arguments` or read with `--input <file|->`, to
+`POST /v1/connections/{connectionId}/tools/{tool}`, and prints the server's answer as MCP hands it
+over: `content`, and `isError` when the server refused, which also exits nonzero.
+
+These routes take a person's login with access to the organization's connections
+(`account:connections:read`, `write` or `operate`). The API does not accept API keys there, so an API
+key profile, `--api-key-stdin` and `ARBOL_API_KEY` are refused before anything is sent. `--dry-run`
+prints the request without reading a credential. A run is sent once and never retried: a tool that
+changes something and gets no answer may still have run, and the CLI says its outcome is unknown.
+
 ## Development
 
 ```sh
