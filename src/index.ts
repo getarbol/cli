@@ -11,6 +11,17 @@ import Ajv2020 from 'ajv/dist/2020.js';
 
 import { chosenApi } from './config';
 import type { AuthConfig } from './config';
+import {
+  CONNECTION_FLAGS,
+  ConnectionRefusal,
+  CONNECTIONS,
+  CONNECTIONS_HELP,
+  listConnectionTools,
+  runConnectionTool,
+  toolRunRequest,
+  toolsListRequest,
+  validSegment,
+} from './connections';
 import { Credentials } from './credentials';
 import { discover } from './discovery';
 import { commands as generatedCommands, schemaComponents } from './generated/commands';
@@ -75,6 +86,10 @@ Auth
 
 Operations
   <service> <resource> <verb>     Run one; arbol <service> lists its commands
+
+Your organization's own servers (a person's login, never an API key; arbol connections --help)
+  connections tools list <connectionId>          The tools a connection offers
+  connections tools run <connectionId> <tool>    Run one, with --arguments <json> or --input <file|->
 
 Services
   ${SERVICES.join(', ')}
@@ -256,6 +271,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     parseArgs({ args: argv, allowPositionals: true, strict: false, options: GLOBAL }).positionals
   );
   const found = words[0] === 'auth' ? null : findCommand(words);
+  // `arbol connections …`: an organization's own servers (./connections), which take one more flag.
+  const servers = words[0] === CONNECTIONS;
   const fieldOptions = Object.fromEntries(
     (found?.command.fields ?? []).map((field) => [field.flag, { type: 'string' as const }])
   );
@@ -265,7 +282,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       args: argv,
       allowPositionals: true,
       strict: true,
-      options: { ...GLOBAL, ...fieldOptions },
+      options: { ...GLOBAL, ...fieldOptions, ...(servers ? CONNECTION_FLAGS : {}) },
     });
   } catch (error) {
     throw new UsageError(`${error instanceof Error ? error.message : String(error)}\nRun arbol --help.`);
@@ -283,7 +300,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   if (
     !positionals.length ||
-    (values.help && !found) ||
+    (values.help && !found && !servers) ||
     (positionals[0] === 'auth' && positionals.length === 1)
   ) {
     process.stdout.write(HELP);
@@ -328,6 +345,18 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     throw new UsageError(
       'An API key from --api-key-stdin or ARBOL_API_KEY and --profile both name a credential'
     );
+  }
+  if (servers) {
+    const flags: ConnectionFlags = {
+      arguments: (values as Record<string, unknown>).arguments as string | undefined,
+      dryRun: values['dry-run'],
+      help: values.help,
+      input: values.input,
+      json: values.json,
+      noBrowser: values['no-browser'],
+    };
+    await connectionCommand(positionals, flags, { machine, selected, required, credentialsFor });
+    return;
   }
   if (positionals[0] === 'auth') {
     const action = positionals[1];
@@ -735,6 +764,118 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   // A write's answer may go to a file; say on the terminal that it happened, so it is not repeated.
   if (command.effect === 'write') {
     process.stderr.write(`Done: ${command.operation}.\n`);
+  }
+}
+
+/** What `arbol connections …` reads of the command line. */
+interface ConnectionFlags {
+  arguments: string | undefined;
+  dryRun: boolean | undefined;
+  help: boolean | undefined;
+  input: string | undefined;
+  json: boolean | undefined;
+  noBrowser: boolean | undefined;
+}
+
+/** How a command finds its profile and its login, as `main` resolves them. */
+interface ProfileAccess {
+  machine: boolean;
+  selected: () => Promise<{ name: string; profile: Profile } | null>;
+  required: () => Promise<{ name: string; profile: Profile }>;
+  credentialsFor: (name: string, auth: AuthConfig) => Credentials;
+}
+
+const PERSON_ONLY =
+  "Organization servers take a person's login (arbol auth login): the API refuses API keys on these routes";
+
+const CONNECTIONS_USAGE = `Usage:
+  arbol connections tools list <connectionId>
+  arbol connections tools run <connectionId> <tool> [--arguments <json> | --input <file|->]
+Run arbol connections --help.`;
+
+/** A tool's arguments: inline, from a file or stdin, or none; always one JSON object. */
+async function toolArguments(flags: ConnectionFlags): Promise<Record<string, unknown>> {
+  const text = flags.arguments ?? (flags.input === undefined ? '{}' : await readInput(flags.input));
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    // A parser's message can quote the input, and a tool's arguments can carry a patient's data.
+    throw new UsageError('The arguments must be one JSON object');
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new UsageError('The arguments must be one JSON object');
+  }
+  return value as Record<string, unknown>;
+}
+
+/**
+ * `arbol connections tools list|run`: an organization's own servers, through the API's own routes
+ * (`./connections`), with the profile's login. An API key, given to the command or saved in the
+ * profile, is refused here before anything is sent, since the API refuses it on these routes.
+ */
+async function connectionCommand(
+  positionals: string[],
+  flags: ConnectionFlags,
+  access: ProfileAccess
+): Promise<void> {
+  const [, resource, verb, connectionId, tool, ...extra] = positionals;
+  if (flags.help || resource === undefined) {
+    process.stdout.write(CONNECTIONS_HELP);
+    return;
+  }
+  const list = verb === 'list' && tool === undefined;
+  const run = verb === 'run' && tool !== undefined && extra.length === 0;
+  if (resource !== 'tools' || connectionId === undefined || !(list || run)) {
+    throw new UsageError(CONNECTIONS_USAGE);
+  }
+  if (!validSegment(connectionId) || (tool !== undefined && !validSegment(tool))) {
+    throw new UsageError('A connection id and a tool name are one path segment each: no spaces, /, \\, ? or #');
+  }
+  if (flags.json) {
+    throw new UsageError('--json applies to arbol auth status; these commands always print JSON');
+  }
+  if (flags.noBrowser) {
+    throw new UsageError('--no-browser applies only to arbol auth login and arbol auth switch');
+  }
+  if (access.machine) {
+    throw new UsageError(`${PERSON_ONLY}; unset ARBOL_API_KEY or drop --api-key-stdin`);
+  }
+  if (list && (flags.arguments !== undefined || flags.input !== undefined)) {
+    throw new UsageError('arbol connections tools list takes no arguments');
+  }
+  if (flags.arguments !== undefined && flags.input !== undefined) {
+    throw new UsageError('Give the arguments once: --arguments or --input');
+  }
+  const args = run ? await toolArguments(flags) : {};
+  if (flags.dryRun) {
+    // What would be sent, before any credential is read: nothing leaves this machine.
+    const chosen = await access.selected();
+    const api = chosen ? apiOf(chosen.profile) : chosenApi();
+    const request =
+      tool === undefined ? toolsListRequest(api, connectionId) : toolRunRequest(api, connectionId, tool, args);
+    process.stdout.write(`${JSON.stringify(request, null, 2)}\n`);
+    return;
+  }
+  const { name, profile } = await access.required();
+  if (profile.kind !== 'login') {
+    throw new UsageError(`Profile ${name} holds an API key. ${PERSON_ONLY}`);
+  }
+  const { api } = profile.auth;
+  if (process.env.ARBOL_API_URL && chosenApi() !== api) {
+    throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
+  }
+  const token = await accessToken(access.credentialsFor(name, profile.auth));
+  if (tool === undefined) {
+    const tools = await listConnectionTools(api, token, connectionId);
+    process.stdout.write(`${JSON.stringify(tools, null, 2)}\n`);
+    return;
+  }
+  const { data, requestId } = await runConnectionTool(api, token, connectionId, tool, args);
+  process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
+  // The server's own refusal is its answer, printed above; a script still sees that it refused.
+  if (data && typeof data === 'object' && (data as { isError?: unknown }).isError === true) {
+    throw new ConnectionRefusal('TOOL_REFUSED', 'The server refused this call; its answer is above', requestId);
   }
 }
 
