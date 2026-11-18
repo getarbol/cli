@@ -17923,6 +17923,158 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "pijaossalud affiliations lookup": {
+    "operation": "pijaos-salud.affiliations.lookup",
+    "sdkPath": [
+      "pijaosSalud",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "NI",
+          "CC",
+          "MS",
+          "RC",
+          "TI",
+          "CE",
+          "PA",
+          "AS",
+          "CD",
+          "CN",
+          "SC",
+          "PE",
+          "PT",
+          "DE",
+          "OT"
+        ]
+      },
+      {
+        "name": "maxAgeDays",
+        "flag": "max-age-days",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result.",
+        "default": 7
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "connectionId",
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "NI"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "AS"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "OT"
+            }
+          ]
+        },
+        "maxAgeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 7,
+          "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up affiliation",
+    "description": "Read the affiliation status for one document through the organization’s active Pijaos Salud connection. An unconfirmed identity leaves affiliation unknown.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "policiacolombia judicial-records lookup": {
     "operation": "policia-colombia.judicialRecords.lookup",
     "sdkPath": [
@@ -39307,6 +39459,10 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "oficlinic"
+          },
+          {
+            "type": "string",
+            "const": "pijaos-salud"
           },
           {
             "type": "string",
@@ -188411,6 +188567,534 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "PijaosSaludAccountUnavailableFailure": {
+    "type": "object",
+    "description": "The connection could not be read.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "ACCOUNT_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "PijaosSaludAffiliationUnresolvedFailure": {
+    "type": "object",
+    "description": "The provider response could not be verified for the requested document.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AFFILIATION_UNRESOLVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "PijaosSaludConnectionUnavailableFailure": {
+    "type": "object",
+    "description": "Select an active Pijaos Salud connection for this organization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "PijaosSaludCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "Pijaos Salud did not accept the configured IPS login.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "PijaosSaludLookupAffiliationBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/PijaosSaludLookupAffiliationBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "PijaosSaludLookupAffiliationBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/PijaosSaludAffiliationUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "AFFILIATION_UNRESOLVED": "#/components/schemas/PijaosSaludAffiliationUnresolvedFailure"
+      }
+    }
+  },
+  "PijaosSaludLookupAffiliationBody": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "NI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "OT"
+          }
+        ]
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "default": 7,
+        "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,40}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "PijaosSaludLookupAffiliationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/PijaosSaludLookupAffiliationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "PijaosSaludLookupAffiliationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/PijaosSaludConnectionUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/PijaosSaludCredentialsRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_UNAVAILABLE": "#/components/schemas/PijaosSaludConnectionUnavailableFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/PijaosSaludCredentialsRejectedFailure"
+      }
+    }
+  },
+  "PijaosSaludLookupAffiliationResult": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "checkedAt",
+          "source"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "identity_not_confirmed"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the original provider lookup."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "status",
+          "checkedAt",
+          "source"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "status_reported"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "activo"
+              },
+              {
+                "type": "string",
+                "const": "inactivo"
+              },
+              {
+                "type": "string",
+                "const": "suspendido"
+              },
+              {
+                "type": "string",
+                "const": "retirado"
+              },
+              {
+                "type": "string",
+                "const": "fallecido"
+              },
+              {
+                "type": "string",
+                "const": "cancelado"
+              },
+              {
+                "type": "string",
+                "const": "trasladado"
+              }
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the original provider lookup."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "PijaosSaludLookupAffiliationResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/PijaosSaludLookupAffiliationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "PijaosSaludLookupAffiliationServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/PijaosSaludLookupAffiliationServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "PijaosSaludLookupAffiliationServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/PijaosSaludAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/PijaosSaludProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/PijaosSaludAccountUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/PijaosSaludProviderUnavailableFailure"
+      }
+    }
+  },
+  "PijaosSaludProviderUnavailableFailure": {
+    "type": "object",
+    "description": "Pijaos Salud could not complete the operation.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "PoliciaColombiaJudicialRecordPresentation": {
     "anyOf": [
       {
@@ -252650,6 +253334,96 @@ export const schemaComponents = {
       }
     }
   },
+  "PijaosSaludAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "NI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "OT"
+          }
+        ]
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "default": 7,
+        "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,40}$"
+      }
+    },
+    "additionalProperties": false
+  },
   "PoliciaColombiaJudicialRecordsLookupInput": {
     "type": "object",
     "required": [
@@ -262446,4 +263220,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
