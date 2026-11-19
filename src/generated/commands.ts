@@ -8912,15 +8912,15 @@ export const commands = {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
-        "required": true,
-        "description": ""
+        "required": false,
+        "description": "Omit when the organization has exactly one active Famisanar connection. Required to choose among multiple active connections."
       },
       {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
         "required": false,
-        "description": "",
+        "description": "Identity document type. Defaults to CC; send another supported type explicitly.",
         "choices": [
           "CC",
           "CD",
@@ -8950,20 +8950,20 @@ export const commands = {
         "flag": "max-age-days",
         "kind": "integer",
         "required": false,
-        "description": "",
+        "description": "Maximum age in days of an observation from this IPS connection. Zero contacts the provider and refreshes the saved result.",
         "default": 7
       }
     ],
     "inputSchema": {
       "type": "object",
       "required": [
-        "connectionId",
         "documentNumber"
       ],
       "properties": {
         "connectionId": {
           "type": "string",
-          "pattern": "^con_[0-9A-Za-z]{26}$"
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "Omit when the organization has exactly one active Famisanar connection. Required to choose among multiple active connections."
         },
         "documentType": {
           "anyOf": [
@@ -9020,7 +9020,8 @@ export const commands = {
               "const": "TI"
             }
           ],
-          "default": "CC"
+          "default": "CC",
+          "description": "Identity document type. Defaults to CC; send another supported type explicitly."
         },
         "documentNumber": {
           "type": "string",
@@ -9031,13 +9032,43 @@ export const commands = {
           "type": "integer",
           "minimum": 0,
           "maximum": 7,
-          "default": 7
+          "default": 7,
+          "description": "Maximum age in days of an observation from this IPS connection. Zero contacts the provider and refreshes the saved result."
         }
       },
       "additionalProperties": false
     },
     "title": "Look up affiliation",
-    "description": "Look up one document using an active IPS connection. The document type defaults to CC. Observations retain their original checkedAt for at most seven days. Set maxAgeDays to zero to refresh. The provider combines missing and invalid records into one outcome.",
+    "description": "Look up one document using the organization’s active IPS connection. Omit connectionId when exactly one is active. The document type defaults to CC and may be supplied explicitly. Observations retain their original checkedAt for at most seven days. Set maxAgeDays to zero to refresh. The provider combines missing and invalid records into one outcome.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "famisanar connections get": {
+    "operation": "famisanar.connections.get",
+    "sdkPath": [
+      "famisanar",
+      "connections",
+      "get"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "connectionId"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "The IPS connection saved in Account. This is not a provider session ID."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get a Famisanar connection",
+    "description": "Read session availability and observed expiry without signing in. An undisclosed provider deadline is null. Credentials, cookies and session handles are never returned. Expired sessions reconnect automatically on the next uncached affiliation lookup.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -153442,6 +153473,40 @@ export const schemaComponents = {
       }
     }
   },
+  "FamisanarConnectionRequiredFailure": {
+    "type": "object",
+    "description": "More than one active Famisanar connection is available. Supply connectionId.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "FamisanarConnectionUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -153538,6 +153603,355 @@ export const schemaComponents = {
       }
     }
   },
+  "FamisanarGetConnectionBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarGetConnectionBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarGetConnectionBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarAffiliationUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "AFFILIATION_UNRESOLVED": "#/components/schemas/FamisanarAffiliationUnresolvedFailure"
+      }
+    }
+  },
+  "FamisanarGetConnectionConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarGetConnectionConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarGetConnectionConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/FamisanarConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarSelectionRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/FamisanarConnectionRequiredFailure",
+        "SELECTION_REQUIRED": "#/components/schemas/FamisanarSelectionRequiredFailure"
+      }
+    }
+  },
+  "FamisanarGetConnectionForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarGetConnectionForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarGetConnectionForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarProviderAccessDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarCredentialsRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PROVIDER_ACCESS_DENIED": "#/components/schemas/FamisanarProviderAccessDeniedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/FamisanarCredentialsRejectedFailure"
+      }
+    }
+  },
+  "FamisanarGetConnectionResult": {
+    "type": "object",
+    "required": [
+      "id",
+      "session"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "The IPS connection saved in Account. This is not a provider session ID."
+      },
+      "session": {
+        "type": "object",
+        "required": [
+          "status",
+          "createdAt",
+          "lastVerifiedAt",
+          "expiresAt",
+          "expirySource",
+          "idleExpiresAt",
+          "lastExpiredAt",
+          "sessionCookieCount",
+          "persistentSessionCookieCount"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "active"
+              },
+              {
+                "type": "string",
+                "const": "expired"
+              },
+              {
+                "type": "string",
+                "const": "not_started"
+              }
+            ]
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastVerifiedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cookie expiry bound when provided. Null means the provider has not disclosed a deadline; the server may expire earlier."
+          },
+          "expirySource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "cookie"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              }
+            ]
+          },
+          "idleExpiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Local browser idle deadline, independent of the provider session expiry."
+          },
+          "lastExpiredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessionCookieCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "persistentSessionCookieCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "FamisanarGetConnectionResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/FamisanarGetConnectionResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarGetConnectionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarGetConnectionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarGetConnectionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarProviderNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SessionExpiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/FamisanarAccountUnavailableFailure",
+        "PROVIDER_NOT_CONFIGURED": "#/components/schemas/FamisanarProviderNotConfiguredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/FamisanarProviderUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure"
+      }
+    }
+  },
   "FamisanarLookupAffiliationBadGatewayError": {
     "type": "object",
     "description": "A failed answer.",
@@ -153586,13 +154000,13 @@ export const schemaComponents = {
   "FamisanarLookupAffiliationBody": {
     "type": "object",
     "required": [
-      "connectionId",
       "documentNumber"
     ],
     "properties": {
       "connectionId": {
         "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "Omit when the organization has exactly one active Famisanar connection. Required to choose among multiple active connections."
       },
       "documentType": {
         "anyOf": [
@@ -153649,7 +154063,8 @@ export const schemaComponents = {
             "const": "TI"
           }
         ],
-        "default": "CC"
+        "default": "CC",
+        "description": "Identity document type. Defaults to CC; send another supported type explicitly."
       },
       "documentNumber": {
         "type": "string",
@@ -153659,10 +154074,56 @@ export const schemaComponents = {
         "type": "integer",
         "minimum": 0,
         "maximum": 7,
-        "default": 7
+        "default": 7,
+        "description": "Maximum age in days of an observation from this IPS connection. Zero contacts the provider and refreshes the saved result."
       }
     },
     "additionalProperties": false
+  },
+  "FamisanarLookupAffiliationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarLookupAffiliationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/FamisanarConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarSelectionRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/FamisanarConnectionRequiredFailure",
+        "SELECTION_REQUIRED": "#/components/schemas/FamisanarSelectionRequiredFailure"
+      }
+    }
   },
   "FamisanarLookupAffiliationForbiddenError": {
     "type": "object",
@@ -153969,34 +154430,6 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "FamisanarSelectionRequiredError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/FamisanarSelectionRequiredFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -249315,13 +249748,13 @@ export const schemaComponents = {
   "FamisanarAffiliationsLookupInput": {
     "type": "object",
     "required": [
-      "connectionId",
       "documentNumber"
     ],
     "properties": {
       "connectionId": {
         "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "Omit when the organization has exactly one active Famisanar connection. Required to choose among multiple active connections."
       },
       "documentType": {
         "anyOf": [
@@ -249378,7 +249811,8 @@ export const schemaComponents = {
             "const": "TI"
           }
         ],
-        "default": "CC"
+        "default": "CC",
+        "description": "Identity document type. Defaults to CC; send another supported type explicitly."
       },
       "documentNumber": {
         "type": "string",
@@ -249389,7 +249823,22 @@ export const schemaComponents = {
         "type": "integer",
         "minimum": 0,
         "maximum": 7,
-        "default": 7
+        "default": 7,
+        "description": "Maximum age in days of an observation from this IPS connection. Zero contacts the provider and refreshes the saved result."
+      }
+    },
+    "additionalProperties": false
+  },
+  "FamisanarConnectionsGetInput": {
+    "type": "object",
+    "required": [
+      "connectionId"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "The IPS connection saved in Account. This is not a provider session ID."
       }
     },
     "additionalProperties": false
