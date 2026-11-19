@@ -8899,6 +8899,149 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "famisanar affiliations lookup": {
+    "operation": "famisanar.affiliations.lookup",
+    "sdkPath": [
+      "famisanar",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ],
+        "default": "CC"
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "maxAgeDays",
+        "flag": "max-age-days",
+        "kind": "integer",
+        "required": false,
+        "description": "",
+        "default": 7
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "connectionId",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "ME"
+            },
+            {
+              "type": "string",
+              "const": "NT"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PS"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "default": "CC"
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,25}$",
+          "secret": true
+        },
+        "maxAgeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7,
+          "default": 7
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up affiliation",
+    "description": "Look up one document using an active IPS connection. The document type defaults to CC. Observations retain their original checkedAt for at most seven days. Set maxAgeDays to zero to refresh. The provider combines missing and invalid records into one outcome.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "gmedic agenda-services list": {
     "operation": "gmedic.agendaServices.list",
     "sdkPath": [
@@ -39463,6 +39606,10 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "pijaos-salud"
+          },
+          {
+            "type": "string",
+            "const": "famisanar"
           },
           {
             "type": "string",
@@ -153227,6 +153374,666 @@ export const schemaComponents = {
     "additionalProperties": false,
     "properties": {}
   },
+  "FamisanarAccountUnavailableFailure": {
+    "type": "object",
+    "description": "Account could not verify this connection.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "ACCOUNT_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "FamisanarAffiliationUnresolvedFailure": {
+    "type": "object",
+    "description": "The provider returned no confirmed observation.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AFFILIATION_UNRESOLVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "FamisanarConnectionUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarConnectionUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarConnectionUnavailableFailure": {
+    "type": "object",
+    "description": "No active Famisanar connection is available.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "FamisanarCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The provider rejected these credentials.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarLookupAffiliationBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarAffiliationUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "AFFILIATION_UNRESOLVED": "#/components/schemas/FamisanarAffiliationUnresolvedFailure"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationBody": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "ME"
+          },
+          {
+            "type": "string",
+            "const": "NT"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PS"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "default": "CC"
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7,
+        "default": 7
+      }
+    },
+    "additionalProperties": false
+  },
+  "FamisanarLookupAffiliationForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarLookupAffiliationForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarProviderAccessDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarCredentialsRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PROVIDER_ACCESS_DENIED": "#/components/schemas/FamisanarProviderAccessDeniedFailure",
+        "CREDENTIALS_REJECTED": "#/components/schemas/FamisanarCredentialsRejectedFailure"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationResult": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "source",
+          "checkedAt"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "not_found_or_invalid"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "affiliationStatus",
+          "source",
+          "checkedAt"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "affiliation_reported"
+          },
+          "affiliationStatus": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "FamisanarLookupAffiliationResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/FamisanarLookupAffiliationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarLookupAffiliationServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarLookupAffiliationServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarAccountUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarProviderNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/FamisanarProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SessionExpiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_UNAVAILABLE": "#/components/schemas/FamisanarAccountUnavailableFailure",
+        "PROVIDER_NOT_CONFIGURED": "#/components/schemas/FamisanarProviderNotConfiguredFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/FamisanarProviderUnavailableFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure"
+      }
+    }
+  },
+  "FamisanarProviderAccessDeniedFailure": {
+    "type": "object",
+    "description": "The provider declined this request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_ACCESS_DENIED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "FamisanarProviderNotConfiguredFailure": {
+    "type": "object",
+    "description": "The authorized source has not been connected.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_NOT_CONFIGURED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "FamisanarProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The provider is unavailable.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "FamisanarSelectionRequiredError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/FamisanarSelectionRequiredFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "FamisanarSelectionRequiredFailure": {
+    "type": "object",
+    "description": "Choose an unambiguous IPS and active branch for this account.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SELECTION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "ForbiddenError": {
     "type": "object",
     "description": "A failed answer.",
@@ -228193,7 +229000,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+        "$ref": "#/components/schemas/SessionExpiredFailure"
       },
       {
         "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
@@ -228205,7 +229012,7 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "AUTHORIZATION_STORE_UNAVAILABLE": "#/components/schemas/SaludTotalAuthorizationStoreUnavailableFailure",
         "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
       }
     }
@@ -228456,7 +229263,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+        "$ref": "#/components/schemas/SessionExpiredFailure"
       },
       {
         "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
@@ -228468,7 +229275,7 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "AUTHORIZATION_STORE_UNAVAILABLE": "#/components/schemas/SaludTotalAuthorizationStoreUnavailableFailure",
         "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
       }
     }
@@ -228833,7 +229640,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+        "$ref": "#/components/schemas/SessionExpiredFailure"
       },
       {
         "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
@@ -228845,7 +229652,7 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "AUTHORIZATION_STORE_UNAVAILABLE": "#/components/schemas/SaludTotalAuthorizationStoreUnavailableFailure",
         "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
       }
     }
@@ -229109,7 +229916,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+        "$ref": "#/components/schemas/SessionExpiredFailure"
       },
       {
         "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
@@ -229121,7 +229928,7 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "AUTHORIZATION_STORE_UNAVAILABLE": "#/components/schemas/SaludTotalAuthorizationStoreUnavailableFailure",
         "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
       }
     }
@@ -229613,7 +230420,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+        "$ref": "#/components/schemas/SessionExpiredFailure"
       },
       {
         "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
@@ -229625,7 +230432,7 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "AUTHORIZATION_STORE_UNAVAILABLE": "#/components/schemas/SaludTotalAuthorizationStoreUnavailableFailure",
         "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
       }
     }
@@ -229829,7 +230636,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+        "$ref": "#/components/schemas/SessionExpiredFailure"
       },
       {
         "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
@@ -229841,7 +230648,7 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "AUTHORIZATION_STORE_UNAVAILABLE": "#/components/schemas/SaludTotalAuthorizationStoreUnavailableFailure",
         "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
       }
     }
@@ -230049,7 +230856,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SaludTotalAccountUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/SaludTotalSessionExpiredFailure"
+        "$ref": "#/components/schemas/SessionExpiredFailure"
       },
       {
         "$ref": "#/components/schemas/SaludTotalProviderUnavailableFailure"
@@ -230061,7 +230868,7 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "AUTHORIZATION_STORE_UNAVAILABLE": "#/components/schemas/SaludTotalAuthorizationStoreUnavailableFailure",
         "ACCOUNT_UNAVAILABLE": "#/components/schemas/SaludTotalAccountUnavailableFailure",
-        "SESSION_EXPIRED": "#/components/schemas/SaludTotalSessionExpiredFailure",
+        "SESSION_EXPIRED": "#/components/schemas/SessionExpiredFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SaludTotalProviderUnavailableFailure"
       }
     }
@@ -230501,40 +231308,6 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "SESSION_CLOSED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SaludTotalSessionExpiredFailure": {
-    "type": "object",
-    "description": "The provider session expired.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "SESSION_EXPIRED"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -231890,6 +232663,40 @@ export const schemaComponents = {
       "outcome": {
         "const": "noContract",
         "type": "string"
+      }
+    }
+  },
+  "SessionExpiredFailure": {
+    "type": "object",
+    "description": "The provider session expired.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "SESSION_EXPIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -248505,6 +249312,88 @@ export const schemaComponents = {
       }
     }
   },
+  "FamisanarAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "ME"
+          },
+          {
+            "type": "string",
+            "const": "NT"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PS"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "default": "CC"
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "secret": true
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7,
+        "default": 7
+      }
+    },
+    "additionalProperties": false
+  },
   "GmedicAgendaServicesListInput": {
     "additionalProperties": false,
     "type": "object",
@@ -263220,4 +264109,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","famisanar:affiliations:read","famisanar:connections:write","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
