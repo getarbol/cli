@@ -276,8 +276,83 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get billing",
-    "description": "The organization's wallet in credits (one credit is one US dollar): credits left, granted and spent in the current period, whether running out stops service, its plans and the card a top-up charges.",
+    "description": "The organization's wallet in credits (one credit is one US dollar): credits left, granted and spent in the current period, whether running out stops service, its plans, the card a top-up charges, how much it has topped up, the credits Arbol gave that are still in force, and its plan's allowances.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account billing update": {
+    "operation": "account.billing.update",
+    "sdkPath": [
+      "account",
+      "billing",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "lowBalanceAlert",
+        "flag": "low-balance-alert",
+        "kind": "number",
+        "required": false,
+        "description": "The balance at which administrators are emailed; null turns it off."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "autoTopUp": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "threshold",
+            "credits",
+            "perMonth"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000,
+              "description": "When the balance falls below this…"
+            },
+            "credits": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 10000,
+              "description": "…buy this many credits with the saved card…"
+            },
+            "perMonth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 31,
+              "description": "…at most this many times a month."
+            }
+          },
+          "additionalProperties": false
+        },
+        "lowBalanceAlert": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The balance at which administrators are emailed; null turns it off."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Change the automatic top-up and the low-balance alert",
+    "description": "Turns the automatic top-up on or off (the balance that triggers it, the credits it buys with the saved card, the most times a month) and sets the balance at which the organization's administrators are emailed.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -296,7 +371,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Open the card portal",
-    "description": "A session of Stripe's portal, where the organization's people change its saved card and download its card receipts.",
+    "description": "A session of the payment processor's portal, where the organization's people change its saved card and download its card receipts.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -609,7 +684,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Invite someone to a product",
-    "description": "Invites someone without an Arbol account by email with a role in Raíz, Agenda, Ámbar or Account. The invitation email comes from the product's own application. Existing accounts receive access with `members.create` and sign in with their current password.",
+    "description": "Invites someone without an Arbol account by email with a role in Raíz, Agenda, Ámbar or Account. The invitation email comes from the product's own application. Existing accounts receive access with `members.create` and sign in with their current password. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -719,6 +794,81 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "account invoices list": {
+    "operation": "account.invoices.list",
+    "sdkPath": [
+      "account",
+      "invoices",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List invoices",
+    "description": "The organization's invoices in one list, newest first: those the payment processor generated, each with its own page, and those Arbol issued and uploaded, each with its files. One page: the most recent `limit`.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "account members create": {
     "operation": "account.members.create",
     "sdkPath": [
@@ -801,7 +951,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Give a member a role in a product",
-    "description": "Gives someone with an existing Arbol account a role in Raíz, Agenda, Ámbar or Account, joining them to this organization when needed. They sign in with their current password. Someone without an account is invited with `invitations.create`.",
+    "description": "Gives someone with an existing Arbol account a role in Raíz, Agenda, Ámbar or Account, joining them to this organization when needed. They sign in with their current password. Someone without an account is invited with `invitations.create`. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -994,7 +1144,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Change someone's role in a product",
-    "description": "Sets a member's role in Raíz, Agenda, Ámbar or Account, or removes their access to that product with null. Their other roles stay.",
+    "description": "Sets a member's role in Raíz, Agenda, Ámbar or Account, or removes their access to that product with null. Their other roles stay. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1185,6 +1335,26 @@ export const commands = {
     "title": "List my organizations",
     "description": "The organizations the signed-in person belongs to, to switch between them.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account payment-method-setups create": {
+    "operation": "account.paymentMethodSetups.create",
+    "sdkPath": [
+      "account",
+      "paymentMethodSetups",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "Add or change the card",
+    "description": "A page of the payment processor to add or change the organization's card without buying anything; the card becomes the one top-ups charge, and the person comes back to the Payment page.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -1618,7 +1788,7 @@ export const commands = {
         "flag": "to",
         "kind": "string",
         "required": false,
-        "description": "End of the range; now by default."
+        "description": "End of the range; now by default. At most 366 days after `from`."
       },
       {
         "name": "groupBy",
@@ -1628,8 +1798,17 @@ export const commands = {
         "description": "Breaks each feature down; by product by default.",
         "choices": [
           "product",
-          "channel"
+          "channel",
+          "agent",
+          "campaign"
         ]
+      },
+      {
+        "name": "timezone",
+        "flag": "timezone",
+        "kind": "string",
+        "required": false,
+        "description": "An IANA time zone (`America/Bogota`) that days and the default month follow; UTC by default."
       }
     ],
     "inputSchema": {
@@ -1643,7 +1822,7 @@ export const commands = {
         "to": {
           "type": "string",
           "format": "date-time",
-          "description": "End of the range; now by default."
+          "description": "End of the range; now by default. At most 366 days after `from`."
         },
         "groupBy": {
           "anyOf": [
@@ -1654,15 +1833,29 @@ export const commands = {
             {
               "type": "string",
               "const": "channel"
+            },
+            {
+              "type": "string",
+              "const": "agent"
+            },
+            {
+              "type": "string",
+              "const": "campaign"
             }
           ],
           "description": "Breaks each feature down; by product by default."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "An IANA time zone (`America/Bogota`) that days and the default month follow; UTC by default."
         }
       },
       "additionalProperties": false
     },
     "title": "Get the usage summary",
-    "description": "What the organization used in a range, the current month by default: each metered feature in its own units (minutes, conversations, lookups…), broken down by product or channel, and the credits its wallet paid.",
+    "description": "What the organization used in a range (the current month by default, at most 366 days): each metered feature in its own units (minutes, conversations, lookups…) and its value in credits at the organization's own rates, broken down by product, channel, Agent or campaign, a series by day in the organization's time zone, and the credits its wallet paid.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -1700,7 +1893,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Top up the wallet",
-    "description": "Buys credits at one US dollar each. The organization's saved card is charged at once; without one, or when the bank asks to confirm, the answer is Stripe's page to pay on. Never repeated on its own: a lost answer is OUTCOME_UNKNOWN, and the wallet's transactions say whether it was paid.",
+    "description": "Buys credits at one US dollar each. The organization's saved card is charged at once; without one, or when the bank asks to confirm, the answer is the payment processor's page to pay on. Never repeated on its own: a lost answer is OUTCOME_UNKNOWN, and the wallet's transactions say whether it was paid.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1775,7 +1968,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List wallet transactions",
-    "description": "What moved the organization's wallet, newest first: top-ups, plan grants and renewals, adjustments Arbol made, and the credits spent, one entry per UTC day, each with the balance right after it. Listed forward only.",
+    "description": "What moved the organization's wallet, newest first: top-ups, transfers, credits Arbol gave (by name), plan grants and renewals, adjustments, and the credits spent, one entry per UTC day, each with whether it was paid or granted and the balance right after it. Listed forward only.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -19970,7 +20163,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a campaign",
-    "description": "Read one campaign: Agent, schedule, contact hours, retries, progress and, in `errorCode`, why it cannot reach anyone now. `expand=recipients` adds its recipients in the order they were added, each with attempts, next attempt, error and latest call or message; continue with `recipientsCursor` (`recipientsDirection` reads the other way). `expand=readiness` says whether it can start and lists what has to be fixed first, without reaching anyone. `expand=results` counts what people answered, by the Agent's data definitions with options; each recipient also says their own. Read it before `update_campaign` and send `expectedVersion`.",
+    "description": "Read one campaign: Agent, schedule, contact hours, retries, progress and, in `errorCode`, why it cannot reach anyone now. `expand=recipients` adds its recipients in the order they were added, each with attempts, next attempt, error and latest call or message; continue with `recipientsCursor` (`recipientsDirection` reads the other way). `expand=readiness` says whether it can start, lists what has to be fixed first and estimates what reaching each pending recipient once would cost in credits against the organization's balance (`estimate`), without reaching anyone. `expand=results` counts what people answered, by the Agent's data definitions with options; each recipient also says their own. Read it before `update_campaign` and send `expectedVersion`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -20160,7 +20353,7 @@ export const commands = {
       ]
     },
     "title": "Start a campaign",
-    "description": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, a few a second. A call campaign needs an active, published voice Agent (VOICE_AGENT_NOT_READY). A WhatsApp campaign needs an active text Agent (CAMPAIGN_AGENT_NOT_READY), a line that can send (CHANNEL_NOT_READY), an approved template whose parameters fit (a `TEMPLATE_*` code), a value for every variable (CAMPAIGN_VARIABLE_MISSING) and, when the template's header is a document, image or video, the first pending recipient's own `header` file (CAMPAIGN_HEADER_MISSING). A recipient must be pending (CAMPAIGN_NO_RECIPIENTS). `get_campaign` with `expand=readiness` lists all of this beforehand. A campaign starts once: starting a running one changes nothing, and a paused one resumes with `update_campaign` and `paused: false`. Not an AI tool: it reaches real people.",
+    "description": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, a few a second. A call campaign needs an active, published voice Agent (VOICE_AGENT_NOT_READY). A WhatsApp campaign needs an active text Agent (CAMPAIGN_AGENT_NOT_READY), a line that can send (CHANNEL_NOT_READY), an approved template whose parameters fit (a `TEMPLATE_*` code), a value for every variable (CAMPAIGN_VARIABLE_MISSING) and, when the template's header is a document, image or video, the first pending recipient's own `header` file (CAMPAIGN_HEADER_MISSING). A recipient must be pending (CAMPAIGN_NO_RECIPIENTS). What reaching each pending recipient once would cost is checked against the organization's balance: when the balance does not cover it and billing stops the organization's work for that, it does not start (CREDITS_EXHAUSTED). `get_campaign` with `expand=readiness` lists all of this beforehand, with the estimate. A campaign starts once: starting a running one changes nothing, and a paused one resumes with `update_campaign` and `paused: false`. Not an AI tool: it reaches real people.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -26440,6 +26633,10 @@ export const commands = {
                           },
                           {
                             "type": "string",
+                            "const": "credits-exhausted"
+                          },
+                          {
+                            "type": "string",
                             "const": "import-finished"
                           },
                           {
@@ -26478,7 +26675,7 @@ export const commands = {
                       },
                       "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                       "uniqueItems": true,
-                      "maxItems": 18
+                      "maxItems": 19
                     },
                     {
                       "type": "null"
@@ -27424,7 +27621,7 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates).",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model tier and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other.",
         "choices": [
           "conversations_daily",
           "handoffs_daily",
@@ -27434,7 +27631,8 @@ export const commands = {
           "booking_outcomes",
           "booking_details",
           "assessment_results_daily",
-          "campaign_progress"
+          "campaign_progress",
+          "usage_daily"
         ]
       },
       {
@@ -27536,9 +27734,13 @@ export const commands = {
             {
               "type": "string",
               "const": "campaign_progress"
+            },
+            {
+              "type": "string",
+              "const": "usage_daily"
             }
           ],
-          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates)."
+          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model tier and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other."
         },
         "to": {
           "type": "string",
@@ -35318,7 +35520,12 @@ export const schemaComponents = {
       "nextResetAt",
       "plans",
       "card",
-      "topUp"
+      "topUp",
+      "autoTopUp",
+      "lowBalanceAlert",
+      "toppedUp",
+      "grants",
+      "bundles"
     ],
     "properties": {
       "status": {
@@ -35417,6 +35624,280 @@ export const schemaComponents = {
         },
         "additionalProperties": false,
         "description": "The credits one top-up may buy, in whole credits."
+      },
+      "autoTopUp": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "enabled",
+              "threshold",
+              "credits",
+              "perMonth"
+            ],
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "threshold": {
+                "type": "number",
+                "description": "When the balance falls below this many credits…"
+              },
+              "credits": {
+                "type": "integer",
+                "description": "…buy this many credits with the saved card…"
+              },
+              "perMonth": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "…at most this many times a month."
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The automatic top-up; null when it was never set."
+      },
+      "lowBalanceAlert": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The balance at which the organization's administrators are emailed; null when off."
+      },
+      "toppedUp": {
+        "type": "object",
+        "required": [
+          "thisMonth",
+          "allTime"
+        ],
+        "properties": {
+          "thisMonth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Credits paid with money this calendar month (UTC): top-ups and transfers."
+          },
+          "allTime": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Credits paid with money since the beginning."
+          }
+        },
+        "additionalProperties": false,
+        "description": "How much the organization has topped up; null when it could not be read."
+      },
+      "grants": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "label",
+            "credits",
+            "remaining",
+            "expiresAt"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "trial"
+                },
+                {
+                  "type": "string",
+                  "const": "promo"
+                },
+                {
+                  "type": "string",
+                  "const": "subsidy"
+                },
+                {
+                  "type": "string",
+                  "const": "courtesy"
+                },
+                {
+                  "type": "string",
+                  "const": "correction"
+                },
+                {
+                  "type": "string",
+                  "const": "other"
+                }
+              ]
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The name Arbol gave it."
+            },
+            "credits": {
+              "type": "number",
+              "description": "Credits it granted."
+            },
+            "remaining": {
+              "type": "number",
+              "description": "Credits left of it."
+            },
+            "expiresAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "When what is left of it ends."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 50,
+        "description": "Credits Arbol gave that are still in force, spent before paid credits when they end sooner."
+      },
+      "bundles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "feature",
+            "included",
+            "remaining",
+            "resetsAt"
+          ],
+          "properties": {
+            "feature": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "voice_minutes"
+                },
+                {
+                  "type": "string",
+                  "const": "telephony_minutes"
+                },
+                {
+                  "type": "string",
+                  "const": "telephony_cost"
+                },
+                {
+                  "type": "string",
+                  "const": "whatsapp_conversations"
+                },
+                {
+                  "type": "string",
+                  "const": "whatsapp_messages"
+                },
+                {
+                  "type": "string",
+                  "const": "whatsapp_templates"
+                },
+                {
+                  "type": "string",
+                  "const": "tool_calls"
+                },
+                {
+                  "type": "string",
+                  "const": "ai_cost"
+                },
+                {
+                  "type": "string",
+                  "const": "phone_numbers"
+                },
+                {
+                  "type": "string",
+                  "const": "sisben_lookups"
+                },
+                {
+                  "type": "string",
+                  "const": "adres_lookups"
+                },
+                {
+                  "type": "string",
+                  "const": "policia_colombia_lookups"
+                },
+                {
+                  "type": "string",
+                  "const": "postconsultations"
+                },
+                {
+                  "type": "string",
+                  "const": "agenda_users"
+                },
+                {
+                  "type": "string",
+                  "const": "sms_messages"
+                },
+                {
+                  "type": "string",
+                  "const": "agenda_plan"
+                },
+                {
+                  "type": "string",
+                  "const": "support_fee"
+                }
+              ]
+            },
+            "included": {
+              "type": "number",
+              "description": "Units the plan includes in the period, in the fact's units."
+            },
+            "remaining": {
+              "type": "number"
+            },
+            "resetsAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 50,
+        "description": "Allowances of one fact on the plan (600 minutes a month), spent before credits."
       }
     },
     "additionalProperties": false
@@ -35469,7 +35950,7 @@ export const schemaComponents = {
     "properties": {
       "id": {
         "type": "string",
-        "description": "The plan's id in Autumn, such as `arbol_prepaid` or a customer's own plan."
+        "description": "The plan's id, such as `arbol_prepaid` or a customer's own plan."
       },
       "name": {
         "type": "string"
@@ -35554,6 +36035,10 @@ export const schemaComponents = {
                 },
                 {
                   "type": "string",
+                  "const": "telephony_cost"
+                },
+                {
+                  "type": "string",
                   "const": "whatsapp_conversations"
                 },
                 {
@@ -35582,15 +36067,27 @@ export const schemaComponents = {
                 },
                 {
                   "type": "string",
+                  "const": "adres_lookups"
+                },
+                {
+                  "type": "string",
+                  "const": "policia_colombia_lookups"
+                },
+                {
+                  "type": "string",
                   "const": "postconsultations"
                 },
                 {
                   "type": "string",
-                  "const": "agenda_plan"
+                  "const": "agenda_users"
                 },
                 {
                   "type": "string",
-                  "const": "agenda_users"
+                  "const": "sms_messages"
+                },
+                {
+                  "type": "string",
+                  "const": "agenda_plan"
                 },
                 {
                   "type": "string",
@@ -35626,7 +36123,7 @@ export const schemaComponents = {
     "properties": {
       "url": {
         "type": "string",
-        "description": "Stripe's portal, for the organization's cards and receipts."
+        "description": "The payment processor's portal, for the organization's cards and receipts."
       }
     },
     "additionalProperties": false
@@ -35702,6 +36199,68 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "BILLING_PORTAL_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "AccountBillingRefusedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountBillingRefusedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountBillingRefusedFailure": {
+    "type": "object",
+    "description": "The billing service refused the change; nothing was changed.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BILLING_REFUSED"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -37476,6 +38035,55 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountCreatePaymentMethodSetupServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountCreatePaymentMethodSetupServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountCreatePaymentMethodSetupServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    }
+  },
   "AccountCreateServerBody": {
     "type": "object",
     "required": [
@@ -38459,6 +39067,68 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountInsufficientCreditsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountInsufficientCreditsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountInsufficientCreditsFailure": {
+    "type": "object",
+    "description": "The organization's wallet has no credits for this; nothing was changed. Top up, then try again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "INSUFFICIENT_CREDITS"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "AccountIntegrationUnsupportedError": {
     "type": "object",
     "description": "A failed answer.",
@@ -38742,6 +39412,275 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountInvoice": {
+    "type": "object",
+    "required": [
+      "id",
+      "source",
+      "number",
+      "issuedAt",
+      "periodStartsAt",
+      "periodEndsAt",
+      "total",
+      "currency",
+      "status",
+      "hostedUrl",
+      "files",
+      "taxAuthorityNumber"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "source": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "generated"
+          },
+          {
+            "type": "string",
+            "const": "uploaded"
+          }
+        ],
+        "description": "`generated`: issued by the payment processor, opened on `hostedUrl`; `uploaded`: issued by Arbol, downloaded as a file."
+      },
+      "number": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "issuedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "periodStartsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "periodEndsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "total": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "description": "ISO 4217, such as USD."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "open"
+          },
+          {
+            "type": "string",
+            "const": "paid"
+          },
+          {
+            "type": "string",
+            "const": "void"
+          },
+          {
+            "type": "string",
+            "const": "uncollectible"
+          }
+        ]
+      },
+      "hostedUrl": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The generated invoice's own page."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "pdf"
+            },
+            {
+              "type": "string",
+              "const": "xml"
+            }
+          ]
+        },
+        "maxItems": 2,
+        "description": "The files of an uploaded invoice, served by GET /v1/invoice-files/{invoiceId}."
+      },
+      "taxAuthorityNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "An electronic invoice's number at the tax authority (Colombia's CUFE)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountInvoiceNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountInvoiceNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountInvoiceNotFoundFailure": {
+    "type": "object",
+    "description": "This organization has no such invoice file.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "INVOICE_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "AccountInvoicePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountInvoice"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountInvoicePageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountInvoicePage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "AccountIssuedApiKey": {
     "type": "object",
     "required": [
@@ -38916,6 +39855,55 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountListInvoicesServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountListInvoicesServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountListInvoicesServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
       }
     }
   },
@@ -39563,6 +40551,47 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/AccountOrganizationPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountPaymentMethodSetup": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The payment processor's page to add or change the card, with no purchase."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountPaymentMethodSetupResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountPaymentMethodSetup"
       },
       "error": {
         "const": null
@@ -40841,6 +41870,107 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountUpdateBillingBody": {
+    "type": "object",
+    "properties": {
+      "autoTopUp": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "threshold",
+          "credits",
+          "perMonth"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "When the balance falls below this…"
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 10000,
+            "description": "…buy this many credits with the saved card…"
+          },
+          "perMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "description": "…at most this many times a month."
+          }
+        },
+        "additionalProperties": false
+      },
+      "lowBalanceAlert": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The balance at which administrators are emailed; null turns it off."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountUpdateBillingServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountUpdateBillingServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountUpdateBillingServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "BILLING_NOT_CONFIGURED": "#/components/schemas/AccountBillingNotConfiguredFailure",
+        "BILLING_UNAVAILABLE": "#/components/schemas/AccountBillingUnavailableFailure"
+      }
+    }
+  },
   "AccountUpdateMemberBody": {
     "type": "object",
     "required": [
@@ -41056,6 +42186,7 @@ export const schemaComponents = {
       "feature",
       "units",
       "events",
+      "credits",
       "groups"
     ],
     "properties": {
@@ -41068,6 +42199,10 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "telephony_minutes"
+          },
+          {
+            "type": "string",
+            "const": "telephony_cost"
           },
           {
             "type": "string",
@@ -41099,15 +42234,27 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "adres_lookups"
+          },
+          {
+            "type": "string",
+            "const": "policia_colombia_lookups"
+          },
+          {
+            "type": "string",
             "const": "postconsultations"
           },
           {
             "type": "string",
-            "const": "agenda_plan"
+            "const": "agenda_users"
           },
           {
             "type": "string",
-            "const": "agenda_users"
+            "const": "sms_messages"
+          },
+          {
+            "type": "string",
+            "const": "agenda_plan"
           },
           {
             "type": "string",
@@ -41117,11 +42264,15 @@ export const schemaComponents = {
       },
       "units": {
         "type": "number",
-        "description": "What was used, in the feature's units: minutes, conversations, lookups… For `ai_cost`, the model calls."
+        "description": "What was used, in the feature's units: minutes, conversations, lookups… For `ai_cost` and `telephony_cost`, the reports."
       },
       "events": {
         "type": "integer",
         "description": "How many reports made it up."
+      },
+      "credits": {
+        "type": "number",
+        "description": "Its value at the organization's own rates."
       },
       "groups": {
         "type": "array",
@@ -41129,15 +42280,20 @@ export const schemaComponents = {
           "type": "object",
           "required": [
             "key",
-            "units"
+            "units",
+            "credits"
           ],
           "properties": {
             "key": {
               "type": "string",
-              "description": "The product (`raiz`) or channel (`voice`)."
+              "description": "The product (`raiz`), the channel (`voice`), the Agent or the campaign id."
             },
             "units": {
               "type": "number"
+            },
+            "credits": {
+              "type": "number",
+              "description": "Its value at the organization's own rates."
             }
           },
           "additionalProperties": false
@@ -41152,9 +42308,11 @@ export const schemaComponents = {
     "required": [
       "from",
       "to",
+      "timezone",
       "groupBy",
       "credits",
-      "features"
+      "features",
+      "days"
     ],
     "properties": {
       "from": {
@@ -41165,6 +42323,9 @@ export const schemaComponents = {
         "type": "string",
         "format": "date-time"
       },
+      "timezone": {
+        "type": "string"
+      },
       "groupBy": {
         "anyOf": [
           {
@@ -41174,6 +42335,14 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "channel"
+          },
+          {
+            "type": "string",
+            "const": "agent"
+          },
+          {
+            "type": "string",
+            "const": "campaign"
           }
         ]
       },
@@ -41186,7 +42355,40 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/AccountUsageFeature"
         },
-        "maxItems": 13
+        "maxItems": 17
+      },
+      "days": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "date",
+            "credits",
+            "units"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date",
+              "description": "The day, in the summary's time zone."
+            },
+            "credits": {
+              "type": "number",
+              "description": "Credits the wallet paid that day."
+            },
+            "units": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {
+                  "type": "number"
+                }
+              },
+              "description": "Each feature's units that day."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 367
       }
     },
     "additionalProperties": false
@@ -41248,7 +42450,7 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "description": "Stripe's page to pay on, for `checkout`."
+        "description": "The payment processor's page to pay on, for `checkout`."
       }
     },
     "additionalProperties": false
@@ -41286,6 +42488,9 @@ export const schemaComponents = {
     "required": [
       "id",
       "kind",
+      "label",
+      "grantKind",
+      "funding",
       "occurredAt",
       "endsAt",
       "count",
@@ -41309,6 +42514,14 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "transfer"
+          },
+          {
+            "type": "string",
+            "const": "grant"
+          },
+          {
+            "type": "string",
             "const": "plan"
           },
           {
@@ -41320,7 +42533,66 @@ export const schemaComponents = {
             "const": "adjustment"
           }
         ],
-        "description": "`usage`: credits spent, one entry per UTC day; `top_up`: credits bought; `plan`: a plan's grant or change; `reset`: the plan's period renewed; `adjustment`: a change Arbol made."
+        "description": "`usage`: credits spent, one entry per UTC day; `top_up`: credits bought by card; `transfer`: credits paid by bank transfer, which Arbol recorded; `grant`: credits Arbol gave, named by `label`; `plan`: a plan's grant or change; `reset`: the plan's period renewed; `adjustment`: another change Arbol made."
+      },
+      "label": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The name Arbol gave a grant or a transfer (\"Arbol promo\", \"Bank transfer\")."
+      },
+      "grantKind": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "promo"
+              },
+              {
+                "type": "string",
+                "const": "subsidy"
+              },
+              {
+                "type": "string",
+                "const": "courtesy"
+              },
+              {
+                "type": "string",
+                "const": "correction"
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "For a `grant`, what Arbol gave it as; its name when `label` is null."
+      },
+      "funding": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "paid"
+              },
+              {
+                "type": "string",
+                "const": "granted"
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "`paid`: money came in; `granted`: Arbol gave the credits; null for spending and renewals."
       },
       "occurredAt": {
         "type": "string",
@@ -41359,7 +42631,7 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "description": "Credits it added (positive) or took (negative); null when Autumn could not tell."
+        "description": "Credits it added (positive) or took (negative); null when billing could not tell."
       },
       "balanceAfter": {
         "anyOf": [
@@ -41374,7 +42646,7 @@ export const schemaComponents = {
       },
       "approximate": {
         "type": "boolean",
-        "description": "Its amounts are Autumn’s estimate, not an exact record."
+        "description": "Its amounts are an estimate, not an exact record."
       }
     },
     "additionalProperties": false
@@ -196785,7 +198057,7 @@ export const schemaComponents = {
       },
       "readiness": {
         "$ref": "#/components/schemas/RaizCampaignReadiness",
-        "description": "Whether the campaign can start, checked against its Agent, line, template and recipients without reaching anyone. Present only when expanded."
+        "description": "Whether the campaign can start, checked against its Agent, line, template, recipients and the organization's balance without reaching anyone. Present only when expanded."
       },
       "recipients": {
         "$ref": "#/components/schemas/RaizCampaignRecipientPage",
@@ -196848,11 +198120,82 @@ export const schemaComponents = {
       },
       "code": {
         "type": "string",
-        "description": "The error `startCampaign` would refuse with: `CAMPAIGN_AGENT_NOT_READY`, `CAMPAIGN_NO_RECIPIENTS`, `CAMPAIGN_VARIABLE_MISSING`, `CHANNEL_NOT_READY`, a `TEMPLATE_*` code, `UPSTREAM_UNAVAILABLE` or `VOICE_AGENT_NOT_READY`."
+        "description": "The error `startCampaign` would refuse with: `CAMPAIGN_AGENT_NOT_READY`, `CAMPAIGN_NO_RECIPIENTS`, `CAMPAIGN_VARIABLE_MISSING`, `CHANNEL_NOT_READY`, `CREDITS_EXHAUSTED` (see `estimate`), a `TEMPLATE_*` code, `UPSTREAM_UNAVAILABLE` or `VOICE_AGENT_NOT_READY`."
       },
       "variable": {
         "type": "string",
         "description": "The variable it lacks, when it is one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizCampaignEstimate": {
+    "type": "object",
+    "required": [
+      "callMinutes",
+      "covered",
+      "credits",
+      "degraded",
+      "enforced",
+      "people"
+    ],
+    "properties": {
+      "callMinutes": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "calls",
+              "perCall"
+            ],
+            "properties": {
+              "calls": {
+                "type": "integer",
+                "description": "How many of those calls the figure comes from.",
+                "minimum": 0
+              },
+              "perCall": {
+                "type": "number",
+                "description": "Minutes billed per call on average, a call nobody answered counting zero.",
+                "minimum": 0
+              }
+            },
+            "description": "Calls: what each call is counted at, from the organization's own recent outbound calls; an estimate, since a call's length is known only once it happens. Null on WhatsApp, and when the organization has made too few such calls to tell: the calls' minutes are then not counted and `credits` is null.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "covered": {
+        "type": "boolean",
+        "description": "Whether the organization's balance covers `credits`, or the organization is never stopped at zero, as billing answers it now. True when nothing was counted, or billing did not answer (`degraded`)."
+      },
+      "credits": {
+        "anyOf": [
+          {
+            "type": "number",
+            "description": "What reaching each of `people` once would cost at the organization's rates, in credits (one credit is one US dollar), valued as billing values what is used. On WhatsApp it counts each opening message, its template and the conversation it opens; on calls, each call's minutes at `callMinutes.perCall`. Never counted: the attempts after the first, the replies, the Agent's answers, what its tools use and a line's own charge when the plan bills it apart. What the plan includes is not discounted, so the real cost can be lower. Null when nothing could be counted or billing did not value it.",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "degraded": {
+        "type": "boolean",
+        "description": "Billing did not answer in time: `credits` may be null, and `covered` is assumed."
+      },
+      "enforced": {
+        "type": "boolean",
+        "description": "Whether a balance that does not cover what is used stops this organization's work now. When it does and `covered` is false, the campaign cannot start (`CREDITS_EXHAUSTED`); while it does not, it starts anyway. False when nothing was counted."
+      },
+      "people": {
+        "type": "integer",
+        "description": "The recipients still to be reached, each counted once.",
+        "minimum": 0
       }
     },
     "additionalProperties": false
@@ -197139,6 +198482,7 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "blockers",
+      "estimate",
       "preview",
       "ready"
     ],
@@ -197149,6 +198493,10 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/RaizCampaignBlocker"
         },
         "description": "What has to be fixed first. Empty when it can start."
+      },
+      "estimate": {
+        "$ref": "#/components/schemas/RaizCampaignEstimate",
+        "description": "What reaching each pending recipient once would cost, checked against the organization's balance without reaching anyone."
       },
       "preview": {
         "anyOf": [
@@ -200365,6 +201713,7 @@ export const schemaComponents = {
       "waitingSinceAt",
       "workers",
       "toolCalls",
+      "usage",
       "analysisErrorCode",
       "facts"
     ],
@@ -201023,6 +202372,10 @@ export const schemaComponents = {
       },
       "toolCalls": {
         "$ref": "#/components/schemas/RaizConversationToolCalls"
+      },
+      "usage": {
+        "$ref": "#/components/schemas/RaizConversationUsage",
+        "description": "What the conversation used, as billing valued it. What an integration charged for a tool the Agent ran is part of `tools` once billing hands it over, which it does when the integration names the conversation in its report."
       },
       "outcomeReview": {
         "anyOf": [
@@ -201886,6 +203239,105 @@ export const schemaComponents = {
       },
       "toolName": {
         "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizConversationUsage": {
+    "type": "object",
+    "required": [
+      "credits",
+      "items",
+      "pending"
+    ],
+    "properties": {
+      "credits": {
+        "anyOf": [
+          {
+            "type": "number",
+            "description": "What the conversation used, in credits at the organization's rates when each part was reported; null while nothing has its value yet.",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizConversationUsageItem"
+        },
+        "maxItems": 8
+      },
+      "pending": {
+        "type": "boolean",
+        "description": "Part of the usage is still waiting for its value in credits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizConversationUsageItem": {
+    "type": "object",
+    "required": [
+      "credits",
+      "kind",
+      "units"
+    ],
+    "properties": {
+      "credits": {
+        "anyOf": [
+          {
+            "type": "number",
+            "description": "Credits of this kind; null while none of it has its value yet.",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "phone_line"
+          },
+          {
+            "type": "string",
+            "const": "phone_numbers"
+          },
+          {
+            "type": "string",
+            "const": "messages"
+          },
+          {
+            "type": "string",
+            "const": "templates"
+          },
+          {
+            "type": "string",
+            "const": "conversations"
+          },
+          {
+            "type": "string",
+            "const": "tools"
+          },
+          {
+            "type": "string",
+            "const": "ai"
+          }
+        ],
+        "description": "`voice`: minutes of the voice Agent, rounded up per call. `phone_line`: minutes of the phone line; its credits include what the line was charged when the plan bills it apart. `phone_numbers`: a number's month. `messages`: WhatsApp messages, in and out. `templates`: WhatsApp templates sent. `conversations`: WhatsApp conversations started. `tools`: integration tools the Agent ran; its credits include what an integration charged for a run, once billing hands that over. `ai`: model calls."
+      },
+      "units": {
+        "type": "number",
+        "description": "How much of it: minutes, messages, templates, conversations, tool runs or model calls.",
+        "minimum": 0
       }
     },
     "additionalProperties": false
@@ -208566,6 +210018,68 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
+      }
+    }
+  },
+  "RaizCreditsExhaustedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCreditsExhaustedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCreditsExhaustedFailure": {
+    "type": "object",
+    "description": "The organization's credits do not cover this, so nothing was started. Try again once the organization adds credits.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDITS_EXHAUSTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -216516,6 +218030,10 @@ export const schemaComponents = {
                     },
                     {
                       "type": "string",
+                      "const": "credits-exhausted"
+                    },
+                    {
+                      "type": "string",
                       "const": "import-finished"
                     },
                     {
@@ -216554,7 +218072,7 @@ export const schemaComponents = {
                 },
                 "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                 "uniqueItems": true,
-                "maxItems": 18
+                "maxItems": 19
               },
               "recipients": {
                 "type": "array",
@@ -219037,6 +220555,234 @@ export const schemaComponents = {
                 "successCount": {
                   "type": "integer",
                   "description": "Recipients whose latest attempt succeeded.",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "from",
+          "hasMore",
+          "to",
+          "name",
+          "rows"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "More than 1000 rows matched: narrow the range or the filters."
+          },
+          "to": {
+            "type": "string",
+            "description": "A calendar day in the organization's time zone.",
+            "format": "date"
+          },
+          "name": {
+            "type": "string",
+            "const": "usage_daily"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "agentId",
+                "agentName",
+                "cacheReadTokens",
+                "cacheWriteTokens",
+                "campaignId",
+                "channelType",
+                "credits",
+                "day",
+                "inputTokens",
+                "kind",
+                "model",
+                "outputTokens",
+                "pendingCount",
+                "units"
+              ],
+              "properties": {
+                "agentId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Agent id.",
+                      "examples": [
+                        "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+                      ],
+                      "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "agentName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cacheReadTokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cacheWriteTokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "campaignId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Campaign id.",
+                      "examples": [
+                        "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
+                      ],
+                      "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "channelType": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "voice"
+                        },
+                        {
+                          "type": "string",
+                          "const": "whatsapp"
+                        },
+                        {
+                          "type": "string",
+                          "const": "web"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "credits": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "description": "Credits at the organization's rates when each part was reported; null while none has its value yet.",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "day": {
+                  "type": "string",
+                  "description": "A calendar day in the organization's time zone.",
+                  "format": "date"
+                },
+                "inputTokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "kind": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "voice"
+                    },
+                    {
+                      "type": "string",
+                      "const": "phone_line"
+                    },
+                    {
+                      "type": "string",
+                      "const": "phone_numbers"
+                    },
+                    {
+                      "type": "string",
+                      "const": "messages"
+                    },
+                    {
+                      "type": "string",
+                      "const": "templates"
+                    },
+                    {
+                      "type": "string",
+                      "const": "conversations"
+                    },
+                    {
+                      "type": "string",
+                      "const": "tools"
+                    },
+                    {
+                      "type": "string",
+                      "const": "ai"
+                    }
+                  ],
+                  "description": "`voice`: minutes of the voice Agent, rounded up per call. `phone_line`: minutes of the phone line; its credits include what the line was charged when the plan bills it apart. `phone_numbers`: a number's month. `messages`: WhatsApp messages, in and out. `templates`: WhatsApp templates sent. `conversations`: WhatsApp conversations started. `tools`: integration tools the Agent ran; its credits include what an integration charged for a run, once billing hands that over. `ai`: model calls."
+                },
+                "model": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "arbolito/agile"
+                        },
+                        {
+                          "type": "string",
+                          "const": "arbolito/balanced"
+                        },
+                        {
+                          "type": "string",
+                          "const": "arbolito/advanced"
+                        },
+                        {
+                          "type": "string",
+                          "const": "arbolito/top"
+                        }
+                      ],
+                      "description": "For `ai`: the tier of the model that answered. Null for every other kind."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outputTokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pendingCount": {
+                  "type": "integer",
+                  "description": "Parts still waiting for their value in credits.",
+                  "minimum": 0
+                },
+                "units": {
+                  "type": "number",
+                  "description": "Minutes, messages, templates, conversations, numbers, tool runs or model calls.",
                   "minimum": 0
                 }
               },
@@ -224747,6 +226493,10 @@ export const schemaComponents = {
                         },
                         {
                           "type": "string",
+                          "const": "credits-exhausted"
+                        },
+                        {
+                          "type": "string",
                           "const": "import-finished"
                         },
                         {
@@ -224785,7 +226535,7 @@ export const schemaComponents = {
                     },
                     "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                     "uniqueItems": true,
-                    "maxItems": 18
+                    "maxItems": 19
                   },
                   {
                     "type": "null"
@@ -232087,6 +233837,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SanitasProviderUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/SanitasProviderAccessDeniedFailure"
+      },
+      {
         "$ref": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
       }
     ],
@@ -232095,6 +233848,7 @@ export const schemaComponents = {
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SanitasProviderUnavailableFailure",
+        "PROVIDER_ACCESS_DENIED": "#/components/schemas/SanitasProviderAccessDeniedFailure",
         "PROVIDER_CHALLENGE_REQUIRED": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
       }
     }
@@ -232455,6 +234209,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/SanitasProviderUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/SanitasProviderAccessDeniedFailure"
+      },
+      {
         "$ref": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
       }
     ],
@@ -232463,6 +234220,7 @@ export const schemaComponents = {
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "PROVIDER_UNAVAILABLE": "#/components/schemas/SanitasProviderUnavailableFailure",
+        "PROVIDER_ACCESS_DENIED": "#/components/schemas/SanitasProviderAccessDeniedFailure",
         "PROVIDER_CHALLENGE_REQUIRED": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
       }
     }
@@ -232527,6 +234285,40 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "PATIENT_UNRESOLVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderAccessDeniedFailure": {
+    "type": "object",
+    "description": "Sanitas denied the validator request. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_ACCESS_DENIED"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -245104,6 +246896,58 @@ export const schemaComponents = {
     "properties": {},
     "additionalProperties": false
   },
+  "AccountBillingUpdateInput": {
+    "type": "object",
+    "properties": {
+      "autoTopUp": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "threshold",
+          "credits",
+          "perMonth"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "When the balance falls below this…"
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 10000,
+            "description": "…buy this many credits with the saved card…"
+          },
+          "perMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "description": "…at most this many times a month."
+          }
+        },
+        "additionalProperties": false
+      },
+      "lowBalanceAlert": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The balance at which administrators are emailed; null turns it off."
+      }
+    },
+    "additionalProperties": false
+  },
   "AccountBillingPortalSessionsCreateInput": {
     "type": "object",
     "properties": {},
@@ -245309,6 +247153,38 @@ export const schemaComponents = {
         "minLength": 1,
         "maxLength": 256,
         "description": "The invitation's id, as invitations.list answers it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountInvoicesListInput": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
       }
     },
     "additionalProperties": false
@@ -245543,6 +247419,11 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AccountPaymentMethodSetupsCreateInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
   "AccountPermissionsListInput": {
     "type": "object",
     "required": [],
@@ -245744,7 +247625,7 @@ export const schemaComponents = {
       "to": {
         "type": "string",
         "format": "date-time",
-        "description": "End of the range; now by default."
+        "description": "End of the range; now by default. At most 366 days after `from`."
       },
       "groupBy": {
         "anyOf": [
@@ -245755,9 +247636,23 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "channel"
+          },
+          {
+            "type": "string",
+            "const": "agent"
+          },
+          {
+            "type": "string",
+            "const": "campaign"
           }
         ],
         "description": "Breaks each feature down; by product by default."
+      },
+      "timezone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "An IANA time zone (`America/Bogota`) that days and the default month follow; UTC by default."
       }
     },
     "additionalProperties": false
@@ -259631,6 +261526,10 @@ export const schemaComponents = {
                         },
                         {
                           "type": "string",
+                          "const": "credits-exhausted"
+                        },
+                        {
+                          "type": "string",
                           "const": "import-finished"
                         },
                         {
@@ -259669,7 +261568,7 @@ export const schemaComponents = {
                     },
                     "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                     "uniqueItems": true,
-                    "maxItems": 18
+                    "maxItems": 19
                   },
                   {
                     "type": "null"
@@ -260489,9 +262388,13 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "campaign_progress"
+          },
+          {
+            "type": "string",
+            "const": "usage_daily"
           }
         ],
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates)."
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model tier and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other."
       },
       "to": {
         "type": "string",
@@ -264558,4 +266461,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","famisanar:affiliations:read","famisanar:connections:write","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:reconcile","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","famisanar:affiliations:read","famisanar:connections:write","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
