@@ -11951,7 +11951,7 @@ export const commands = {
       }
     },
     "title": "Create patient",
-    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "description": "Use the organization gMedic account. Some clinics need every detail of a patient an agent registers (names, document, birth date, sex, mobilePhone, email, address); a refusal names what is missing. No automatic write retries; reconcile an unknown outcome before repeating.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -12445,10 +12445,6 @@ export const commands = {
         "data": {
           "additionalProperties": false,
           "type": "object",
-          "required": [
-            "documentNumber",
-            "documentTypeId"
-          ],
           "properties": {
             "documentNumber": {
               "maxLength": 255,
@@ -12655,7 +12651,7 @@ export const commands = {
       }
     },
     "title": "Update patient",
-    "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "description": "Use the organization gMedic account. Send only the fields that change: every other field gMedic stores is kept. An agent cannot change a patient’s document, names or birth date. No automatic write retries; reconcile an unknown outcome before repeating.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -170425,10 +170421,6 @@ export const schemaComponents = {
       "data": {
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "documentNumber",
-          "documentTypeId"
-        ],
         "properties": {
           "documentNumber": {
             "maxLength": 255,
@@ -253330,10 +253322,6 @@ export const schemaComponents = {
       "data": {
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "documentNumber",
-          "documentTypeId"
-        ],
         "properties": {
           "documentNumber": {
             "maxLength": 255,
