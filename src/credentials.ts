@@ -140,9 +140,12 @@ export class Credentials {
     }
     return known;
   }
-  /** Make a signed-in organization the one commands use. Its session must still be saved. */
+  /** Make a signed-in organization the one commands use. Its session must still be usable. */
   async use(login: Login): Promise<void> {
-    await this.session(login);
+    const session = await this.session(login);
+    if (session.refreshing || (!session.refreshToken && session.expiresAt <= Date.now())) {
+      throw new Error('Saved session requires sign-in');
+    }
     await this.#write('active.json', {
       key: login.key,
       subject: login.subject,
