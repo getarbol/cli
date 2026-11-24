@@ -9504,7 +9504,7 @@ export const commands = {
       }
     },
     "title": "List agendas",
-    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. Agendas gMedic marks inactive (active: false) are left out, so they are never offered; agendas without that flag are kept. A page can hold fewer items than limit: follow nextCursor while hasNextPage is true.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -9724,7 +9724,7 @@ export const commands = {
       }
     },
     "title": "Create appointment",
-    "description": "Create a patient appointment. For agents at clinics using colored booking windows, send bookingRoute with the verified payment route. The connector selects the appointment color and rechecks the entire interval. Reconcile unknown outcomes before repeating.",
+    "description": "Create a patient appointment. For agents at clinics using colored booking windows, send bookingRoute with the verified payment route. The connector selects the appointment color and rechecks the entire interval. An agenda gMedic marks inactive is refused with AGENDA_INACTIVE before anything is written. Reconcile unknown outcomes before repeating.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -10384,7 +10384,7 @@ export const commands = {
       }
     },
     "title": "List availability",
-    "description": "List available intervals. At clinics using colored booking windows, send the verified bookingRoute. Check the full duration within a returned interval and a compatible agenda.",
+    "description": "List available intervals. At clinics using colored booking windows, send the verified bookingRoute. Check the full duration within a returned interval and a compatible agenda. An agenda gMedic marks inactive answers AGENDA_INACTIVE: do not offer it.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -10496,7 +10496,7 @@ export const commands = {
       }
     },
     "title": "List available days",
-    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. An agenda gMedic marks inactive answers AGENDA_INACTIVE.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -14649,7 +14649,7 @@ export const commands = {
               "default": null
             },
             "authorizationNumber": {
-              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -14691,7 +14691,7 @@ export const commands = {
       }
     },
     "title": "Create an appointment",
-    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that search_booking_slots or list_booking_slots offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's flowId and slotId; the patient's documentType and documentNumber; the payer's planId and subplanId (list_payer_plans, list_payer_subplans); and in classification the patient's regime and affiliateType (list_regimes, list_affiliate_types) and, for copayments, salaryRange (list_salary_ranges). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: contractId when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.listStatus when the payer uses an attention list; referral.authorizationNumber when the payer requires authorization; a classification.salaryRange the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by citizenship card; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that search_booking_slots or list_booking_slots offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's flowId and slotId; the patient's documentType and documentNumber; the payer's planId and subplanId (list_payer_plans, list_payer_subplans); and in classification the patient's regime and affiliateType (list_regimes, list_affiliate_types) and, for copayments, salaryRange (list_salary_ranges). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: contractId when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.listStatus when the payer uses an attention list; a classification.salaryRange the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by citizenship card; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -15273,7 +15273,7 @@ export const commands = {
               "default": null
             },
             "authorizationNumber": {
-              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
               "anyOf": [
                 {
                   "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -30792,7 +30792,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Look up an authorization",
-    "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization.",
+    "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization. It cannot search or list a patient’s authorizations: to check one, ask the person for its issuer code and number, and never say SURA is checking whether they have one. A pending or missing answer never means the patient has no authorization.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -155797,6 +155797,40 @@ export const schemaComponents = {
       }
     }
   },
+  "GmedicAgendaInactiveFailure": {
+    "type": "object",
+    "description": "This agenda is inactive in gMedic. Do not offer or book it: choose an active agenda from list_agendas or refer the request to reception.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENDA_INACTIVE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "GmedicAgendaServicesPage": {
     "additionalProperties": false,
     "type": "object",
@@ -158434,6 +158468,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/GmedicBookingColorRequiredFailure"
       },
       {
+        "$ref": "#/components/schemas/GmedicAgendaInactiveFailure"
+      },
+      {
         "$ref": "#/components/schemas/GmedicBookingInProgressFailure"
       }
     ],
@@ -158442,6 +158479,7 @@ export const schemaComponents = {
       "mapping": {
         "NOT_CONFIGURED": "#/components/schemas/GmedicNotConfiguredFailure",
         "BOOKING_COLOR_REQUIRED": "#/components/schemas/GmedicBookingColorRequiredFailure",
+        "AGENDA_INACTIVE": "#/components/schemas/GmedicAgendaInactiveFailure",
         "BOOKING_IN_PROGRESS": "#/components/schemas/GmedicBookingInProgressFailure"
       }
     }
@@ -163230,13 +163268,17 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/GmedicBookingColorRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/GmedicAgendaInactiveFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "NOT_CONFIGURED": "#/components/schemas/GmedicNotConfiguredFailure",
-        "BOOKING_COLOR_REQUIRED": "#/components/schemas/GmedicBookingColorRequiredFailure"
+        "BOOKING_COLOR_REQUIRED": "#/components/schemas/GmedicBookingColorRequiredFailure",
+        "AGENDA_INACTIVE": "#/components/schemas/GmedicAgendaInactiveFailure"
       }
     }
   },
@@ -163380,6 +163422,51 @@ export const schemaComponents = {
         "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
         "PROVIDER_ACCESS_REJECTED": "#/components/schemas/GmedicProviderAccessRejectedFailure",
         "PROVIDER_RESPONSE_INVALID": "#/components/schemas/GmedicProviderResponseInvalidFailure"
+      }
+    }
+  },
+  "GmedicListAvailableDaysConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/GmedicListAvailableDaysConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "GmedicListAvailableDaysConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/GmedicNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/GmedicAgendaInactiveFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "NOT_CONFIGURED": "#/components/schemas/GmedicNotConfiguredFailure",
+        "AGENDA_INACTIVE": "#/components/schemas/GmedicAgendaInactiveFailure"
       }
     }
   },
@@ -178935,7 +179022,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -188761,7 +188848,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -254694,7 +254781,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
@@ -255108,7 +255195,7 @@ export const schemaComponents = {
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. The screen requires one only when the payer requires it (requiresAuthorization in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
                 "pattern": "^[0-9A-Za-z-]{1,30}$",
