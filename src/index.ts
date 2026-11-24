@@ -1162,7 +1162,7 @@ async function switchOrganization(
       process.stderr.write(`Using ${chosen.name}.\n`);
       return;
     } catch {
-      // Its saved session is gone: sign in to it again.
+      // Its saved session cannot be used: sign in to this organization again.
     }
   }
   await login(credentials, {
