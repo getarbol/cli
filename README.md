@@ -204,8 +204,9 @@ Versions are semver, computed by Publish from the highest version on npm
 
 - A release from Generate raises the minor: 2.1.0, then 2.2.0. The first 2.x release is 2.1.0; before it
   versions were the build's date and time (`1.YYYYMMDD.HHMMSS`).
-- A change to the CLI's own code, which the OpenAPI does not carry, is released by running Publish by
-  hand on main. Its `bump` input raises the `patch` (the default), `minor` or `major`.
+- An update to the signed-in operator contract on main publishes a patch through Publish.
+- For other CLI-only changes, run Publish on main. Its `bump` input raises the `patch` (the default),
+  `minor` or `major`. Use `ref` to select a prepared commit.
 
 The published `package.json` records the OpenAPI the commands were generated from:
 `"arbol": { "openapi": { "release": "<info.version>", "sha256": "<content hash>" } }`. npm receives the

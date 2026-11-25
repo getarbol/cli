@@ -1,7 +1,7 @@
 {
   "source": "project-arbol-account/src/api/connections/operations.ts",
-  "sourceCommit": "37e9b2f9238c7d7e8bff6bf2a7561b46fde104f2",
-  "sourceSha256": "d798f1d7c5efa4b6628cb281c6996d131d7661c794b350ba48c59ca285f1a28d",
+  "sourceCommit": "91336bc946884a0335ad187cb796d7b6687bc827",
+  "sourceSha256": "b3af6aafaf52702cf654d9f5cbb47cd8ff29b6a4c074bd6fd2398a95d763cf26",
   "operations": [
     {
       "operationId": "createConnection",
@@ -807,7 +807,7 @@
       "name": "account.connections.update",
       "command": "account connections update",
       "title": "Change a connection",
-      "description": "Arbol staff: rename, disable or enable a connection, or change its credentials. Only new or changed logins are verified, each with one real sign-in; a refused one changes nothing and the previous credentials stay. SURA: add logins, change one by its login number, or remove some (one always stays). Send suraLoginPassword on its own to update one password with its stored authenticator key. A custom server's settings are Arbol staff's; turning its writesEnabled on verifies its domain and offers its held writes. With connection write access, only a connection's WhatsApp appointment reminders (reminders) or whether Arbi may use it (arbi), each sent on its own, or the name alone of a server the organization registered: nothing is verified and its credentials and tools stay as they are.",
+      "description": "Arbol staff: rename, disable or enable a connection, or change its credentials. Only new or changed logins are verified, each with one real sign-in; a refused one changes nothing and the previous credentials stay. SURA: add logins, change one by its login number, or remove some (one always stays). Send suraLogin on its own with the login number and the password or authenticator key that changed. Account uses the stored username and any omitted credential. A custom server's settings are Arbol staff's; turning its writesEnabled on verifies its domain and offers its held writes. With connection write access, only a connection's WhatsApp appointment reminders (reminders) or whether Arbi may use it (arbi), each sent on its own, or the name alone of a server the organization registered: nothing is verified and its credentials and tools stay as they are.",
       "input": {
         "type": "object",
         "required": [
@@ -882,7 +882,6 @@
             "type": "object",
             "required": [
               "login",
-              "username",
               "password"
             ],
             "properties": {
@@ -907,6 +906,67 @@
             },
             "additionalProperties": false,
             "description": "Update only the password of an existing SURA login, using its stored authenticator key."
+          },
+          "suraLogin": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "login",
+                  "password"
+                ],
+                "properties": {
+                  "login": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "password": {
+                    "type": "string",
+                    "secret": true,
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[^\\r\\n]+$",
+                    "description": "Its password, exactly as typed."
+                  },
+                  "totpSecret": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "login",
+                  "totpSecret"
+                ],
+                "properties": {
+                  "login": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "password": {
+                    "type": "string",
+                    "secret": true,
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[^\\r\\n]+$",
+                    "description": "Its password, exactly as typed."
+                  },
+                  "totpSecret": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added."
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "description": "Update a saved SURA login's password, authenticator key, or both. Omitted values stay saved."
           },
           "apiToken": {
             "type": "string",
