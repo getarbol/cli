@@ -196796,23 +196796,33 @@ export const schemaComponents = {
           {
             "anyOf": [
               {
-                "type": "string",
-                "const": "arbolito/agile"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "arbolito/agile"
+                  },
+                  {
+                    "type": "string",
+                    "const": "arbolito/balanced"
+                  },
+                  {
+                    "type": "string",
+                    "const": "arbolito/advanced"
+                  },
+                  {
+                    "type": "string",
+                    "const": "arbolito/top"
+                  }
+                ],
+                "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
               },
               {
                 "type": "string",
-                "const": "arbolito/balanced"
-              },
-              {
-                "type": "string",
-                "const": "arbolito/advanced"
-              },
-              {
-                "type": "string",
-                "const": "arbolito/top"
+                "const": "arbolito/voice-fast",
+                "description": "Selects a specific fast model for calls and their text simulations."
               }
             ],
-            "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+            "description": "The tier, or a named voice model, the Agent thinks with on calls. Null: the default."
           },
           {
             "type": "null"
