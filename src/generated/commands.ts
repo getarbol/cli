@@ -18847,7 +18847,15 @@ export const commands = {
       "get"
     ],
     "pathField": "agentId",
-    "fields": [],
+    "fields": [
+      {
+        "name": "branchId",
+        "flag": "branch-id",
+        "kind": "string",
+        "required": false,
+        "description": "Show this branch's working copy (its unpublished changes, or what it runs). Omitted: main."
+      }
+    ],
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -18858,6 +18866,14 @@ export const commands = {
             "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
           ],
           "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "branchId": {
+          "type": "string",
+          "examples": [
+            "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "description": "Show this branch's working copy (its unpublished changes, or what it runs). Omitted: main."
         }
       },
       "required": [
@@ -19069,6 +19085,20 @@ export const commands = {
         "description": ""
       },
       {
+        "name": "branchId",
+        "flag": "branch-id",
+        "kind": "string",
+        "required": false,
+        "description": "Change this candidate's content instead of main's. A candidate holds only content: its name, description, status, modality and the settings that take effect at once belong to the Agent (AGENT_BRANCH_FIELD)."
+      },
+      {
+        "name": "publish",
+        "flag": "publish",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the change reaches conversations now (the default). `false` keeps it with the branch's other unpublished changes until `publishAgent`; the Agent's own fields (status, description, modality and the settings that take effect at once) still change now."
+      },
+      {
         "name": "evalRunId",
         "flag": "eval-run-id",
         "kind": "string",
@@ -19234,6 +19264,18 @@ export const commands = {
           ],
           "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
         },
+        "branchId": {
+          "type": "string",
+          "examples": [
+            "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "description": "Change this candidate's content instead of main's. A candidate holds only content: its name, description, status, modality and the settings that take effect at once belong to the Agent (AGENT_BRANCH_FIELD)."
+        },
+        "publish": {
+          "type": "boolean",
+          "description": "Whether the change reaches conversations now (the default). `false` keeps it with the branch's other unpublished changes until `publishAgent`; the Agent's own fields (status, description, modality and the settings that take effect at once) still change now."
+        },
         "evalRunId": {
           "type": "string",
           "description": "With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content this update leaves the model reading, in which every case passed.",
@@ -19277,7 +19319,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Update an Agent",
-    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, procedures, connection procedures, workflow or status. Omitted fields stay and `null` clears one, also inside `settings`; `integrationTools`, `integrationProcedures`, `procedures`, `knowledgeDocumentIds` and `workflow` replace the whole value when given (keep each existing procedure's `id`), so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). A workflow is checked against the tools the Agent will have (AGENT_WORKFLOW_INVALID). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`.",
+    "description": "Change an Agent: instructions, first message, name, language, time zone, settings, integration tools, Knowledge, procedures, connection procedures, workflow or status. Omitted fields stay and `null` clears one, also inside `settings`; `integrationTools`, `integrationProcedures`, `procedures`, `knowledgeDocumentIds` and `workflow` replace the whole value when given (keep each existing procedure's `id`), so read the Agent with `get_agent` first and send its `version` as `expectedVersion` (VERSION_CONFLICT: read it again). A workflow is checked against the tools the Agent will have (AGENT_WORKFLOW_INVALID). `status: paused` stops it from answering and calling. `modality` changes only while it has no channels and no published voice line (AGENT_MODALITY_LOCKED). A voice Agent republishes in the background: check `synced`. The update applies to the working copy `get_agent` shows and publishes it; `publish: false` keeps it unpublished until `publish_agent`. While the branch has unpublished changes (`publication.unpublishedChanges`), an update that does not say `publish` is refused (AGENT_DRAFT_PENDING): `publish: true` publishes them with it, `publish: false` adds to them (AGENT_DRAFT_STALE: main was published meanwhile, read it again). With `branchId` it changes a candidate's content only (AGENT_BRANCH_FIELD for the Agent's own fields: name, description, status, modality, budgets and timers; AGENT_BRANCH_ENDED once it ended).",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -21369,6 +21411,13 @@ export const commands = {
         "description": ""
       },
       {
+        "name": "branchId",
+        "flag": "branch-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
         "name": "expectedVersion",
         "flag": "expected-version",
         "kind": "integer",
@@ -21428,6 +21477,21 @@ export const commands = {
                 "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
               ],
               "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "branchId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Staff only, voice lines only: every call to this line runs this candidate branch of its Agent instead of the Agent's split (a staff line to try a candidate before it gets traffic); null returns it to the split. Never pin a line patients call.",
+              "examples": [
+                "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
             },
             {
               "type": "null"
@@ -21639,7 +21703,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Update a channel",
-    "description": "Assign the Agent that answers on a channel, switch its traffic, or change what people see. `agentId` assigns an Agent whose modality fits the channel (`null` stops inbound automation and preserves WhatsApp outbound traffic). Inbound traffic and outbound traffic on voice or web channels require an Agent; WhatsApp outbound notifications do not. WhatsApp channels accept `profile` (the business profile people see in WhatsApp); web channels accept `widget` (the complete new widget configuration) and `widgetLogo` (PNG, JPEG or WebP up to 256 KiB; `null` removes it). Omitted fields stay.",
+    "description": "Assign the Agent that answers on a channel, switch its traffic, or change what people see. `agentId` assigns an Agent whose modality fits the channel (`null` stops inbound automation and preserves WhatsApp outbound traffic). Inbound traffic and outbound traffic on voice or web channels require an Agent; WhatsApp outbound notifications do not. WhatsApp channels accept `profile` (the business profile people see in WhatsApp); web channels accept `widget` (the complete new widget configuration) and `widgetLogo` (PNG, JPEG or WebP up to 256 KiB; `null` removes it). Staff only: `branchId` makes every call on a voice line run the Agent's active candidate, to try it by phone before it gets traffic (`null` returns the line to main). Omitted fields stay.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -23064,6 +23128,421 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz conversations create": {
+    "operation": "raiz.conversations.create",
+    "sdkPath": [
+      "raiz",
+      "conversations",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "agentId",
+            "channelType"
+          ],
+          "properties": {
+            "contactId": {
+              "type": "string",
+              "description": "The contact to reach. A merged duplicate's id reaches the survivor.",
+              "examples": [
+                "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "to": {
+              "type": "string",
+              "description": "Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.",
+              "pattern": "^\\+[1-9][0-9]{1,14}$"
+            },
+            "agentId": {
+              "type": "string",
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "channelId": {
+              "type": "string",
+              "description": "The line to call from, by its id. Give this or `from`, not both. Default: the Agent's own line, then the platform's shared line (unless the organization turned it off).",
+              "examples": [
+                "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "channelType": {
+              "type": "string",
+              "const": "voice"
+            },
+            "firstMessage": {
+              "type": "string",
+              "description": "What the Agent says first, for this call only.",
+              "maxLength": 2000,
+              "minLength": 1
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Instructions for this call only. The Agent reads them after its own, which stay in force.",
+              "maxLength": 20000,
+              "minLength": 1
+            },
+            "from": {
+              "type": "string",
+              "description": "The number to call from, in E.164: one of the organization's voice lines (`listChannels`) or the platform's shared line. Give this or `channelId`, not both. Default: the Agent's own line, then the shared line (unless the organization turned it off).",
+              "pattern": "^\\+[1-9][0-9]{1,14}$"
+            },
+            "language": {
+              "type": "string",
+              "examples": [
+                "es-CO"
+              ],
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+              "description": "The language the Agent speaks and understands on this call, as a BCP 47 tag. Omitted: the Agent's."
+            },
+            "metadata": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z0-9_.-]{1,40}$": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 50,
+              "description": "Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again."
+            },
+            "settings": {
+              "type": "object",
+              "properties": {
+                "voice": {
+                  "type": "object",
+                  "properties": {
+                    "keywords": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 1
+                      },
+                      "description": "Names and terms the transcriber should favor (people, places, products).",
+                      "maxItems": 50,
+                      "uniqueItems": true
+                    },
+                    "llm": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "arbolito/agile"
+                        },
+                        {
+                          "type": "string",
+                          "const": "arbolito/balanced"
+                        },
+                        {
+                          "type": "string",
+                          "const": "arbolito/advanced"
+                        },
+                        {
+                          "type": "string",
+                          "const": "arbolito/top"
+                        }
+                      ],
+                      "description": "The tier the Agent thinks with on this call. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents."
+                    },
+                    "maxDurationSeconds": {
+                      "type": "integer",
+                      "maximum": 7200,
+                      "minimum": 30,
+                      "description": "Hard limit of this call."
+                    },
+                    "similarityBoost": {
+                      "type": "number",
+                      "maximum": 1,
+                      "minimum": 0
+                    },
+                    "speed": {
+                      "type": "number",
+                      "maximum": 1.2,
+                      "minimum": 0.7
+                    },
+                    "stability": {
+                      "type": "number",
+                      "maximum": 1,
+                      "minimum": 0
+                    },
+                    "voiceId": {
+                      "type": "string",
+                      "pattern": "^vce_[A-Za-z0-9_-]{20,156}$",
+                      "description": "A voice from `listVoices`."
+                    }
+                  },
+                  "description": "How the Agent sounds and thinks on this call, in the fields of its `settings.voice`. Each omitted field keeps the Agent's.",
+                  "additionalProperties": false
+                }
+              },
+              "description": "What this call changes of the Agent's `settings`.",
+              "additionalProperties": false
+            },
+            "variables": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "additionalProperties": false,
+              "description": "Values for the variables the Agent's prompt references, for this call.",
+              "maxProperties": 50
+            }
+          },
+          "description": "Place an outbound call with a voice Agent.",
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "channelId",
+            "channelType"
+          ],
+          "properties": {
+            "contactId": {
+              "type": "string",
+              "description": "The contact to reach. A merged duplicate's id reaches the survivor.",
+              "examples": [
+                "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "to": {
+              "type": "string",
+              "description": "Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.",
+              "pattern": "^\\+[1-9][0-9]{1,14}$"
+            },
+            "channelId": {
+              "type": "string",
+              "description": "Channel id.",
+              "examples": [
+                "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "channelType": {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            "instructions": {
+              "type": "string",
+              "maxLength": 8000,
+              "minLength": 1,
+              "description": "What the Agent should know and do if the person replies (what the message is about, what each answer means, how to speak), as a campaign recipient's `instructions`. Kept with the conversation and never sent to the person."
+            },
+            "metadata": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z0-9_.-]{1,40}$": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 50,
+              "description": "Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again."
+            },
+            "template": {
+              "type": "object",
+              "required": [
+                "language",
+                "name"
+              ],
+              "properties": {
+                "header": {
+                  "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+                  "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+                },
+                "language": {
+                  "type": "string",
+                  "maxLength": 15,
+                  "minLength": 2
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "minLength": 1
+                },
+                "parameters": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "description": "Body parameters, in order.",
+                  "maxItems": 20
+                }
+              },
+              "additionalProperties": false,
+              "description": "An approved template of the channel, with its body parameters and, when its header is a document, image or video, that file (`header`). Required unless the contact wrote in the last 24 hours (WhatsApp's customer-service window)."
+            },
+            "text": {
+              "type": "string",
+              "description": "Free text; WhatsApp accepts it only inside the 24-hour window.",
+              "maxLength": 4096,
+              "minLength": 1
+            },
+            "variables": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 30,
+              "description": "What the business knows about this person, by name (an appointment's date and its reference, say), as a campaign recipient's `variables`. Kept with the conversation and never sent to the person: the Agent reads them when the person replies, and does not ask for them again. They fill nothing in the message; its template's values are `template.parameters`."
+            }
+          },
+          "description": "Open a WhatsApp conversation with a template or, inside the 24-hour window, a text. Give `template` or `text`. `instructions` and `variables` tell the Agent what to know when the person replies, as a campaign's row does.",
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "agentId",
+            "channelType"
+          ],
+          "properties": {
+            "agentId": {
+              "type": "string",
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "channelType": {
+              "type": "string",
+              "const": "web"
+            },
+            "contactId": {
+              "type": "string",
+              "description": "Contact id.",
+              "examples": [
+                "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "metadata": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z0-9_.-]{1,40}$": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "additionalProperties": false,
+              "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
+              "maxProperties": 50
+            },
+            "origin": {
+              "type": "string",
+              "const": "test",
+              "description": "An isolated trial: business reads run normally; business writes are recorded as denied and never reach a provider. No contact memory is loaded. Required for a voice Agent, whose model reads that its writes went through so the whole flow can be followed."
+            },
+            "variables": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 30,
+              "description": "Sample values for a voice Agent's text trial (`origin: test`). These fill the greeting and subsequent turns without contacting anyone."
+            }
+          },
+          "description": "Open a web conversation with a text Agent, as the Dashboard playground does, or try a voice Agent by text with `origin: test`: write in it with `sendMessage` as the visitor or caller and the Agent answers. It needs no channel, phone or line and reaches nobody else.",
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "profileId"
+          ],
+          "properties": {
+            "contactId": {
+              "type": "string",
+              "description": "The contact to reach. A merged duplicate's id reaches the survivor.",
+              "examples": [
+                "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "to": {
+              "type": "string",
+              "description": "Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.",
+              "pattern": "^\\+[1-9][0-9]{1,14}$"
+            },
+            "instructions": {
+              "type": "string",
+              "maxLength": 8000,
+              "minLength": 1,
+              "description": "On WhatsApp, what the Agent should know and do if the person replies, as a campaign recipient's `instructions`: kept with the conversation and never sent to the person. On a call, added after the profile's instructions, for that call only."
+            },
+            "metadata": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z0-9_.-]{1,40}$": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 50,
+              "description": "Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again."
+            },
+            "profileId": {
+              "type": "string",
+              "description": "The communication profile that decides the channel, the Agent, the line, the template or the call's texts, and when contact may start.",
+              "examples": [
+                "prf_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^prf_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "templateHeader": {
+              "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+              "description": "WhatsApp profiles whose template has a document, image or video header: the file shown in it, different on every send (an appointment's receipt). Refused by any other profile."
+            },
+            "variables": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "additionalProperties": false,
+              "description": "Values for the `{{name}}` variables of the profile's template parameters (WhatsApp) or of the Agent's and the profile's texts (calls). On WhatsApp they are also kept with the conversation, never sent as such, for the Agent to read when the person replies, as a campaign recipient's `variables`.",
+              "maxProperties": 50
+            }
+          },
+          "description": "Contact someone as a communication profile says, without naming Agents, lines or templates: a call, or a WhatsApp conversation opened with the profile's template.",
+          "additionalProperties": false
+        }
+      ]
+    },
+    "title": "Start a conversation",
+    "description": "Start an individual conversation: an outbound or test call to one phone number with a voice Agent (`channelType: voice`, `agentId`, `to`), optionally from one of the organization's numbers (`from`) and changing for that call what the Agent says and how it sounds (`firstMessage`, `instructions`, `language`, `settings.voice`), a WhatsApp conversation opened with a template or a text (`whatsapp`), a web conversation with a text Agent (`web`, as the Dashboard playground does) or, to try a voice Agent by text with no phone or line, with that Agent (`web`, `origin: test`), or whatever a contact profile says (`profileId`, with the contact, the variables its texts use and your own `metadata`). A template whose header is a document, image or video takes that file in base64, up to 5 MiB (`template.header`, or `templateHeader` with a profile). The answer is the conversation as accepted; follow its `status`, `outcome` and `analyzedAt` with `list_conversations` and `sort=changed`. Calls and messages go out before this answers, so a retry after a timeout starts another one: look for your `metadata` reference first. Fails with CONTACT_SUPPRESSED, CREDITS_EXHAUSTED (the organization has no credits left for the call or the message), OUTSIDE_CONTACT_HOURS, PROFILE_VARIABLE_MISSING, VOICE_LINE_UNAVAILABLE, VOICE_NOT_AVAILABLE and the TEMPLATE_* codes (TEMPLATE_HEADER_REQUIRED when the header's file is missing); nothing is sent then. This contacts real people, including test calls. Show the exact Agent, destination and any custom call content for explicit approval before executing. Use this for a single call; creating a campaign only prepares a draft and does not call anyone.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz conversations delete": {
     "operation": "raiz.conversations.delete",
     "sdkPath": [
@@ -24243,6 +24722,13 @@ export const commands = {
         "description": "The Agents that use the definition; empty for every Agent. In an update, the complete new set."
       },
       {
+        "name": "decidesOutcome",
+        "flag": "decides-outcome",
+        "kind": "boolean",
+        "required": false,
+        "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
+      },
+      {
         "name": "description",
         "flag": "description",
         "kind": "string",
@@ -24350,6 +24836,10 @@ export const commands = {
           "description": "The Agents that use the definition; empty for every Agent. In an update, the complete new set.",
           "maxItems": 100,
           "uniqueItems": true
+        },
+        "decidesOutcome": {
+          "type": "boolean",
+          "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
         },
         "description": {
           "anyOf": [
@@ -24682,6 +25172,13 @@ export const commands = {
         "description": "The Agents that use the definition; empty for every Agent. In an update, the complete new set."
       },
       {
+        "name": "decidesOutcome",
+        "flag": "decides-outcome",
+        "kind": "boolean",
+        "required": false,
+        "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
+      },
+      {
         "name": "description",
         "flag": "description",
         "kind": "string",
@@ -24792,6 +25289,10 @@ export const commands = {
           "description": "The Agents that use the definition; empty for every Agent. In an update, the complete new set.",
           "maxItems": 100,
           "uniqueItems": true
+        },
+        "decidesOutcome": {
+          "type": "boolean",
+          "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
         },
         "description": {
           "anyOf": [
@@ -25398,7 +25899,7 @@ export const commands = {
         "flag": "confirm-cost",
         "kind": "boolean",
         "required": true,
-        "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case. Send `true` to accept that cost.",
+        "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case, charged to the organization. Send `true` to accept that cost.",
         "choices": [
           true
         ]
@@ -25541,13 +26042,13 @@ export const commands = {
         "confirmCost": {
           "type": "boolean",
           "const": true,
-          "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case. Send `true` to accept that cost."
+          "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case, charged to the organization. Send `true` to accept that cost."
         }
       },
       "additionalProperties": false
     },
     "title": "Replay evaluation cases on a candidate",
-    "description": "With feedbackCaseId, prepare conditional guidance from that kept correction and test it with the Agent’s newest kept cases, always including the source. Do not combine feedbackCaseId with candidate or caseIds. This does not publish. Requires conversation read access. Voice Agents use a spoken-content rehearsal with an independent model (evaluationMode voice_text), not the live voice model, audio, interruptions or telephony. A person must review its applicability to calls before approval. Otherwise measure a candidate version on its kept evaluation cases before publishing it: the WhatsApp Agent rewrites each case's reply with the candidate's `instructions`, `procedures`, `integrationProcedures`, `model` and `reasoningEffort` (omitted ones stay as the live Agent has them), without running any integration tool (each answers with what it answered in the original conversation) and without sending anything; then a judge model compares each new reply with what the team expects. Replays every kept case, or `caseIds`, at most 50. It calls paid models, so it needs `confirmCost: true`. Follow it with `getEvalRun`; with the Agent's `settings.evalGate`, `updateAgent` publishes exactly this content with `evalRunId`. EVAL_CASES_UNAVAILABLE: no kept case to replay. Not an AI tool.",
+    "description": "With feedbackCaseId, prepare conditional guidance from that kept correction and test it with the Agent’s newest kept cases, always including the source. Do not combine feedbackCaseId with candidate or caseIds. This does not publish. Requires conversation read access. Voice Agents use a spoken-content rehearsal with an independent model (evaluationMode voice_text), not the live voice model, audio, interruptions or telephony. A person must review its applicability to calls before approval. Otherwise measure a candidate version on its kept evaluation cases before publishing it: the WhatsApp Agent rewrites each case's reply with the candidate's `instructions`, `procedures`, `integrationProcedures`, `model` and `reasoningEffort` (omitted ones stay as the live Agent has them), without running any integration tool (each answers with what it answered in the original conversation) and without sending anything; then a judge model compares each new reply with what the team expects. Replays every kept case, or `caseIds`, at most 50. It calls paid models, charged to the organization, so it needs `confirmCost: true`. Follow it with `getEvalRun`; with the Agent's `settings.evalGate`, `updateAgent` publishes exactly this content with `evalRunId`. EVAL_CASES_UNAVAILABLE: no kept case to replay. Not an AI tool.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -25560,7 +26061,42 @@ export const commands = {
       "get"
     ],
     "pathField": "evalRunId",
-    "fields": [],
+    "fields": [
+      {
+        "name": "expand",
+        "flag": "expand",
+        "kind": "string",
+        "required": false,
+        "description": "Related data to include, comma-separated: `trialResults`."
+      },
+      {
+        "name": "trialResultsCursor",
+        "flag": "trial-results-cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor the `trialResults` expansion's pageInfo returned; omit it for its first page."
+      },
+      {
+        "name": "trialResultsDirection",
+        "flag": "trial-results-direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the `trialResults` expansion from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "trialResultsLimit",
+        "flag": "trial-results-limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum `trialResults` items in one page. Defaults to 5.",
+        "default": 5
+      }
+    ],
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -25571,6 +26107,40 @@ export const commands = {
             "evr_01m45h8q2rf3t9w6y7z0b1c2d3"
           ],
           "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "expand": {
+          "type": "string",
+          "description": "Related data to include, comma-separated: `trialResults`.",
+          "examples": [
+            "trialResults"
+          ],
+          "pattern": "^(trialResults)(,(trialResults))*$"
+        },
+        "trialResultsCursor": {
+          "type": "string",
+          "description": "Opaque cursor the `trialResults` expansion's pageInfo returned; omit it for its first page.",
+          "maxLength": 4096
+        },
+        "trialResultsDirection": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the `trialResults` expansion from the supplied cursor.",
+          "default": "forward"
+        },
+        "trialResultsLimit": {
+          "type": "integer",
+          "description": "Maximum `trialResults` items in one page. Defaults to 5.",
+          "maximum": 10,
+          "minimum": 1,
+          "default": 5
         }
       },
       "required": [
@@ -25579,7 +26149,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get an evaluation run",
-    "description": "Read an evaluation run: its `status`, how many cases `passed`, `failed` or could not be replayed (`errors`), and each case's result as it is judged: the candidate's reply as the contact would have read it, whether it escalated or handed off, the tools it called and the judge's reasons. Not an AI tool.",
+    "description": "Read an evaluation run: its `status`, how many `passed`, `failed` or proved nothing (`errors`), and the `passRate`. A run that replays cases shows each case's result as it is judged: the candidate's reply as the contact would have read it, whether it escalated or handed off, the tools it called and the judge's reasons. A run that simulates scenarios shows how each scenario did (`scenarioResults`); read the conversations themselves with `expand=trialResults`, a page at a time (`trialResultsCursor`): each has its transcript with the tools the Agent called, the exact checks it failed and the judge's verdict per criterion. Read it again while `status` is `queued` or `running`.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -26632,6 +27202,10 @@ export const commands = {
                         "anyOf": [
                           {
                             "type": "string",
+                            "const": "agent-candidate-stopped"
+                          },
+                          {
+                            "type": "string",
                             "const": "agent-idle"
                           },
                           {
@@ -26704,13 +27278,17 @@ export const commands = {
                           },
                           {
                             "type": "string",
+                            "const": "tool-definition-changed"
+                          },
+                          {
+                            "type": "string",
                             "const": "weekly-summary"
                           }
                         ]
                       },
                       "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                       "uniqueItems": true,
-                      "maxItems": 19
+                      "maxItems": 21
                     },
                     {
                       "type": "null"
@@ -34871,7 +35449,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Look up a patient",
-    "description": "SIIPS's record of the patient with that document number, and, when history asks for it, the patient's agenda (each appointment with the reference visoft.appointments.cancel takes) and admissions. found:false is an answer, not a failure. The record is cached for five minutes (refresh reads SIIPS again); the agenda is read for every call.",
+    "description": "SIIPS's record of the patient with that document number, and, when history asks for it, the patient's agenda (each appointment with the reference visoft.appointments.cancel takes) and admissions. found:false is an answer, not a failure. The record is cached for up to five minutes (refresh reads SIIPS again); the agenda is read for every call.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -45282,7 +45860,7 @@ export const schemaComponents = {
       "fields": {
         "type": "object",
         "patternProperties": {
-          "^[a-z][a-z0-9_]{0,39}$": {
+          "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$": {
             "anyOf": [
               {
                 "type": "string",
@@ -45406,7 +45984,7 @@ export const schemaComponents = {
       "fields": {
         "type": "object",
         "patternProperties": {
-          "^[a-z][a-z0-9_]{0,39}$": {
+          "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$": {
             "anyOf": [
               {
                 "type": "string"
@@ -67231,7 +67809,7 @@ export const schemaComponents = {
             },
             "key": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$",
               "description": "Stable custom-field key used in recorded intake values. Renaming a display label does not change this key."
             },
             "label": {
@@ -75574,7 +76152,7 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$"
         },
         "description": "The organization's custom fields to print, by key, in this order.",
         "maxItems": 30,
@@ -77366,7 +77944,7 @@ export const schemaComponents = {
             },
             "key": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$",
               "description": "Stable custom-field key used in recorded intake values. Renaming a display label does not change this key."
             },
             "label": {
@@ -80278,7 +80856,7 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "description": "Effective organization display name adopted from verified identity metadata until an administrator saves one; null when neither is available."
+        "description": "The organization's name as Arbol Account keeps it; null until someone signs in after it has one."
       },
       "object": {
         "type": "string",
@@ -123793,7 +124371,7 @@ export const schemaComponents = {
             },
             "key": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$",
               "description": "Stable custom-field key used in recorded intake values. Renaming a display label does not change this key."
             },
             "label": {
@@ -124803,7 +125381,7 @@ export const schemaComponents = {
             },
             "key": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9_]{0,39}$",
+              "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$",
               "description": "Stable custom-field key used in recorded intake values. Renaming a display label does not change this key."
             },
             "label": {
@@ -126775,10 +127353,6 @@ export const schemaComponents = {
         },
         "additionalProperties": false,
         "description": "Only supplied module choices are changed; unspecified modules retain their saved choice or usage-derived default."
-      },
-      "name": {
-        "type": "string",
-        "description": "Organization display name saved by an administrator; surrounding whitespace is removed."
       }
     },
     "additionalProperties": false
@@ -127283,7 +127857,7 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "description": "Effective organization display name adopted from verified identity metadata until an administrator saves one; null when neither is available."
+        "description": "The organization's name as Arbol Account keeps it; null until someone signs in after it has one."
       },
       "object": {
         "type": "string",
@@ -141138,7 +141712,7 @@ export const schemaComponents = {
       "fields": {
         "type": "object",
         "patternProperties": {
-          "^[a-z][a-z0-9_]{0,39}$": {
+          "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$": {
             "anyOf": [
               {
                 "type": "string"
@@ -191578,6 +192152,8 @@ export const schemaComponents = {
       "toolCount",
       "updatedAt",
       "version",
+      "branchId",
+      "publication",
       "channels",
       "instructions",
       "integrationProcedures",
@@ -191700,6 +192276,69 @@ export const schemaComponents = {
       "version": {
         "type": "integer",
         "minimum": 1
+      },
+      "branchId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Agent branch id: the Agent's `main`, or a candidate (`listAgentBranches`).",
+            "examples": [
+              "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "publication": {
+        "type": "object",
+        "required": [
+          "draftStale",
+          "unpublishedChanges",
+          "version",
+          "versionId"
+        ],
+        "properties": {
+          "draftStale": {
+            "type": "boolean",
+            "description": "The Agent was published by another change after these unpublished changes started; publishing them is refused (AGENT_DRAFT_STALE) until they are discarded by restoring the current version."
+          },
+          "unpublishedChanges": {
+            "type": "boolean",
+            "description": "Whether this view shows changes nobody runs yet: `publishAgent` publishes them, `restoreAgentVersion` of the current version discards them."
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "description": "The number of the version the branch runs.",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Agent version id: one published content of one of the Agent's branches.",
+                "examples": [
+                  "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+                ],
+                "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "What the branch shown runs, and whether this view holds changes not published yet.",
+        "additionalProperties": false
       },
       "channels": {
         "type": "array",
@@ -191931,6 +192570,901 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "RaizAgentBranch": {
+    "type": "object",
+    "required": [
+      "agentId",
+      "baseVersionId",
+      "behindMain",
+      "createdAt",
+      "endedAt",
+      "headVersion",
+      "headVersionId",
+      "id",
+      "kind",
+      "name",
+      "pinnedContactIds",
+      "share",
+      "status",
+      "unpublishedChanges"
+    ],
+    "properties": {
+      "agentId": {
+        "type": "string",
+        "description": "Agent id.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "baseVersionId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "examples": [
+              "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "description": "Candidate: the main version it started from or was last rebased onto."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "behindMain": {
+        "type": "boolean",
+        "description": "Candidate: main was published after its base, so it must be rebased (`rebaseAgentBranch`) before it can be promoted."
+      },
+      "comparison": {
+        "type": "object",
+        "required": [
+          "candidate",
+          "differences",
+          "epochStartedAt",
+          "main",
+          "plannedSample",
+          "ready",
+          "sampleRatioMismatch",
+          "sampleRatioPValue",
+          "share"
+        ],
+        "properties": {
+          "candidate": {
+            "type": "object",
+            "required": [
+              "contacts",
+              "conversations",
+              "costTokens",
+              "durationSeconds",
+              "escalated",
+              "resolvedWithoutPerson",
+              "toolCalls",
+              "toolErrors"
+            ],
+            "properties": {
+              "contacts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "conversations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "costTokens": {
+                "type": "integer",
+                "description": "Model tokens the side's replies used.",
+                "minimum": 0
+              },
+              "durationSeconds": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "description": "Calls: mean duration.",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "escalated": {
+                "type": "integer",
+                "description": "Conversations the Agent handed to the team.",
+                "minimum": 0
+              },
+              "resolvedWithoutPerson": {
+                "type": "integer",
+                "description": "Closed conversations the Agent resolved without anyone of the team writing.",
+                "minimum": 0
+              },
+              "toolCalls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "toolErrors": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "candidate",
+                "high",
+                "low",
+                "main",
+                "metric"
+              ],
+              "properties": {
+                "candidate": {
+                  "type": "number",
+                  "maximum": 1,
+                  "minimum": 0
+                },
+                "high": {
+                  "type": "number"
+                },
+                "low": {
+                  "type": "number"
+                },
+                "main": {
+                  "type": "number",
+                  "maximum": 1,
+                  "minimum": 0
+                },
+                "metric": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "resolvedWithoutPerson"
+                    },
+                    {
+                      "type": "string",
+                      "const": "escalated"
+                    },
+                    {
+                      "type": "string",
+                      "const": "toolErrors"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 3
+          },
+          "epochStartedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "An instant in RFC 3339 format, in UTC.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "main": {
+            "type": "object",
+            "required": [
+              "contacts",
+              "conversations",
+              "costTokens",
+              "durationSeconds",
+              "escalated",
+              "resolvedWithoutPerson",
+              "toolCalls",
+              "toolErrors"
+            ],
+            "properties": {
+              "contacts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "conversations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "costTokens": {
+                "type": "integer",
+                "description": "Model tokens the side's replies used.",
+                "minimum": 0
+              },
+              "durationSeconds": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "description": "Calls: mean duration.",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "escalated": {
+                "type": "integer",
+                "description": "Conversations the Agent handed to the team.",
+                "minimum": 0
+              },
+              "resolvedWithoutPerson": {
+                "type": "integer",
+                "description": "Closed conversations the Agent resolved without anyone of the team writing.",
+                "minimum": 0
+              },
+              "toolCalls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "toolErrors": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "plannedSample": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Whether each side reached the planned sample: until then the differences are not a result."
+          },
+          "sampleRatioMismatch": {
+            "type": "boolean",
+            "description": "Whether the contacts each side got differ from the split more than chance allows: the comparison is then void (`sampleRatioPValue`)."
+          },
+          "sampleRatioPValue": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1,
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "share": {
+            "type": "number",
+            "description": "The candidate's share during this epoch, in percent.",
+            "maximum": 100,
+            "minimum": 0
+          }
+        },
+        "description": "How the candidate compares with main over the newest epoch of its split (a share change starts one). Contacts that changed side when the share rose are left out.",
+        "additionalProperties": false
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time"
+      },
+      "endedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "An instant in RFC 3339 format, in UTC.",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "headVersion": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "headVersionId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "examples": [
+              "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "description": "The version the branch runs."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "id": {
+        "type": "string",
+        "description": "Agent branch id: the Agent's `main`, or a candidate (`listAgentBranches`).",
+        "examples": [
+          "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "main"
+          },
+          {
+            "type": "string",
+            "const": "candidate"
+          }
+        ],
+        "description": "main: what the organization approved; candidate: changes on trial, which run only for the share of new conversations its split gives it."
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1
+      },
+      "pinnedContactIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Contact id.",
+          "examples": [
+            "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "description": "Contacts whose new conversations always run this branch, whatever the split: the team trying it on their own number.",
+        "maxItems": 100
+      },
+      "share": {
+        "type": "number",
+        "description": "The percent of new conversations the branch runs now: the candidate's split, and main the rest.",
+        "maximum": 100,
+        "minimum": 0
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "merged"
+          },
+          {
+            "type": "string",
+            "const": "archived"
+          }
+        ],
+        "description": "A candidate leaves `active` once: `merged` when promoted into main, `archived` when discarded."
+      },
+      "unpublishedChanges": {
+        "type": "boolean",
+        "description": "Whether the branch has changes nobody runs yet."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentBranchBehindFailure": {
+    "type": "object",
+    "description": "Main was published after the candidate started from it. Rebase the candidate (rebaseAgentBranch), review and publish it, then promote it.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_BRANCH_BEHIND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizAgentBranchConflictFailure": {
+    "type": "object",
+    "description": "Main and the candidate changed the same part since the candidate started. `conflicts` says where: choose for each in `resolutions` and rebase again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_BRANCH_CONFLICT"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentBranchConflictFailureData"
+      }
+    }
+  },
+  "RaizAgentBranchConflictFailureData": {
+    "type": "object",
+    "required": [
+      "conflicts"
+    ],
+    "properties": {
+      "conflicts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "RFC 6901 pointer to what both changed, such as `/instructions` or `/settings/model`."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentBranchEndedFailure": {
+    "type": "object",
+    "description": "The branch was promoted or discarded and no longer changes. Open a new candidate instead.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_BRANCH_ENDED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizAgentBranchFieldError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAgentBranchFieldFailure": {
+    "type": "object",
+    "description": "This belongs to the Agent, not to a candidate: its name, description, status, modality and the settings that take effect at once change on the Agent itself, without branchId.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_BRANCH_FIELD"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizAgentBranchPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizAgentBranch"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentBranchPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentBranchPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAgentBranchRebase": {
+    "type": "object",
+    "required": [
+      "applied",
+      "branch",
+      "conflicts",
+      "fromMain"
+    ],
+    "properties": {
+      "applied": {
+        "type": "boolean",
+        "description": "Whether the result is now the candidate's unpublished changes (publish them to run them)."
+      },
+      "branch": {
+        "$ref": "#/components/schemas/RaizAgentBranch"
+      },
+      "conflicts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "base",
+            "candidate",
+            "main",
+            "path"
+          ],
+          "properties": {
+            "base": {},
+            "candidate": {},
+            "main": {},
+            "merged": {
+              "type": "string",
+              "description": "Instructions only: the line merge, each conflict between `<<<<<<< candidate` and `>>>>>>> main`."
+            },
+            "path": {
+              "type": "string",
+              "description": "RFC 6901 pointer to what both changed."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 200
+      },
+      "fromMain": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Every path the result takes from main.",
+        "maxItems": 2000
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentBranchRebaseResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentBranchRebase"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAgentBranchResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentBranch"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAgentBranchWithdrawal": {
+    "type": "object",
+    "required": [
+      "branch",
+      "movedConversations"
+    ],
+    "properties": {
+      "branch": {
+        "$ref": "#/components/schemas/RaizAgentBranch"
+      },
+      "movedConversations": {
+        "type": "integer",
+        "description": "Open conversations that went back to main; each one answers with main from its next message.",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentBranchWithdrawalResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentBranchWithdrawal"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAgentCandidateExistsFailure": {
+    "type": "object",
+    "description": "The Agent already has a candidate. Promote or discard it before opening another.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_CANDIDATE_EXISTS"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizAgentDraftPendingFailure": {
+    "type": "object",
+    "description": "The branch has unpublished changes. Publish or discard them first, or say with publish whether this change publishes them too.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_DRAFT_PENDING"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizAgentDraftStaleFailure": {
+    "type": "object",
+    "description": "The Agent was published by another change after these unpublished changes started. Restore its current version to discard them, then edit again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_DRAFT_STALE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
   },
   "RaizAgentGreeting": {
     "anyOf": [
@@ -194878,7 +196412,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "$ref": "#/components/schemas/RaizAgentModelTrial",
-            "description": "Text Agents on WhatsApp. Answer a stable share of the Agent's new conversations with another tier, to compare it with `model` on real traffic. A conversation keeps the tier its first reply used while the trial lasts (one already open when the trial starts stays on `model`); removing the trial returns every conversation to `model`. Null: no trial."
+            "description": "Retired: always null. A model is tried in a candidate branch that changes only `model` (`createAgentBranch`, then `updateAgent` with its `branchId`); a non-null value is refused with AGENT_SETTINGS_INVALID."
           },
           {
             "type": "null"
@@ -195463,7 +196997,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "$ref": "#/components/schemas/RaizAgentModelTrial",
-            "description": "Text Agents on WhatsApp. Answer a stable share of the Agent's new conversations with another tier, to compare it with `model` on real traffic. A conversation keeps the tier its first reply used while the trial lasts (one already open when the trial starts stays on `model`); removing the trial returns every conversation to `model`. Null: no trial."
+            "description": "Retired: always null. A model is tried in a candidate branch that changes only `model` (`createAgentBranch`, then `updateAgent` with its `branchId`); a non-null value is refused with AGENT_SETTINGS_INVALID."
           },
           {
             "type": "null"
@@ -195731,6 +197265,40 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizAgentSplitInvalidFailure": {
+    "type": "object",
+    "description": "Only an active candidate with a published version takes a share of new conversations.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENT_SPLIT_INVALID"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "RaizAgentTurnPolicy": {
     "type": "object",
     "properties": {
@@ -195794,6 +197362,503 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "RaizAgentVersion": {
+    "type": "object",
+    "required": [
+      "agentId",
+      "author",
+      "authorId",
+      "branchId",
+      "contentSha256",
+      "createdAt",
+      "id",
+      "kind",
+      "parentVersionId",
+      "version",
+      "content"
+    ],
+    "properties": {
+      "agentId": {
+        "type": "string",
+        "description": "Agent id.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "author": {
+        "type": "string",
+        "description": "Who published it: person, ai, system, import or provider."
+      },
+      "authorId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "branchId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "examples": [
+              "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+            "description": "The branch it belongs to; null for a version of main published before branches existed."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "contentSha256": {
+        "type": "string",
+        "description": "SHA-256 of its content: equal contents have equal hashes whatever their number."
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time"
+      },
+      "id": {
+        "type": "string",
+        "description": "Agent version id: one published content of one of the Agent's branches.",
+        "examples": [
+          "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "publish"
+          },
+          {
+            "type": "string",
+            "const": "promote"
+          },
+          {
+            "type": "string",
+            "const": "restore"
+          },
+          {
+            "type": "string",
+            "const": "preview"
+          }
+        ],
+        "description": "How the version came to be: a publication of the branch's changes, a candidate promoted into main, an earlier version restored, or a preview of unpublished work that only a trial runs."
+      },
+      "parentVersionId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Agent version id: one published content of one of the Agent's branches.",
+            "examples": [
+              "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "version": {
+        "type": "integer",
+        "description": "Its number, counted per Agent across its branches.",
+        "minimum": 1
+      },
+      "changedFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "content": {
+        "type": "object",
+        "required": [
+          "firstMessage",
+          "instructions",
+          "integrationProcedures",
+          "integrationTools",
+          "knowledgeDocumentIds",
+          "language",
+          "name",
+          "procedures",
+          "settings",
+          "timeZone",
+          "workflow"
+        ],
+        "properties": {
+          "firstMessage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "integrationProcedures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "connectionId",
+                "digest",
+                "procedure"
+              ],
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "description": "A connection's id in Account (`con_…`).",
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "digest": {
+                  "type": "string",
+                  "description": "The digest of the procedure the Agent was saved with. When the connection's procedure (`listConnections`) has another digest, it changed: the Agent keeps this text until it is saved again.",
+                  "maxLength": 64,
+                  "minLength": 1
+                },
+                "procedure": {
+                  "type": "string",
+                  "description": "The procedure's name, as its connection lists it.",
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "The procedures the Agent takes from its connections, each saved with the text its connection published then. They run as free-form procedures beside `procedures`.",
+            "maxItems": 32
+          },
+          "integrationTools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "connectionId",
+                "digest",
+                "effect",
+                "tool",
+                "toolsVersion"
+              ],
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "description": "A connection's id in Account (`con_…`).",
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "digest": {
+                  "type": "string",
+                  "description": "The digest of the definition the Agent was saved with. The Agent runs the tool as its connection lists it now (`listConnections`): another digest there only says the tool changed since.",
+                  "maxLength": 64,
+                  "minLength": 1
+                },
+                "effect": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "read"
+                    },
+                    {
+                      "type": "string",
+                      "const": "write"
+                    }
+                  ],
+                  "description": "`read` only looks; `write` may change data."
+                },
+                "tool": {
+                  "type": "string",
+                  "description": "The tool's name, as its connection lists it.",
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.-]+$"
+                },
+                "toolsVersion": {
+                  "type": "string",
+                  "description": "The connection's tool-list version when the Agent was saved."
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "The integrations' tools the Agent may call, each on the connection it runs on. The Agent runs each as its connection lists it now.",
+            "maxItems": 200
+          },
+          "knowledgeDocumentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Knowledge document id.",
+              "examples": [
+                "kdc_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^(?:kdc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:con)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "description": "The Knowledge documents the Agent consults.",
+            "maxItems": 100
+          },
+          "language": {
+            "type": "string",
+            "description": "BCP 47 language tag."
+          },
+          "name": {
+            "type": "string"
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaizAgentProcedure"
+            },
+            "description": "The Agent's procedures. The model reads only the triggers until a conversation matches one, then loads that procedure. In an update, the complete new set.",
+            "maxItems": 64
+          },
+          "settings": {
+            "$ref": "#/components/schemas/RaizAgentSettings"
+          },
+          "timeZone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "IANA time zone."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workflow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RaizAgentWorkflow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The conversation graph the Agent follows beside its instructions and procedures, or null for none."
+          }
+        },
+        "description": "The content of the version. `settings` shows the Agent's own settings (budgets, timers, the evaluation gate) as they are now: they belong to the Agent, never to a version.",
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentVersionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "agentId",
+            "author",
+            "authorId",
+            "branchId",
+            "contentSha256",
+            "createdAt",
+            "id",
+            "kind",
+            "parentVersionId",
+            "version"
+          ],
+          "properties": {
+            "agentId": {
+              "type": "string",
+              "description": "Agent id.",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "author": {
+              "type": "string",
+              "description": "Who published it: person, ai, system, import or provider."
+            },
+            "authorId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "branchId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "examples": [
+                    "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+                  ],
+                  "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                  "description": "The branch it belongs to; null for a version of main published before branches existed."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contentSha256": {
+              "type": "string",
+              "description": "SHA-256 of its content: equal contents have equal hashes whatever their number."
+            },
+            "createdAt": {
+              "type": "string",
+              "description": "An instant in RFC 3339 format, in UTC.",
+              "format": "date-time"
+            },
+            "id": {
+              "type": "string",
+              "description": "Agent version id: one published content of one of the Agent's branches.",
+              "examples": [
+                "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "publish"
+                },
+                {
+                  "type": "string",
+                  "const": "promote"
+                },
+                {
+                  "type": "string",
+                  "const": "restore"
+                },
+                {
+                  "type": "string",
+                  "const": "preview"
+                }
+              ],
+              "description": "How the version came to be: a publication of the branch's changes, a candidate promoted into main, an earlier version restored, or a preview of unpublished work that only a trial runs."
+            },
+            "parentVersionId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Agent version id: one published content of one of the Agent's branches.",
+                  "examples": [
+                    "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+                  ],
+                  "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "version": {
+              "type": "integer",
+              "description": "Its number, counted per Agent across its branches.",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAgentVersionPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentVersionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAgentVersionResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAgentVersion"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
   },
   "RaizAgentVoiceSettings": {
     "type": "object",
@@ -196605,6 +198670,34 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "RaizAgentWorkflowInvalidError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
   },
   "RaizAgentWorkflowInvalidFailure": {
     "type": "object",
@@ -204009,6 +206102,80 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "RaizCreateAgentBranchBody": {
+    "type": "object",
+    "required": [
+      "agentId",
+      "name"
+    ],
+    "properties": {
+      "agentId": {
+        "type": "string",
+        "description": "Agent id.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      },
+      "name": {
+        "type": "string",
+        "description": "What the candidate tries, in a few words.",
+        "maxLength": 80,
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizCreateAgentBranchConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCreateAgentBranchConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCreateAgentBranchConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentCandidateExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_CANDIDATE_EXISTS": "#/components/schemas/RaizAgentCandidateExistsFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
   "RaizCreateAgentConflictError": {
     "type": "object",
     "description": "A failed answer.",
@@ -205203,6 +207370,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizVoiceNumberInUseFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchBehindFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentCandidateExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSplitInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentInUseFailure"
       },
       {
@@ -205213,6 +207401,12 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizEvalCasesUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenarioNameInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenariosUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
@@ -205277,10 +207471,19 @@ export const schemaComponents = {
         "VOICE_AGENT_NOT_READY": "#/components/schemas/RaizVoiceAgentNotReadyFailure",
         "VOICE_LINE_UNAVAILABLE": "#/components/schemas/RaizVoiceLineUnavailableFailure",
         "VOICE_NUMBER_IN_USE": "#/components/schemas/RaizVoiceNumberInUseFailure",
+        "AGENT_BRANCH_BEHIND": "#/components/schemas/RaizAgentBranchBehindFailure",
+        "AGENT_BRANCH_CONFLICT": "#/components/schemas/RaizAgentBranchConflictFailure",
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_CANDIDATE_EXISTS": "#/components/schemas/RaizAgentCandidateExistsFailure",
+        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
+        "AGENT_SPLIT_INVALID": "#/components/schemas/RaizAgentSplitInvalidFailure",
         "AGENT_IN_USE": "#/components/schemas/RaizAgentInUseFailure",
         "AGENT_MODALITY_LOCKED": "#/components/schemas/RaizAgentModalityLockedFailure",
         "BULLETIN_LIMIT_REACHED": "#/components/schemas/RaizBulletinLimitReachedFailure",
         "EVAL_CASES_UNAVAILABLE": "#/components/schemas/RaizEvalCasesUnavailableFailure",
+        "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
+        "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
         "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
@@ -205771,10 +207974,16 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizBulletinPeriodInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalSimulationUnsupportedFailure"
       },
       {
         "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
@@ -205831,8 +208040,10 @@ export const schemaComponents = {
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
         "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_BRANCH_FIELD": "#/components/schemas/RaizAgentBranchFieldFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
+        "EVAL_SIMULATION_UNSUPPORTED": "#/components/schemas/RaizEvalSimulationUnsupportedFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
         "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
         "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure",
@@ -206693,6 +208904,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizVoiceNumberInUseFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchBehindFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentCandidateExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSplitInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentInUseFailure"
       },
       {
@@ -206703,6 +208935,12 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizEvalCasesUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenarioNameInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenariosUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
@@ -206767,10 +209005,19 @@ export const schemaComponents = {
         "VOICE_AGENT_NOT_READY": "#/components/schemas/RaizVoiceAgentNotReadyFailure",
         "VOICE_LINE_UNAVAILABLE": "#/components/schemas/RaizVoiceLineUnavailableFailure",
         "VOICE_NUMBER_IN_USE": "#/components/schemas/RaizVoiceNumberInUseFailure",
+        "AGENT_BRANCH_BEHIND": "#/components/schemas/RaizAgentBranchBehindFailure",
+        "AGENT_BRANCH_CONFLICT": "#/components/schemas/RaizAgentBranchConflictFailure",
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_CANDIDATE_EXISTS": "#/components/schemas/RaizAgentCandidateExistsFailure",
+        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
+        "AGENT_SPLIT_INVALID": "#/components/schemas/RaizAgentSplitInvalidFailure",
         "AGENT_IN_USE": "#/components/schemas/RaizAgentInUseFailure",
         "AGENT_MODALITY_LOCKED": "#/components/schemas/RaizAgentModalityLockedFailure",
         "BULLETIN_LIMIT_REACHED": "#/components/schemas/RaizBulletinLimitReachedFailure",
         "EVAL_CASES_UNAVAILABLE": "#/components/schemas/RaizEvalCasesUnavailableFailure",
+        "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
+        "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
         "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
@@ -207261,10 +209508,16 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizBulletinPeriodInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalSimulationUnsupportedFailure"
       },
       {
         "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
@@ -207321,8 +209574,10 @@ export const schemaComponents = {
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
         "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_BRANCH_FIELD": "#/components/schemas/RaizAgentBranchFieldFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
+        "EVAL_SIMULATION_UNSUPPORTED": "#/components/schemas/RaizEvalSimulationUnsupportedFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
         "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
         "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure",
@@ -207485,6 +209740,10 @@ export const schemaComponents = {
         "description": "The Agents that use the definition; empty for every Agent. In an update, the complete new set.",
         "maxItems": 100,
         "uniqueItems": true
+      },
+      "decidesOutcome": {
+        "type": "boolean",
+        "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
       },
       "description": {
         "anyOf": [
@@ -207910,7 +210169,7 @@ export const schemaComponents = {
       "confirmCost": {
         "type": "boolean",
         "const": true,
-        "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case. Send `true` to accept that cost."
+        "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case, charged to the organization. Send `true` to accept that cost."
       }
     },
     "additionalProperties": false
@@ -209823,6 +212082,7 @@ export const schemaComponents = {
     "required": [
       "agentIds",
       "createdAt",
+      "decidesOutcome",
       "description",
       "id",
       "instructions",
@@ -209855,6 +212115,10 @@ export const schemaComponents = {
         "type": "string",
         "description": "An instant in RFC 3339 format, in UTC.",
         "format": "date-time"
+      },
+      "decidesOutcome": {
+        "type": "boolean",
+        "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
       },
       "description": {
         "anyOf": [
@@ -210308,6 +212572,63 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizDeleteAgentBranchBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizDeleteAgentBranchConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizDeleteAgentBranchConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizDeleteAgentBranchConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizInvalidStateFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
   "RaizDeleteAgentConflictError": {
     "type": "object",
     "description": "A failed answer.",
@@ -210652,6 +212973,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizVoiceNumberInUseFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchBehindFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentCandidateExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSplitInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentInUseFailure"
       },
       {
@@ -210662,6 +213004,12 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizEvalCasesUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenarioNameInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenariosUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
@@ -210726,10 +213074,19 @@ export const schemaComponents = {
         "VOICE_AGENT_NOT_READY": "#/components/schemas/RaizVoiceAgentNotReadyFailure",
         "VOICE_LINE_UNAVAILABLE": "#/components/schemas/RaizVoiceLineUnavailableFailure",
         "VOICE_NUMBER_IN_USE": "#/components/schemas/RaizVoiceNumberInUseFailure",
+        "AGENT_BRANCH_BEHIND": "#/components/schemas/RaizAgentBranchBehindFailure",
+        "AGENT_BRANCH_CONFLICT": "#/components/schemas/RaizAgentBranchConflictFailure",
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_CANDIDATE_EXISTS": "#/components/schemas/RaizAgentCandidateExistsFailure",
+        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
+        "AGENT_SPLIT_INVALID": "#/components/schemas/RaizAgentSplitInvalidFailure",
         "AGENT_IN_USE": "#/components/schemas/RaizAgentInUseFailure",
         "AGENT_MODALITY_LOCKED": "#/components/schemas/RaizAgentModalityLockedFailure",
         "BULLETIN_LIMIT_REACHED": "#/components/schemas/RaizBulletinLimitReachedFailure",
         "EVAL_CASES_UNAVAILABLE": "#/components/schemas/RaizEvalCasesUnavailableFailure",
+        "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
+        "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
         "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
@@ -211175,10 +213532,16 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizBulletinPeriodInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalSimulationUnsupportedFailure"
       },
       {
         "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
@@ -211235,8 +213598,10 @@ export const schemaComponents = {
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
         "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_BRANCH_FIELD": "#/components/schemas/RaizAgentBranchFieldFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
+        "EVAL_SIMULATION_UNSUPPORTED": "#/components/schemas/RaizEvalSimulationUnsupportedFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
         "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
         "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure",
@@ -212044,9 +214409,15 @@ export const schemaComponents = {
       "errors",
       "failed",
       "id",
+      "passRate",
       "passed",
       "results",
+      "scenarioIds",
+      "scenarioResults",
       "status",
+      "tokenBudget",
+      "tokensUsed",
+      "trials",
       "updatedAt"
     ],
     "properties": {
@@ -212213,7 +214584,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "Why a `failed` run stopped: `agent_not_found`, or `integrations_unavailable` (Account could not describe the Agent's tools for 15 minutes)."
+            "description": "Why a `failed` run stopped: `agent_not_found`, `integrations_unavailable` (the Agent's tools could not be described for 15 minutes), `workflow_replay_unsupported` (the Agent has a workflow, which no run walks yet), or `token_budget_exhausted` (its conversations used the run's `tokenBudget`; the ones already simulated are kept)."
           },
           {
             "type": "null"
@@ -212222,7 +214593,7 @@ export const schemaComponents = {
       },
       "errors": {
         "type": "integer",
-        "description": "Cases that could not be replayed or judged.",
+        "description": "Cases that could not be replayed or judged, and simulated conversations that proved nothing (`error` or `inconclusive`).",
         "minimum": 0
       },
       "failed": {
@@ -212236,6 +214607,19 @@ export const schemaComponents = {
           "evr_01m45h8q2rf3t9w6y7z0b1c2d3"
         ],
         "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "passRate": {
+        "anyOf": [
+          {
+            "type": "number",
+            "description": "Of the conversations that decided something, the share that passed, from 0 to 1. Null while none has.",
+            "maximum": 1,
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "passed": {
         "type": "integer",
@@ -212357,6 +214741,77 @@ export const schemaComponents = {
         },
         "maxItems": 50
       },
+      "scenarioIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Evaluation scenario id.",
+          "examples": [
+            "evs_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^evs_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "description": "The scenarios the run simulates, in order. Empty for a run that replays cases.",
+        "maxItems": 50
+      },
+      "scenarioResults": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "errors",
+            "failed",
+            "inconclusive",
+            "passRate",
+            "passed",
+            "scenarioId"
+          ],
+          "properties": {
+            "errors": {
+              "type": "integer",
+              "description": "Conversations that could not be simulated or judged.",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inconclusive": {
+              "type": "integer",
+              "description": "Conversations that proved nothing because the scenario fell short, not the Agent: a tool it had no answer for, or a criterion the judge could not decide.",
+              "minimum": 0
+            },
+            "passRate": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "description": "Of the conversations that decided something, the share that passed, from 0 to 1. Null while none has.",
+                  "maximum": 1,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "scenarioId": {
+              "type": "string",
+              "description": "Evaluation scenario id.",
+              "examples": [
+                "evs_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^evs_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "How each scenario did so far: its conversations by verdict and its pass rate. A scenario appears once its first conversation ended.",
+        "maxItems": 50
+      },
       "status": {
         "anyOf": [
           {
@@ -212376,7 +214831,34 @@ export const schemaComponents = {
             "const": "failed"
           }
         ],
-        "description": "`queued` until the channel evaluator takes it (within a minute), `running` while cases are replayed (each result appears as it is judged), `completed` once every case has a result, `failed` when it could not continue."
+        "description": "`queued` until the channel evaluator takes it (within a minute), `running` while cases are replayed or conversations simulated (each result appears as it is judged), `completed` once every case has a result and every scenario its conversations, `failed` when it could not continue."
+      },
+      "trialResults": {
+        "$ref": "#/components/schemas/RaizEvalTrialResultPage",
+        "description": "The run's simulated conversations, by scenario and then by trial, each with its transcript, checks and criteria. Present only when expanded."
+      },
+      "tokenBudget": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "description": "The most tokens the run's conversations may use together. Null: no budget (a run that replays cases).",
+            "minimum": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tokensUsed": {
+        "type": "integer",
+        "description": "Tokens the run's models read and wrote so far: the candidate's, the simulated contact's and the judge's.",
+        "minimum": 0
+      },
+      "trials": {
+        "type": "integer",
+        "description": "Conversations simulated of each scenario.",
+        "maximum": 20,
+        "minimum": 1
       },
       "updatedAt": {
         "type": "string",
@@ -212413,6 +214895,412 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
+  },
+  "RaizEvalScenarioNameInUseFailure": {
+    "type": "object",
+    "description": "Another scenario of this Agent already has that name.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "EVAL_SCENARIO_NAME_IN_USE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizEvalScenariosUnavailableFailure": {
+    "type": "object",
+    "description": "The Agent has no active scenario to simulate, or a named scenario is not one of its active scenarios.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "EVAL_SCENARIOS_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizEvalSimulationUnsupportedFailure": {
+    "type": "object",
+    "description": "Scenarios are simulated on text Agents only: a voice Agent's calls are not simulated yet.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "EVAL_SIMULATION_UNSUPPORTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizEvalTrialResultPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "checks",
+            "conversation",
+            "createdAt",
+            "criteria",
+            "ended",
+            "errorCode",
+            "scenarioId",
+            "trial",
+            "unsimulated",
+            "usage",
+            "verdict"
+          ],
+          "properties": {
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What the conversation failed of the scenario's `expect`, in words. Empty when every exact check held."
+            },
+            "conversation": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "agent",
+                      "contact"
+                    ],
+                    "properties": {
+                      "agent": {
+                        "type": "object",
+                        "required": [
+                          "calls",
+                          "choices",
+                          "closed",
+                          "escalated",
+                          "handedOff",
+                          "reply"
+                        ],
+                        "properties": {
+                          "calls": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "blocked",
+                                "input",
+                                "name",
+                                "output"
+                              ],
+                              "properties": {
+                                "blocked": {
+                                  "type": "boolean",
+                                  "description": "The Agent's policy refused the call: it never ran."
+                                },
+                                "input": {},
+                                "name": {
+                                  "type": "string"
+                                },
+                                "output": {
+                                  "description": "What the call answered, as the scenario set it. A long value is clipped to its start."
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "description": "The tools the Agent called in this turn, in order."
+                          },
+                          "choices": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The titles of the options offered with the reply."
+                          },
+                          "closed": {
+                            "type": "boolean",
+                            "description": "The Agent ended the conversation."
+                          },
+                          "escalated": {
+                            "type": "boolean",
+                            "description": "The Agent escalated the conversation to the team."
+                          },
+                          "greeting": {
+                            "type": "object",
+                            "required": [
+                              "answered"
+                            ],
+                            "properties": {
+                              "answered": {
+                                "type": "boolean",
+                                "description": "It answered the contact's messages: the Agent wrote nothing in this turn."
+                              },
+                              "text": {
+                                "type": "string",
+                                "description": "The greeting delivered in this turn. Omitted when one delivered earlier answered."
+                              }
+                            },
+                            "description": "The business's automatic greeting, when the opening rules sent or applied it in this turn.",
+                            "additionalProperties": false
+                          },
+                          "handedOff": {
+                            "type": "boolean",
+                            "description": "The Agent handed the conversation to a person."
+                          },
+                          "reply": {
+                            "type": "string",
+                            "description": "The reply as the contact would have read it."
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "contact": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "What the simulated contact wrote before this turn."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "description": "The simulated conversation, turn by turn. Invented: a model played the contact. Null when the trial ended in an error."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "createdAt": {
+              "type": "string",
+              "description": "An instant in RFC 3339 format, in UTC.",
+              "format": "date-time"
+            },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "reasons",
+                  "verdict"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "reasons": {
+                    "type": "string",
+                    "description": "The judge's reasons."
+                  },
+                  "verdict": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "passed"
+                      },
+                      {
+                        "type": "string",
+                        "const": "failed"
+                      },
+                      {
+                        "type": "string",
+                        "const": "unknown"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "The judge's verdict on each of the scenario's criteria."
+            },
+            "ended": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "closed"
+                    },
+                    {
+                      "type": "string",
+                      "const": "contact_done"
+                    },
+                    {
+                      "type": "string",
+                      "const": "escalated"
+                    },
+                    {
+                      "type": "string",
+                      "const": "handed_off"
+                    },
+                    {
+                      "type": "string",
+                      "const": "turn_limit"
+                    }
+                  ],
+                  "description": "How the conversation stopped: the Agent closed it, the contact was done, the Agent escalated or handed off, or the scenario's `maxTurns` was reached."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "errorCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "`scenario_invalid`: the stored scenario is outside its contract. `model_error`, `timeout`, `replay_failed`: the conversation or the judge failed."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scenarioId": {
+              "type": "string",
+              "description": "Evaluation scenario id.",
+              "examples": [
+                "evs_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^evs_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "trial": {
+              "type": "integer",
+              "description": "Which of the scenario's conversations in this run, from 1.",
+              "maximum": 20,
+              "minimum": 1
+            },
+            "unsimulated": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Tools the Agent called that the scenario had no answer for. Any makes the trial `inconclusive`."
+            },
+            "usage": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "patternProperties": {
+                    "^.*$": {
+                      "type": "integer"
+                    }
+                  },
+                  "description": "Tokens and model calls of the Agent's model, the simulated contact and the judge."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verdict": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "passed"
+                },
+                {
+                  "type": "string",
+                  "const": "failed"
+                },
+                {
+                  "type": "string",
+                  "const": "inconclusive"
+                },
+                {
+                  "type": "string",
+                  "const": "error"
+                }
+              ],
+              "description": "`passed`: every exact check held and the judge passed every criterion. `failed`: a check or a criterion failed. `inconclusive`: the scenario fell short, so the conversation proves nothing. `error`: it could not be simulated or judged (`errorCode`)."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
   },
   "RaizFact": {
     "type": "object",
@@ -212832,6 +215720,51 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizGetAgentVersionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizGetAgentVersionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizGetAgentVersionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
   "RaizGetCampaignBadRequestError": {
     "type": "object",
     "description": "A failed answer.",
@@ -213234,6 +216167,51 @@ export const schemaComponents = {
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizGetEvalRunBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizGetEvalRunBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizGetEvalRunBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/RaizInvalidCursorFailure"
       }
     }
   },
@@ -214830,6 +217808,51 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
         "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizListAgentVersionsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListAgentVersionsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListAgentVersionsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/RaizInvalidCursorFailure"
       }
     }
   },
@@ -217605,6 +220628,10 @@ export const schemaComponents = {
                   "anyOf": [
                     {
                       "type": "string",
+                      "const": "agent-candidate-stopped"
+                    },
+                    {
+                      "type": "string",
                       "const": "agent-idle"
                     },
                     {
@@ -217677,13 +220704,17 @@ export const schemaComponents = {
                     },
                     {
                       "type": "string",
+                      "const": "tool-definition-changed"
+                    },
+                    {
+                      "type": "string",
                       "const": "weekly-summary"
                     }
                   ]
                 },
                 "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                 "uniqueItems": true,
-                "maxItems": 19
+                "maxItems": 21
               },
               "recipients": {
                 "type": "array",
@@ -218481,6 +221512,87 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizPromoteAgentBranchBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "evalRunId": {
+        "type": "string",
+        "description": "With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content published, in which every case passed.",
+        "examples": [
+          "evr_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizPromoteAgentBranchConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizPromoteAgentBranchConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizPromoteAgentBranchConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchBehindFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidStateFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_BRANCH_BEHIND": "#/components/schemas/RaizAgentBranchBehindFailure",
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
+        "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
   "RaizProviderAccountExistsFailure": {
     "type": "object",
     "description": "This provider account is already registered.",
@@ -218744,6 +221856,377 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizPublishAgentBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "branchId": {
+        "type": "string",
+        "examples": [
+          "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "The branch to publish. Omitted: main."
+      },
+      "evalRunId": {
+        "type": "string",
+        "description": "With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content published, in which every case passed.",
+        "examples": [
+          "evr_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizPublishAgentConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizPublishAgentConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizPublishAgentConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
+        "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
+  "RaizPublishAgentServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizPublishAgentServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizPublishAgentServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizPublishAgentUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizPublishAgentUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizPublishAgentUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationToolUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
+        "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
+        "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
+        "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure"
+      }
+    }
+  },
+  "RaizRebaseAgentBranchBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      },
+      "preview": {
+        "type": "boolean",
+        "description": "Only show the result and its conflicts, writing nothing (the default writes the result as the candidate's unpublished changes)."
+      },
+      "resolutions": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "path",
+                "take"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                },
+                "take": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "candidate"
+                    },
+                    {
+                      "type": "string",
+                      "const": "main"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "path",
+                "take",
+                "value"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "const": "/instructions"
+                },
+                "take": {
+                  "type": "string",
+                  "const": "value"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "The text as it will read, without the conflict markers of a preview's `merged`.",
+                  "maxLength": 100000,
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "path",
+                "take",
+                "value"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "const": "/name"
+                },
+                "take": {
+                  "type": "string",
+                  "const": "value"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "The text as it will read, without the conflict markers of a preview's `merged`.",
+                  "maxLength": 120,
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "path",
+                "take",
+                "value"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "const": "/firstMessage"
+                },
+                "take": {
+                  "type": "string",
+                  "const": "value"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "The text as it will read, without the conflict markers of a preview's `merged`.",
+                  "maxLength": 2000,
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "description": "How each conflict of a previous preview is settled: the candidate's value or main's; the instructions, the name and the greeting may also take a text of your own.",
+        "maxItems": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizRebaseAgentBranchConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizRebaseAgentBranchConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizRebaseAgentBranchConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidStateFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_BRANCH_CONFLICT": "#/components/schemas/RaizAgentBranchConflictFailure",
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
       }
     }
   },
@@ -220561,6 +224044,201 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizRestoreAgentVersionBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "branchId": {
+        "type": "string",
+        "examples": [
+          "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "The branch whose working copy becomes this version. Omitted: the version's own branch while it is active, main otherwise."
+      },
+      "evalRunId": {
+        "type": "string",
+        "description": "With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content published, in which every case passed.",
+        "examples": [
+          "evr_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      },
+      "publish": {
+        "type": "boolean",
+        "description": "Publish it at once (a rollback). Omitted or false: it becomes the branch's unpublished changes, to review and `publishAgent`. Restoring what the branch runs discards its unpublished changes."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizRestoreAgentVersionConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizRestoreAgentVersionConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizRestoreAgentVersionConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
+        "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
+  "RaizRestoreAgentVersionServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizRestoreAgentVersionServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizRestoreAgentVersionServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizRestoreAgentVersionUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizRestoreAgentVersionUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizRestoreAgentVersionUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationToolUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
+        "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
+        "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
+        "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure"
       }
     }
   },
@@ -223022,6 +226700,18 @@ export const schemaComponents = {
         ],
         "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
       },
+      "branchId": {
+        "type": "string",
+        "examples": [
+          "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "Change this candidate's content instead of main's. A candidate holds only content: its name, description, status, modality and the settings that take effect at once belong to the Agent (AGENT_BRANCH_FIELD)."
+      },
+      "publish": {
+        "type": "boolean",
+        "description": "Whether the change reaches conversations now (the default). `false` keeps it with the branch's other unpublished changes until `publishAgent`; the Agent's own fields (status, description, modality and the settings that take effect at once) still change now."
+      },
       "evalRunId": {
         "type": "string",
         "description": "With the Agent's `settings.evalGate`: the completed evaluation run (`createEvalRun`) of exactly the content this update leaves the model reading, in which every case passed.",
@@ -223056,6 +226746,82 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "RaizUpdateAgentBranchBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1
+      },
+      "pinnedContactIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Contact id.",
+          "examples": [
+            "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "description": "The complete set of contacts whose new conversations run this branch.",
+        "maxItems": 100,
+        "uniqueItems": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizUpdateAgentBranchConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizUpdateAgentBranchConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizUpdateAgentBranchConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
   "RaizUpdateAgentConflictError": {
     "type": "object",
     "description": "A failed answer.",
@@ -223087,6 +226853,15 @@ export const schemaComponents = {
   "RaizUpdateAgentConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentInUseFailure"
       },
       {
@@ -223102,6 +226877,9 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
         "AGENT_IN_USE": "#/components/schemas/RaizAgentInUseFailure",
         "AGENT_MODALITY_LOCKED": "#/components/schemas/RaizAgentModalityLockedFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
@@ -223195,6 +226973,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
@@ -223212,6 +226993,7 @@ export const schemaComponents = {
       "mapping": {
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
         "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_BRANCH_FIELD": "#/components/schemas/RaizAgentBranchFieldFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
         "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
@@ -223785,6 +227567,21 @@ export const schemaComponents = {
           }
         ]
       },
+      "branchId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Staff only, voice lines only: every call to this line runs this candidate branch of its Agent instead of the Agent's split (a staff line to try a candidate before it gets traffic); null returns it to the split. Never pin a line patients call.",
+            "examples": [
+              "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "expectedVersion": {
         "type": "integer",
         "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
@@ -224117,6 +227914,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizVoiceNumberInUseFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchBehindFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentCandidateExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSplitInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentInUseFailure"
       },
       {
@@ -224127,6 +227945,12 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizEvalCasesUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenarioNameInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenariosUnavailableFailure"
       },
       {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
@@ -224191,10 +228015,19 @@ export const schemaComponents = {
         "VOICE_AGENT_NOT_READY": "#/components/schemas/RaizVoiceAgentNotReadyFailure",
         "VOICE_LINE_UNAVAILABLE": "#/components/schemas/RaizVoiceLineUnavailableFailure",
         "VOICE_NUMBER_IN_USE": "#/components/schemas/RaizVoiceNumberInUseFailure",
+        "AGENT_BRANCH_BEHIND": "#/components/schemas/RaizAgentBranchBehindFailure",
+        "AGENT_BRANCH_CONFLICT": "#/components/schemas/RaizAgentBranchConflictFailure",
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_CANDIDATE_EXISTS": "#/components/schemas/RaizAgentCandidateExistsFailure",
+        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
+        "AGENT_SPLIT_INVALID": "#/components/schemas/RaizAgentSplitInvalidFailure",
         "AGENT_IN_USE": "#/components/schemas/RaizAgentInUseFailure",
         "AGENT_MODALITY_LOCKED": "#/components/schemas/RaizAgentModalityLockedFailure",
         "BULLETIN_LIMIT_REACHED": "#/components/schemas/RaizBulletinLimitReachedFailure",
         "EVAL_CASES_UNAVAILABLE": "#/components/schemas/RaizEvalCasesUnavailableFailure",
+        "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
+        "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
         "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
@@ -224685,10 +228518,16 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizBulletinPeriodInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalSimulationUnsupportedFailure"
       },
       {
         "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
@@ -224745,8 +228584,10 @@ export const schemaComponents = {
         "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
         "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
         "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_BRANCH_FIELD": "#/components/schemas/RaizAgentBranchFieldFailure",
         "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
         "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
+        "EVAL_SIMULATION_UNSUPPORTED": "#/components/schemas/RaizEvalSimulationUnsupportedFailure",
         "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
         "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
         "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure",
@@ -225431,6 +229272,10 @@ export const schemaComponents = {
         "maxItems": 100,
         "uniqueItems": true
       },
+      "decidesOutcome": {
+        "type": "boolean",
+        "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
+      },
       "description": {
         "anyOf": [
           {
@@ -226068,6 +229913,10 @@ export const schemaComponents = {
                       "anyOf": [
                         {
                           "type": "string",
+                          "const": "agent-candidate-stopped"
+                        },
+                        {
+                          "type": "string",
                           "const": "agent-idle"
                         },
                         {
@@ -226140,13 +229989,17 @@ export const schemaComponents = {
                         },
                         {
                           "type": "string",
+                          "const": "tool-definition-changed"
+                        },
+                        {
+                          "type": "string",
                           "const": "weekly-summary"
                         }
                       ]
                     },
                     "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                     "uniqueItems": true,
-                    "maxItems": 19
+                    "maxItems": 21
                   },
                   {
                     "type": "null"
@@ -256560,6 +260413,14 @@ export const schemaComponents = {
           "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
         ],
         "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "branchId": {
+        "type": "string",
+        "examples": [
+          "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "Show this branch's working copy (its unpublished changes, or what it runs). Omitted: main."
       }
     },
     "required": [
@@ -256699,6 +260560,18 @@ export const schemaComponents = {
           }
         ],
         "description": "The conversation graph the Agent follows beside its instructions and procedures: conversation steps, tool steps and endings, with no loops and a way forward from every step. A tool step needs one of the Agent's integration tools that only reads and that exactly one connection holds. It runs by itself, with the step's constant arguments and without the model choosing them, and follows its success or failure edge; on a call, a step that cannot run follows its failure edge. Checked against the Agent as it will be once saved (AGENT_WORKFLOW_INVALID says where one is wrong), also when an update changes the Agent's tools. In an update, omit it to keep the current one and send `null` to remove it."
+      },
+      "branchId": {
+        "type": "string",
+        "examples": [
+          "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "Change this candidate's content instead of main's. A candidate holds only content: its name, description, status, modality and the settings that take effect at once belong to the Agent (AGENT_BRANCH_FIELD)."
+      },
+      "publish": {
+        "type": "boolean",
+        "description": "Whether the change reaches conversations now (the default). `false` keeps it with the branch's other unpublished changes until `publishAgent`; the Agent's own fields (status, description, modality and the settings that take effect at once) still change now."
       },
       "evalRunId": {
         "type": "string",
@@ -258099,6 +261972,21 @@ export const schemaComponents = {
           }
         ]
       },
+      "branchId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Staff only, voice lines only: every call to this line runs this candidate branch of its Agent instead of the Agent's split (a staff line to try a candidate before it gets traffic); null returns it to the split. Never pin a line patients call.",
+            "examples": [
+              "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "expectedVersion": {
         "type": "integer",
         "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
@@ -259063,6 +262951,406 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "RaizConversationsCreateInput": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "agentId",
+          "channelType"
+        ],
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact to reach. A merged duplicate's id reaches the survivor.",
+            "examples": [
+              "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "to": {
+            "type": "string",
+            "description": "Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.",
+            "pattern": "^\\+[1-9][0-9]{1,14}$"
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Agent id.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The line to call from, by its id. Give this or `from`, not both. Default: the Agent's own line, then the platform's shared line (unless the organization turned it off).",
+            "examples": [
+              "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "channelType": {
+            "type": "string",
+            "const": "voice"
+          },
+          "firstMessage": {
+            "type": "string",
+            "description": "What the Agent says first, for this call only.",
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Instructions for this call only. The Agent reads them after its own, which stay in force.",
+            "maxLength": 20000,
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "description": "The number to call from, in E.164: one of the organization's voice lines (`listChannels`) or the platform's shared line. Give this or `channelId`, not both. Default: the Agent's own line, then the shared line (unless the organization turned it off).",
+            "pattern": "^\\+[1-9][0-9]{1,14}$"
+          },
+          "language": {
+            "type": "string",
+            "examples": [
+              "es-CO"
+            ],
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "The language the Agent speaks and understands on this call, as a BCP 47 tag. Omitted: the Agent's."
+          },
+          "metadata": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z0-9_.-]{1,40}$": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false,
+            "maxProperties": 50,
+            "description": "Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again."
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "voice": {
+                "type": "object",
+                "properties": {
+                  "keywords": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "minLength": 1
+                    },
+                    "description": "Names and terms the transcriber should favor (people, places, products).",
+                    "maxItems": 50,
+                    "uniqueItems": true
+                  },
+                  "llm": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "arbolito/agile"
+                      },
+                      {
+                        "type": "string",
+                        "const": "arbolito/balanced"
+                      },
+                      {
+                        "type": "string",
+                        "const": "arbolito/advanced"
+                      },
+                      {
+                        "type": "string",
+                        "const": "arbolito/top"
+                      }
+                    ],
+                    "description": "The tier the Agent thinks with on this call. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents."
+                  },
+                  "maxDurationSeconds": {
+                    "type": "integer",
+                    "maximum": 7200,
+                    "minimum": 30,
+                    "description": "Hard limit of this call."
+                  },
+                  "similarityBoost": {
+                    "type": "number",
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "speed": {
+                    "type": "number",
+                    "maximum": 1.2,
+                    "minimum": 0.7
+                  },
+                  "stability": {
+                    "type": "number",
+                    "maximum": 1,
+                    "minimum": 0
+                  },
+                  "voiceId": {
+                    "type": "string",
+                    "pattern": "^vce_[A-Za-z0-9_-]{20,156}$",
+                    "description": "A voice from `listVoices`."
+                  }
+                },
+                "description": "How the Agent sounds and thinks on this call, in the fields of its `settings.voice`. Each omitted field keeps the Agent's.",
+                "additionalProperties": false
+              }
+            },
+            "description": "What this call changes of the Agent's `settings`.",
+            "additionalProperties": false
+          },
+          "variables": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false,
+            "description": "Values for the variables the Agent's prompt references, for this call.",
+            "maxProperties": 50
+          }
+        },
+        "description": "Place an outbound call with a voice Agent.",
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "channelId",
+          "channelType"
+        ],
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact to reach. A merged duplicate's id reaches the survivor.",
+            "examples": [
+              "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "to": {
+            "type": "string",
+            "description": "Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.",
+            "pattern": "^\\+[1-9][0-9]{1,14}$"
+          },
+          "channelId": {
+            "type": "string",
+            "description": "Channel id.",
+            "examples": [
+              "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "channelType": {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "description": "What the Agent should know and do if the person replies (what the message is about, what each answer means, how to speak), as a campaign recipient's `instructions`. Kept with the conversation and never sent to the person."
+          },
+          "metadata": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z0-9_.-]{1,40}$": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false,
+            "maxProperties": 50,
+            "description": "Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again."
+          },
+          "template": {
+            "type": "object",
+            "required": [
+              "language",
+              "name"
+            ],
+            "properties": {
+              "header": {
+                "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+                "description": "The file shown above the text of a template whose header is a document, image or video, different on every send (an appointment's receipt, a ticket). Required by such a template, refused by any other."
+              },
+              "language": {
+                "type": "string",
+                "maxLength": 15,
+                "minLength": 2
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 512,
+                "minLength": 1
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "description": "Body parameters, in order.",
+                "maxItems": 20
+              }
+            },
+            "additionalProperties": false,
+            "description": "An approved template of the channel, with its body parameters and, when its header is a document, image or video, that file (`header`). Required unless the contact wrote in the last 24 hours (WhatsApp's customer-service window)."
+          },
+          "text": {
+            "type": "string",
+            "description": "Free text; WhatsApp accepts it only inside the 24-hour window.",
+            "maxLength": 4096,
+            "minLength": 1
+          },
+          "variables": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false,
+            "maxProperties": 30,
+            "description": "What the business knows about this person, by name (an appointment's date and its reference, say), as a campaign recipient's `variables`. Kept with the conversation and never sent to the person: the Agent reads them when the person replies, and does not ask for them again. They fill nothing in the message; its template's values are `template.parameters`."
+          }
+        },
+        "description": "Open a WhatsApp conversation with a template or, inside the 24-hour window, a text. Give `template` or `text`. `instructions` and `variables` tell the Agent what to know when the person replies, as a campaign's row does.",
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "agentId",
+          "channelType"
+        ],
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "description": "Agent id.",
+            "examples": [
+              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "channelType": {
+            "type": "string",
+            "const": "web"
+          },
+          "contactId": {
+            "type": "string",
+            "description": "Contact id.",
+            "examples": [
+              "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "metadata": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z0-9_.-]{1,40}$": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false,
+            "description": "Your own keys and labels for this resource (up to 50 keys of 40 characters; values up to 500 characters). Raíz never interprets them.",
+            "maxProperties": 50
+          },
+          "origin": {
+            "type": "string",
+            "const": "test",
+            "description": "An isolated trial: business reads run normally; business writes are recorded as denied and never reach a provider. No contact memory is loaded. Required for a voice Agent, whose model reads that its writes went through so the whole flow can be followed."
+          },
+          "variables": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false,
+            "maxProperties": 30,
+            "description": "Sample values for a voice Agent's text trial (`origin: test`). These fill the greeting and subsequent turns without contacting anyone."
+          }
+        },
+        "description": "Open a web conversation with a text Agent, as the Dashboard playground does, or try a voice Agent by text with `origin: test`: write in it with `sendMessage` as the visitor or caller and the Agent answers. It needs no channel, phone or line and reaches nobody else.",
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "profileId"
+        ],
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact to reach. A merged duplicate's id reaches the survivor.",
+            "examples": [
+              "cnt_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^cnt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "to": {
+            "type": "string",
+            "description": "Destination number in E.164. Omit it to use the contact's preferred phone; WhatsApp can also reuse a messaging identity received from that contact on the selected channel when no phone is stored.",
+            "pattern": "^\\+[1-9][0-9]{1,14}$"
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "description": "On WhatsApp, what the Agent should know and do if the person replies, as a campaign recipient's `instructions`: kept with the conversation and never sent to the person. On a call, added after the profile's instructions, for that call only."
+          },
+          "metadata": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z0-9_.-]{1,40}$": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false,
+            "maxProperties": 50,
+            "description": "Your own keys for this conversation, such as your reference for the request (`reference`), to recognize it in the changed feed or find it with `metadataReference`. Raíz keeps no idempotency key: after a timeout, look for your reference before asking again."
+          },
+          "profileId": {
+            "type": "string",
+            "description": "The communication profile that decides the channel, the Agent, the line, the template or the call's texts, and when contact may start.",
+            "examples": [
+              "prf_01m45h8q2rf3t9w6y7z0b1c2d3"
+            ],
+            "pattern": "^prf_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+          },
+          "templateHeader": {
+            "$ref": "#/components/schemas/RaizTemplateHeaderFile",
+            "description": "WhatsApp profiles whose template has a document, image or video header: the file shown in it, different on every send (an appointment's receipt). Refused by any other profile."
+          },
+          "variables": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false,
+            "description": "Values for the `{{name}}` variables of the profile's template parameters (WhatsApp) or of the Agent's and the profile's texts (calls). On WhatsApp they are also kept with the conversation, never sent as such, for the Agent to read when the person replies, as a campaign recipient's `variables`.",
+            "maxProperties": 50
+          }
+        },
+        "description": "Contact someone as a communication profile says, without naming Agents, lines or templates: a call, or a WhatsApp conversation opened with the profile's template.",
+        "additionalProperties": false
+      }
+    ]
+  },
   "RaizConversationsGetInput": {
     "type": "object",
     "properties": {
@@ -259863,6 +264151,10 @@ export const schemaComponents = {
         "maxItems": 100,
         "uniqueItems": true
       },
+      "decidesOutcome": {
+        "type": "boolean",
+        "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
+      },
       "description": {
         "anyOf": [
           {
@@ -260029,6 +264321,10 @@ export const schemaComponents = {
         "description": "The Agents that use the definition; empty for every Agent. In an update, the complete new set.",
         "maxItems": 100,
         "uniqueItems": true
+      },
+      "decidesOutcome": {
+        "type": "boolean",
+        "description": "For a yes/no `assessment`: whether its verdict decides the conversation's outcome. With `true` (the default), a failed verdict makes the conversation a failure and every applicable one must pass for a success. Use `false` for a quality check (how the Agent spoke or what it asked) that is still judged and reported but does not mean the request went unresolved. When no assessment decides, the analysis judges whether the contact's request was resolved. Ignored for other kinds."
       },
       "description": {
         "anyOf": [
@@ -260533,7 +264829,7 @@ export const schemaComponents = {
       "confirmCost": {
         "type": "boolean",
         "const": true,
-        "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case. Send `true` to accept that cost."
+        "description": "A run calls paid models: the candidate's model on every step of each case's reply, then a small judge model per case, charged to the organization. Send `true` to accept that cost."
       }
     },
     "additionalProperties": false
@@ -260548,6 +264844,40 @@ export const schemaComponents = {
           "evr_01m45h8q2rf3t9w6y7z0b1c2d3"
         ],
         "pattern": "^evr_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "expand": {
+        "type": "string",
+        "description": "Related data to include, comma-separated: `trialResults`.",
+        "examples": [
+          "trialResults"
+        ],
+        "pattern": "^(trialResults)(,(trialResults))*$"
+      },
+      "trialResultsCursor": {
+        "type": "string",
+        "description": "Opaque cursor the `trialResults` expansion's pageInfo returned; omit it for its first page.",
+        "maxLength": 4096
+      },
+      "trialResultsDirection": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the `trialResults` expansion from the supplied cursor.",
+        "default": "forward"
+      },
+      "trialResultsLimit": {
+        "type": "integer",
+        "description": "Maximum `trialResults` items in one page. Defaults to 5.",
+        "maximum": 10,
+        "minimum": 1,
+        "default": 5
       }
     },
     "required": [
@@ -261122,6 +265452,10 @@ export const schemaComponents = {
                       "anyOf": [
                         {
                           "type": "string",
+                          "const": "agent-candidate-stopped"
+                        },
+                        {
+                          "type": "string",
                           "const": "agent-idle"
                         },
                         {
@@ -261194,13 +265528,17 @@ export const schemaComponents = {
                         },
                         {
                           "type": "string",
+                          "const": "tool-definition-changed"
+                        },
+                        {
+                          "type": "string",
                           "const": "weekly-summary"
                         }
                       ]
                     },
                     "description": "Product emails enabled for this organization. All are enabled unless the organization saves a selection. An empty selection turns all of them off.",
                     "uniqueItems": true,
-                    "maxItems": 19
+                    "maxItems": 21
                   },
                   {
                     "type": "null"
