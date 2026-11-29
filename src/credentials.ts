@@ -27,6 +27,11 @@ export interface Session {
   organizationId: string;
   refreshing?: boolean;
 }
+
+export function sessionRequiresLogin(session: Session): boolean {
+  return Boolean(session.refreshing || (!session.refreshToken && session.expiresAt <= Date.now()));
+}
+
 export interface SecretStore {
   get: (key: string) => Promise<string | null>;
   set: (key: string, value: string) => Promise<void>;
@@ -143,7 +148,7 @@ export class Credentials {
   /** Make a signed-in organization the one commands use. Its session must still be usable. */
   async use(login: Login): Promise<void> {
     const session = await this.session(login);
-    if (session.refreshing || (!session.refreshToken && session.expiresAt <= Date.now())) {
+    if (sessionRequiresLogin(session)) {
       throw new Error('Saved session requires sign-in');
     }
     await this.#write('active.json', {
