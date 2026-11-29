@@ -11724,6 +11724,20 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
+        "name": "bookingRoute",
+        "flag": "booking-route",
+        "kind": "string",
+        "required": false,
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "choices": [
+          "PRIVATE",
+          "AXA_PREPAID",
+          "AXA_ARL",
+          "PONAL_STARKEY",
+          "EPS_SURA"
+        ]
+      },
+      {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
@@ -11944,6 +11958,31 @@ export const commands = {
             }
           }
         },
+        "bookingRoute": {
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+          "anyOf": [
+            {
+              "const": "PRIVATE",
+              "type": "string"
+            },
+            {
+              "const": "AXA_PREPAID",
+              "type": "string"
+            },
+            {
+              "const": "AXA_ARL",
+              "type": "string"
+            },
+            {
+              "const": "PONAL_STARKEY",
+              "type": "string"
+            },
+            {
+              "const": "EPS_SURA",
+              "type": "string"
+            }
+          ]
+        },
         "connectionId": {
           "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string"
@@ -11951,7 +11990,7 @@ export const commands = {
       }
     },
     "title": "Create patient",
-    "description": "Use the organization gMedic account. Some clinics need every detail of a patient an agent registers (names, document, birth date, sex, mobilePhone, email, address); a refusal names what is missing. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "description": "Use the organization gMedic account. Some clinics need every detail of a patient an agent registers (names, document, birth date, sex, mobilePhone, email, address); a refusal names what is missing. At clinics with colored booking windows, send the patient's verified bookingRoute: an agreement route (EPS_SURA, AXA_PREPAID) registers them under that health partner. No automatic write retries; reconcile an unknown outcome before repeating.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -12651,7 +12690,7 @@ export const commands = {
       }
     },
     "title": "Update patient",
-    "description": "Use the organization gMedic account. Send only the fields that change: every other field gMedic stores is kept. An agent cannot change a patient’s document, names or birth date. No automatic write retries; reconcile an unknown outcome before repeating.",
+    "description": "Use the organization gMedic account. Send only the fields that change; the connector re-sends what gMedic's read answers in a writable form, but gMedic replaces the stored patient, so agreement, residence, EPS, ARL, occupation and fields its read omits are lost and its creation date is reset. An agent cannot change a patient's document, names or birth date, and at clinics with colored booking windows cannot update an existing patient at all: book with the contact in notificationNumber and notificationMail. No automatic write retries; reconcile an unknown outcome before repeating.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -37173,13 +37212,13 @@ export const schemaComponents = {
               }
             },
             "additionalProperties": false,
-            "description": "Whether, when and how far ahead this connection's appointments are reminded on WhatsApp."
+            "description": "Whether, when and how far ahead this connection's appointments are reminded."
           },
           {
             "type": "null"
           }
         ],
-        "description": "Its WhatsApp appointment reminders, or null when its integration cannot feed them. Until someone changes them they are off, at 09:00, the day before."
+        "description": "Its appointment reminders, or null when its integration cannot feed them. Until someone changes them they are off, at 09:00, the day before."
       },
       "arbi": {
         "type": "object",
@@ -43658,9 +43697,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -43822,7 +43858,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -44248,9 +44283,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -44412,7 +44444,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -46087,9 +46118,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -46251,7 +46279,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -47470,9 +47497,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -47634,7 +47658,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -48432,9 +48455,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -48596,7 +48616,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -49023,9 +49042,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -49187,7 +49203,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -49952,9 +49967,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -50116,7 +50128,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -50603,9 +50614,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -50767,7 +50775,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -51354,9 +51361,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -51518,7 +51522,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -52069,9 +52072,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -52233,7 +52233,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -52824,9 +52823,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -52988,7 +52984,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -53570,9 +53565,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -53734,7 +53726,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -54228,9 +54219,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -54392,7 +54380,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -54723,9 +54710,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -54887,7 +54871,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -56000,9 +55983,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -56164,7 +56144,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -57195,9 +57174,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -57359,7 +57335,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -58501,9 +58476,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -58665,7 +58637,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -59191,9 +59162,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -59355,7 +59323,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -59991,9 +59958,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -60155,7 +60119,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -60588,9 +60551,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -60752,7 +60712,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -61642,9 +61601,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -61806,7 +61762,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -62253,9 +62208,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -62417,7 +62369,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -63080,9 +63031,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -63244,7 +63192,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -63700,9 +63647,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -63864,7 +63808,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -64320,9 +64263,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -64484,7 +64424,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -65023,9 +64962,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -65187,7 +65123,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -65596,9 +65531,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -65760,7 +65692,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -66348,9 +66279,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -66512,7 +66440,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -66921,9 +66848,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -67085,7 +67009,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -68287,9 +68210,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -68451,7 +68371,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -68750,9 +68669,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -68914,7 +68830,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -69652,9 +69567,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -69816,7 +69728,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -70378,9 +70289,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -70542,7 +70450,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -71356,9 +71263,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -71520,7 +71424,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -71981,9 +71884,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -72145,7 +72045,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -72740,9 +72639,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -72904,7 +72800,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -73724,9 +73619,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -73888,7 +73780,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -74297,9 +74188,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -74461,7 +74349,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -74760,9 +74647,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -74924,7 +74808,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -75882,9 +75765,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -76046,7 +75926,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -76536,9 +76415,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -76700,7 +76576,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -77109,9 +76984,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -77273,7 +77145,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -78423,9 +78294,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -78587,7 +78455,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -79250,9 +79117,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -79414,7 +79278,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -80006,9 +79869,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -80170,7 +80030,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -80794,9 +80653,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -80958,7 +80814,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -81644,9 +81499,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -81808,7 +81660,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -82050,9 +81901,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -82214,7 +82062,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -82957,9 +82804,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -83121,7 +82965,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -84556,9 +84399,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -84720,7 +84560,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -85656,9 +85495,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -85820,7 +85656,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -86455,9 +86290,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -86619,7 +86451,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -87211,9 +87042,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -87375,7 +87203,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -87996,9 +87823,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -88160,7 +87984,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -88778,9 +88601,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -88942,7 +88762,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -89480,9 +89299,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -89644,7 +89460,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -90854,9 +90669,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -91018,7 +90830,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -91470,9 +91281,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -91634,7 +91442,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -92513,9 +92320,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -92677,7 +92481,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -93086,9 +92889,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -93250,7 +93050,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -93855,9 +93654,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -94019,7 +93815,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -94568,9 +94363,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -94732,7 +94524,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -95206,9 +94997,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -95370,7 +95158,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -95779,9 +95566,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -95943,7 +95727,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -96352,9 +96135,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -96516,7 +96296,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -97099,9 +96878,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -97263,7 +97039,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -97884,9 +97659,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -98048,7 +97820,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -98457,9 +98228,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -98621,7 +98389,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -99128,9 +98895,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -99292,7 +99056,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -99943,9 +99706,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -100107,7 +99867,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -100828,9 +100587,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -100992,7 +100748,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -101556,9 +101311,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -101720,7 +101472,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -102269,9 +102020,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -102433,7 +102181,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -102976,9 +102723,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -103140,7 +102884,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -103549,9 +103292,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -103713,7 +103453,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -104122,9 +103861,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -104286,7 +104022,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -104695,9 +104430,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -104859,7 +104591,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -105530,9 +105261,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -105694,7 +105422,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -106103,9 +105830,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -106267,7 +105991,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -107642,9 +107365,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -107806,7 +107526,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -108848,9 +108567,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -109012,7 +108728,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -109559,9 +109274,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -109723,7 +109435,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -110270,9 +109981,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -110434,7 +110142,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -111515,9 +111222,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -111679,7 +111383,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -112969,9 +112672,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -113133,7 +112833,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -113667,9 +113366,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -113831,7 +113527,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -114371,9 +114066,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -114535,7 +114227,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -115203,9 +114894,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -115367,7 +115055,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -115983,9 +115670,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -116147,7 +115831,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -116772,9 +116455,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -116936,7 +116616,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -117622,9 +117301,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -117786,7 +117462,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -118494,9 +118169,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -118658,7 +118330,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -119211,9 +118882,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -119375,7 +119043,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -119824,9 +119491,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -119988,7 +119652,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -120457,9 +120120,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -120621,7 +120281,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -121322,9 +120981,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -121486,7 +121142,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -122187,9 +121842,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -122351,7 +122003,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -123282,9 +122933,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -123446,7 +123094,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -124774,9 +124421,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -124938,7 +124582,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -126279,9 +125922,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -126443,7 +126083,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -127235,9 +126874,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -127399,7 +127035,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -128157,9 +127792,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -128321,7 +127953,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -129141,9 +128772,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -129305,7 +128933,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -130856,9 +130483,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -131020,7 +130644,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -131433,9 +131056,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -131597,7 +131217,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -132027,9 +131646,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -132191,7 +131807,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -132789,9 +132404,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -132953,7 +132565,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -133480,9 +133091,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -133644,7 +133252,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -134408,9 +134015,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -134572,7 +134176,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -135440,9 +135043,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -135604,7 +135204,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -136293,9 +135892,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -136457,7 +136053,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -137155,9 +136750,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -137319,7 +136911,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -137738,40 +137329,6 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "STUDY_LENGTH_NOT_OFFERED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "AgendaStudyOverbookingNotAllowedFailure": {
-    "type": "object",
-    "description": "This study has an explicit capacity limit and requires an available ordinary slot.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "STUDY_OVERBOOKING_NOT_ALLOWED"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -138212,9 +137769,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -138376,7 +137930,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -138788,9 +138341,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -138952,7 +138502,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -139502,9 +139051,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -139666,7 +139212,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -140283,9 +139828,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -140447,7 +139989,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -141018,9 +140559,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -141182,7 +140720,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -141757,9 +141294,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -141921,7 +141455,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -142696,9 +142229,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -142860,7 +142390,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -143506,9 +143035,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -143670,7 +143196,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -144200,9 +143725,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -144364,7 +143886,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -145002,9 +144523,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -145166,7 +144684,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -145725,9 +145242,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -145889,7 +145403,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -146364,9 +145877,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -146528,7 +146038,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -147091,9 +146600,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -147255,7 +146761,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -147922,9 +147427,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -148086,7 +147588,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -149296,9 +148797,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/AgendaOverbookUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure"
-      },
-      {
         "$ref": "#/components/schemas/AgendaInvalidSlotTokenFailure"
       },
       {
@@ -149460,7 +148958,6 @@ export const schemaComponents = {
         "RESOURCE_CAPACITY_EXCEEDED": "#/components/schemas/AgendaResourceCapacityExceededFailure",
         "OVERBOOK_OUT_OF_RANGE": "#/components/schemas/AgendaOverbookOutOfRangeFailure",
         "OVERBOOK_UNAVAILABLE": "#/components/schemas/AgendaOverbookUnavailableFailure",
-        "STUDY_OVERBOOKING_NOT_ALLOWED": "#/components/schemas/AgendaStudyOverbookingNotAllowedFailure",
         "INVALID_SLOT_TOKEN": "#/components/schemas/AgendaInvalidSlotTokenFailure",
         "BIRTH_DATE_REQUIRED": "#/components/schemas/AgendaBirthDateRequiredFailure",
         "AGE_NOT_ELIGIBLE": "#/components/schemas/AgendaAgeNotEligibleFailure",
@@ -159883,6 +159380,31 @@ export const schemaComponents = {
             "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
           }
         }
+      },
+      "bookingRoute": {
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "anyOf": [
+          {
+            "const": "PRIVATE",
+            "type": "string"
+          },
+          {
+            "const": "AXA_PREPAID",
+            "type": "string"
+          },
+          {
+            "const": "AXA_ARL",
+            "type": "string"
+          },
+          {
+            "const": "PONAL_STARKEY",
+            "type": "string"
+          },
+          {
+            "const": "EPS_SURA",
+            "type": "string"
+          }
+        ]
       },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",
@@ -196796,23 +196318,33 @@ export const schemaComponents = {
           {
             "anyOf": [
               {
-                "type": "string",
-                "const": "arbolito/agile"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "arbolito/agile"
+                  },
+                  {
+                    "type": "string",
+                    "const": "arbolito/balanced"
+                  },
+                  {
+                    "type": "string",
+                    "const": "arbolito/advanced"
+                  },
+                  {
+                    "type": "string",
+                    "const": "arbolito/top"
+                  }
+                ],
+                "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
               },
               {
                 "type": "string",
-                "const": "arbolito/balanced"
-              },
-              {
-                "type": "string",
-                "const": "arbolito/advanced"
-              },
-              {
-                "type": "string",
-                "const": "arbolito/top"
+                "const": "arbolito/voice-fast",
+                "description": "Selects a specific fast model for calls and their text simulations."
               }
             ],
-            "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+            "description": "The tier, or a named voice model, the Agent thinks with on calls. Null: the default."
           },
           {
             "type": "null"
@@ -253387,6 +252919,31 @@ export const schemaComponents = {
             "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
           }
         }
+      },
+      "bookingRoute": {
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
+        "anyOf": [
+          {
+            "const": "PRIVATE",
+            "type": "string"
+          },
+          {
+            "const": "AXA_PREPAID",
+            "type": "string"
+          },
+          {
+            "const": "AXA_ARL",
+            "type": "string"
+          },
+          {
+            "const": "PONAL_STARKEY",
+            "type": "string"
+          },
+          {
+            "const": "EPS_SURA",
+            "type": "string"
+          }
+        ]
       },
       "connectionId": {
         "pattern": "^con_[0-9A-Za-z]{26}$",

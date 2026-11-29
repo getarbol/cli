@@ -22,12 +22,23 @@ const wanted = [
   ['discoverConnectionTools', 'discover'],
   ['refreshConnectionTools', 'refresh-tools'],
 ] as const;
+const staff = 'account:connections:operate';
+const customerWrite = 'account:connections:write';
+const reconcile = 'account:connections:reconcile';
+const authority = {
+  createConnection: { actorKinds: ['user'], scope: staff },
+  updateConnection: { actorKinds: ['user', 'service'], scope: [staff, customerWrite, reconcile] },
+  deleteConnection: { actorKinds: ['user'], scope: [staff, customerWrite] },
+  discoverConnectionTools: { actorKinds: ['user'], scope: staff },
+  refreshConnectionTools: { actorKinds: ['user'], scope: staff },
+} satisfies Record<(typeof wanted)[number][0], { actorKinds: string[]; scope: string | string[] }>;
 const operations = wanted.map(([operationId, verb]) => {
   const operation = app.operations[operationId];
+  const expected = authority[operationId];
   if (
     operation.visibility !== 'internal' ||
-    JSON.stringify(operation.actorKinds) !== '["user"]' ||
-    operation.scope !== 'account:connections:operate' ||
+    JSON.stringify(operation.actorKinds) !== JSON.stringify(expected.actorKinds) ||
+    JSON.stringify(operation.scope) !== JSON.stringify(expected.scope) ||
     !operation.http?.path.startsWith('/v1/connections') ||
     !operation.input
   ) {

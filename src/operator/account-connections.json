@@ -1,7 +1,7 @@
 {
   "source": "project-arbol-account/src/api/connections/operations.ts",
-  "sourceCommit": "8d31ba32fa8aec74c460f7641d70d83ea843f577",
-  "sourceSha256": "ccbefdd6f3e169065ceaf205bb1a193ce1a44c1ca7ce10114b694ca9141daea6",
+  "sourceCommit": "91336bc946884a0335ad187cb796d7b6687bc827",
+  "sourceSha256": "b3af6aafaf52702cf654d9f5cbb47cd8ff29b6a4c074bd6fd2398a95d763cf26",
   "operations": [
     {
       "operationId": "createConnection",
@@ -12,7 +12,6 @@
       "input": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -22,34 +21,35 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
                 "anyOf": [
                   {
-                    "const": "adres",
-                    "type": "string"
+                    "type": "string",
+                    "const": "adres"
                   },
                   {
-                    "const": "sisben",
-                    "type": "string"
+                    "type": "string",
+                    "const": "sisben"
                   }
                 ]
               },
               "clientId": {
-                "pattern": "^[A-Za-z0-9_-]{8,128}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{8,128}$"
               },
               "clientSecret": {
+                "type": "string",
                 "minLength": 16,
                 "maxLength": 512,
-                "type": "string"
+                "secret": true
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -60,42 +60,38 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "sura",
-                "type": "string"
+                "type": "string",
+                "const": "sura"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "portal": {
                 "anyOf": [
                   {
-                    "const": "agenda",
-                    "type": "string"
+                    "type": "string",
+                    "const": "agenda"
                   },
                   {
-                    "const": "saludweb",
-                    "type": "string"
+                    "type": "string",
+                    "const": "saludweb"
                   }
                 ],
                 "description": "SURA's portal: agenda (Aliado de Salud, books and cancels) or saludweb (read-only)."
               },
               "institutionId": {
+                "type": "string",
                 "pattern": "^\\d{1,32}$",
-                "description": "The institution (IPS) the connection schedules in, as SURA listed it.",
-                "type": "string"
+                "description": "The institution (IPS) the connection schedules in, as SURA listed it."
               },
               "logins": {
-                "minItems": 1,
-                "maxItems": 5,
-                "description": "One to five distinct portal users, all able to schedule in the same institution.",
                 "type": "array",
                 "items": {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "username",
@@ -104,32 +100,38 @@
                   ],
                   "properties": {
                     "username": {
-                      "description": "A username the clinic signs in to the SURA portal with.",
-                      "type": "string"
+                      "type": "string",
+                      "description": "A username the clinic signs in to the SURA portal with."
                     },
                     "password": {
+                      "type": "string",
+                      "secret": true,
                       "minLength": 1,
                       "maxLength": 512,
                       "pattern": "^[^\\r\\n]+$",
-                      "description": "Its password, exactly as typed.",
-                      "type": "string"
+                      "description": "Its password, exactly as typed."
                     },
                     "totpSecret": {
-                      "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added.",
-                      "type": "string"
+                      "type": "string",
+                      "secret": true,
+                      "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added."
                     }
-                  }
-                }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 5,
+                "description": "One to five distinct portal users, all able to schedule in the same institution."
               },
               "connectionId": {
+                "type": "string",
                 "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                "description": "The connection an institution_required answer named: send it back with the same logins and the institution chosen.",
-                "type": "string"
+                "description": "The connection an institution_required answer named: send it back with the same logins and the institution chosen."
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -141,38 +143,40 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "visoft",
-                "type": "string"
+                "type": "string",
+                "const": "visoft"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "clinicId": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 64,
                 "pattern": "^[A-Za-z0-9_-]+$",
-                "description": "The clinic whose SIIPS the login belongs to, as visoft.clinics.list names it.",
-                "type": "string"
+                "description": "The clinic whose SIIPS the login belongs to, as visoft.clinics.list names it."
               },
               "username": {
-                "description": "The username the clinic's team signs in to SIIPS with.",
-                "type": "string"
+                "type": "string",
+                "secret": true,
+                "description": "The username the clinic's team signs in to SIIPS with."
               },
               "password": {
+                "type": "string",
+                "secret": true,
                 "minLength": 1,
                 "maxLength": 4096,
-                "description": "Its password, exactly as typed.",
-                "type": "string"
+                "description": "Its password, exactly as typed."
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -185,43 +189,44 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "axxa",
-                "type": "string"
+                "type": "string",
+                "const": "axxa"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "username": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 100,
-                "pattern": "^[^\\r\\n]+$",
-                "type": "string"
+                "pattern": "^[^\\r\\n]+$"
               },
               "password": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 200,
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               },
               "documentType": {
+                "type": "string",
                 "minLength": 2,
                 "maxLength": 4,
-                "pattern": "^[A-Z]+$",
-                "type": "string"
+                "pattern": "^[A-Z]+$"
               },
               "providerCode": {
-                "pattern": "^[0-9]{1,20}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9]{1,20}$"
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -233,51 +238,52 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "nueva-eps",
-                "type": "string"
+                "type": "string",
+                "const": "nueva-eps"
               },
               "portal": {
                 "anyOf": [
                   {
-                    "const": "affiliations",
-                    "type": "string"
+                    "type": "string",
+                    "const": "affiliations"
                   },
                   {
-                    "const": "precursoras",
-                    "type": "string"
+                    "type": "string",
+                    "const": "precursoras"
                   }
                 ]
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "username": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 100,
-                "pattern": "^[^\\r\\n]+$",
-                "type": "string"
+                "pattern": "^[^\\r\\n]+$"
               },
               "password": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 200,
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               },
               "documentType": {
+                "type": "string",
                 "minLength": 2,
                 "maxLength": 4,
-                "pattern": "^[A-Z]+$",
-                "type": "string"
+                "pattern": "^[A-Z]+$"
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -289,42 +295,88 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "comfachoco",
-                "type": "string"
+                "type": "string",
+                "const": "comfachoco"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "username": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 100,
-                "pattern": "^[^\\r\\n]+$",
-                "type": "string"
+                "pattern": "^[^\\r\\n]+$"
               },
               "password": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 200,
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               },
               "documentType": {
-                "const": "CC",
-                "type": "string"
+                "type": "string",
+                "const": "CC"
               },
               "saveOnFailure": {
+                "type": "boolean",
                 "description": "Comfachoco: explicitly retain refused credentials sealed in a failed connection. No verification timestamp or agent access is granted.",
-                "default": false,
-                "type": "boolean"
+                "default": false
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "kind",
+              "integration",
+              "name",
+              "nit",
+              "username",
+              "password"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "arbol"
+              },
+              "integration": {
+                "type": "string",
+                "const": "pijaos-salud"
+              },
+              "name": {
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
+              },
+              "nit": {
+                "type": "string",
+                "pattern": "^[0-9]{5,15}$",
+                "secret": true
+              },
+              "username": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^\\r\\n]+$",
+                "secret": true
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "writeOnly": true,
+                "secret": true
+              }
+            },
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "required": [
               "kind",
@@ -338,51 +390,52 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "salud-total",
-                "type": "string"
+                "type": "string",
+                "const": "salud-total"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "username": {
-                "pattern": "^[0-9]{4,20}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9]{4,20}$"
               },
               "password": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 200,
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               },
               "documentType": {
-                "const": "CC",
-                "type": "string"
+                "type": "string",
+                "const": "CC"
               },
               "nit": {
-                "pattern": "^[0-9]{5,15}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9]{5,15}$"
               },
               "tag": {
                 "anyOf": [
                   {
-                    "const": "postconsulta",
-                    "type": "string"
+                    "type": "string",
+                    "const": "postconsulta"
                   },
                   {
-                    "const": "facturacion",
-                    "type": "string"
+                    "type": "string",
+                    "const": "facturacion"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -392,27 +445,28 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "gmedic",
-                "type": "string"
+                "type": "string",
+                "const": "gmedic"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "apiToken": {
+                "type": "string",
                 "minLength": 8,
                 "maxLength": 512,
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -428,69 +482,66 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "oficlinic",
-                "type": "string"
+                "type": "string",
+                "const": "oficlinic"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "generalUsername": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 64,
-                "pattern": "^\\S+$",
-                "type": "string"
+                "pattern": "^\\S+$"
               },
               "generalPassword": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 128,
                 "pattern": "^[^\\x00-\\x1F\\x7F]+$",
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               },
               "username": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 64,
-                "pattern": "^\\S+$",
-                "type": "string"
+                "pattern": "^\\S+$"
               },
               "password": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 128,
                 "pattern": "^[^\\x00-\\x1F\\x7F]+$",
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               },
               "companyId": {
-                "pattern": "^[0-9]{1,9}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9]{1,9}$"
               },
               "siteId": {
-                "pattern": "^[0-9]{1,9}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9]{1,9}$"
               },
               "ipsId": {
-                "pattern": "^[0-9]{1,9}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9]{1,9}$"
               },
               "session": {
-                "additionalProperties": false,
-                "writeOnly": true,
                 "type": "object",
                 "required": [
                   "cookies"
                 ],
                 "properties": {
                   "cookies": {
-                    "minItems": 1,
-                    "maxItems": 12,
                     "type": "array",
                     "items": {
-                      "additionalProperties": false,
                       "type": "object",
                       "required": [
                         "name",
@@ -501,37 +552,38 @@
                       ],
                       "properties": {
                         "name": {
-                          "pattern": "^[A-Za-z0-9!#$%&*+.^_|~-]{1,128}$",
-                          "type": "string"
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9!#$%&*+.^_|~-]{1,128}$"
                         },
                         "value": {
+                          "type": "string",
                           "pattern": "^[\\x21\\x23-\\x3A\\x3C-\\x5B\\x5D-\\x7E]{0,1024}$",
                           "writeOnly": true,
-                          "type": "string"
+                          "secret": true
                         },
                         "domain": {
                           "anyOf": [
                             {
-                              "const": "v0.oficlinic.com.co",
-                              "type": "string"
+                              "type": "string",
+                              "const": "v0.oficlinic.com.co"
                             },
                             {
-                              "const": ".v0.oficlinic.com.co",
-                              "type": "string"
+                              "type": "string",
+                              "const": ".v0.oficlinic.com.co"
                             },
                             {
-                              "const": "oficlinic.com.co",
-                              "type": "string"
+                              "type": "string",
+                              "const": "oficlinic.com.co"
                             },
                             {
-                              "const": ".oficlinic.com.co",
-                              "type": "string"
+                              "type": "string",
+                              "const": ".oficlinic.com.co"
                             }
                           ]
                         },
                         "path": {
-                          "pattern": "^/[\\x21-\\x3A\\x3C-\\x7E]{0,255}$",
-                          "type": "string"
+                          "type": "string",
+                          "pattern": "^/[\\x21-\\x3A\\x3C-\\x7E]{0,255}$"
                         },
                         "secure": {
                           "type": "boolean"
@@ -542,23 +594,28 @@
                         "expiresAt": {
                           "anyOf": [
                             {
-                              "format": "date-time",
-                              "type": "string"
+                              "type": "string",
+                              "format": "date-time"
                             },
                             {
                               "type": "null"
                             }
                           ]
                         }
-                      }
-                    }
+                      },
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
                   }
-                }
+                },
+                "additionalProperties": false,
+                "writeOnly": true
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "kind",
@@ -570,37 +627,89 @@
             ],
             "properties": {
               "kind": {
-                "const": "arbol",
-                "type": "string"
+                "type": "string",
+                "const": "arbol"
               },
               "integration": {
-                "const": "sanitas",
-                "type": "string"
+                "type": "string",
+                "const": "famisanar"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "username": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 100,
-                "pattern": "^[^\\r\\n]+$",
-                "type": "string"
+                "pattern": "^[^\\r\\n]+$"
               },
               "password": {
+                "type": "string",
                 "minLength": 1,
                 "maxLength": 200,
                 "writeOnly": true,
-                "type": "string"
+                "secret": true
               },
               "documentType": {
-                "const": "CC",
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "CC"
+                  },
+                  {
+                    "type": "string",
+                    "const": "NT"
+                  }
+                ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
-            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "kind",
+              "integration",
+              "name",
+              "username",
+              "password",
+              "documentType"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "arbol"
+              },
+              "integration": {
+                "type": "string",
+                "const": "sanitas"
+              },
+              "name": {
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
+              },
+              "username": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^\\r\\n]+$"
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "writeOnly": true,
+                "secret": true
+              },
+              "documentType": {
+                "type": "string",
+                "const": "CC"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
             "type": "object",
             "required": [
               "kind",
@@ -612,71 +721,73 @@
             ],
             "properties": {
               "kind": {
-                "const": "custom",
-                "type": "string"
+                "type": "string",
+                "const": "custom"
               },
               "name": {
-                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-                "type": "string"
+                "type": "string",
+                "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
               },
               "transport": {
                 "anyOf": [
                   {
-                    "const": "http",
-                    "type": "string"
+                    "type": "string",
+                    "const": "http"
                   },
                   {
-                    "const": "mcp",
-                    "type": "string"
+                    "type": "string",
+                    "const": "mcp"
                   }
                 ],
                 "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP)."
               },
               "url": {
+                "type": "string",
                 "format": "uri",
                 "maxLength": 2048,
                 "pattern": "^https://[^?#]+$",
-                "description": "The OpenAPI document, or the MCP endpoint: https, without a query or a fragment.",
-                "type": "string"
+                "description": "The OpenAPI document, or the MCP endpoint: https, without a query or a fragment."
               },
               "authHeader": {
+                "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
-                "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer.",
-                "type": "string"
+                "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
               },
               "secret": {
+                "type": "string",
+                "secret": true,
                 "minLength": 1,
                 "maxLength": 4096,
                 "pattern": "^[^\\r\\n]+$",
-                "description": "The server's secret. It is sealed and only ever sent to the registered server.",
-                "type": "string"
+                "description": "The server's secret. It is sealed and only ever sent to the registered server."
               },
               "fileArgument": {
+                "type": "string",
                 "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
-                "description": "The tool argument that receives files, if any: Raíz puts short-lived signed URLs there.",
-                "type": "string"
+                "description": "The tool argument that receives files, if any: Raíz puts short-lived signed URLs there."
               },
               "writesThrough": {
-                "additionalProperties": false,
-                "maxProperties": 100,
-                "description": "Per write tool, the Arbol integrations it writes through (sura, agenda), when its document does not say: Raíz fences them together.",
                 "type": "object",
                 "patternProperties": {
                   "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
-                    "maxItems": 10,
                     "type": "array",
                     "items": {
-                      "pattern": "^[a-z][a-z0-9-]{1,63}$",
-                      "type": "string"
-                    }
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{1,63}$"
+                    },
+                    "maxItems": 10
                   }
-                }
+                },
+                "additionalProperties": false,
+                "maxProperties": 100,
+                "description": "Per write tool, the Arbol integrations it writes through (sura, agenda), when its document does not say: Raíz fences them together."
               },
               "writesEnabled": {
-                "description": "Staff verified the server's domain belongs to the organization: its write tools are offered.",
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Staff verified the server's domain belongs to the organization: its write tools are offered. Turning it on records who verified which domain and when; turning it off holds them again."
               }
-            }
+            },
+            "additionalProperties": false
           }
         ]
       },
@@ -695,35 +806,30 @@
       "operationId": "updateConnection",
       "name": "account.connections.update",
       "command": "account connections update",
-      "title": "Change a connection (staff)",
-      "description": "Rename, disable or enable a connection, or change its credentials. Only new or changed logins are verified, each with one real sign-in; a refused one changes nothing and the previous credentials stay. SURA: add logins, change one by its login number, or remove some (one always stays). A custom server's settings are Arbol staff's.",
+      "title": "Change a connection",
+      "description": "Arbol staff: rename, disable or enable a connection, or change its credentials. Only new or changed logins are verified, each with one real sign-in; a refused one changes nothing and the previous credentials stay. SURA: add logins, change one by its login number, or remove some (one always stays). Send suraLogin on its own with the login number and the password or authenticator key that changed. Account uses the stored username and any omitted credential. A custom server's settings are Arbol staff's; turning its writesEnabled on verifies its domain and offers its held writes. With connection write access, only a connection's WhatsApp appointment reminders (reminders) or whether Arbi may use it (arbi), each sent on its own, or the name alone of a server the organization registered: nothing is verified and its credentials and tools stay as they are.",
       "input": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "connectionId"
         ],
         "properties": {
           "connectionId": {
+            "type": "string",
             "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "description": "A connection's id: con_ and 26 characters, stable and unique across the platform.",
-            "type": "string"
+            "description": "A connection's id: con_ and 26 characters, stable and unique across the platform."
           },
           "name": {
-            "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'.",
-            "type": "string"
+            "type": "string",
+            "description": "The connection's name, as an agent's builder sees it and an agent picks it: 'Sede Norte'."
           },
           "enabled": {
-            "description": "false disables the connection (its owner refuses it); true enables it again.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "false disables the connection (its owner refuses it); true enables it again."
           },
           "logins": {
-            "minItems": 1,
-            "maxItems": 5,
-            "description": "SURA: logins to add or to change; only these are verified.",
             "type": "array",
             "items": {
-              "additionalProperties": false,
               "type": "object",
               "required": [
                 "username",
@@ -732,134 +838,229 @@
               ],
               "properties": {
                 "login": {
+                  "type": "integer",
                   "minimum": 0,
                   "maximum": 1000,
-                  "description": "SURA: the login whose password or key changes; without it, a new login.",
-                  "type": "integer"
+                  "description": "SURA: the login whose password or key changes; without it, a new login."
                 },
                 "username": {
-                  "description": "A username the clinic signs in to the SURA portal with.",
-                  "type": "string"
+                  "type": "string",
+                  "description": "A username the clinic signs in to the SURA portal with."
                 },
                 "password": {
+                  "type": "string",
+                  "secret": true,
                   "minLength": 1,
                   "maxLength": 512,
                   "pattern": "^[^\\r\\n]+$",
-                  "description": "Its password, exactly as typed.",
-                  "type": "string"
+                  "description": "Its password, exactly as typed."
                 },
                 "totpSecret": {
-                  "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added.",
-                  "type": "string"
+                  "type": "string",
+                  "secret": true,
+                  "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added."
                 }
-              }
-            }
-          },
-          "removeLogins": {
+              },
+              "additionalProperties": false
+            },
             "minItems": 1,
             "maxItems": 5,
-            "description": "SURA: the logins to remove; at least one login stays.",
+            "description": "SURA: logins to add or to change; only these are verified."
+          },
+          "removeLogins": {
             "type": "array",
             "items": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 1000,
-              "type": "integer"
-            }
+              "maximum": 1000
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "SURA: the logins to remove; at least one login stays."
+          },
+          "suraLoginPassword": {
+            "type": "object",
+            "required": [
+              "login",
+              "password"
+            ],
+            "properties": {
+              "login": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "username": {
+                "type": "string",
+                "description": "A username the clinic signs in to the SURA portal with.",
+                "secret": true
+              },
+              "password": {
+                "type": "string",
+                "secret": true,
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[^\\r\\n]+$",
+                "description": "Its password, exactly as typed."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Update only the password of an existing SURA login, using its stored authenticator key."
+          },
+          "suraLogin": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "login",
+                  "password"
+                ],
+                "properties": {
+                  "login": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "password": {
+                    "type": "string",
+                    "secret": true,
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[^\\r\\n]+$",
+                    "description": "Its password, exactly as typed."
+                  },
+                  "totpSecret": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "login",
+                  "totpSecret"
+                ],
+                "properties": {
+                  "login": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "password": {
+                    "type": "string",
+                    "secret": true,
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[^\\r\\n]+$",
+                    "description": "Its password, exactly as typed."
+                  },
+                  "totpSecret": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The account's authenticator setup key: the Base32 text SURA shows when an authenticator app is added."
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "description": "Update a saved SURA login's password, authenticator key, or both. Omitted values stay saved."
           },
           "apiToken": {
+            "type": "string",
             "minLength": 8,
             "maxLength": 512,
             "writeOnly": true,
-            "type": "string"
+            "secret": true
           },
           "portal": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 64,
-            "pattern": "^[a-z][a-z0-9-]*$",
-            "type": "string"
+            "pattern": "^[a-z][a-z0-9-]*$"
           },
           "documentType": {
+            "type": "string",
             "minLength": 2,
             "maxLength": 4,
-            "pattern": "^[A-Z]+$",
-            "type": "string"
+            "pattern": "^[A-Z]+$"
           },
           "providerCode": {
-            "pattern": "^[0-9]{1,20}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{1,20}$"
           },
           "nit": {
-            "pattern": "^[0-9]{5,15}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{5,15}$"
           },
           "tag": {
             "anyOf": [
               {
-                "const": "postconsulta",
-                "type": "string"
+                "type": "string",
+                "const": "postconsulta"
               },
               {
-                "const": "facturacion",
-                "type": "string"
+                "type": "string",
+                "const": "facturacion"
               }
             ]
           },
           "clinicId": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 64,
             "pattern": "^[A-Za-z0-9_-]+$",
-            "description": "The clinic whose SIIPS the login belongs to, as visoft.clinics.list names it.",
-            "type": "string"
+            "description": "The clinic whose SIIPS the login belongs to, as visoft.clinics.list names it."
           },
           "username": {
-            "description": "The username the clinic's team signs in to SIIPS with.",
-            "type": "string"
+            "type": "string",
+            "secret": true,
+            "description": "The username the clinic's team signs in to SIIPS with."
           },
           "password": {
+            "type": "string",
+            "secret": true,
             "minLength": 1,
             "maxLength": 4096,
-            "description": "Its password, exactly as typed.",
-            "type": "string"
+            "description": "Its password, exactly as typed."
           },
           "generalUsername": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 64,
-            "pattern": "^\\S+$",
-            "type": "string"
+            "pattern": "^\\S+$"
           },
           "generalPassword": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 128,
             "pattern": "^[^\\x00-\\x1F\\x7F]+$",
             "writeOnly": true,
-            "type": "string"
+            "secret": true
           },
           "companyId": {
-            "pattern": "^[0-9]{1,9}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{1,9}$"
           },
           "siteId": {
-            "pattern": "^[0-9]{1,9}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{1,9}$"
           },
           "ipsId": {
-            "pattern": "^[0-9]{1,9}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{1,9}$"
           },
           "session": {
-            "additionalProperties": false,
-            "writeOnly": true,
             "type": "object",
             "required": [
               "cookies"
             ],
             "properties": {
               "cookies": {
-                "minItems": 1,
-                "maxItems": 12,
                 "type": "array",
                 "items": {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "name",
@@ -870,37 +1071,38 @@
                   ],
                   "properties": {
                     "name": {
-                      "pattern": "^[A-Za-z0-9!#$%&*+.^_|~-]{1,128}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9!#$%&*+.^_|~-]{1,128}$"
                     },
                     "value": {
+                      "type": "string",
                       "pattern": "^[\\x21\\x23-\\x3A\\x3C-\\x5B\\x5D-\\x7E]{0,1024}$",
                       "writeOnly": true,
-                      "type": "string"
+                      "secret": true
                     },
                     "domain": {
                       "anyOf": [
                         {
-                          "const": "v0.oficlinic.com.co",
-                          "type": "string"
+                          "type": "string",
+                          "const": "v0.oficlinic.com.co"
                         },
                         {
-                          "const": ".v0.oficlinic.com.co",
-                          "type": "string"
+                          "type": "string",
+                          "const": ".v0.oficlinic.com.co"
                         },
                         {
-                          "const": "oficlinic.com.co",
-                          "type": "string"
+                          "type": "string",
+                          "const": "oficlinic.com.co"
                         },
                         {
-                          "const": ".oficlinic.com.co",
-                          "type": "string"
+                          "type": "string",
+                          "const": ".oficlinic.com.co"
                         }
                       ]
                     },
                     "path": {
-                      "pattern": "^/[\\x21-\\x3A\\x3C-\\x7E]{0,255}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^/[\\x21-\\x3A\\x3C-\\x7E]{0,255}$"
                     },
                     "secure": {
                       "type": "boolean"
@@ -911,45 +1113,50 @@
                     "expiresAt": {
                       "anyOf": [
                         {
-                          "format": "date-time",
-                          "type": "string"
+                          "type": "string",
+                          "format": "date-time"
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
-                }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 12
               }
-            }
+            },
+            "additionalProperties": false,
+            "writeOnly": true
           },
           "transport": {
             "anyOf": [
               {
-                "const": "http",
-                "type": "string"
+                "type": "string",
+                "const": "http"
               },
               {
-                "const": "mcp",
-                "type": "string"
+                "type": "string",
+                "const": "mcp"
               }
             ],
             "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP)."
           },
           "url": {
+            "type": "string",
             "format": "uri",
             "maxLength": 2048,
             "pattern": "^https://[^?#]+$",
-            "description": "The OpenAPI document, or the MCP endpoint: https, without a query or a fragment.",
-            "type": "string"
+            "description": "The OpenAPI document, or the MCP endpoint: https, without a query or a fragment."
           },
           "authHeader": {
             "anyOf": [
               {
+                "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
-                "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer.",
-                "type": "string"
+                "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
               },
               {
                 "type": "null"
@@ -957,18 +1164,19 @@
             ]
           },
           "secret": {
+            "type": "string",
+            "secret": true,
             "minLength": 1,
             "maxLength": 4096,
             "pattern": "^[^\\r\\n]+$",
-            "description": "The server's secret. It is sealed and only ever sent to the registered server.",
-            "type": "string"
+            "description": "The server's secret. It is sealed and only ever sent to the registered server."
           },
           "fileArgument": {
             "anyOf": [
               {
+                "type": "string",
                 "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
-                "description": "The tool argument that receives files, if any: Raíz puts short-lived signed URLs there.",
-                "type": "string"
+                "description": "The tool argument that receives files, if any: Raíz puts short-lived signed URLs there."
               },
               {
                 "type": "null"
@@ -976,26 +1184,81 @@
             ]
           },
           "writesThrough": {
-            "additionalProperties": false,
-            "maxProperties": 100,
-            "description": "Per write tool, the Arbol integrations it writes through (sura, agenda), when its document does not say: Raíz fences them together.",
             "type": "object",
             "patternProperties": {
               "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
-                "maxItems": 10,
                 "type": "array",
                 "items": {
-                  "pattern": "^[a-z][a-z0-9-]{1,63}$",
-                  "type": "string"
-                }
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,63}$"
+                },
+                "maxItems": 10
               }
-            }
+            },
+            "additionalProperties": false,
+            "maxProperties": 100,
+            "description": "Per write tool, the Arbol integrations it writes through (sura, agenda), when its document does not say: Raíz fences them together."
           },
           "writesEnabled": {
-            "description": "Staff verified the server's domain belongs to the organization: its write tools are offered.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Staff verified the server's domain belongs to the organization: its write tools are offered. Turning it on records who verified which domain and when; turning it off holds them again."
+          },
+          "reminders": {
+            "type": "object",
+            "required": [
+              "mode",
+              "sendAt",
+              "daysBefore"
+            ],
+            "properties": {
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "off"
+                  },
+                  {
+                    "type": "string",
+                    "const": "review"
+                  },
+                  {
+                    "type": "string",
+                    "const": "automatic"
+                  }
+                ],
+                "description": "off: nothing is prepared or sent. review: each day the list is prepared as a campaign that has not started, for a person to review and start. automatic: each day the list is prepared and sent by itself at sendAt."
+              },
+              "sendAt": {
+                "type": "string",
+                "pattern": "^(?:(?:0[6-9]|1[0-9]):(?:00|15|30|45)|20:00)$",
+                "description": "When the day's reminders go out: HH:MM, 24-hour, in the clinic's local time, every 15 minutes from 06:00 to 20:00. Every day, weekends and holidays included."
+              },
+              "daysBefore": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7,
+                "description": "On a given day, the appointments this many days ahead are reminded: 1 is the day before."
+              }
+            },
+            "additionalProperties": false,
+            "description": "The connection's WhatsApp appointment reminders, complete, sent on their own: only where its reminders are not null. Changing them verifies nothing and leaves its credentials and tools as they are."
+          },
+          "arbi": {
+            "type": "object",
+            "required": [
+              "enabled"
+            ],
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "description": "true: Arbi may use this connection's tools, within what the person asking may do. false: Arbi neither sees nor uses it. Agents and API keys are not affected."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Whether Arbi may use the connection, sent on its own. Any connection of the organization, its Agenda, Contactabilidad and Account included. Changing it verifies nothing and leaves the connection's status, credentials and tools as they are."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "http": {
         "method": "PATCH",
@@ -1003,30 +1266,35 @@
       },
       "effect": "write",
       "actorKinds": [
-        "user"
+        "user",
+        "service"
       ],
-      "scope": "account:connections:operate",
+      "scope": [
+        "account:connections:operate",
+        "account:connections:write",
+        "account:connections:reconcile"
+      ],
       "maxOutputBytes": 1048576
     },
     {
       "operationId": "deleteConnection",
       "name": "account.connections.delete",
       "command": "account connections delete",
-      "title": "Remove a connection (staff)",
-      "description": "Remove a connection: its owner drops the session first, then its credentials are destroyed. Agents that used it stop seeing its tools. The organization's Agenda cannot be removed.",
+      "title": "Remove a connection",
+      "description": "Remove a connection: its owner drops the session first, then its credentials are destroyed. Agents that used it stop seeing its tools. The organization's Agenda cannot be removed. Arbol staff remove any; with connection write access, only a server the organization registered.",
       "input": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "connectionId"
         ],
         "properties": {
           "connectionId": {
+            "type": "string",
             "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "description": "A connection's id: con_ and 26 characters, stable and unique across the platform.",
-            "type": "string"
+            "description": "A connection's id: con_ and 26 characters, stable and unique across the platform."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "http": {
         "method": "DELETE",
@@ -1036,7 +1304,10 @@
       "actorKinds": [
         "user"
       ],
-      "scope": "account:connections:operate",
+      "scope": [
+        "account:connections:operate",
+        "account:connections:write"
+      ],
       "maxOutputBytes": 1048576
     },
     {
@@ -1046,7 +1317,6 @@
       "title": "Read a custom server's tools (staff)",
       "description": "Read a custom server's tools before registering it: its OpenAPI document or its MCP tools/list, with its secret. Nothing is stored. It is a write because it sends a secret to another server.",
       "input": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "transport",
@@ -1057,52 +1327,54 @@
           "transport": {
             "anyOf": [
               {
-                "const": "http",
-                "type": "string"
+                "type": "string",
+                "const": "http"
               },
               {
-                "const": "mcp",
-                "type": "string"
+                "type": "string",
+                "const": "mcp"
               }
             ],
             "description": "http: an OpenAPI 3 document (or a server whose /openapi.json serves one). mcp: an MCP endpoint (Streamable HTTP)."
           },
           "url": {
+            "type": "string",
             "format": "uri",
             "maxLength": 2048,
             "pattern": "^https://[^?#]+$",
-            "description": "The OpenAPI document, or the MCP endpoint: https, without a query or a fragment.",
-            "type": "string"
+            "description": "The OpenAPI document, or the MCP endpoint: https, without a query or a fragment."
           },
           "authHeader": {
+            "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$",
-            "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer.",
-            "type": "string"
+            "description": "The header that carries the secret; without it the secret is sent as Authorization: Bearer."
           },
           "secret": {
+            "type": "string",
+            "secret": true,
             "minLength": 1,
             "maxLength": 4096,
             "pattern": "^[^\\r\\n]+$",
-            "description": "The server's secret. It is sealed and only ever sent to the registered server.",
-            "type": "string"
+            "description": "The server's secret. It is sealed and only ever sent to the registered server."
           },
           "writesThrough": {
-            "additionalProperties": false,
-            "maxProperties": 100,
-            "description": "Per write tool, the Arbol integrations it writes through (sura, agenda), when its document does not say: Raíz fences them together.",
             "type": "object",
             "patternProperties": {
               "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
-                "maxItems": 10,
                 "type": "array",
                 "items": {
-                  "pattern": "^[a-z][a-z0-9-]{1,63}$",
-                  "type": "string"
-                }
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,63}$"
+                },
+                "maxItems": 10
               }
-            }
+            },
+            "additionalProperties": false,
+            "maxProperties": 100,
+            "description": "Per write tool, the Arbol integrations it writes through (sura, agenda), when its document does not say: Raíz fences them together."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "http": {
         "method": "POST",
@@ -1120,20 +1392,20 @@
       "name": "account.connections.refreshTools",
       "command": "account connections refresh-tools",
       "title": "Read a custom server's tools again (staff)",
-      "description": "Read a custom server's OpenAPI document or tools/list again, store its tools and their new version, and say which were added, changed or removed. Agents keep the version they were configured with until someone saves them again.",
+      "description": "Read a custom server's OpenAPI document or tools/list again, store its tools and their new version, and say which were added, changed or removed. This accepts what Account's own refresh holds back (new tools, and tools with more power); agents use the tools at their next turn.",
       "input": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "connectionId"
         ],
         "properties": {
           "connectionId": {
+            "type": "string",
             "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "description": "A connection's id: con_ and 26 characters, stable and unique across the platform.",
-            "type": "string"
+            "description": "A connection's id: con_ and 26 characters, stable and unique across the platform."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "http": {
         "method": "POST",

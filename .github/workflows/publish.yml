@@ -6,10 +6,13 @@ name: Publish
 # were generated from, as `"arbol": { "openapi": { "release", "sha256" } }` (src/generated/generation.json's
 # release and content hash), and `arbol --version` prints both versions: "arbol 2.1.0 (Arbol API <release>)".
 # It authenticates with the organization's NPM_TOKEN secret. Generate calls it with `bump: minor` after it
-# pushes a release commit, with that commit as `ref`. By hand it publishes main's head with `bump`
-# (patch by default): a change to the CLI's own code, which leaves the OpenAPI's hash as it is and so
-# starts no release from Generate.
+# pushes a release commit, with that commit as `ref`. An operator contract update on main publishes
+# a patch. For other CLI-only changes, manually publish main's head with `bump` (patch by default).
 on:
+  push:
+    branches: [main]
+    paths:
+      - src/operator/account-connections.json
   workflow_dispatch:
     inputs:
       ref:
