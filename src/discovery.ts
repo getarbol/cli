@@ -60,6 +60,20 @@ function loopback(value: unknown): value is string {
   }
 }
 
+/** The issuer and audience the API names in its protected resource metadata. */
+export async function discoverResource(api: string, fetcher: typeof fetch = fetch) {
+  const resource = await document(`${api}${RESOURCE_METADATA}`, fetcher);
+  // The metadata must be about the API it was read from (RFC 9728, section 3.3).
+  if (resource.resource !== api) {
+    throw new Error(`${api}${RESOURCE_METADATA} describes another resource`);
+  }
+  const [issuer] = Array.isArray(resource.authorization_servers) ? resource.authorization_servers : [];
+  if (!httpsUrl(issuer)) {
+    throw new Error(`${api} names no HTTPS authorization server`);
+  }
+  return { issuer, audience: api };
+}
+
 /**
  * How to sign in to an Arbol API, discovered from the API itself the way an MCP client does: its
  * resource metadata names the resource tokens are issued for and the authorization server, and its
@@ -73,17 +87,9 @@ export async function discover(
   fetcher: typeof fetch = fetch
 ): Promise<AuthConfig> {
   const [resource, client] = await Promise.all([
-    document(`${api}${RESOURCE_METADATA}`, fetcher),
+    discoverResource(api, fetcher),
     document(`${api}${CLIENT_METADATA}`, fetcher),
   ]);
-  // The metadata must be about the API it was read from (RFC 9728, section 3.3).
-  if (resource.resource !== api) {
-    throw new Error(`${api}${RESOURCE_METADATA} describes another resource`);
-  }
-  const [issuer] = Array.isArray(resource.authorization_servers) ? resource.authorization_servers : [];
-  if (!httpsUrl(issuer)) {
-    throw new Error(`${api} names no HTTPS authorization server`);
-  }
   // An opaque id, or a URL once the authorization server reads client metadata documents.
   const clientId = client.client_id;
   if (typeof clientId !== 'string' || !(/^[\w.-]{1,128}$/.test(clientId) || httpsUrl(clientId))) {
@@ -100,5 +106,5 @@ export async function discover(
   if (typeof scopes !== 'string' || !scopes.split(' ').includes('openid')) {
     throw new Error('The scopes to ask for must include openid');
   }
-  return { issuer, clientId, audience: api, scopes, api, redirectUri };
+  return { ...resource, clientId, scopes, api, redirectUri };
 }

@@ -1,5 +1,6 @@
 /** The Arbol API, unless ARBOL_API_URL names another deployment's. */
 export const DEFAULT_API = 'https://api.getarbol.com';
+export const ORGANIZATION_ID = /^org_[A-Za-z0-9]+$/;
 
 /** How to sign in to one Arbol API, as the API itself describes it (`./discovery`). */
 export interface AuthConfig {

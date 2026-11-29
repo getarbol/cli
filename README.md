@@ -65,8 +65,8 @@ and discovers how to sign in from it, as an MCP client does:
 
 Login then opens the system browser (Authorization Code with S256 PKCE and the loopback callback,
 `http://127.0.0.1:43817/callback`). When you belong to several organizations, the sign-in page asks
-which one after you sign in. `arbol auth switch` lists the organizations you belong to: one you used
-before switches at once, any other signs in again through single sign-on, which asks for no password.
+which one after you sign in. `arbol auth switch` lists the organizations you belong to. It switches
+at once when a saved session is still usable. For other sessions it signs in again through single sign-on.
 `arbol auth switch <name|org_…>` does the same without asking, for scripts. The session is for the
 organization the verified ID token names.
 
@@ -116,6 +116,17 @@ ARBOL_API_KEY="$(cat /secure/path/arbol-key)" arbol visoft connections list
 arbol sura appointments lookup --api-key-stdin < /secure/path/arbol-key
 ```
 
+An Auth0 application configured for `client_credentials` and `client_secret_post` can also run
+commands. Set `ARBOL_M2M_CLIENT_ID` and `ARBOL_M2M_CLIENT_SECRET` through your runtime's secret
+store and specify `--organization` with the exact organization ID. The application's grant must
+include that organization and the API scopes the operation requires. Each command requests a fresh
+token for that organization and the selected API. `auth status` reports local configuration.
+
+```sh
+arbol auth status --organization org_example --json
+arbol account organization get --organization org_example
+```
+
 Commands are `arbol <service> <resource> <verb> [id]`, the operation's public name. A service is one
 word: its published id without hyphens, so `salud-total.affiliations.lookup` is
 `arbol saludtotal affiliations lookup` (and `policia-colombia` is `policiacolombia`). The published id
@@ -132,9 +143,9 @@ response's data is printed as JSON; a failure prints its code and the request id
 that got no answer, that its outcome is unknown, and exits nonzero. Nothing is retried, even after 401
 or 403; reconcile an uncertain write before repeating it.
 
-`ARBOL_API_URL` selects a trusted nonproduction deployment for new profiles and for an API key given
-to a command; it must be an HTTPS origin. Everything else about signing in is discovered from it, and a
-profile keeps the API it was created for.
+`ARBOL_API_URL` selects a trusted HTTPS origin for new profiles and for machine credentials.
+For a machine application, use a deployment whose advertised issuer is authorized to receive its
+secret. A saved profile keeps the API it was created for.
 
 ## Your organization's own servers
 

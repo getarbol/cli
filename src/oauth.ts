@@ -5,11 +5,12 @@ import { win32 } from 'node:path';
 
 import * as oauth from 'oauth4webapi';
 
+import { ORGANIZATION_ID } from './config';
 import type { AuthConfig } from './config';
 import type { Credentials, Session } from './credentials';
 
-async function authority(config: AuthConfig): Promise<oauth.AuthorizationServer> {
-  const issuer = new URL(config.issuer);
+async function authority(address: string): Promise<oauth.AuthorizationServer> {
+  const issuer = new URL(address);
   return oauth.processDiscoveryResponse(
     issuer,
     await oauth.discoveryRequest(issuer, { signal: AbortSignal.timeout(15_000) })
@@ -18,6 +19,46 @@ async function authority(config: AuthConfig): Promise<oauth.AuthorizationServer>
 function client(config: AuthConfig): oauth.Client {
   return { client_id: config.clientId, id_token_signed_response_alg: 'RS256' };
 }
+
+/** Exchange the machine's secret once for a token bound to the requested organization. */
+export async function machineAccessToken(
+  resource: Pick<AuthConfig, 'issuer' | 'audience'>,
+  credentials: { clientId: string; clientSecret: string; organizationId: string }
+): Promise<string> {
+  const server = await authority(resource.issuer);
+  if (!server.token_endpoint || new URL(server.token_endpoint).origin !== new URL(resource.issuer).origin) {
+    throw new Error('The machine token endpoint must belong to the configured issuer');
+  }
+  const machine = { client_id: credentials.clientId };
+  const response = await oauth.clientCredentialsGrantRequest(
+    server,
+    machine,
+    oauth.ClientSecretPost(credentials.clientSecret),
+    { audience: resource.audience, organization: credentials.organizationId },
+    { signal: AbortSignal.timeout(15_000) }
+  );
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`The authorization server refused the machine token request (HTTP ${response.status})`);
+  }
+  let accessToken: string;
+  let claims: { org_id?: unknown } | undefined;
+  try {
+    ({ access_token: accessToken } = await oauth.processClientCredentialsResponse(server, machine, response));
+    const segments = accessToken.split('.');
+    if (segments.length === 3 && segments[1]) {
+      claims = JSON.parse(Buffer.from(segments[1], 'base64url').toString('utf-8'));
+    }
+  } catch {
+    throw new Error('The authorization server returned an invalid machine access token');
+  }
+  // The API verifies the bearer and its scopes. This check prevents sending it to the wrong tenant.
+  if (claims?.org_id !== credentials.organizationId) {
+    throw new Error('The machine token does not match the requested organization');
+  }
+  return accessToken;
+}
+
 /** The system command that opens a URL in the default browser. */
 function browserCommand(url: string): [string, string[]] {
   if (process.platform === 'darwin') {
@@ -38,8 +79,6 @@ function openBrowser(url: string): void {
   child.on('error', () => process.stderr.write('Could not open a browser; open the displayed login URL.\n'));
   child.unref();
 }
-
-const ORGANIZATION = /^org_[A-Za-z0-9]+$/;
 
 /** A session signed in to, not yet saved, and its organization's name if it could be read. */
 export interface SignedIn {
@@ -77,7 +116,7 @@ export async function signIn(
   if (redirect.protocol !== 'http:' || redirect.hostname !== '127.0.0.1' || !redirect.port) {
     throw new Error('The CLI can only receive a login on a 127.0.0.1 loopback address');
   }
-  const as = await authority(config);
+  const as = await authority(config.issuer);
   if (!as.authorization_endpoint) {
     throw new Error('Issuer has no authorization endpoint');
   }
@@ -152,7 +191,7 @@ export async function signIn(
     await oauth.validateApplicationLevelSignature(as, response, { signal: AbortSignal.timeout(15_000) });
     const claims = oauth.getValidatedIdTokenClaims(tokens);
     const organization = claims?.org_id;
-    if (!claims || typeof organization !== 'string' || !ORGANIZATION.test(organization)) {
+    if (!claims || typeof organization !== 'string' || !ORGANIZATION_ID.test(organization)) {
       throw new Error(
         'This login selected no organization; ask your organization to give you access to Arbol'
       );
@@ -202,7 +241,8 @@ export async function login(credentials: Credentials, options: Omit<SignInOption
 /** Ask the authorization server to revoke a refresh token; whether it confirmed. */
 export async function revoke(config: AuthConfig, refreshToken: string): Promise<boolean> {
   try {
-    const response = await oauth.revocationRequest(await authority(config), client(config), oauth.None(), refreshToken, {
+    const server = await authority(config.issuer);
+    const response = await oauth.revocationRequest(server, client(config), oauth.None(), refreshToken, {
       signal: AbortSignal.timeout(15_000),
     });
     await response.body?.cancel();
@@ -240,13 +280,15 @@ export async function accessToken(credentials: Credentials): Promise<string> {
     if (session.refreshing) {
       throw new Error(`A previous refresh has an unknown outcome; ${again}`);
     }
-    if (session.expiresAt > Date.now() + 60_000) {
+    // Only a renewable session needs the early refresh window.
+    const refreshWindow = session.refreshToken ? 60_000 : 0;
+    if (session.expiresAt > Date.now() + refreshWindow) {
       return session.accessToken;
     }
     if (!session.refreshToken) {
       throw new Error(`The session expired; ${again}`);
     }
-    const as = await authority(credentials.config);
+    const as = await authority(credentials.config.issuer);
     await credentials.store.set(login.key, JSON.stringify({ ...session, refreshing: true }));
     try {
       const response = await oauth.refreshTokenGrantRequest(
@@ -291,7 +333,7 @@ export async function logout(credentials: Credentials): Promise<void> {
     let revokeFailed = false;
     try {
       if (session.refreshToken) {
-        const as = await authority(credentials.config);
+        const as = await authority(credentials.config.issuer);
         const response = await oauth.revocationRequest(
           as,
           client(credentials.config),
