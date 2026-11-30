@@ -13125,7 +13125,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "from",
@@ -13134,23 +13133,24 @@ export const commands = {
       ],
       "properties": {
         "from": {
+          "type": "string",
           "description": "A day, as YYYY-MM-DD.",
           "format": "date",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "type": "string"
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
         },
         "reportId": {
+          "type": "string",
           "maxLength": 64,
-          "pattern": "^[a-z_]+$",
-          "type": "string"
+          "pattern": "^[a-z_]+$"
         },
         "to": {
+          "type": "string",
           "description": "A day, as YYYY-MM-DD.",
           "format": "date",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "type": "string"
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Read a report",
     "description": "One report over a date range, for the caller's own organization. Figures refresh within 30 minutes.",
@@ -13196,7 +13196,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "direction",
@@ -13204,31 +13203,32 @@ export const commands = {
       ],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List the available reports",
     "description": "The reports this organization can read, a page at a time. Pass pageInfo.nextCursor as cursor for more.",
@@ -14089,46 +14089,46 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "regimeId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A regime id from list_regimes.",
-          "type": "string"
+          "description": "A regime id from list_regimes."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -14139,6 +14139,86 @@ export const commands = {
     },
     "title": "List affiliate types",
     "description": "List the affiliate types e-Oficlinic offers for one regime, in the provider's order, as its booking screen loads them (cbtipoafiliado). The regime must be one list_regimes answers, or BOOKING_OPTION_NOT_FOUND. A booking takes one as classification.affiliateType, listed for its classification.regime. Which one applies to a patient is the clinic's decision, never derived here. Pass pageInfo.nextCursor with the same regimeId for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic appointment-report get": {
+    "operation": "oficlinic.appointmentReport.get",
+    "sdkPath": [
+      "oficlinic",
+      "appointmentReport",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The date."
+      },
+      {
+        "name": "report",
+        "flag": "report",
+        "kind": "string",
+        "required": true,
+        "description": "The report.",
+        "choices": [
+          "agendaDetail",
+          "printedAgenda",
+          "appointmentTiming"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The date."
+        },
+        "report": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "agendaDetail"
+            },
+            {
+              "type": "string",
+              "const": "printedAgenda"
+            },
+            {
+              "type": "string",
+              "const": "appointmentTiming"
+            }
+          ],
+          "description": "The report."
+        }
+      },
+      "required": [
+        "date",
+        "report"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get appointment report",
+    "description": "Inspect the column labels and table row count of one authorized appointment report for one date. Unrecognized column labels are null. Row count includes headings, repeated headings and totals. No patient values are returned.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -14203,7 +14283,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -14214,34 +14293,33 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "documentType": {
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "type": "string",
           "const": "CC",
-          "type": "string"
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{3,15}$",
-          "description": "The document number, digits only.",
-          "type": "string"
+          "description": "The document number, digits only."
         },
         "idempotencyKey": {
+          "type": "string",
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-          "type": "string"
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
         },
         "confirm": {
-          "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment.",
+          "type": "boolean",
           "const": true,
-          "type": "boolean"
+          "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment."
         },
         "cancellation": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "reason",
@@ -14249,31 +14327,33 @@ export const commands = {
           ],
           "properties": {
             "reason": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 200,
-              "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
-              "type": "string"
+              "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND."
             },
             "observations": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 250,
               "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-              "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
-              "type": "string"
+              "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
             }
-          }
+          },
+          "additionalProperties": false
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         },
         "appointmentId": {
-          "pattern": "^[0-9]{1,15}$",
           "type": "string",
+          "pattern": "^[0-9]{1,15}$",
           "description": "The appointment id."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Cancel an appointment",
     "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by citizenship card. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again. agentMode true answers concise Spanish text instead.",
@@ -14391,7 +14471,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "confirm",
@@ -14405,72 +14484,70 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "idempotencyKey": {
+          "type": "string",
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-          "type": "string"
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
         },
         "confirm": {
-          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+          "type": "boolean",
           "const": true,
-          "type": "boolean"
+          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
         },
         "flowId": {
+          "type": "string",
           "pattern": "^bf_[a-z2-7]{16}$",
-          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-          "type": "string"
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
         },
         "slotId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
-          "type": "string"
+          "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
         },
         "documentType": {
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "type": "string",
           "const": "CC",
-          "type": "string"
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{3,15}$",
-          "description": "The document number, digits only.",
-          "type": "string"
+          "description": "The document number, digits only."
         },
         "payerId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
-          "type": "string"
+          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
         },
         "planId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A plan of the payer, from list_payer_plans.",
-          "type": "string"
+          "description": "A plan of the payer, from list_payer_plans."
         },
         "subplanId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A subplan of the plan, from list_payer_subplans.",
-          "type": "string"
+          "description": "A subplan of the plan, from list_payer_subplans."
         },
         "contractId": {
-          "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
           "anyOf": [
             {
-              "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
         },
         "classification": {
-          "additionalProperties": false,
-          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
           "type": "object",
           "required": [
             "affiliateType",
@@ -14478,75 +14555,75 @@ export const commands = {
           ],
           "properties": {
             "affiliateType": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
-              "type": "string"
+              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime."
             },
             "regime": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
-              "type": "string"
+              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers."
             },
             "relationship": {
-              "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "default": null
             },
             "salaryRange": {
-              "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
               "default": null
             },
             "listStatus": {
-              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "default": null
             },
             "programId": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
-              "type": "string"
+              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
             },
             "attentionTypeId": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
-              "type": "string"
+              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
             },
             "purposeId": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
               "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-              "type": "string",
               "default": "10"
             }
-          }
+          },
+          "additionalProperties": false,
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
         },
         "billing": {
-          "additionalProperties": false,
-          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
           "type": "object",
           "required": [
             "tariff",
@@ -14562,172 +14639,175 @@ export const commands = {
           ],
           "properties": {
             "tariff": {
+              "type": "string",
               "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
-              "type": "string"
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
             },
             "billPrivately": {
-              "description": "Sent as pFacturarParticular.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pFacturarParticular."
             },
             "billCopayments": {
-              "description": "Sent as pFacturarCopagos.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pFacturarCopagos."
             },
             "enteredCopayment": {
-              "description": "Sent as pCopagoDigitado.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pCopagoDigitado."
             },
             "copaymentPercentage": {
-              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
             },
             "maxCopayment": {
-              "description": "Sent as pMaxCopago.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pMaxCopago."
             },
             "indicatedModeratorFee": {
-              "description": "Sent as pvlrCuotaModeradoraIndicada.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pvlrCuotaModeradoraIndicada."
             },
             "exempt": {
-              "description": "Sent as pExento.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pExento."
             },
             "courtOrder": {
-              "description": "Sent as pTutela.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pTutela."
             },
             "markExempt": {
-              "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
             }
-          }
+          },
+          "additionalProperties": false,
+          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
         },
         "referral": {
-          "additionalProperties": false,
-          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
           "type": "object",
           "required": [],
           "properties": {
             "requestingProfessionalId": {
-              "description": "Sent as pProfeSol; empty when null.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pProfeSol; empty when null.",
               "default": null
             },
             "authorizationNumber": {
-              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z-]{1,30}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z-]{1,30}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
               "default": null
             },
             "requestedByUser": {
-              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
               "type": "boolean",
+              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
               "default": false
             }
-          }
+          },
+          "additionalProperties": false,
+          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
         },
         "observations": {
-          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
           "anyOf": [
             {
+              "type": "string",
               "minLength": 1,
               "maxLength": 250,
-              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-              "type": "string"
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
             },
             {
               "type": "null"
             }
           ],
+          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
           "default": null
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Create an appointment",
     "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that search_booking_slots or list_booking_slots offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's flowId and slotId; the patient's documentType and documentNumber; the payer's planId and subplanId (list_payer_plans, list_payer_subplans); and in classification the patient's regime and affiliateType (list_regimes, list_affiliate_types) and, for copayments, salaryRange (list_salary_ranges). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: contractId when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.listStatus when the payer uses an attention list; a classification.salaryRange the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by citizenship card; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
@@ -14818,7 +14898,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -14827,75 +14906,76 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "documentType": {
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "type": "string",
           "const": "CC",
-          "type": "string"
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{3,15}$",
-          "description": "The document number, digits only.",
-          "type": "string"
+          "description": "The document number, digits only."
         },
         "status": {
-          "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category.",
           "anyOf": [
             {
-              "const": "assigned",
-              "type": "string"
+              "type": "string",
+              "const": "assigned"
             },
             {
-              "const": "cancelled",
-              "type": "string"
+              "type": "string",
+              "const": "cancelled"
             },
             {
-              "const": "absence",
-              "type": "string"
+              "type": "string",
+              "const": "absence"
             },
             {
-              "const": "legalized",
-              "type": "string"
+              "type": "string",
+              "const": "legalized"
             }
-          ]
+          ],
+          "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
-          "type": "integer",
           "default": 15
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Lookup appointments",
     "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by citizenship card number first, sent in the body; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. serviceNumber is the appointment's CAS, which reschedule_appointment takes for an assigned appointment. Read-only. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
@@ -15013,7 +15093,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "confirm",
@@ -15029,72 +15108,70 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "idempotencyKey": {
+          "type": "string",
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-          "type": "string"
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
         },
         "confirm": {
-          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+          "type": "boolean",
           "const": true,
-          "type": "boolean"
+          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
         },
         "flowId": {
+          "type": "string",
           "pattern": "^bf_[a-z2-7]{16}$",
-          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-          "type": "string"
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
         },
         "slotId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
-          "type": "string"
+          "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
         },
         "documentType": {
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "type": "string",
           "const": "CC",
-          "type": "string"
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{3,15}$",
-          "description": "The document number, digits only.",
-          "type": "string"
+          "description": "The document number, digits only."
         },
         "payerId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
-          "type": "string"
+          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
         },
         "planId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A plan of the payer, from list_payer_plans.",
-          "type": "string"
+          "description": "A plan of the payer, from list_payer_plans."
         },
         "subplanId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A subplan of the plan, from list_payer_subplans.",
-          "type": "string"
+          "description": "A subplan of the plan, from list_payer_subplans."
         },
         "contractId": {
-          "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
           "anyOf": [
             {
-              "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
         },
         "classification": {
-          "additionalProperties": false,
-          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
           "type": "object",
           "required": [
             "affiliateType",
@@ -15102,75 +15179,75 @@ export const commands = {
           ],
           "properties": {
             "affiliateType": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
-              "type": "string"
+              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime."
             },
             "regime": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
-              "type": "string"
+              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers."
             },
             "relationship": {
-              "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "default": null
             },
             "salaryRange": {
-              "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
               "default": null
             },
             "listStatus": {
-              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
               "default": null
             },
             "programId": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
-              "type": "string"
+              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
             },
             "attentionTypeId": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
-              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
-              "type": "string"
+              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
             },
             "purposeId": {
+              "type": "string",
               "pattern": "^[0-9A-Za-z._-]{1,32}$",
               "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-              "type": "string",
               "default": "10"
             }
-          }
+          },
+          "additionalProperties": false,
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
         },
         "billing": {
-          "additionalProperties": false,
-          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
           "type": "object",
           "required": [
             "tariff",
@@ -15186,168 +15263,169 @@ export const commands = {
           ],
           "properties": {
             "tariff": {
+              "type": "string",
               "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
-              "type": "string"
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
             },
             "billPrivately": {
-              "description": "Sent as pFacturarParticular.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pFacturarParticular."
             },
             "billCopayments": {
-              "description": "Sent as pFacturarCopagos.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pFacturarCopagos."
             },
             "enteredCopayment": {
-              "description": "Sent as pCopagoDigitado.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pCopagoDigitado."
             },
             "copaymentPercentage": {
-              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
             },
             "maxCopayment": {
-              "description": "Sent as pMaxCopago.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pMaxCopago."
             },
             "indicatedModeratorFee": {
-              "description": "Sent as pvlrCuotaModeradoraIndicada.",
               "anyOf": [
                 {
-                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pvlrCuotaModeradoraIndicada."
             },
             "exempt": {
-              "description": "Sent as pExento.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pExento."
             },
             "courtOrder": {
-              "description": "Sent as pTutela.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "Sent as pTutela."
             },
             "markExempt": {
-              "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
             }
-          }
+          },
+          "additionalProperties": false,
+          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
         },
         "referral": {
-          "additionalProperties": false,
-          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
           "type": "object",
           "required": [],
           "properties": {
             "requestingProfessionalId": {
-              "description": "Sent as pProfeSol; empty when null.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pProfeSol; empty when null.",
               "default": null
             },
             "authorizationNumber": {
-              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
               "anyOf": [
                 {
-                  "pattern": "^[0-9A-Za-z-]{1,30}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z-]{1,30}$"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
               "default": null
             },
             "requestedByUser": {
-              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
               "type": "boolean",
+              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
               "default": false
             }
-          }
+          },
+          "additionalProperties": false,
+          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
         },
         "observations": {
-          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
           "anyOf": [
             {
+              "type": "string",
               "minLength": 1,
               "maxLength": 250,
-              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-              "type": "string"
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
             },
             {
               "type": "null"
             }
           ],
+          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
           "default": null
         },
         "cancellation": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "reason",
@@ -15355,31 +15433,33 @@ export const commands = {
           ],
           "properties": {
             "reason": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 200,
-              "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
-              "type": "string"
+              "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND."
             },
             "observations": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 250,
               "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-              "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
-              "type": "string"
+              "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
             }
-          }
+          },
+          "additionalProperties": false
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         },
         "appointmentId": {
+          "type": "string",
           "pattern": "^[0-9]{1,15}$",
-          "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments.",
-          "type": "string"
+          "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Reschedule an appointment",
     "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by citizenship card (its CAS, serviceNumber in lookup_appointments); the cancellation reason must be exactly one list_cancellation_reasons answers; the new slot is booked first exactly as create_appointment books it, from the same input: the new slot's flowId and slotId, the patient's document, the payer's planId and subplanId, and in classification the patient's regime, affiliateType and, for copayments, salaryRange. The service resolves the payer, program, attention type, purpose, contract and billing with its tariff from the flow and the provider's own data, as create_appointment describes; BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved, nothing was written and the original is untouched: send it and repeat. Only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the identical request is repeated, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent. agentMode true answers concise Spanish text instead.",
@@ -15464,56 +15544,56 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "flowId": {
+          "type": "string",
           "pattern": "^bf_[a-z2-7]{16}$",
-          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-          "type": "string"
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
         },
         "professionalId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A professional id list_booking_professionals offered in the flow.",
-          "type": "string"
+          "description": "A professional id list_booking_professionals offered in the flow."
         },
         "roomId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A room id list_booking_rooms offered for the professional in the flow.",
-          "type": "string"
+          "description": "A room id list_booking_rooms offered for the professional in the flow."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -15614,61 +15694,61 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "payerId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A payer id from list_payers.",
-          "type": "string"
+          "description": "A payer id from list_payers."
         },
         "serviceId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A service id, such as one search_services answers.",
-          "type": "string"
+          "description": "A service id, such as one search_services answers."
         },
         "programId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A program id from list_programs.",
-          "type": "string"
+          "description": "A program id from list_programs."
         },
         "attentionTypeId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "An attention type id the program lists in list_programs, with bookable true.",
-          "type": "string"
+          "description": "An attention type id the program lists in list_programs, with bookable true."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -15756,51 +15836,51 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "flowId": {
+          "type": "string",
           "pattern": "^bf_[a-z2-7]{16}$",
-          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-          "type": "string"
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
         },
         "professionalId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A professional id list_booking_professionals offered in the flow.",
-          "type": "string"
+          "description": "A professional id list_booking_professionals offered in the flow."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -15886,51 +15966,51 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "flowId": {
+          "type": "string",
           "pattern": "^bf_[a-z2-7]{16}$",
-          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-          "type": "string"
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
         },
         "dayId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A day id (the agenda id) list_booking_days offered in the flow.",
-          "type": "string"
+          "description": "A day id (the agenda id) list_booking_days offered in the flow."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
-          "type": "integer",
           "default": 50
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -16038,7 +16118,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "payerId",
@@ -16048,75 +16127,76 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "payerId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A payer id from list_payers.",
-          "type": "string"
+          "description": "A payer id from list_payers."
         },
         "serviceId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A service id, such as one search_services answers.",
-          "type": "string"
+          "description": "A service id, such as one search_services answers."
         },
         "programId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A program id from list_programs.",
-          "type": "string"
+          "description": "A program id from list_programs."
         },
         "attentionTypeId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "An attention type id the program lists in list_programs, with bookable true.",
-          "type": "string"
+          "description": "An attention type id the program lists in list_programs, with bookable true."
         },
         "professionalIds": {
-          "maxItems": 20,
-          "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
           "type": "array",
           "items": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "A professional id an earlier search or list answered.",
-            "type": "string"
+            "description": "A professional id an earlier search or list answered."
           },
+          "maxItems": 20,
+          "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
           "default": []
         },
         "roomIds": {
-          "maxItems": 20,
-          "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
           "type": "array",
           "items": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "A room id an earlier search or list answered.",
-            "type": "string"
+            "description": "A room id an earlier search or list answered."
           },
+          "maxItems": 20,
+          "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
           "default": []
         },
         "from": {
+          "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past.",
-          "type": "string"
+          "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
         },
         "to": {
+          "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day.",
-          "type": "string"
+          "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
         },
         "slotsPerRoom": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 20,
           "description": "The most slots answered for each room, nearest first.",
-          "type": "integer",
           "default": 3
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Search booking slots",
     "description": "Find the nearest real slots e-Oficlinic offers for one payer, service, program and attention type, in one call: it opens an availability flow, reads the professionals the provider schedules for the service, their rooms and each combination's agenda days, then the slots of the earliest days, and answers up to slotsPerRoom future slots for each room with the professional, the room, the day and the flowId and slotId that book it. Use it instead of walking list_booking_professionals, list_booking_rooms, list_booking_days and list_booking_slots. Without from it starts today in Colombia; for one requested day pass that day as both from and to. professionalIds keeps a named professional; roomIds keeps the rooms of one site, since a room is the place of care and this provider names the site only in the room's name. dates lists every agenda day with availability found in those days, at most 60, so another date can be offered and searched next. Slots already past are left out. complete false means a bound stopped the search early (at most 40 professionals, 60 professional and room combinations, 16 agenda days read for slots, and 8 seconds): narrow the filters, and never present the result as the nearest. An empty slots list concerns this payer, service and filters only. The payer must be one list_payers answers, or PAYER_NOT_FOUND; the program and attention type come from list_programs, or BOOKING_OPTION_NOT_FOUND, and an attention type that is not exactly one unit answers PROGRAM_UNITS_NOT_SUPPORTED. Read-only: nothing is locked or reserved. The flow expires 30 minutes after the search; for create_appointment or reschedule_appointment, copy the selected slot's flowId and slotId verbatim. agentMode true answers concise Spanish text instead.",
@@ -16180,41 +16260,41 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
-          "type": "integer",
           "default": 50
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -16239,9 +16319,9 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         }
       },
       "required": [
@@ -16268,9 +16348,9 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         }
       },
       "required": [
@@ -16346,46 +16426,46 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "date": {
+          "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "The appointment date in Colombia, as YYYY-MM-DD.",
-          "type": "string"
+          "description": "The appointment date in Colombia, as YYYY-MM-DD."
         },
         "professionalId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The professional's provider id, from list_professionals.",
-          "type": "string"
+          "description": "The professional's provider id, from list_professionals."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         }
       },
@@ -16476,64 +16556,64 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "kind": {
           "anyOf": [
             {
-              "const": "gender",
-              "type": "string"
+              "type": "string",
+              "const": "gender"
             },
             {
-              "const": "zone",
-              "type": "string"
+              "type": "string",
+              "const": "zone"
             },
             {
-              "const": "municipality",
-              "type": "string"
+              "type": "string",
+              "const": "municipality"
             }
           ],
           "description": "The kind."
         },
         "q": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "type": "string",
           "description": "The q."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -16706,7 +16786,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -16726,118 +16805,119 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "documentType": {
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "type": "string",
           "const": "CC",
-          "type": "string"
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{3,15}$",
-          "description": "The document number, digits only.",
-          "type": "string"
+          "description": "The document number, digits only."
         },
         "firstGivenName": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-          "description": "First legal given name.",
-          "type": "string"
+          "description": "First legal given name."
         },
         "secondGivenName": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-          "description": "Other legal given names, if any.",
-          "type": "string"
+          "description": "Other legal given names, if any."
         },
         "firstFamilyName": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-          "description": "First legal surname.",
-          "type": "string"
+          "description": "First legal surname."
         },
         "secondFamilyName": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-          "description": "Other legal surnames, if any.",
-          "type": "string"
+          "description": "Other legal surnames, if any."
         },
         "birthDate": {
+          "type": "string",
           "format": "date",
-          "description": "The confirmed birth date in YYYY-MM-DD.",
-          "type": "string"
+          "description": "The confirmed birth date in YYYY-MM-DD."
         },
         "genderId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The confirmed code from the provider's gender catalog.",
-          "type": "string"
+          "description": "The confirmed code from the provider's gender catalog."
         },
         "municipalityId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The confirmed municipality code from the provider's catalog.",
-          "type": "string"
+          "description": "The confirmed municipality code from the provider's catalog."
         },
         "zoneId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The confirmed code from the provider's residence zone catalog.",
-          "type": "string"
+          "description": "The confirmed code from the provider's residence zone catalog."
         },
         "address": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 160,
           "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-          "description": "The confirmed residence address.",
-          "type": "string"
+          "description": "The confirmed residence address."
         },
         "phone": {
+          "type": "string",
           "pattern": "^\\+?[0-9]{7,15}$",
-          "description": "The confirmed contact phone.",
-          "type": "string"
+          "description": "The confirmed contact phone."
         },
         "regimeId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The clinic-confirmed regime code.",
-          "type": "string"
+          "description": "The clinic-confirmed regime code."
         },
         "affiliateTypeId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The clinic-confirmed affiliate type code for this regime.",
-          "type": "string"
+          "description": "The clinic-confirmed affiliate type code for this regime."
         },
         "relationshipId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The provider relationship code, required when the affiliate type is neither C nor N.",
-          "type": "string"
+          "description": "The provider relationship code, required when the affiliate type is neither C nor N."
         },
         "salaryRangeId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The clinic-confirmed salary range code for this regime.",
-          "type": "string"
+          "description": "The clinic-confirmed salary range code for this regime."
         },
         "confirm": {
-          "description": "The authorized person confirmed the patient's identity and the details to save.",
+          "type": "boolean",
           "const": true,
-          "type": "boolean"
+          "description": "The authorized person confirmed the patient's identity and the details to save."
         },
         "idempotencyKey": {
+          "type": "string",
           "minLength": 8,
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-          "type": "string"
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Create a patient",
     "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with lookup_patient and must not be sent again. The result contains no patient data. Verify the saved patient with lookup_patient before attempting a booking. The submission follows the live-verified Cardiología scheduling form. agentMode true answers concise Spanish text instead.",
@@ -16888,7 +16968,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -16896,26 +16975,27 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "documentType": {
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+          "type": "string",
           "const": "CC",
-          "type": "string"
+          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{3,15}$",
-          "description": "The document number, digits only.",
-          "type": "string"
+          "description": "The document number, digits only."
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up a patient by document",
     "description": "Look up one patient in e-Oficlinic by citizenship card (CC) number, sent in the body and never in a URL. found answers a deliberately projected record (provider id, names, birth date, sex, address, phones, email, municipality) only when the provider returned a record with the requested document; not_found answers only the provider explicit negative. Any failure is not evidence that the patient is absent. This does not verify payer rights or the identity of the person presenting the document. agentMode true answers concise Spanish text instead.",
@@ -16986,46 +17066,46 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "payerId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A payer id from list_payers.",
-          "type": "string"
+          "description": "A payer id from list_payers."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17103,46 +17183,46 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "payerId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A payer id from list_payers.",
-          "type": "string"
+          "description": "A payer id from list_payers."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17227,51 +17307,51 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "payerId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A payer id from list_payers.",
-          "type": "string"
+          "description": "A payer id from list_payers."
         },
         "planId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A plan id of the payer, from list_payer_plans.",
-          "type": "string"
+          "description": "A plan id of the payer, from list_payer_plans."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17343,41 +17423,41 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17445,41 +17525,41 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17547,41 +17627,41 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 25,
           "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
-          "type": "integer",
           "default": 10
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17649,41 +17729,41 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17751,41 +17831,41 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17793,6 +17873,107 @@ export const commands = {
     },
     "title": "List relationships",
     "description": "List the relationships to the policy holder e-Oficlinic offers on its booking screen (cbparentesco), in the provider's order. A booking may take one as classification.relationship. Which one applies to a patient is the clinic's decision, never derived here. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic report-catalog list": {
+    "operation": "oficlinic.reportCatalog.list",
+    "sdkPath": [
+      "oficlinic",
+      "reportCatalog",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "moduleId",
+        "flag": "module-id",
+        "kind": "string",
+        "required": false,
+        "description": "A module id from this connection's report catalog."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization."
+        },
+        "moduleId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A module id from this connection's report catalog."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+          "default": 50
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get report catalog",
+    "description": "List the e-Oficlinic Macroinformes modules, or supply a returned moduleId for its report names and codes permitted to the live staff profile. Catalog metadata only. Page with pageInfo.nextCursor.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -17860,46 +18041,46 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "regimeId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A regime id from list_regimes.",
-          "type": "string"
+          "description": "A regime id from list_regimes."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17943,13 +18124,13 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -17979,15 +18160,15 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Sync the service catalog index",
     "description": "Start building a new generation of the connection's local service index from the provider's complete master catalog, professional directory and active professionals' configured services, or resume the one building. It reads in bounded batches between other calls, checks that the provider's totals stay constant and every id appears once, and publishes the generation only when complete; until then the previous generation keeps serving searches. A sync started in the last ten minutes that did not fail is not repeated. Answers the index's state.",
@@ -18058,46 +18239,46 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "professionalId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A professional id from list_professionals: list the services the provider configured for that professional instead of the master catalog.",
-          "type": "string"
+          "description": "A professional id from list_professionals: list the services the provider configured for that professional instead of the master catalog."
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
       },
@@ -18222,102 +18403,102 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "connectionId": {
+          "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "An Account connection id of the caller's organization.",
-          "type": "string"
+          "description": "An Account connection id of the caller's organization."
         },
         "q": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order.",
-          "type": "string"
+          "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
         },
         "excludeTerms": {
-          "maxItems": 20,
-          "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
           "type": "array",
           "items": {
+            "type": "string",
             "minLength": 2,
-            "maxLength": 60,
-            "type": "string"
+            "maxLength": 60
           },
+          "maxItems": 20,
+          "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
           "default": []
         },
         "excludeServiceIds": {
-          "maxItems": 100,
-          "description": "Hard exclusions by service id.",
           "type": "array",
           "items": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "A service id to exclude.",
-            "type": "string"
+            "description": "A service id to exclude."
           },
+          "maxItems": 100,
+          "description": "Hard exclusions by service id.",
           "default": []
         },
         "active": {
-          "description": "Only services whose master-catalog active flag is this value.",
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Only services whose master-catalog active flag is this value."
         },
         "professionalId": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional.",
-          "type": "string"
+          "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
         },
         "specialty": {
+          "type": "string",
           "minLength": 2,
           "maxLength": 80,
-          "description": "Only services configured for an active professional whose specialty contains these words (accents ignored).",
-          "type": "string"
+          "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
         },
         "configuredOnly": {
-          "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
           "type": "boolean",
+          "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
           "default": true
         },
         "includeRelated": {
-          "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
           "type": "boolean",
+          "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
           "default": false
         },
         "cursor": {
+          "type": "string",
           "minLength": 4,
           "maxLength": 192,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-          "type": "string"
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 50,
           "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
-          "type": "integer",
           "default": 10
         },
         "agentMode": {
-          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
           "default": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Search services",
     "description": "Search the e-Oficlinic services by text over the connection's local index of the provider's complete master catalog and its professionals' configured services (GRID_PROCEDIMIENTOS), read through the connection and published only when complete. Results rank by an exact provider id, code or CUPS code, then the text as a phrase of the name, every word (accents ignored, prefixes allowed), then words within a small spelling distance. excludeTerms and excludeServiceIds are hard exclusions applied before ranking: no excluded service ever comes back, related ones included. configuredOnly (true by default) keeps services configured for at least one active professional; false searches the whole master catalog, which is not coverage. includeRelated adds, below every direct match, services configured for active professionals whose specialty matches the text, marked related_specialty: it is not a claim of clinical equivalence. Nothing here is coverage, an authorization or an open slot. The first search of a connection starts building the index and answers INDEX_NOT_READY until it is complete; an older index keeps serving while a refresh builds. Pass pageInfo.nextCursor with the same filters for more. agentMode true answers concise Spanish text instead.",
@@ -25963,9 +26144,41 @@ export const commands = {
                     {
                       "type": "string",
                       "const": "arbolito/top"
+                    },
+                    {
+                      "type": "string",
+                      "const": "openai/gpt-6-luna"
+                    },
+                    {
+                      "type": "string",
+                      "const": "openai/gpt-6.1-sol"
+                    },
+                    {
+                      "type": "string",
+                      "const": "openai/gpt-5.6-luna"
+                    },
+                    {
+                      "type": "string",
+                      "const": "openai/gpt-6.1-terra"
+                    },
+                    {
+                      "type": "string",
+                      "const": "anthropic/claude-opus-5-5"
+                    },
+                    {
+                      "type": "string",
+                      "const": "anthropic/claude-haiku-5-5"
+                    },
+                    {
+                      "type": "string",
+                      "const": "anthropic/claude-sonnet-5-5"
+                    },
+                    {
+                      "type": "string",
+                      "const": "anthropic/claude-sonnet-5"
                     }
                   ],
-                  "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+                  "description": "Text Agents. Select a fixed reply model from listModels, or an existing Arbolito tier. Null selects the catalog default."
                 },
                 {
                   "type": "null"
@@ -26005,7 +26218,7 @@ export const commands = {
                       "const": "xhigh"
                     }
                   ],
-                  "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID)."
+                  "description": "Reasoning for text replies. Use listModels for the selected model’s supported levels. Null keeps its configured default. Unsupported levels are refused with AGENT_SETTINGS_INVALID."
                 },
                 {
                   "type": "null"
@@ -27016,6 +27229,80 @@ export const commands = {
     "title": "Update a Knowledge document",
     "description": "Change a document. Omitted fields stay and `null` clears one. New `text` (text documents) or `file` (file documents) replaces the content and indexes it again; a new `sourceUrl` or `crawl` (website documents) takes a new snapshot. `status: paused` hides it from every Agent without deleting it.",
     "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz models list": {
+    "operation": "raiz.models.list",
+    "sdkPath": [
+      "raiz",
+      "models",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List reply models",
+    "description": "List the versioned models available for WhatsApp and web replies. Use an id in settings.model or keep null to follow the default. A model recommended for voice can also be selected by id in settings.voice.llm. Credits depend on actual model usage and the organization's plan.",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -28234,7 +28521,7 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model tier and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other.",
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other.",
         "choices": [
           "conversations_daily",
           "handoffs_daily",
@@ -28353,7 +28640,7 @@ export const commands = {
               "const": "usage_daily"
             }
           ],
-          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model tier and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other."
+          "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other."
         },
         "to": {
           "type": "string",
@@ -36480,6 +36767,10 @@ export const schemaComponents = {
                 },
                 {
                   "type": "string",
+                  "const": "arbol_cost"
+                },
+                {
+                  "type": "string",
                   "const": "agenda_plan"
                 },
                 {
@@ -36697,6 +36988,10 @@ export const schemaComponents = {
                 {
                   "type": "string",
                   "const": "sms_messages"
+                },
+                {
+                  "type": "string",
+                  "const": "arbol_cost"
                 },
                 {
                   "type": "string",
@@ -42867,6 +43162,10 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "arbol_cost"
+          },
+          {
+            "type": "string",
             "const": "agenda_plan"
           },
           {
@@ -42968,7 +43267,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/AccountUsageFeature"
         },
-        "maxItems": 17
+        "maxItems": 18
       },
       "days": {
         "type": "array",
@@ -172630,7 +172929,6 @@ export const schemaComponents = {
     "type": "string"
   },
   "InsightsGetReportResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "from",
@@ -172640,31 +172938,32 @@ export const schemaComponents = {
     ],
     "properties": {
       "from": {
+        "type": "string",
         "description": "A day, as YYYY-MM-DD.",
         "format": "date",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "type": "string"
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
       },
       "reportId": {
         "type": "string"
       },
       "rows": {
-        "description": "One row per day and dimension, with the report's figures.",
         "type": "array",
         "items": {
           "type": "object",
           "patternProperties": {
-            "^(.*)$": {}
+            "^.*$": {}
           }
-        }
+        },
+        "description": "One row per day and dimension, with the report's figures."
       },
       "to": {
+        "type": "string",
         "description": "A day, as YYYY-MM-DD.",
         "format": "date",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "type": "string"
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "InsightsGetReportResultResponse": {
     "type": "object",
@@ -172881,7 +173180,6 @@ export const schemaComponents = {
     }
   },
   "InsightsReportPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -172890,22 +173188,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/InsightsReportSummary"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "InsightsReportPageResponse": {
     "type": "object",
@@ -172936,7 +173235,6 @@ export const schemaComponents = {
     }
   },
   "InsightsReportSummary": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "description",
@@ -172949,7 +173247,8 @@ export const schemaComponents = {
       "reportId": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "InsightsReportUnavailableFailure": {
     "type": "object",
@@ -176704,7 +177003,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicAffiliateType": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -176713,21 +177011,21 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's affiliate type code (Codigo): pass it as classification.affiliateType.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's affiliate type code (Codigo): pass it as classification.affiliateType."
       },
       "regimeId": {
-        "description": "The regime it was listed for.",
-        "type": "string"
+        "type": "string",
+        "description": "The regime it was listed for."
       },
       "name": {
-        "description": "The affiliate type's name (Descripcion).",
-        "type": "string"
+        "type": "string",
+        "description": "The affiliate type's name (Descripcion)."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAffiliateTypePage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -176736,38 +177034,38 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicAffiliateType"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAgentText": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "text"
     ],
     "properties": {
       "text": {
-        "description": "Concise Spanish facts of the answer, with the ids and cursor to continue. Pending or unknown outcomes are stated as such.",
-        "type": "string"
+        "type": "string",
+        "description": "Concise Spanish facts of the answer, with the ids and cursor to continue. Pending or unknown outcomes are stated as such."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAppointment": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "date",
@@ -176785,16 +177083,16 @@ export const schemaComponents = {
     ],
     "properties": {
       "date": {
-        "description": "The appointment date (FecCita), as an ISO date.",
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The appointment date (FecCita), as an ISO date."
       },
       "label": {
         "anyOf": [
@@ -176827,7 +177125,6 @@ export const schemaComponents = {
         ]
       },
       "serviceNumber": {
-        "description": "The provider's CAS number of the appointment. For an assigned appointment, it is the appointmentId a reschedule takes.",
         "anyOf": [
           {
             "type": "string"
@@ -176835,7 +177132,8 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's CAS number of the appointment. For an assigned appointment, it is the appointmentId a reschedule takes."
       },
       "professional": {
         "anyOf": [
@@ -176907,10 +177205,10 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAppointmentBooking": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "idempotencyKey",
@@ -176936,25 +177234,25 @@ export const schemaComponents = {
         "type": "string"
       },
       "status": {
-        "description": "The provider answered a strictly positive appointment number, which its own booking screen treats as created.",
+        "type": "string",
         "const": "acknowledged",
-        "type": "string"
+        "description": "The provider answered a strictly positive appointment number, which its own booking screen treats as created."
       },
       "verification": {
-        "description": "The only evidence is the provider's acknowledgement, mapped from its source; use appointment lookup to independently verify the saved appointment.",
+        "type": "string",
         "const": "provider_acknowledgement",
-        "type": "string"
+        "description": "The only evidence is the provider's acknowledgement, mapped from its source; use appointment lookup to independently verify the saved appointment."
       },
       "providerReference": {
+        "type": "string",
         "pattern": "^[1-9][0-9]{0,11}$",
-        "description": "The appointment number the provider answered. Its relation to the CAS that appointment history shows is not verified.",
-        "type": "string"
+        "description": "The appointment number the provider answered. Its relation to the CAS that appointment history shows is not verified."
       },
       "date": {
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
@@ -176975,7 +177273,6 @@ export const schemaComponents = {
         ]
       },
       "professional": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -176988,10 +177285,10 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "room": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177004,10 +177301,10 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "service": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177024,10 +177321,10 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "payer": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177040,7 +177337,8 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "planId": {
         "type": "string"
@@ -177065,13 +177363,13 @@ export const schemaComponents = {
         "type": "string"
       },
       "acknowledgedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAppointmentCancellation": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "appointmentId",
@@ -177080,18 +177378,19 @@ export const schemaComponents = {
     ],
     "properties": {
       "appointmentId": {
-        "pattern": "^[0-9]{1,15}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{1,15}$"
       },
       "status": {
-        "const": "cancelled",
-        "type": "string"
+        "type": "string",
+        "const": "cancelled"
       },
       "verification": {
-        "const": "provider_acknowledgement",
-        "type": "string"
+        "type": "string",
+        "const": "provider_acknowledgement"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAppointmentNotCancellableFailure": {
     "type": "object",
@@ -177196,7 +177495,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicAppointmentPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -177205,25 +177503,205 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicAppointment"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentReport": {
+    "type": "object",
+    "required": [
+      "appointments",
+      "date",
+      "report",
+      "format",
+      "headers",
+      "rowCount"
+    ],
+    "properties": {
+      "appointments": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "required": [
+              "distinctCas",
+              "withPhone",
+              "withSingleColombianMobile",
+              "mentioningWhatsAppInNotes",
+              "siteMentions"
+            ],
+            "properties": {
+              "distinctCas": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "withPhone": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "withSingleColombianMobile": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mentioningWhatsAppInNotes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "siteMentions": {
+                "type": "object",
+                "required": [
+                  "ibague",
+                  "espinal",
+                  "honda",
+                  "girardot"
+                ],
+                "properties": {
+                  "ibague": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "espinal": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "honda": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "girardot": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "report": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "agendaDetail"
+          },
+          {
+            "type": "string",
+            "const": "printedAgenda"
+          },
+          {
+            "type": "string",
+            "const": "appointmentTiming"
+          }
+        ]
+      },
+      "format": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "htmlTable"
+          },
+          {
+            "type": "string",
+            "const": "webPage"
+          },
+          {
+            "type": "string",
+            "const": "xmlWorkbook"
+          },
+          {
+            "type": "string",
+            "const": "binaryWorkbook"
+          },
+          {
+            "type": "string",
+            "const": "pdf"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          },
+          {
+            "type": "string",
+            "const": "notGranted"
+          }
+        ]
+      },
+      "headers": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 72
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 120
+        },
+        "maxItems": 12
+      },
+      "rowCount": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentReportResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicAppointmentReport"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
     }
   },
   "OficlinicAppointmentReschedule": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "idempotencyKey",
@@ -177236,23 +177714,22 @@ export const schemaComponents = {
         "type": "string"
       },
       "status": {
-        "description": "completed: the new booking and the original's cancellation were both acknowledged by the provider. partial: the new booking was acknowledged and the original's cancellation is pending, unknown or not possible; the patient may hold both appointments.",
         "anyOf": [
           {
-            "const": "completed",
-            "type": "string"
+            "type": "string",
+            "const": "completed"
           },
           {
-            "const": "partial",
-            "type": "string"
+            "type": "string",
+            "const": "partial"
           }
-        ]
+        ],
+        "description": "completed: the new booking and the original's cancellation were both acknowledged by the provider. partial: the new booking was acknowledged and the original's cancellation is pending, unknown or not possible; the patient may hold both appointments."
       },
       "newAppointment": {
         "$ref": "#/components/schemas/OficlinicAppointmentBooking"
       },
       "previousAppointment": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177260,36 +177737,37 @@ export const schemaComponents = {
         ],
         "properties": {
           "id": {
-            "description": "The original appointment's CAS.",
-            "type": "string"
+            "type": "string",
+            "description": "The original appointment's CAS."
           },
           "cancellation": {
-            "description": "confirmed: the provider answered its cancellation success (success true, requestedId 1). pending: nothing was sent yet; repeat the same request with the same idempotencyKey to continue. unknown: it was sent and its answer was lost or unrecognized; it is never resent, so check the patient's cancelled appointments. not_cancellable: the original is no longer an upcoming assigned appointment of the patient, so nothing was sent.",
             "anyOf": [
               {
-                "const": "confirmed",
-                "type": "string"
+                "type": "string",
+                "const": "confirmed"
               },
               {
-                "const": "pending",
-                "type": "string"
+                "type": "string",
+                "const": "pending"
               },
               {
-                "const": "unknown",
-                "type": "string"
+                "type": "string",
+                "const": "unknown"
               },
               {
-                "const": "not_cancellable",
-                "type": "string"
+                "type": "string",
+                "const": "not_cancellable"
               }
-            ]
+            ],
+            "description": "confirmed: the provider answered its cancellation success (success true, requestedId 1). pending: nothing was sent yet; repeat the same request with the same idempotencyKey to continue. unknown: it was sent and its answer was lost or unrecognized; it is never resent, so check the patient's cancelled appointments. not_cancellable: the original is no longer an upcoming assigned appointment of the patient, so nothing was sent."
           }
-        }
+        },
+        "additionalProperties": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingDateOffer": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "dayId",
@@ -177301,31 +177779,30 @@ export const schemaComponents = {
     ],
     "properties": {
       "dayId": {
-        "description": "The provider's agenda id (agendaID): pass it as dayId for its slots.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's agenda id (agendaID): pass it as dayId for its slots."
       },
       "date": {
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
       },
       "availableCount": {
-        "description": "The provider's Disponibles count; null when not a count.",
         "anyOf": [
           {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Disponibles count; null when not a count."
       },
       "slotsListed": {
-        "description": "Whether this search read the day's slots; its future ones are in slots.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Whether this search read the day's slots; its future ones are in slots."
       },
       "professional": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177338,10 +177815,10 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "room": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177354,12 +177831,13 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingDay": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -177371,32 +177849,32 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's agenda id for the day (agendaID): pass it as dayId for its slots.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's agenda id for the day (agendaID): pass it as dayId for its slots."
       },
       "date": {
-        "description": "The day (agendaFecha); null when the provider's format is not recognized.",
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The day (agendaFecha); null when the provider's format is not recognized."
       },
       "availableCount": {
-        "description": "The provider's Disponibles count; null when not a count.",
         "anyOf": [
           {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Disponibles count; null when not a count."
       },
       "professionalId": {
         "type": "string"
@@ -177405,13 +177883,13 @@ export const schemaComponents = {
         "type": "string"
       },
       "flowId": {
-        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
-        "type": "string"
+        "type": "string",
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingDayPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -177420,22 +177898,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicBookingDay"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingOptionNotFoundFailure": {
     "type": "object",
@@ -177472,7 +177951,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicBookingProfessional": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -177487,12 +177965,12 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's professional id (profesionalID).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's professional id (profesionalID)."
       },
       "name": {
-        "description": "The professional's name (profesionalDescripcion).",
-        "type": "string"
+        "type": "string",
+        "description": "The professional's name (profesionalDescripcion)."
       },
       "specialty": {
         "anyOf": [
@@ -177505,34 +177983,34 @@ export const schemaComponents = {
         ]
       },
       "serviceId": {
-        "description": "The service the flow was opened for.",
-        "type": "string"
+        "type": "string",
+        "description": "The service the flow was opened for."
       },
       "payerId": {
-        "description": "The payer the flow was opened for.",
-        "type": "string"
+        "type": "string",
+        "description": "The payer the flow was opened for."
       },
       "programId": {
-        "description": "The program the flow was opened for.",
-        "type": "string"
+        "type": "string",
+        "description": "The program the flow was opened for."
       },
       "attentionTypeId": {
-        "description": "The one-unit attention type of the program the flow was opened for.",
-        "type": "string"
+        "type": "string",
+        "description": "The one-unit attention type of the program the flow was opened for."
       },
       "flowId": {
-        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
-        "type": "string"
+        "type": "string",
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself."
       },
       "flowExpiresAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "When the flow expires.",
-        "type": "string"
+        "description": "When the flow expires."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingProfessionalPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -177541,25 +178019,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicBookingProfessional"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingRoom": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -177569,24 +178047,24 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's room code (Codigo).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's room code (Codigo)."
       },
       "name": {
-        "description": "The room's name (Descripcion).",
-        "type": "string"
+        "type": "string",
+        "description": "The room's name (Descripcion)."
       },
       "professionalId": {
         "type": "string"
       },
       "flowId": {
-        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
-        "type": "string"
+        "type": "string",
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingRoomPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -177595,25 +178073,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicBookingRoom"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingSlot": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -177630,8 +178108,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's slot id (citaID): pass it as slotId to book.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's slot id (citaID): pass it as slotId to book."
       },
       "dayId": {
         "type": "string"
@@ -177639,8 +178117,8 @@ export const schemaComponents = {
       "date": {
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
@@ -177648,7 +178126,6 @@ export const schemaComponents = {
         ]
       },
       "label": {
-        "description": "The slot as the provider describes it (citaDescripcion), usually its time.",
         "anyOf": [
           {
             "type": "string"
@@ -177656,10 +178133,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The slot as the provider describes it (citaDescripcion), usually its time."
       },
       "status": {
-        "description": "The provider's Estado value, unchanged; its values are not verified yet.",
         "anyOf": [
           {
             "type": "string"
@@ -177667,53 +178144,54 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Estado value, unchanged; its values are not verified yet."
       },
       "startsAt": {
-        "description": "The exact IdCita start time on the agenda date, in America/Bogota; null if unrecognized.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The exact IdCita start time on the agenda date, in America/Bogota; null if unrecognized."
       },
       "endsAt": {
-        "description": "The exact IdCita end time on the agenda date; no duration is inferred from the label.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The exact IdCita end time on the agenda date; no duration is inferred from the label."
       },
       "groupId": {
+        "type": "integer",
         "minimum": 0,
-        "description": "The provider's GrupoCita identifier.",
-        "type": "integer"
+        "description": "The provider's GrupoCita identifier."
       },
       "webBookable": {
-        "description": "The provider's citaAsignarWeb flag; it does not gate staff bookings.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "The provider's citaAsignarWeb flag; it does not gate staff bookings."
       },
       "priorityGroup": {
-        "description": "The provider's citaGrupoPrioritario flag; it is not an availability verdict.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "The provider's citaGrupoPrioritario flag; it is not an availability verdict."
       },
       "flowId": {
-        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself.",
-        "type": "string"
+        "type": "string",
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingSlotOffer": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -177728,24 +178206,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's slot id (citaID): pass it as slotId to book.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's slot id (citaID): pass it as slotId to book."
       },
       "flowId": {
-        "description": "The availability flow of this slot: pass it with slotId to book.",
-        "type": "string"
+        "type": "string",
+        "description": "The availability flow of this slot: pass it with slotId to book."
       },
       "dayId": {
-        "description": "The provider's agenda id of the slot's day.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's agenda id of the slot's day."
       },
       "date": {
+        "type": "string",
         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The slot's day in Colombia.",
-        "type": "string"
+        "description": "The slot's day in Colombia."
       },
       "label": {
-        "description": "The slot as the provider describes it (citaDescripcion), usually its time.",
         "anyOf": [
           {
             "type": "string"
@@ -177753,34 +178230,34 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The slot as the provider describes it (citaDescripcion), usually its time."
       },
       "startsAt": {
-        "description": "The slot's exact start in America/Bogota; null if unrecognized.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The slot's exact start in America/Bogota; null if unrecognized."
       },
       "endsAt": {
-        "description": "The slot's exact end; null if unrecognized.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The slot's exact end; null if unrecognized."
       },
       "professional": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177793,10 +178270,10 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "room": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -177809,12 +178286,13 @@ export const schemaComponents = {
           "name": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingSlotPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -177823,25 +178301,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicBookingSlot"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingSlotSearch": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "flowId",
@@ -177854,51 +178332,52 @@ export const schemaComponents = {
     ],
     "properties": {
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "flowExpiresAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "When the flow expires.",
-        "type": "string"
+        "description": "When the flow expires."
       },
       "from": {
+        "type": "string",
         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The first day searched.",
-        "type": "string"
+        "description": "The first day searched."
       },
       "to": {
-        "description": "The last day searched; null when open.",
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The last day searched; null when open."
       },
       "complete": {
-        "description": "false when a bound stopped the search before every matching professional, room and day was read: nearer slots may exist.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "false when a bound stopped the search before every matching professional, room and day was read: nearer slots may exist."
       },
       "slots": {
-        "description": "The nearest future slots of each room, earliest first.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicBookingSlotOffer"
-        }
+        },
+        "description": "The nearest future slots of each room, earliest first."
       },
       "dates": {
-        "description": "The agenda days with availability in the searched days, earliest first.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicBookingDateOffer"
-        }
+        },
+        "description": "The agenda days with availability in the searched days, earliest first."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingValueUnresolvedFailure": {
     "type": "object",
@@ -177988,7 +178467,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicCancelAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -177998,34 +178476,33 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "confirm": {
-        "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment."
       },
       "cancellation": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "reason",
@@ -178033,26 +178510,28 @@ export const schemaComponents = {
         ],
         "properties": {
           "reason": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
-            "type": "string"
+            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND."
           },
           "observations": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
             "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
-            "type": "string"
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicCancelAppointmentConflictError": {
     "type": "object",
@@ -178354,20 +178833,19 @@ export const schemaComponents = {
     }
   },
   "OficlinicCancellationReason": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "reason"
     ],
     "properties": {
       "reason": {
-        "description": "The reason as the provider lists it: pass it exactly as cancellation.reason.",
-        "type": "string"
+        "type": "string",
+        "description": "The reason as the provider lists it: pass it exactly as cancellation.reason."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicCancellationReasonPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -178376,22 +178854,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicCancellationReason"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicConnectionBusyFailure": {
     "type": "object",
@@ -178558,7 +179037,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicConnectionView": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -178572,76 +179050,76 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "name": {
         "type": "string"
       },
       "status": {
-        "description": "Account's status of the connection; only an active one serves reads.",
         "anyOf": [
           {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           {
-            "const": "disabled",
-            "type": "string"
+            "type": "string",
+            "const": "disabled"
           },
           {
-            "const": "failed",
-            "type": "string"
+            "type": "string",
+            "const": "failed"
           }
-        ]
+        ],
+        "description": "Account's status of the connection; only an active one serves reads."
       },
       "session": {
-        "description": "ready serves reads; expired renews once from Account on the next read; signing_in is an interrupted sign-in the next read resumes; stopped needs a new verification; none has no local session.",
         "anyOf": [
           {
-            "const": "ready",
-            "type": "string"
+            "type": "string",
+            "const": "ready"
           },
           {
-            "const": "expired",
-            "type": "string"
+            "type": "string",
+            "const": "expired"
           },
           {
-            "const": "signing_in",
-            "type": "string"
+            "type": "string",
+            "const": "signing_in"
           },
           {
-            "const": "stopped",
-            "type": "string"
+            "type": "string",
+            "const": "stopped"
           },
           {
-            "const": "none",
-            "type": "string"
+            "type": "string",
+            "const": "none"
           }
-        ]
+        ],
+        "description": "ready serves reads; expired renews once from Account on the next read; signing_in is an interrupted sign-in the next read resumes; stopped needs a new verification; none has no local session."
       },
       "stopReason": {
         "anyOf": [
           {
-            "const": "credentials_rejected",
-            "type": "string"
+            "type": "string",
+            "const": "credentials_rejected"
           },
           {
-            "const": "sign_in_unconfirmed",
-            "type": "string"
+            "type": "string",
+            "const": "sign_in_unconfirmed"
           },
           {
-            "const": "identity_mismatch",
-            "type": "string"
+            "type": "string",
+            "const": "identity_mismatch"
           },
           {
-            "const": "session_rejected",
-            "type": "string"
+            "type": "string",
+            "const": "session_rejected"
           },
           {
-            "const": "provider_changed",
-            "type": "string"
+            "type": "string",
+            "const": "provider_changed"
           },
           {
             "type": "null"
@@ -178651,7 +179129,6 @@ export const schemaComponents = {
       "context": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "companyId",
@@ -178660,21 +179137,22 @@ export const schemaComponents = {
             ],
             "properties": {
               "companyId": {
+                "type": "string",
                 "pattern": "^[0-9]{1,9}$",
-                "description": "A code of the provider's own catalogs, digits only.",
-                "type": "string"
+                "description": "A code of the provider's own catalogs, digits only."
               },
               "siteId": {
+                "type": "string",
                 "pattern": "^[0-9]{1,9}$",
-                "description": "A code of the provider's own catalogs, digits only.",
-                "type": "string"
+                "description": "A code of the provider's own catalogs, digits only."
               },
               "ipsId": {
+                "type": "string",
                 "pattern": "^[0-9]{1,9}$",
-                "description": "A code of the provider's own catalogs, digits only.",
-                "type": "string"
+                "description": "A code of the provider's own catalogs, digits only."
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -178684,8 +179162,8 @@ export const schemaComponents = {
       "verifiedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -178695,15 +179173,16 @@ export const schemaComponents = {
       "lastUsedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicConnectionViewResponse": {
     "type": "object",
@@ -178821,7 +179300,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicCreateAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "confirm",
@@ -178835,72 +179313,70 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "confirm": {
-        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
       },
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "slotId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
-        "type": "string"
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
-        "type": "string"
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
       },
       "planId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A plan of the payer, from list_payer_plans.",
-        "type": "string"
+        "description": "A plan of the payer, from list_payer_plans."
       },
       "subplanId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A subplan of the plan, from list_payer_subplans.",
-        "type": "string"
+        "description": "A subplan of the plan, from list_payer_subplans."
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
-            "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
       },
       "classification": {
-        "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
@@ -178908,75 +179384,75 @@ export const schemaComponents = {
         ],
         "properties": {
           "affiliateType": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime."
           },
           "regime": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers."
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "programId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
-            "type": "string"
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
           },
           "attentionTypeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
-            "type": "string"
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
           },
           "purposeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
             "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string",
             "default": "10"
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
       },
       "billing": {
-        "additionalProperties": false,
-        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -178992,172 +179468,175 @@ export const schemaComponents = {
         ],
         "properties": {
           "tariff": {
+            "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
-            "type": "string"
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
           },
           "billPrivately": {
-            "description": "Sent as pFacturarParticular.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarParticular."
           },
           "billCopayments": {
-            "description": "Sent as pFacturarCopagos.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarCopagos."
           },
           "enteredCopayment": {
-            "description": "Sent as pCopagoDigitado.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pCopagoDigitado."
           },
           "copaymentPercentage": {
-            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
           },
           "maxCopayment": {
-            "description": "Sent as pMaxCopago.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pMaxCopago."
           },
           "indicatedModeratorFee": {
-            "description": "Sent as pvlrCuotaModeradoraIndicada.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
           },
           "exempt": {
-            "description": "Sent as pExento.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pExento."
           },
           "courtOrder": {
-            "description": "Sent as pTutela.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pTutela."
           },
           "markExempt": {
-            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
       },
       "referral": {
-        "additionalProperties": false,
-        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
           "requestingProfessionalId": {
-            "description": "Sent as pProfeSol; empty when null.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pProfeSol; empty when null.",
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z-]{1,30}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "default": null
           },
           "requestedByUser": {
-            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "default": false
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
       },
       "observations": {
-        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "anyOf": [
           {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
-            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "type": "string"
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
           },
           {
             "type": "null"
           }
         ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "default": null
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicCreateAppointmentConflictError": {
     "type": "object",
@@ -179528,7 +180007,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicCreatePatientBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -179548,118 +180026,119 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "firstGivenName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "First legal given name.",
-        "type": "string"
+        "description": "First legal given name."
       },
       "secondGivenName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "Other legal given names, if any.",
-        "type": "string"
+        "description": "Other legal given names, if any."
       },
       "firstFamilyName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "First legal surname.",
-        "type": "string"
+        "description": "First legal surname."
       },
       "secondFamilyName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "Other legal surnames, if any.",
-        "type": "string"
+        "description": "Other legal surnames, if any."
       },
       "birthDate": {
+        "type": "string",
         "format": "date",
-        "description": "The confirmed birth date in YYYY-MM-DD.",
-        "type": "string"
+        "description": "The confirmed birth date in YYYY-MM-DD."
       },
       "genderId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The confirmed code from the provider's gender catalog.",
-        "type": "string"
+        "description": "The confirmed code from the provider's gender catalog."
       },
       "municipalityId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The confirmed municipality code from the provider's catalog.",
-        "type": "string"
+        "description": "The confirmed municipality code from the provider's catalog."
       },
       "zoneId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The confirmed code from the provider's residence zone catalog.",
-        "type": "string"
+        "description": "The confirmed code from the provider's residence zone catalog."
       },
       "address": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 160,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "The confirmed residence address.",
-        "type": "string"
+        "description": "The confirmed residence address."
       },
       "phone": {
+        "type": "string",
         "pattern": "^\\+?[0-9]{7,15}$",
-        "description": "The confirmed contact phone.",
-        "type": "string"
+        "description": "The confirmed contact phone."
       },
       "regimeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The clinic-confirmed regime code.",
-        "type": "string"
+        "description": "The clinic-confirmed regime code."
       },
       "affiliateTypeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The clinic-confirmed affiliate type code for this regime.",
-        "type": "string"
+        "description": "The clinic-confirmed affiliate type code for this regime."
       },
       "relationshipId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The provider relationship code, required when the affiliate type is neither C nor N.",
-        "type": "string"
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
       },
       "salaryRangeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The clinic-confirmed salary range code for this regime.",
-        "type": "string"
+        "description": "The clinic-confirmed salary range code for this regime."
       },
       "confirm": {
-        "description": "The authorized person confirmed the patient's identity and the details to save.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "The authorized person confirmed the patient's identity and the details to save."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicCreatePatientConflictError": {
     "type": "object",
@@ -179912,7 +180391,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicDailyRosterAppointment": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "appointmentId",
@@ -179925,43 +180403,43 @@ export const schemaComponents = {
     ],
     "properties": {
       "appointmentId": {
-        "pattern": "^[0-9]{1,15}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{1,15}$"
       },
       "date": {
+        "type": "string",
         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-        "description": "The appointment date in Colombia, as YYYY-MM-DD.",
-        "type": "string"
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
       },
       "timeLabel": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "professional": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 256,
-        "type": "string"
+        "maxLength": 256
       },
       "location": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 256,
-        "type": "string"
+        "maxLength": 256
       },
       "patientName": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 256,
-        "type": "string"
+        "maxLength": 256
       },
       "service": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 256,
-        "type": "string"
+        "maxLength": 256
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicDailyRosterPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -179970,22 +180448,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicDailyRosterAppointment"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicDailyRosterPageResponse": {
     "type": "object",
@@ -180012,6 +180491,247 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetAppointmentReportBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetAppointmentReportConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetAppointmentReportServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetAppointmentReportTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetAppointmentReportUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetAppointmentReportUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
       }
     }
   },
@@ -180326,6 +181046,292 @@ export const schemaComponents = {
     }
   },
   "OficlinicGetDailyRosterUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetReportCatalogBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetReportCatalogBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetReportCatalogConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetReportCatalogServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetReportCatalogTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicGetReportCatalogUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicGetReportCatalogUnprocessableContentFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/CredentialsRejectedFailure"
@@ -186688,7 +187694,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicLookupAppointmentsBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -186697,75 +187702,76 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "status": {
-        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category.",
         "anyOf": [
           {
-            "const": "assigned",
-            "type": "string"
+            "type": "string",
+            "const": "assigned"
           },
           {
-            "const": "cancelled",
-            "type": "string"
+            "type": "string",
+            "const": "cancelled"
           },
           {
-            "const": "absence",
-            "type": "string"
+            "type": "string",
+            "const": "absence"
           },
           {
-            "const": "legalized",
-            "type": "string"
+            "type": "string",
+            "const": "legalized"
           }
-        ]
+        ],
+        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
-        "type": "integer",
         "default": 15
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicLookupAppointmentsConflictError": {
     "type": "object",
@@ -187096,7 +188102,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicLookupPatientBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -187104,26 +188109,27 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicLookupPatientConflictError": {
     "type": "object",
@@ -187359,7 +188365,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicPatient": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -187379,8 +188384,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's internal patient id, which appointment history refers to.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's internal patient id, which appointment history refers to."
       },
       "documentType": {
         "type": "string"
@@ -187421,8 +188426,8 @@ export const schemaComponents = {
       "birthDate": {
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
@@ -187499,7 +188504,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPatientAlreadyRegisteredFailure": {
     "type": "object",
@@ -187536,7 +188542,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicPatientFound": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "status",
@@ -187545,20 +188550,20 @@ export const schemaComponents = {
     ],
     "properties": {
       "status": {
-        "const": "found",
-        "type": "string"
+        "type": "string",
+        "const": "found"
       },
       "observedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "patient": {
         "$ref": "#/components/schemas/OficlinicPatient"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPatientNotFound": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "status",
@@ -187567,17 +188572,18 @@ export const schemaComponents = {
     ],
     "properties": {
       "status": {
-        "const": "not_found",
-        "type": "string"
+        "type": "string",
+        "const": "not_found"
       },
       "observedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "patient": {
         "type": "null"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPatientNotFoundFailure": {
     "type": "object",
@@ -187648,7 +188654,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicPatientRegistration": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "status",
@@ -187656,17 +188661,17 @@ export const schemaComponents = {
     ],
     "properties": {
       "status": {
-        "const": "created",
-        "type": "string"
+        "type": "string",
+        "const": "created"
       },
       "verification": {
-        "const": "provider_acknowledgement",
-        "type": "string"
+        "type": "string",
+        "const": "provider_acknowledgement"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayer": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -187679,11 +188684,10 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's payer id (IdCliente).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's payer id (IdCliente)."
       },
       "code": {
-        "description": "The provider's payer code (Codigo).",
         "anyOf": [
           {
             "type": "string"
@@ -187691,14 +188695,14 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's payer code (Codigo)."
       },
       "name": {
-        "description": "The payer name (Descripcion), as the provider spells it.",
-        "type": "string"
+        "type": "string",
+        "description": "The payer name (Descripcion), as the provider spells it."
       },
       "providerClass": {
-        "description": "The provider's Clase value, unchanged.",
         "anyOf": [
           {
             "type": "string"
@@ -187706,10 +188710,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Clase value, unchanged."
       },
       "providerType": {
-        "description": "The provider's Tipo value, unchanged.",
         "anyOf": [
           {
             "type": "string"
@@ -187717,10 +188721,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Tipo value, unchanged."
       },
       "usesAttentionList": {
-        "description": "Whether the provider checks an attention list for this payer; null for an unrecognized flag.",
         "anyOf": [
           {
             "type": "boolean"
@@ -187728,10 +188732,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Whether the provider checks an attention list for this payer; null for an unrecognized flag."
       },
       "requiresAuthorization": {
-        "description": "Whether the provider requires an authorization number; null for an unrecognized flag.",
         "anyOf": [
           {
             "type": "boolean"
@@ -187739,12 +188743,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Whether the provider requires an authorization number; null for an unrecognized flag."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerContract": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -187758,19 +188763,18 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's contract id (IdContrato).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's contract id (IdContrato)."
       },
       "payerId": {
-        "description": "The payer the contract was listed for.",
-        "type": "string"
+        "type": "string",
+        "description": "The payer the contract was listed for."
       },
       "name": {
-        "description": "The contract's description (Descripcion), or its Contrato value when blank.",
-        "type": "string"
+        "type": "string",
+        "description": "The contract's description (Descripcion), or its Contrato value when blank."
       },
       "code": {
-        "description": "The provider's Contrato value.",
         "anyOf": [
           {
             "type": "string"
@@ -187778,10 +188782,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Contrato value."
       },
       "number": {
-        "description": "The contract number (NroContrato).",
         "anyOf": [
           {
             "type": "string"
@@ -187789,34 +188793,34 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The contract number (NroContrato)."
       },
       "from": {
-        "description": "The first day (FecDesde); null when blank or in an unrecognized format.",
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The first day (FecDesde); null when blank or in an unrecognized format."
       },
       "to": {
-        "description": "The last day (FecHasta); null when blank or in an unrecognized format.",
         "anyOf": [
           {
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The last day (FecHasta); null when blank or in an unrecognized format."
       },
       "active": {
-        "description": "The provider's Activo flag; null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -187824,12 +188828,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Activo flag; null for an unrecognized value."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerContractPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -187838,22 +188843,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicPayerContract"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerNotFoundFailure": {
     "type": "object",
@@ -187924,7 +188930,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicPayerPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -187933,25 +188938,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicPayer"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerPlan": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -187961,19 +188966,18 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's plan id (IdPlan).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's plan id (IdPlan)."
       },
       "payerId": {
-        "description": "The payer the plan was listed for.",
-        "type": "string"
+        "type": "string",
+        "description": "The payer the plan was listed for."
       },
       "name": {
-        "description": "The plan name (Descripcion), as the provider spells it.",
-        "type": "string"
+        "type": "string",
+        "description": "The plan name (Descripcion), as the provider spells it."
       },
       "exemptFromCharge": {
-        "description": "The provider's ExentoCobro flag; null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -187981,12 +188985,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's ExentoCobro flag; null for an unrecognized value."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerPlanPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -187995,25 +189000,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicPayerPlan"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerSubplan": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -188026,19 +189031,18 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's subplan id (IdSubPlan).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's subplan id (IdSubPlan)."
       },
       "planId": {
-        "description": "The plan the subplan was listed for.",
-        "type": "string"
+        "type": "string",
+        "description": "The plan the subplan was listed for."
       },
       "name": {
-        "description": "The subplan name (Descripcion), as the provider spells it.",
-        "type": "string"
+        "type": "string",
+        "description": "The subplan name (Descripcion), as the provider spells it."
       },
       "billsDentalProcedures": {
-        "description": "The provider's FacturarProcOdo flag; null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -188046,10 +189050,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's FacturarProcOdo flag; null for an unrecognized value."
       },
       "billsMedicalProcedures": {
-        "description": "The provider's FacturarProcMed flag; null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -188057,10 +189061,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's FacturarProcMed flag; null for an unrecognized value."
       },
       "billsPreventionActivities": {
-        "description": "The provider's FacturarActPyP flag; null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -188068,10 +189072,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's FacturarActPyP flag; null for an unrecognized value."
       },
       "billsMedicalActivities": {
-        "description": "The provider's FacturarActMed flag; null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -188079,12 +189083,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's FacturarActMed flag; null for an unrecognized value."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerSubplanPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -188093,25 +189098,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicPayerSubplan"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicProfessional": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -188121,15 +189126,14 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's professional id (idrecord).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's professional id (idrecord)."
       },
       "name": {
-        "description": "The professional name (descripcion), as the provider spells it.",
-        "type": "string"
+        "type": "string",
+        "description": "The professional name (descripcion), as the provider spells it."
       },
       "specialty": {
-        "description": "The specialty name (nomespecialidad).",
         "anyOf": [
           {
             "type": "string"
@@ -188137,10 +189141,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The specialty name (nomespecialidad)."
       },
       "active": {
-        "description": "The provider's active flag (activo); null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -188148,9 +189152,11 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's active flag (activo); null for an unrecognized value."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicProfessionalNotFoundFailure": {
     "type": "object",
@@ -188187,7 +189193,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicProfessionalPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -188196,25 +189201,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicProfessional"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicProgram": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -188225,15 +189230,14 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's program id (IdPrograma): pass it as programId.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's program id (IdPrograma): pass it as programId."
       },
       "name": {
-        "description": "The program's name (Descripcion).",
-        "type": "string"
+        "type": "string",
+        "description": "The program's name (Descripcion)."
       },
       "sourcePurpose": {
-        "description": "The provider's Finalidad value, a catalog fact. It is never applied to a booking: purposeId stays explicit.",
         "anyOf": [
           {
             "type": "string"
@@ -188241,10 +189245,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Finalidad value, a catalog fact. It is never applied to a booking: purposeId stays explicit."
       },
       "exempt": {
-        "description": "The provider's Exento flag, a catalog fact and no payer policy; null for an unrecognized value.",
         "anyOf": [
           {
             "type": "boolean"
@@ -188252,13 +189256,12 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's Exento flag, a catalog fact and no payer policy; null for an unrecognized value."
       },
       "attentionTypes": {
-        "maxItems": 500,
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id",
@@ -188268,36 +189271,38 @@ export const schemaComponents = {
           ],
           "properties": {
             "id": {
-              "description": "The provider's attention type code (Codigo): pass it as attentionTypeId.",
-              "type": "string"
+              "type": "string",
+              "description": "The provider's attention type code (Codigo): pass it as attentionTypeId."
             },
             "name": {
-              "description": "The attention type's name (Descripcion).",
-              "type": "string"
+              "type": "string",
+              "description": "The attention type's name (Descripcion)."
             },
             "units": {
-              "description": "The source's NroHoras count. Null when it is missing, zero or unrecognized, which this API never reads as one.",
               "anyOf": [
                 {
-                  "minimum": 1,
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 1
                 },
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "The source's NroHoras count. Null when it is missing, zero or unrecognized, which this API never reads as one."
             },
             "bookable": {
-              "description": "Whether this service can book it: the source's count is exactly one. Multi-unit programs are not supported.",
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether this service can book it: the source's count is exactly one. Multi-unit programs are not supported."
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 500
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicProgramPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -188306,22 +189311,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicProgram"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicProgramUnitsNotSupportedFailure": {
     "type": "object",
@@ -188426,7 +189432,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicRegime": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -188434,17 +189439,17 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's regime code (Codigo): pass it as classification.regime.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's regime code (Codigo): pass it as classification.regime."
       },
       "name": {
-        "description": "The regime's name (Descripcion).",
-        "type": "string"
+        "type": "string",
+        "description": "The regime's name (Descripcion)."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicRegimePage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -188453,25 +189458,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicRegime"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicRegistrationOption": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -188484,7 +189489,8 @@ export const schemaComponents = {
       "name": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicRegistrationOptionNotFoundFailure": {
     "type": "object",
@@ -188521,7 +189527,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicRegistrationOptionPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -188530,25 +189535,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicRegistrationOption"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicRelationship": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -188556,17 +189561,17 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's relationship code (Codigo): pass it as classification.relationship.",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's relationship code (Codigo): pass it as classification.relationship."
       },
       "name": {
-        "description": "The relationship's name (Descripcion).",
-        "type": "string"
+        "type": "string",
+        "description": "The relationship's name (Descripcion)."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicRelationshipPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -188575,20 +189580,132 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicRelationship"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicReportCatalogItem": {
+    "type": "object",
+    "required": [
+      "sourcePath",
+      "kind",
+      "id",
+      "name",
+      "fileName"
+    ],
+    "properties": {
+      "sourcePath": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 256
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The relative PHP file offered by the picker, with no query or fragment."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "module"
+          },
+          {
+            "type": "string",
+            "const": "report"
+          }
+        ]
+      },
+      "id": {
+        "type": "string",
+        "maxLength": 256
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 512
+      },
+      "fileName": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_.-]{1,128}\\.php$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicReportCatalogPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicReportCatalogItem"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicReportCatalogPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicReportCatalogPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -188646,7 +189763,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicRescheduleAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "confirm",
@@ -188661,72 +189777,70 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "confirm": {
-        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
       },
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "slotId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
-        "type": "string"
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
-        "type": "string"
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
       },
       "planId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A plan of the payer, from list_payer_plans.",
-        "type": "string"
+        "description": "A plan of the payer, from list_payer_plans."
       },
       "subplanId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A subplan of the plan, from list_payer_subplans.",
-        "type": "string"
+        "description": "A subplan of the plan, from list_payer_subplans."
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
-            "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
       },
       "classification": {
-        "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
@@ -188734,75 +189848,75 @@ export const schemaComponents = {
         ],
         "properties": {
           "affiliateType": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime."
           },
           "regime": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers."
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "programId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
-            "type": "string"
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
           },
           "attentionTypeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
-            "type": "string"
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
           },
           "purposeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
             "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string",
             "default": "10"
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
       },
       "billing": {
-        "additionalProperties": false,
-        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -188818,168 +189932,169 @@ export const schemaComponents = {
         ],
         "properties": {
           "tariff": {
+            "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
-            "type": "string"
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
           },
           "billPrivately": {
-            "description": "Sent as pFacturarParticular.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarParticular."
           },
           "billCopayments": {
-            "description": "Sent as pFacturarCopagos.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarCopagos."
           },
           "enteredCopayment": {
-            "description": "Sent as pCopagoDigitado.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pCopagoDigitado."
           },
           "copaymentPercentage": {
-            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
           },
           "maxCopayment": {
-            "description": "Sent as pMaxCopago.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pMaxCopago."
           },
           "indicatedModeratorFee": {
-            "description": "Sent as pvlrCuotaModeradoraIndicada.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
           },
           "exempt": {
-            "description": "Sent as pExento.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pExento."
           },
           "courtOrder": {
-            "description": "Sent as pTutela.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pTutela."
           },
           "markExempt": {
-            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
       },
       "referral": {
-        "additionalProperties": false,
-        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
           "requestingProfessionalId": {
-            "description": "Sent as pProfeSol; empty when null.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pProfeSol; empty when null.",
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z-]{1,30}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "default": null
           },
           "requestedByUser": {
-            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "default": false
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
       },
       "observations": {
-        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "anyOf": [
           {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
-            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "type": "string"
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
           },
           {
             "type": "null"
           }
         ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "default": null
       },
       "cancellation": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "reason",
@@ -188987,26 +190102,28 @@ export const schemaComponents = {
         ],
         "properties": {
           "reason": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
-            "type": "string"
+            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND."
           },
           "observations": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
             "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
-            "type": "string"
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicRescheduleAppointmentConflictError": {
     "type": "object",
@@ -189332,7 +190449,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicSalaryRange": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -189342,19 +190458,18 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's salary range code (Codigo).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's salary range code (Codigo)."
       },
       "name": {
-        "description": "The range's name (Descripcion).",
-        "type": "string"
+        "type": "string",
+        "description": "The range's name (Descripcion)."
       },
       "regimeId": {
-        "description": "The regime the provider listed this range for.",
-        "type": "string"
+        "type": "string",
+        "description": "The regime the provider listed this range for."
       },
       "sourceModeratorFee": {
-        "description": "The catalog's VlrCuotaModeradora, not the amount due for a specific patient or service.",
         "anyOf": [
           {
             "type": "string"
@@ -189362,12 +190477,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The catalog's VlrCuotaModeradora, not the amount due for a specific patient or service."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicSalaryRangePage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -189376,22 +190492,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicSalaryRange"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicSearchBookingSlotsBadGatewayError": {
     "type": "object",
@@ -189488,7 +190605,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicSearchBookingSlotsBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "payerId",
@@ -189498,75 +190614,76 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A payer id from list_payers.",
-        "type": "string"
+        "description": "A payer id from list_payers."
       },
       "serviceId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A service id, such as one search_services answers.",
-        "type": "string"
+        "description": "A service id, such as one search_services answers."
       },
       "programId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A program id from list_programs.",
-        "type": "string"
+        "description": "A program id from list_programs."
       },
       "attentionTypeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "An attention type id the program lists in list_programs, with bookable true.",
-        "type": "string"
+        "description": "An attention type id the program lists in list_programs, with bookable true."
       },
       "professionalIds": {
-        "maxItems": 20,
-        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
         "type": "array",
         "items": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A professional id an earlier search or list answered.",
-          "type": "string"
+          "description": "A professional id an earlier search or list answered."
         },
+        "maxItems": 20,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
         "default": []
       },
       "roomIds": {
-        "maxItems": 20,
-        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
         "type": "array",
         "items": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A room id an earlier search or list answered.",
-          "type": "string"
+          "description": "A room id an earlier search or list answered."
         },
+        "maxItems": 20,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
         "default": []
       },
       "from": {
+        "type": "string",
         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past.",
-        "type": "string"
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
       },
       "to": {
+        "type": "string",
         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day.",
-        "type": "string"
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
       },
       "slotsPerRoom": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 20,
         "description": "The most slots answered for each room, nearest first.",
-        "type": "integer",
         "default": 3
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicSearchBookingSlotsConflictError": {
     "type": "object",
@@ -189946,102 +191063,102 @@ export const schemaComponents = {
     }
   },
   "OficlinicSearchServicesBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "q": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order.",
-        "type": "string"
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
       },
       "excludeTerms": {
-        "maxItems": 20,
-        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
         "type": "array",
         "items": {
+          "type": "string",
           "minLength": 2,
-          "maxLength": 60,
-          "type": "string"
+          "maxLength": 60
         },
+        "maxItems": 20,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
         "default": []
       },
       "excludeServiceIds": {
-        "maxItems": 100,
-        "description": "Hard exclusions by service id.",
         "type": "array",
         "items": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A service id to exclude.",
-          "type": "string"
+          "description": "A service id to exclude."
         },
+        "maxItems": 100,
+        "description": "Hard exclusions by service id.",
         "default": []
       },
       "active": {
-        "description": "Only services whose master-catalog active flag is this value.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Only services whose master-catalog active flag is this value."
       },
       "professionalId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional.",
-        "type": "string"
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
       },
       "specialty": {
+        "type": "string",
         "minLength": 2,
         "maxLength": 80,
-        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored).",
-        "type": "string"
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
       },
       "configuredOnly": {
-        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
         "type": "boolean",
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
         "default": true
       },
       "includeRelated": {
-        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
         "type": "boolean",
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
         "default": false
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
-        "type": "integer",
         "default": 10
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicSearchServicesConflictError": {
     "type": "object",
@@ -190321,7 +191438,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicServiceCatalog": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "status",
@@ -190335,47 +191451,47 @@ export const schemaComponents = {
     ],
     "properties": {
       "status": {
-        "description": "ready: a complete generation serves searches. stale: it serves while older than a day; a refresh is due or building. building: no complete generation yet. failed: none, and the last sync failed. not_started: no sync was ever requested.",
         "anyOf": [
           {
-            "const": "ready",
-            "type": "string"
+            "type": "string",
+            "const": "ready"
           },
           {
-            "const": "stale",
-            "type": "string"
+            "type": "string",
+            "const": "stale"
           },
           {
-            "const": "building",
-            "type": "string"
+            "type": "string",
+            "const": "building"
           },
           {
-            "const": "failed",
-            "type": "string"
+            "type": "string",
+            "const": "failed"
           },
           {
-            "const": "not_started",
-            "type": "string"
+            "type": "string",
+            "const": "not_started"
           }
-        ]
+        ],
+        "description": "ready: a complete generation serves searches. stale: it serves while older than a day; a refresh is due or building. building: no complete generation yet. failed: none, and the last sync failed. not_started: no sync was ever requested."
       },
       "indexedAt": {
-        "description": "When the generation that serves searches was completed.",
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "When the generation that serves searches was completed."
       },
       "serviceCount": {
         "anyOf": [
           {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           {
             "type": "null"
@@ -190383,22 +191499,22 @@ export const schemaComponents = {
         ]
       },
       "configuredServiceCount": {
-        "description": "Master-catalog services configured for at least one active professional; configuration is not coverage.",
         "anyOf": [
           {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Master-catalog services configured for at least one active professional; configuration is not coverage."
       },
       "professionalCount": {
         "anyOf": [
           {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           {
             "type": "null"
@@ -190408,8 +191524,8 @@ export const schemaComponents = {
       "activeProfessionalCount": {
         "anyOf": [
           {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           {
             "type": "null"
@@ -190417,19 +191533,18 @@ export const schemaComponents = {
         ]
       },
       "assignmentCount": {
-        "description": "Configured professional/service pairs of active professionals.",
         "anyOf": [
           {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Configured professional/service pairs of active professionals."
       },
       "sync": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -190446,31 +191561,31 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "description": "running reads batches between other calls; waiting_retry waits out a transient failure; failed keeps the last complete generation serving, if any.",
             "anyOf": [
               {
-                "const": "idle",
-                "type": "string"
+                "type": "string",
+                "const": "idle"
               },
               {
-                "const": "running",
-                "type": "string"
+                "type": "string",
+                "const": "running"
               },
               {
-                "const": "waiting_retry",
-                "type": "string"
+                "type": "string",
+                "const": "waiting_retry"
               },
               {
-                "const": "failed",
-                "type": "string"
+                "type": "string",
+                "const": "failed"
               }
-            ]
+            ],
+            "description": "running reads batches between other calls; waiting_retry waits out a transient failure; failed keeps the last complete generation serving, if any."
           },
           "startedAt": {
             "anyOf": [
               {
-                "format": "date-time",
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -190480,8 +191595,8 @@ export const schemaComponents = {
           "finishedAt": {
             "anyOf": [
               {
-                "format": "date-time",
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -190491,8 +191606,8 @@ export const schemaComponents = {
           "nextAttemptAt": {
             "anyOf": [
               {
-                "format": "date-time",
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -190500,14 +191615,14 @@ export const schemaComponents = {
             ]
           },
           "servicesRead": {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           "servicesTotal": {
             "anyOf": [
               {
-                "minimum": 0,
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               {
                 "type": "null"
@@ -190515,14 +191630,14 @@ export const schemaComponents = {
             ]
           },
           "professionalsRead": {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           "professionalsTotal": {
             "anyOf": [
               {
-                "minimum": 0,
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               {
                 "type": "null"
@@ -190530,14 +191645,14 @@ export const schemaComponents = {
             ]
           },
           "assignmentsRead": {
-            "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
           },
           "assignmentsTotal": {
             "anyOf": [
               {
-                "minimum": 0,
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               {
                 "type": "null"
@@ -190545,47 +191660,48 @@ export const schemaComponents = {
             ]
           },
           "failure": {
-            "description": "Why the last attempt stopped or waits. provider_unavailable and catalog_unstable (the provider's lists moved during the sync) pass on their own; the others need the connection or the provider looked at.",
             "anyOf": [
               {
-                "const": "provider_unavailable",
-                "type": "string"
+                "type": "string",
+                "const": "provider_unavailable"
               },
               {
-                "const": "catalog_unstable",
-                "type": "string"
+                "type": "string",
+                "const": "catalog_unstable"
               },
               {
-                "const": "provider_changed",
-                "type": "string"
+                "type": "string",
+                "const": "provider_changed"
               },
               {
-                "const": "session_stopped",
-                "type": "string"
+                "type": "string",
+                "const": "session_stopped"
               },
               {
-                "const": "connection_unavailable",
-                "type": "string"
+                "type": "string",
+                "const": "connection_unavailable"
               },
               {
-                "const": "too_large",
-                "type": "string"
+                "type": "string",
+                "const": "too_large"
               },
               {
-                "const": "unexpected",
-                "type": "string"
+                "type": "string",
+                "const": "unexpected"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Why the last attempt stopped or waits. provider_unavailable and catalog_unstable (the provider's lists moved during the sync) pass on their own; the others need the connection or the provider looked at."
           }
-        }
+        },
+        "additionalProperties": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicServiceCatalogEntry": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -190599,11 +191715,10 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's service id (IdProced).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's service id (IdProced)."
       },
       "code": {
-        "description": "The provider's own service code (CodProced).",
         "anyOf": [
           {
             "type": "string"
@@ -190611,14 +191726,14 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's own service code (CodProced)."
       },
       "name": {
-        "description": "The service name (DesProced), as the provider spells it.",
-        "type": "string"
+        "type": "string",
+        "description": "The service name (DesProced), as the provider spells it."
       },
       "cupsCode": {
-        "description": "The CUPS code (CUPSCodigo).",
         "anyOf": [
           {
             "type": "string"
@@ -190626,10 +191741,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The CUPS code (CUPSCodigo)."
       },
       "cupsDescription": {
-        "description": "The CUPS description (CUPSDescripcion); null in a professional's configured list, which does not carry it.",
         "anyOf": [
           {
             "type": "string"
@@ -190637,10 +191752,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The CUPS description (CUPSDescripcion); null in a professional's configured list, which does not carry it."
       },
       "specialPreparation": {
-        "description": "The provider's PreparacionEspecial value, unchanged; null in a professional's configured list.",
         "anyOf": [
           {
             "type": "string"
@@ -190648,10 +191763,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's PreparacionEspecial value, unchanged; null in a professional's configured list."
       },
       "active": {
-        "description": "The provider's active flag (Activo, t or f); null for an unrecognized value and in a professional's configured list.",
         "anyOf": [
           {
             "type": "boolean"
@@ -190659,10 +191774,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's active flag (Activo, t or f); null for an unrecognized value and in a professional's configured list."
       },
       "studyType": {
-        "description": "The provider's TipoEstudio value, unchanged.",
         "anyOf": [
           {
             "type": "string"
@@ -190670,12 +191785,13 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's TipoEstudio value, unchanged."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicServiceCatalogPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -190684,22 +191800,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicServiceCatalogEntry"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicServiceCatalogResponse": {
     "type": "object",
@@ -190764,7 +191881,6 @@ export const schemaComponents = {
     }
   },
   "OficlinicServiceSearchPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -190773,25 +191889,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicServiceSearchResult"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicServiceSearchResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -190810,11 +191926,10 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "description": "The provider's service id (IdProced).",
-        "type": "string"
+        "type": "string",
+        "description": "The provider's service id (IdProced)."
       },
       "code": {
-        "description": "The provider's own service code (CodProced).",
         "anyOf": [
           {
             "type": "string"
@@ -190822,14 +191937,14 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's own service code (CodProced)."
       },
       "name": {
-        "description": "The service name (DesProced), as the provider spells it.",
-        "type": "string"
+        "type": "string",
+        "description": "The service name (DesProced), as the provider spells it."
       },
       "cupsCode": {
-        "description": "The CUPS code (CUPSCodigo).",
         "anyOf": [
           {
             "type": "string"
@@ -190837,10 +191952,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The CUPS code (CUPSCodigo)."
       },
       "cupsDescription": {
-        "description": "The CUPS description (CUPSDescripcion); null in a professional's configured list, which does not carry it.",
         "anyOf": [
           {
             "type": "string"
@@ -190848,10 +191963,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The CUPS description (CUPSDescripcion); null in a professional's configured list, which does not carry it."
       },
       "specialPreparation": {
-        "description": "The provider's PreparacionEspecial value, unchanged; null in a professional's configured list.",
         "anyOf": [
           {
             "type": "string"
@@ -190859,10 +191974,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's PreparacionEspecial value, unchanged; null in a professional's configured list."
       },
       "active": {
-        "description": "The provider's active flag (Activo, t or f); null for an unrecognized value and in a professional's configured list.",
         "anyOf": [
           {
             "type": "boolean"
@@ -190870,10 +191985,10 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's active flag (Activo, t or f); null for an unrecognized value and in a professional's configured list."
       },
       "studyType": {
-        "description": "The provider's TipoEstudio value, unchanged.",
         "anyOf": [
           {
             "type": "string"
@@ -190881,48 +191996,48 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The provider's TipoEstudio value, unchanged."
       },
       "configured": {
-        "description": "Whether at least one professional the provider lists as active has the service configured (GRID_PROCEDIMIENTOS) in the indexed generation. Configuration is not coverage, an authorization or an open slot.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Whether at least one professional the provider lists as active has the service configured (GRID_PROCEDIMIENTOS) in the indexed generation. Configuration is not coverage, an authorization or an open slot."
       },
       "professionalCount": {
+        "type": "integer",
         "minimum": 0,
-        "description": "How many active professionals have the service configured.",
-        "type": "integer"
+        "description": "How many active professionals have the service configured."
       },
       "match": {
-        "description": "code: q is the service's provider id, code or CUPS code. phrase: the name contains q. words: every word (or almost every word of a long q) matched exactly or as a prefix. approximate: some word matched only within a small spelling distance. related_specialty: includeRelated added it because an active professional configured for it has a specialty matching q; it is not an equivalent procedure. filter: no q, listed in the provider's order.",
         "anyOf": [
           {
-            "const": "code",
-            "type": "string"
+            "type": "string",
+            "const": "code"
           },
           {
-            "const": "phrase",
-            "type": "string"
+            "type": "string",
+            "const": "phrase"
           },
           {
-            "const": "words",
-            "type": "string"
+            "type": "string",
+            "const": "words"
           },
           {
-            "const": "approximate",
-            "type": "string"
+            "type": "string",
+            "const": "approximate"
           },
           {
-            "const": "related_specialty",
-            "type": "string"
+            "type": "string",
+            "const": "related_specialty"
           },
           {
-            "const": "filter",
-            "type": "string"
+            "type": "string",
+            "const": "filter"
           }
-        ]
+        ],
+        "description": "code: q is the service's provider id, code or CUPS code. phrase: the name contains q. words: every word (or almost every word of a long q) matched exactly or as a prefix. approximate: some word matched only within a small spelling distance. related_specialty: includeRelated added it because an active professional configured for it has a specialty matching q; it is not an equivalent procedure. filter: no q, listed in the provider's order."
       },
       "relatedSpecialty": {
-        "description": "For match related_specialty, the matching specialty as the provider spells it; otherwise null.",
         "anyOf": [
           {
             "type": "string"
@@ -190930,14 +192045,16 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "For match related_specialty, the matching specialty as the provider spells it; otherwise null."
       },
       "indexedAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "When the indexed generation was completed; results never mix generations, and an older one keeps serving while a refresh builds.",
-        "type": "string"
+        "description": "When the indexed generation was completed; results never mix generations, and an older one keeps serving while a refresh builds."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicSignInOutcomeUnknownFailure": {
     "type": "object",
@@ -191019,15 +192136,15 @@ export const schemaComponents = {
     }
   },
   "OficlinicSyncServiceCatalogBody": {
-    "additionalProperties": false,
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicSyncServiceCatalogConflictError": {
     "type": "object",
@@ -196399,9 +197516,41 @@ export const schemaComponents = {
               {
                 "type": "string",
                 "const": "arbolito/top"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-6-luna"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-6.1-sol"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-5.6-luna"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-6.1-terra"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-opus-5-5"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-haiku-5-5"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-sonnet-5-5"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-sonnet-5"
               }
             ],
-            "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+            "description": "Text Agents. Select a fixed reply model from listModels, or an existing Arbolito tier. Null selects the catalog default."
           },
           {
             "type": "null"
@@ -196564,7 +197713,7 @@ export const schemaComponents = {
                 "const": "xhigh"
               }
             ],
-            "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID)."
+            "description": "Reasoning for text replies. Use listModels for the selected model’s supported levels. Null keeps its configured default. Unsupported levels are refused with AGENT_SETTINGS_INVALID."
           },
           {
             "type": "null"
@@ -196984,9 +198133,41 @@ export const schemaComponents = {
               {
                 "type": "string",
                 "const": "arbolito/top"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-6-luna"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-6.1-sol"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-5.6-luna"
+              },
+              {
+                "type": "string",
+                "const": "openai/gpt-6.1-terra"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-opus-5-5"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-haiku-5-5"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-sonnet-5-5"
+              },
+              {
+                "type": "string",
+                "const": "anthropic/claude-sonnet-5"
               }
             ],
-            "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+            "description": "Text Agents. Select a fixed reply model from listModels, or an existing Arbolito tier. Null selects the catalog default."
           },
           {
             "type": "null"
@@ -197149,7 +198330,7 @@ export const schemaComponents = {
                 "const": "xhigh"
               }
             ],
-            "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID)."
+            "description": "Reasoning for text replies. Use listModels for the selected model’s supported levels. Null keeps its configured default. Unsupported levels are refused with AGENT_SETTINGS_INVALID."
           },
           {
             "type": "null"
@@ -198402,6 +199583,15 @@ export const schemaComponents = {
                   }
                 ],
                 "description": "The tier the Agent thinks with on calls. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-5.6-luna"
+                  }
+                ],
+                "description": "Pins a versioned model for calls and their text simulations."
               },
               {
                 "type": "string",
@@ -210090,9 +211280,41 @@ export const schemaComponents = {
                   {
                     "type": "string",
                     "const": "arbolito/top"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-6-luna"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-6.1-sol"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-5.6-luna"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-6.1-terra"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-opus-5-5"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-haiku-5-5"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-sonnet-5-5"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-sonnet-5"
                   }
                 ],
-                "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+                "description": "Text Agents. Select a fixed reply model from listModels, or an existing Arbolito tier. Null selects the catalog default."
               },
               {
                 "type": "null"
@@ -210132,7 +211354,7 @@ export const schemaComponents = {
                     "const": "xhigh"
                   }
                 ],
-                "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID)."
+                "description": "Reasoning for text replies. Use listModels for the selected model’s supported levels. Null keeps its configured default. Unsupported levels are refused with AGENT_SETTINGS_INVALID."
               },
               {
                 "type": "null"
@@ -218756,6 +219978,51 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizListModelsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListModelsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListModelsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    }
+  },
   "RaizListProfilesBadRequestError": {
     "type": "object",
     "description": "A failed answer.",
@@ -219617,9 +220884,41 @@ export const schemaComponents = {
                       {
                         "type": "string",
                         "const": "arbolito/top"
+                      },
+                      {
+                        "type": "string",
+                        "const": "openai/gpt-6-luna"
+                      },
+                      {
+                        "type": "string",
+                        "const": "openai/gpt-6.1-sol"
+                      },
+                      {
+                        "type": "string",
+                        "const": "openai/gpt-5.6-luna"
+                      },
+                      {
+                        "type": "string",
+                        "const": "openai/gpt-6.1-terra"
+                      },
+                      {
+                        "type": "string",
+                        "const": "anthropic/claude-opus-5-5"
+                      },
+                      {
+                        "type": "string",
+                        "const": "anthropic/claude-haiku-5-5"
+                      },
+                      {
+                        "type": "string",
+                        "const": "anthropic/claude-sonnet-5-5"
+                      },
+                      {
+                        "type": "string",
+                        "const": "anthropic/claude-sonnet-5"
                       }
                     ],
-                    "description": "The tier that wrote the message."
+                    "description": "The catalog model that answered, or its historical tier."
                   },
                   {
                     "type": "null"
@@ -222475,6 +223774,165 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizReplyModel": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "reasoningEfforts",
+      "isDefault",
+      "recommendedFor",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "openai/gpt-6-luna"
+          },
+          {
+            "type": "string",
+            "const": "openai/gpt-6.1-sol"
+          },
+          {
+            "type": "string",
+            "const": "openai/gpt-5.6-luna"
+          },
+          {
+            "type": "string",
+            "const": "openai/gpt-6.1-terra"
+          },
+          {
+            "type": "string",
+            "const": "anthropic/claude-opus-5-5"
+          },
+          {
+            "type": "string",
+            "const": "anthropic/claude-haiku-5-5"
+          },
+          {
+            "type": "string",
+            "const": "anthropic/claude-sonnet-5-5"
+          },
+          {
+            "type": "string",
+            "const": "anthropic/claude-sonnet-5"
+          }
+        ]
+      },
+      "name": {
+        "type": "string"
+      },
+      "reasoningEfforts": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "type": "string",
+              "const": "low"
+            },
+            {
+              "type": "string",
+              "const": "medium"
+            },
+            {
+              "type": "string",
+              "const": "high"
+            },
+            {
+              "type": "string",
+              "const": "xhigh"
+            }
+          ]
+        }
+      },
+      "isDefault": {
+        "type": "boolean"
+      },
+      "recommendedFor": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            }
+          ]
+        },
+        "description": "Channels for which Arbol recommends this model."
+      },
+      "status": {
+        "type": "string",
+        "const": "available",
+        "description": "Selectable for text replies in this release."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizReplyModelPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizReplyModel"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizReplyModelPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizReplyModelPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "RaizReport": {
     "anyOf": [
       {
@@ -223856,9 +225314,41 @@ export const schemaComponents = {
                         {
                           "type": "string",
                           "const": "arbolito/top"
+                        },
+                        {
+                          "type": "string",
+                          "const": "openai/gpt-6-luna"
+                        },
+                        {
+                          "type": "string",
+                          "const": "openai/gpt-6.1-sol"
+                        },
+                        {
+                          "type": "string",
+                          "const": "openai/gpt-5.6-luna"
+                        },
+                        {
+                          "type": "string",
+                          "const": "openai/gpt-6.1-terra"
+                        },
+                        {
+                          "type": "string",
+                          "const": "anthropic/claude-opus-5-5"
+                        },
+                        {
+                          "type": "string",
+                          "const": "anthropic/claude-haiku-5-5"
+                        },
+                        {
+                          "type": "string",
+                          "const": "anthropic/claude-sonnet-5-5"
+                        },
+                        {
+                          "type": "string",
+                          "const": "anthropic/claude-sonnet-5"
                         }
                       ],
-                      "description": "For `ai`: the tier of the model that answered. Null for every other kind."
+                      "description": "For `ai`: the catalog model that answered, or its historical tier. Null for every other kind."
                     },
                     {
                       "type": "null"
@@ -257358,7 +258848,6 @@ export const schemaComponents = {
     }
   },
   "InsightsReportsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "direction",
@@ -257366,34 +258855,34 @@ export const schemaComponents = {
     ],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       }
-    }
+    },
+    "additionalProperties": false
   },
   "InsightsReportsGetInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "from",
@@ -257402,23 +258891,24 @@ export const schemaComponents = {
     ],
     "properties": {
       "from": {
+        "type": "string",
         "description": "A day, as YYYY-MM-DD.",
         "format": "date",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "type": "string"
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
       },
       "reportId": {
+        "type": "string",
         "maxLength": 64,
-        "pattern": "^[a-z_]+$",
-        "type": "string"
+        "pattern": "^[a-z_]+$"
       },
       "to": {
+        "type": "string",
         "description": "A day, as YYYY-MM-DD.",
         "format": "date",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "type": "string"
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsAffiliationsLookupInput": {
     "additionalProperties": false,
@@ -257845,46 +259335,46 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "regimeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A regime id from list_regimes.",
-        "type": "string"
+        "description": "A regime id from list_regimes."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -257893,8 +259383,45 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
+  "OficlinicAppointmentReportGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The date."
+      },
+      "report": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "agendaDetail"
+          },
+          {
+            "type": "string",
+            "const": "printedAgenda"
+          },
+          {
+            "type": "string",
+            "const": "appointmentTiming"
+          }
+        ],
+        "description": "The report."
+      }
+    },
+    "required": [
+      "date",
+      "report"
+    ],
+    "additionalProperties": false
+  },
   "OficlinicAppointmentsCreateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "confirm",
@@ -257908,72 +259435,70 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "confirm": {
-        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
       },
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "slotId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
-        "type": "string"
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
-        "type": "string"
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
       },
       "planId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A plan of the payer, from list_payer_plans.",
-        "type": "string"
+        "description": "A plan of the payer, from list_payer_plans."
       },
       "subplanId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A subplan of the plan, from list_payer_subplans.",
-        "type": "string"
+        "description": "A subplan of the plan, from list_payer_subplans."
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
-            "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
       },
       "classification": {
-        "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
@@ -257981,75 +259506,75 @@ export const schemaComponents = {
         ],
         "properties": {
           "affiliateType": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime."
           },
           "regime": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers."
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "programId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
-            "type": "string"
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
           },
           "attentionTypeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
-            "type": "string"
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
           },
           "purposeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
             "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string",
             "default": "10"
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
       },
       "billing": {
-        "additionalProperties": false,
-        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -258065,175 +259590,177 @@ export const schemaComponents = {
         ],
         "properties": {
           "tariff": {
+            "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
-            "type": "string"
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
           },
           "billPrivately": {
-            "description": "Sent as pFacturarParticular.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarParticular."
           },
           "billCopayments": {
-            "description": "Sent as pFacturarCopagos.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarCopagos."
           },
           "enteredCopayment": {
-            "description": "Sent as pCopagoDigitado.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pCopagoDigitado."
           },
           "copaymentPercentage": {
-            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
           },
           "maxCopayment": {
-            "description": "Sent as pMaxCopago.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pMaxCopago."
           },
           "indicatedModeratorFee": {
-            "description": "Sent as pvlrCuotaModeradoraIndicada.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
           },
           "exempt": {
-            "description": "Sent as pExento.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pExento."
           },
           "courtOrder": {
-            "description": "Sent as pTutela.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pTutela."
           },
           "markExempt": {
-            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
       },
       "referral": {
-        "additionalProperties": false,
-        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
           "requestingProfessionalId": {
-            "description": "Sent as pProfeSol; empty when null.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pProfeSol; empty when null.",
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z-]{1,30}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "default": null
           },
           "requestedByUser": {
-            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "default": false
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
       },
       "observations": {
-        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "anyOf": [
           {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
-            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "type": "string"
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
           },
           {
             "type": "null"
           }
         ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "default": null
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAppointmentsCancelInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -258244,34 +259771,33 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "confirm": {
-        "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment."
       },
       "cancellation": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "reason",
@@ -258279,34 +259805,35 @@ export const schemaComponents = {
         ],
         "properties": {
           "reason": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
-            "type": "string"
+            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND."
           },
           "observations": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
             "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
-            "type": "string"
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       },
       "appointmentId": {
-        "pattern": "^[0-9]{1,15}$",
         "type": "string",
+        "pattern": "^[0-9]{1,15}$",
         "description": "The appointment id."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAppointmentsRescheduleInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "confirm",
@@ -258322,72 +259849,70 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "confirm": {
-        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
       },
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "slotId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow.",
-        "type": "string"
+        "description": "A slot id from search_booking_slots or list_booking_slots in the same flow."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
-        "type": "string"
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
       },
       "planId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A plan of the payer, from list_payer_plans.",
-        "type": "string"
+        "description": "A plan of the payer, from list_payer_plans."
       },
       "subplanId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A subplan of the plan, from list_payer_subplans.",
-        "type": "string"
+        "description": "A subplan of the plan, from list_payer_subplans."
       },
       "contractId": {
-        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "anyOf": [
           {
-            "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "A contract of the payer from list_payer_contracts, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when list_payer_contracts has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
       },
       "classification": {
-        "additionalProperties": false,
-        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states.",
         "type": "object",
         "required": [
           "affiliateType",
@@ -258395,75 +259920,75 @@ export const schemaComponents = {
         ],
         "properties": {
           "affiliateType": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one list_affiliate_types answers for the regime."
           },
           "regime": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers.",
-            "type": "string"
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one list_regimes answers."
           },
           "relationship": {
-            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One list_relationships answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "salaryRange": {
-            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One list_salary_ranges answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "default": null
           },
           "listStatus": {
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in list_payers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "programId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program.",
-            "type": "string"
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
           },
           "attentionTypeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count.",
-            "type": "string"
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
           },
           "purposeId": {
+            "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
             "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
-            "type": "string",
             "default": "10"
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
       },
       "billing": {
-        "additionalProperties": false,
-        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved.",
         "type": "object",
         "required": [
           "tariff",
@@ -258479,168 +260004,169 @@ export const schemaComponents = {
         ],
         "properties": {
           "tariff": {
+            "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given.",
-            "type": "string"
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
           },
           "billPrivately": {
-            "description": "Sent as pFacturarParticular.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarParticular."
           },
           "billCopayments": {
-            "description": "Sent as pFacturarCopagos.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pFacturarCopagos."
           },
           "enteredCopayment": {
-            "description": "Sent as pCopagoDigitado.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pCopagoDigitado."
           },
           "copaymentPercentage": {
-            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
           },
           "maxCopayment": {
-            "description": "Sent as pMaxCopago.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pMaxCopago."
           },
           "indicatedModeratorFee": {
-            "description": "Sent as pvlrCuotaModeradoraIndicada.",
             "anyOf": [
               {
-                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
           },
           "exempt": {
-            "description": "Sent as pExento.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pExento."
           },
           "courtOrder": {
-            "description": "Sent as pTutela.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Sent as pTutela."
           },
           "markExempt": {
-            "description": "Sent as pMarcaExento, true or false as the screen's checkbox.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
       },
       "referral": {
-        "additionalProperties": false,
-        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false.",
         "type": "object",
         "required": [],
         "properties": {
           "requestingProfessionalId": {
-            "description": "Sent as pProfeSol; empty when null.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z._-]{1,32}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pProfeSol; empty when null.",
             "default": null
           },
           "authorizationNumber": {
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "anyOf": [
               {
-                "pattern": "^[0-9A-Za-z-]{1,30}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in list_payers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "default": null
           },
           "requestedByUser": {
-            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
             "default": false
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
       },
       "observations": {
-        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "anyOf": [
           {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
-            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "type": "string"
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
           },
           {
             "type": "null"
           }
         ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
         "default": null
       },
       "cancellation": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "reason",
@@ -258648,34 +260174,35 @@ export const schemaComponents = {
         ],
         "properties": {
           "reason": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND.",
-            "type": "string"
+            "description": "Sent as pMotivo: exactly a reason list_cancellation_reasons answers, or BOOKING_OPTION_NOT_FOUND."
           },
           "observations": {
+            "type": "string",
             "minLength": 1,
             "maxLength": 250,
             "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters.",
-            "type": "string"
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       },
       "appointmentId": {
+        "type": "string",
         "pattern": "^[0-9]{1,15}$",
-        "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments.",
-        "type": "string"
+        "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicAppointmentsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -258684,130 +260211,131 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "status": {
-        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category.",
         "anyOf": [
           {
-            "const": "assigned",
-            "type": "string"
+            "type": "string",
+            "const": "assigned"
           },
           {
-            "const": "cancelled",
-            "type": "string"
+            "type": "string",
+            "const": "cancelled"
           },
           {
-            "const": "absence",
-            "type": "string"
+            "type": "string",
+            "const": "absence"
           },
           {
-            "const": "legalized",
-            "type": "string"
+            "type": "string",
+            "const": "legalized"
           }
-        ]
+        ],
+        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
-        "type": "integer",
         "default": 15
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicBookingDaysListInput": {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "professionalId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A professional id list_booking_professionals offered in the flow.",
-        "type": "string"
+        "description": "A professional id list_booking_professionals offered in the flow."
       },
       "roomId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A room id list_booking_rooms offered for the professional in the flow.",
-        "type": "string"
+        "description": "A room id list_booking_rooms offered for the professional in the flow."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -258822,61 +260350,61 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A payer id from list_payers.",
-        "type": "string"
+        "description": "A payer id from list_payers."
       },
       "serviceId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A service id, such as one search_services answers.",
-        "type": "string"
+        "description": "A service id, such as one search_services answers."
       },
       "programId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A program id from list_programs.",
-        "type": "string"
+        "description": "A program id from list_programs."
       },
       "attentionTypeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "An attention type id the program lists in list_programs, with bookable true.",
-        "type": "string"
+        "description": "An attention type id the program lists in list_programs, with bookable true."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -258892,51 +260420,51 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "professionalId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A professional id list_booking_professionals offered in the flow.",
-        "type": "string"
+        "description": "A professional id list_booking_professionals offered in the flow."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -258950,51 +260478,51 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "flowId": {
+        "type": "string",
         "pattern": "^bf_[a-z2-7]{16}$",
-        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list.",
-        "type": "string"
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
       },
       "dayId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A day id (the agenda id) list_booking_days offered in the flow.",
-        "type": "string"
+        "description": "A day id (the agenda id) list_booking_days offered in the flow."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
-        "type": "integer",
         "default": 50
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259005,7 +260533,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "OficlinicBookingSlotsSearchInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "payerId",
@@ -259015,115 +260542,116 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A payer id from list_payers.",
-        "type": "string"
+        "description": "A payer id from list_payers."
       },
       "serviceId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A service id, such as one search_services answers.",
-        "type": "string"
+        "description": "A service id, such as one search_services answers."
       },
       "programId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A program id from list_programs.",
-        "type": "string"
+        "description": "A program id from list_programs."
       },
       "attentionTypeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "An attention type id the program lists in list_programs, with bookable true.",
-        "type": "string"
+        "description": "An attention type id the program lists in list_programs, with bookable true."
       },
       "professionalIds": {
-        "maxItems": 20,
-        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
         "type": "array",
         "items": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A professional id an earlier search or list answered.",
-          "type": "string"
+          "description": "A professional id an earlier search or list answered."
         },
+        "maxItems": 20,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
         "default": []
       },
       "roomIds": {
-        "maxItems": 20,
-        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
         "type": "array",
         "items": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A room id an earlier search or list answered.",
-          "type": "string"
+          "description": "A room id an earlier search or list answered."
         },
+        "maxItems": 20,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
         "default": []
       },
       "from": {
+        "type": "string",
         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past.",
-        "type": "string"
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
       },
       "to": {
+        "type": "string",
         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day.",
-        "type": "string"
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
       },
       "slotsPerRoom": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 20,
         "description": "The most slots answered for each room, nearest first.",
-        "type": "integer",
         "default": 3
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicCancellationReasonsListInput": {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
-        "type": "integer",
         "default": 50
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259133,9 +260661,9 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       }
     },
     "required": [
@@ -259147,9 +260675,9 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       }
     },
     "required": [
@@ -259161,46 +260689,46 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "date": {
+        "type": "string",
         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-        "description": "The appointment date in Colombia, as YYYY-MM-DD.",
-        "type": "string"
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
       },
       "professionalId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The professional's provider id, from list_professionals.",
-        "type": "string"
+        "description": "The professional's provider id, from list_professionals."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       }
     },
@@ -259214,64 +260742,64 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "kind": {
         "anyOf": [
           {
-            "const": "gender",
-            "type": "string"
+            "type": "string",
+            "const": "gender"
           },
           {
-            "const": "zone",
-            "type": "string"
+            "type": "string",
+            "const": "zone"
           },
           {
-            "const": "municipality",
-            "type": "string"
+            "type": "string",
+            "const": "municipality"
           }
         ],
         "description": "The kind."
       },
       "q": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "type": "string",
         "description": "The q."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259281,7 +260809,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "OficlinicPatientsCreateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -259301,121 +260828,121 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "firstGivenName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "First legal given name.",
-        "type": "string"
+        "description": "First legal given name."
       },
       "secondGivenName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "Other legal given names, if any.",
-        "type": "string"
+        "description": "Other legal given names, if any."
       },
       "firstFamilyName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "First legal surname.",
-        "type": "string"
+        "description": "First legal surname."
       },
       "secondFamilyName": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "Other legal surnames, if any.",
-        "type": "string"
+        "description": "Other legal surnames, if any."
       },
       "birthDate": {
+        "type": "string",
         "format": "date",
-        "description": "The confirmed birth date in YYYY-MM-DD.",
-        "type": "string"
+        "description": "The confirmed birth date in YYYY-MM-DD."
       },
       "genderId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The confirmed code from the provider's gender catalog.",
-        "type": "string"
+        "description": "The confirmed code from the provider's gender catalog."
       },
       "municipalityId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The confirmed municipality code from the provider's catalog.",
-        "type": "string"
+        "description": "The confirmed municipality code from the provider's catalog."
       },
       "zoneId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The confirmed code from the provider's residence zone catalog.",
-        "type": "string"
+        "description": "The confirmed code from the provider's residence zone catalog."
       },
       "address": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 160,
         "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-        "description": "The confirmed residence address.",
-        "type": "string"
+        "description": "The confirmed residence address."
       },
       "phone": {
+        "type": "string",
         "pattern": "^\\+?[0-9]{7,15}$",
-        "description": "The confirmed contact phone.",
-        "type": "string"
+        "description": "The confirmed contact phone."
       },
       "regimeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The clinic-confirmed regime code.",
-        "type": "string"
+        "description": "The clinic-confirmed regime code."
       },
       "affiliateTypeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The clinic-confirmed affiliate type code for this regime.",
-        "type": "string"
+        "description": "The clinic-confirmed affiliate type code for this regime."
       },
       "relationshipId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The provider relationship code, required when the affiliate type is neither C nor N.",
-        "type": "string"
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
       },
       "salaryRangeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The clinic-confirmed salary range code for this regime.",
-        "type": "string"
+        "description": "The clinic-confirmed salary range code for this regime."
       },
       "confirm": {
-        "description": "The authorized person confirmed the patient's identity and the details to save.",
+        "type": "boolean",
         "const": true,
-        "type": "boolean"
+        "description": "The authorized person confirmed the patient's identity and the details to save."
       },
       "idempotencyKey": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED.",
-        "type": "string"
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPatientsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -259423,71 +260950,72 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "documentType": {
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{3,15}$",
-        "description": "The document number, digits only.",
-        "type": "string"
+        "description": "The document number, digits only."
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicPayerContractsListInput": {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A payer id from list_payers.",
-        "type": "string"
+        "description": "A payer id from list_payers."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259500,46 +261028,46 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A payer id from list_payers.",
-        "type": "string"
+        "description": "A payer id from list_payers."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259552,51 +261080,51 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "payerId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A payer id from list_payers.",
-        "type": "string"
+        "description": "A payer id from list_payers."
       },
       "planId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A plan id of the payer, from list_payer_plans.",
-        "type": "string"
+        "description": "A plan id of the payer, from list_payer_plans."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259610,41 +261138,41 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259654,41 +261182,41 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259698,41 +261226,41 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 25,
         "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
-        "type": "integer",
         "default": 10
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259742,41 +261270,41 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259786,42 +261314,86 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicReportCatalogListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization."
+      },
+      "moduleId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A module id from this connection's report catalog."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
       }
     },
     "additionalProperties": false
@@ -259830,46 +261402,46 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "regimeId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A regime id from list_regimes.",
-        "type": "string"
+        "description": "A regime id from list_regimes."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
@@ -259882,175 +261454,175 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
     "additionalProperties": false
   },
   "OficlinicServiceCatalogSyncInput": {
-    "additionalProperties": false,
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "OficlinicServicesListInput": {
     "type": "object",
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "professionalId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A professional id from list_professionals: list the services the provider configured for that professional instead of the master catalog.",
-        "type": "string"
+        "description": "A professional id from list_professionals: list the services the provider configured for that professional instead of the master catalog."
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
     },
     "additionalProperties": false
   },
   "OficlinicServicesSearchInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "connectionId": {
+        "type": "string",
         "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "An Account connection id of the caller's organization.",
-        "type": "string"
+        "description": "An Account connection id of the caller's organization."
       },
       "q": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order.",
-        "type": "string"
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
       },
       "excludeTerms": {
-        "maxItems": 20,
-        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
         "type": "array",
         "items": {
+          "type": "string",
           "minLength": 2,
-          "maxLength": 60,
-          "type": "string"
+          "maxLength": 60
         },
+        "maxItems": 20,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
         "default": []
       },
       "excludeServiceIds": {
-        "maxItems": 100,
-        "description": "Hard exclusions by service id.",
         "type": "array",
         "items": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A service id to exclude.",
-          "type": "string"
+          "description": "A service id to exclude."
         },
+        "maxItems": 100,
+        "description": "Hard exclusions by service id.",
         "default": []
       },
       "active": {
-        "description": "Only services whose master-catalog active flag is this value.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Only services whose master-catalog active flag is this value."
       },
       "professionalId": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional.",
-        "type": "string"
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
       },
       "specialty": {
+        "type": "string",
         "minLength": 2,
         "maxLength": 80,
-        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored).",
-        "type": "string"
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
       },
       "configuredOnly": {
-        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
         "type": "boolean",
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
         "default": true
       },
       "includeRelated": {
-        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
         "type": "boolean",
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
         "default": false
       },
       "cursor": {
+        "type": "string",
         "minLength": 4,
         "maxLength": 192,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor.",
-        "type": "string"
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 50,
         "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
-        "type": "integer",
         "default": 10
       },
       "agentMode": {
-        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
         "default": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "PijaosSaludAffiliationsLookupInput": {
     "type": "object",
@@ -264750,9 +266322,41 @@ export const schemaComponents = {
                   {
                     "type": "string",
                     "const": "arbolito/top"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-6-luna"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-6.1-sol"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-5.6-luna"
+                  },
+                  {
+                    "type": "string",
+                    "const": "openai/gpt-6.1-terra"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-opus-5-5"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-haiku-5-5"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-sonnet-5-5"
+                  },
+                  {
+                    "type": "string",
+                    "const": "anthropic/claude-sonnet-5"
                   }
                 ],
-                "description": "Text Agents. The tier that writes replies. `arbolito/agile`: quickest and least expensive, for direct conversations. `arbolito/balanced`: more deliberate answers at moderate cost. `arbolito/advanced`: strong reasoning for complex instructions and many tools, with an adjustable `reasoningEffort`. `arbolito/top`: the most capable, for the hardest cases, with an adjustable `reasoningEffort` up to `xhigh`. Every tier reads images and PDF documents. Null: the default, as `arbolito/agile`."
+                "description": "Text Agents. Select a fixed reply model from listModels, or an existing Arbolito tier. Null selects the catalog default."
               },
               {
                 "type": "null"
@@ -264792,7 +266396,7 @@ export const schemaComponents = {
                     "const": "xhigh"
                   }
                 ],
-                "description": "Text Agents whose tier reasons (`arbolito/advanced`, `arbolito/top`, or an Agent already running a model that reasons): `none` answers fastest, `high` deliberates most, and `xhigh`, on `arbolito/advanced` and `arbolito/top`, deliberates past it. Null: the tier's default. A tier that does not reason refuses it (AGENT_SETTINGS_INVALID)."
+                "description": "Reasoning for text replies. Use listModels for the selected model’s supported levels. Null keeps its configured default. Unsupported levels are refused with AGENT_SETTINGS_INVALID."
               },
               {
                 "type": "null"
@@ -265332,6 +266936,37 @@ export const schemaComponents = {
         "minLength": 2,
         "deprecated": true,
         "description": "Deprecated: use `q`. Answered until 2027-01-28."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizModelsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
       }
     },
     "additionalProperties": false
@@ -266364,7 +267999,7 @@ export const schemaComponents = {
             "const": "usage_daily"
           }
         ],
-        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model tier and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other."
+        "description": "`conversations_daily`: conversations the AI took part in per day, Agent, channel type and direction, with outcomes and escalations (filters `agentId`, `channelType`). `handoffs_daily`: the conversations the AI handed to the team, per day of the handoff, Agent and person (who answered first, else the case's owner), with how many were answered, answered in time, still waiting, closed unattended or returned to the AI, and the average seconds to the first answer (filter `agentId`). `booking_details`: individual patients and appointments from explicit successful creation receipts, including specialty, paired exams, deduplication, matched patient names and later recorded cancellations; filters agentId and specialty; requires conversation read/write permission too. Historical receipts with created=true, not current provider status or all provider protocols. unverifiedCount covers explicit creations missing a stable patient/slot. `booking_outcomes`: verified saved booking receipts per completion day, Agent and integration, excluding test/import/deleted conversations; confirmed new bookings, reschedules, cancellations, failed, pending, unverified and duplicate receipts separately (filter `agentId`). Historical evidence, not current appointment status; hasMore requires splitting the range and returns no partial totals. `tool_calls_daily`: tool calls per day, Agent and tool with failures/durations (filter `agentId`). `tool_calls`: individual calls, never inputs/outputs (filter `agentId`). `assessment_results_daily`: assessments per day/definition (filter `definitionId`). `pqrsf_daily`: classification, confirmed resolution and referral-link counts from the pqrsf_* definitions, including pending/unclassified conversations, excluding tests/imports/deleted records (filters `agentId`, `channelType`); no measured filing reduction is inferred. `campaign_progress`: recipients by status (filter `campaignId`; no dates). `usage_daily`: what was used per day, Agent, channel type, campaign and kind, with its credits at the organization's rates and, for AI, the model and its tokens (filters `agentId`, `channelType`, `campaignId`); test conversations count like any other."
       },
       "to": {
         "type": "string",
