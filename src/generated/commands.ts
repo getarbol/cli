@@ -9325,50 +9325,50 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "serviceId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `serviceId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List agenda services",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -9449,59 +9449,59 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "branchOfficeId": {
+          "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1.",
-          "type": "string"
+          "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
         },
         "agendaId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "serviceId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List agendas",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. Agendas gMedic marks inactive (active: false) are left out, so they are never offered; agendas without that flag are kept. A page can hold fewer items than limit: follow nextCursor while hasNextPage is true.",
@@ -9541,14 +9541,12 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "data"
       ],
       "properties": {
         "data": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "title",
@@ -9557,12 +9555,12 @@ export const commands = {
           ],
           "properties": {
             "title": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "description": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "allDay": {
               "type": "boolean"
@@ -9571,157 +9569,159 @@ export const commands = {
               "type": "boolean"
             },
             "startsAt": {
-              "format": "date-time",
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             },
             "endsAt": {
-              "format": "date-time",
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             },
             "startDate": {
+              "type": "string",
               "maxLength": 20000,
               "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
-              "type": "string",
               "deprecated": true,
               "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
             },
             "endDate": {
+              "type": "string",
               "maxLength": 20000,
               "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
-              "type": "string",
               "deprecated": true,
               "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
             },
             "desiredDate": {
+              "type": "string",
               "maxLength": 20000,
-              "pattern": "^[0-9]{8}$",
-              "type": "string"
+              "pattern": "^[0-9]{8}$"
             },
             "agendaId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "patientId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "branchOfficeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "notificationMail": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "notificationNumber": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "colorId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "location": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "stateId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "modality": {
-              "maxLength": 20000,
-              "type": "string"
+              "type": "string",
+              "maxLength": 20000
             },
             "serviceId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "authorization": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "medicalAuthorizationId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "authorizationSessions": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "currentSessions": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "invoice": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "attentionTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "cupCode": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "consultationPurposeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "externalCauseId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "medicalServiceId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "servicesGroupId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "serviceModalityId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "viaEntryId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "bookingRoute": {
-          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
           "anyOf": [
             {
-              "const": "PRIVATE",
-              "type": "string"
+              "type": "string",
+              "const": "PRIVATE"
             },
             {
-              "const": "AXA_PREPAID",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_PREPAID"
             },
             {
-              "const": "AXA_ARL",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_ARL"
             },
             {
-              "const": "PONAL_STARKEY",
-              "type": "string"
+              "type": "string",
+              "const": "PONAL_STARKEY"
             },
             {
-              "const": "EPS_SURA",
-              "type": "string"
+              "type": "string",
+              "const": "EPS_SURA"
             }
-          ]
+          ],
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Create appointment",
     "description": "Create a patient appointment. For agents at clinics using colored booking windows, send bookingRoute with the verified payment route. The connector selects the appointment color and rechecks the entire interval. An agenda gMedic marks inactive is refused with AGENDA_INACTIVE before anything is written. Reconcile unknown outcomes before repeating.",
@@ -9816,65 +9816,65 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agendaId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "date": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "appointmentId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "patientId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "pending": {
           "type": "boolean"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List appointments",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -9995,202 +9995,202 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "appointmentId"
       ],
       "properties": {
         "appointmentId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "bookingRoute": {
-          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
           "anyOf": [
             {
-              "const": "PRIVATE",
-              "type": "string"
+              "type": "string",
+              "const": "PRIVATE"
             },
             {
-              "const": "AXA_PREPAID",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_PREPAID"
             },
             {
-              "const": "AXA_ARL",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_ARL"
             },
             {
-              "const": "PONAL_STARKEY",
-              "type": "string"
+              "type": "string",
+              "const": "PONAL_STARKEY"
             },
             {
-              "const": "EPS_SURA",
-              "type": "string"
+              "type": "string",
+              "const": "EPS_SURA"
             }
-          ]
+          ],
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
         },
         "color": {
           "anyOf": [
             {
               "anyOf": [
                 {
-                  "const": "BLUE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "BLUE"
                 },
                 {
-                  "const": "RED",
-                  "type": "string"
+                  "type": "string",
+                  "const": "RED"
                 },
                 {
-                  "const": "PINK",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PINK"
                 },
                 {
-                  "const": "PURPLE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PURPLE"
                 },
                 {
-                  "const": "DARK_PURPLE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "DARK_PURPLE"
                 },
                 {
-                  "const": "STEELE_BLUE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "STEELE_BLUE"
                 },
                 {
-                  "const": "LIGHT_BLUE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "LIGHT_BLUE"
                 },
                 {
-                  "const": "TEAL",
-                  "type": "string"
+                  "type": "string",
+                  "const": "TEAL"
                 }
               ]
             },
             {
               "anyOf": [
                 {
-                  "const": "LIGHT_TEAL",
-                  "type": "string"
+                  "type": "string",
+                  "const": "LIGHT_TEAL"
                 },
                 {
-                  "const": "GREEN",
-                  "type": "string"
+                  "type": "string",
+                  "const": "GREEN"
                 },
                 {
-                  "const": "LIGHT_GREEN",
-                  "type": "string"
+                  "type": "string",
+                  "const": "LIGHT_GREEN"
                 },
                 {
-                  "const": "YELLOW_GREEN",
-                  "type": "string"
+                  "type": "string",
+                  "const": "YELLOW_GREEN"
                 },
                 {
-                  "const": "YELLOW",
-                  "type": "string"
+                  "type": "string",
+                  "const": "YELLOW"
                 },
                 {
-                  "const": "ORANGE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "ORANGE"
                 },
                 {
-                  "const": "RED_ORANGE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "RED_ORANGE"
                 },
                 {
-                  "const": "LIGHT_BROWN",
-                  "type": "string"
+                  "type": "string",
+                  "const": "LIGHT_BROWN"
                 }
               ]
             },
             {
               "anyOf": [
                 {
-                  "const": "LIGHT_PURPLE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "LIGHT_PURPLE"
                 },
                 {
-                  "const": "GREY",
-                  "type": "string"
+                  "type": "string",
+                  "const": "GREY"
                 },
                 {
-                  "const": "BLUE_GREY",
-                  "type": "string"
+                  "type": "string",
+                  "const": "BLUE_GREY"
                 },
                 {
-                  "const": "YELLOW_GREY",
-                  "type": "string"
+                  "type": "string",
+                  "const": "YELLOW_GREY"
                 },
                 {
-                  "const": "BROWN",
-                  "type": "string"
+                  "type": "string",
+                  "const": "BROWN"
                 }
               ]
             }
           ]
         },
         "startsAt": {
-          "format": "date-time",
-          "type": "string"
+          "type": "string",
+          "format": "date-time"
         },
         "endsAt": {
-          "format": "date-time",
-          "type": "string"
+          "type": "string",
+          "format": "date-time"
         },
         "startDate": {
-          "maxLength": 20000,
           "type": "string",
+          "maxLength": 20000,
           "deprecated": true,
           "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
         },
         "endDate": {
-          "maxLength": 20000,
           "type": "string",
+          "maxLength": 20000,
           "deprecated": true,
           "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
         },
         "rejectReasonCode": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "status": {
           "anyOf": [
             {
-              "const": "SCHEDULED",
-              "type": "string"
+              "type": "string",
+              "const": "SCHEDULED"
             },
             {
-              "const": "ATTENDED",
-              "type": "string"
+              "type": "string",
+              "const": "ATTENDED"
             },
             {
-              "const": "UNATTENDED",
-              "type": "string"
+              "type": "string",
+              "const": "UNATTENDED"
             },
             {
-              "const": "CANCELED",
-              "type": "string"
+              "type": "string",
+              "const": "CANCELED"
             },
             {
-              "const": "PENALIZED",
-              "type": "string"
+              "type": "string",
+              "const": "PENALIZED"
             },
             {
-              "const": "CONFIRMED",
-              "type": "string"
+              "type": "string",
+              "const": "CONFIRMED"
             },
             {
-              "const": "DECLINED",
-              "type": "string"
+              "type": "string",
+              "const": "DECLINED"
             }
           ]
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Update appointment",
     "description": "Update a patient appointment. For agents at clinics using colored booking windows, send the verified bookingRoute when changing the time. Reconcile unknown outcomes before repeating.",
@@ -10292,96 +10292,96 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "agendaId"
       ],
       "properties": {
         "cursor": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 32768,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Omit on the first lookup. For continuation, copy only a nextCursor returned by this exact query. Never supply an empty string, quotes, braces, a page number or an invented token.",
-          "type": "string"
+          "description": "Omit on the first lookup. For continuation, copy only a nextCursor returned by this exact query. Never supply an empty string, quotes, braces, a page number or an invented token."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "bookingRoute": {
-          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
           "anyOf": [
             {
-              "const": "PRIVATE",
-              "type": "string"
+              "type": "string",
+              "const": "PRIVATE"
             },
             {
-              "const": "AXA_PREPAID",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_PREPAID"
             },
             {
-              "const": "AXA_ARL",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_ARL"
             },
             {
-              "const": "PONAL_STARKEY",
-              "type": "string"
+              "type": "string",
+              "const": "PONAL_STARKEY"
             },
             {
-              "const": "EPS_SURA",
-              "type": "string"
+              "type": "string",
+              "const": "EPS_SURA"
             }
-          ]
+          ],
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
         },
         "agendaId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "from": {
+          "type": "string",
           "maxLength": 20000,
-          "description": "First day, YYYYMMDD.",
-          "type": "string"
+          "description": "First day, YYYYMMDD."
         },
         "to": {
+          "type": "string",
           "maxLength": 20000,
-          "description": "Last day, YYYYMMDD, at most six days after from.",
-          "type": "string"
+          "description": "Last day, YYYYMMDD, at most six days after from."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "startDate": {
+          "type": "string",
           "maxLength": 20000,
           "description": "Deprecated: use `from`. Answered until 2027-01-28.",
-          "type": "string",
           "deprecated": true
         },
         "endDate": {
+          "type": "string",
           "maxLength": 20000,
           "description": "Deprecated: use `to`. Answered until 2027-01-28.",
-          "type": "string",
           "deprecated": true
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List availability",
     "description": "List available intervals. At clinics using colored booking windows, send the verified bookingRoute. Check the full duration within a returned interval and a compatible agenda. An agenda gMedic marks inactive answers AGENDA_INACTIVE: do not offer it.",
@@ -10448,7 +10448,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "agendaId",
@@ -10456,44 +10455,45 @@ export const commands = {
       ],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agendaId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "month": {
+          "type": "string",
           "maxLength": 20000,
-          "pattern": "^[0-9]{6}$",
-          "type": "string"
+          "pattern": "^[0-9]{6}$"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List available days",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. An agenda gMedic marks inactive answers AGENDA_INACTIVE.",
@@ -10560,50 +10560,50 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "branchOfficeId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `branchOfficeId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List branch offices",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -10621,17 +10621,17 @@ export const commands = {
     "pathField": "connectionId",
     "fields": [],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId"
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Remove a provider connection",
     "description": "Remove the provider-owned connection before Account retires its sealed credentials. Login cooldowns remain durable.",
@@ -10649,17 +10649,17 @@ export const commands = {
     "pathField": "connectionId",
     "fields": [],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId"
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Get a provider connection",
     "description": "One connection owned by the verified organization. Never a credential or a provider request.",
@@ -10705,36 +10705,36 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List provider connections",
     "description": "The organization’s Account connections, without reading credentials or contacting the provider.",
@@ -10767,7 +10767,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId",
@@ -10776,21 +10775,22 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "name": {
+          "type": "string",
           "minLength": 1,
-          "maxLength": 80,
-          "type": "string"
+          "maxLength": 80
         },
         "apiToken": {
+          "type": "string",
           "minLength": 8,
           "maxLength": 512,
-          "writeOnly": true,
-          "type": "string"
+          "writeOnly": true
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Verify a provider connection",
     "description": "Verify these credentials once before Account seals them. A rejected verification changes no active credential. The durable organization-wide budget prevents replacement connections from bypassing login protection.",
@@ -10871,58 +10871,58 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "class": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "dictionaryEntryId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "name": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `dictionaryEntryId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List dictionary entries",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -11003,58 +11003,58 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "code": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "healthPartnerId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "name": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `healthPartnerId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List health partners",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -11135,58 +11135,58 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "code": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "healthPromotionEntityId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "name": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `healthPromotionEntityId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List health promotion entities",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -11267,58 +11267,58 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "code": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "laboralRiskManagerId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "name": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `laboralRiskManagerId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List occupational risk managers",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -11399,58 +11399,58 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "code": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "occupationId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "name": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `occupationId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List occupations",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -11483,7 +11483,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "patientId",
@@ -11491,11 +11490,10 @@ export const commands = {
       ],
       "properties": {
         "patientId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "data": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "date",
@@ -11503,24 +11501,26 @@ export const commands = {
           ],
           "properties": {
             "date": {
+              "type": "string",
               "maxLength": 20000,
-              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
-              "type": "string"
+              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
             },
             "text": {
-              "maxLength": 1000,
-              "type": "string"
+              "type": "string",
+              "maxLength": 1000
             },
             "alert": {
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Create patient note",
     "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
@@ -11594,56 +11594,56 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "patientId"
       ],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "patientNoteId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "patientId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `patientNoteId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List patient notes",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -11669,7 +11669,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "patientNoteId",
@@ -11677,11 +11676,10 @@ export const commands = {
       ],
       "properties": {
         "patientNoteId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "data": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "date",
@@ -11689,24 +11687,26 @@ export const commands = {
           ],
           "properties": {
             "date": {
+              "type": "string",
               "maxLength": 20000,
-              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
-              "type": "string"
+              "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
             },
             "text": {
-              "maxLength": 1000,
-              "type": "string"
+              "type": "string",
+              "maxLength": 1000
             },
             "alert": {
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Update patient note",
     "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
@@ -11746,14 +11746,12 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "data"
       ],
       "properties": {
         "data": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "documentNumber",
@@ -11761,233 +11759,235 @@ export const commands = {
           ],
           "properties": {
             "documentNumber": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "documentTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "sourceCountryCode": {
+              "type": "string",
               "maxLength": 3,
-              "minLength": 3,
-              "type": "string"
+              "minLength": 3
             },
             "expeditionPlaceCode": {
+              "type": "string",
               "maxLength": 5,
-              "minLength": 5,
-              "type": "string"
+              "minLength": 5
             },
             "givenName": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "familyName": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "email": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "phone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "mobilePhone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "genderId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "birthDate": {
+              "type": "string",
               "maxLength": 20000,
-              "pattern": "^[0-9]{8}$",
-              "type": "string"
+              "pattern": "^[0-9]{8}$"
             },
             "address": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "countryCode": {
+              "type": "string",
               "maxLength": 3,
-              "minLength": 3,
-              "type": "string"
+              "minLength": 3
             },
             "locationCode": {
+              "type": "string",
               "maxLength": 5,
-              "minLength": 5,
-              "type": "string"
+              "minLength": 5
             },
             "locationZoneTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "educationLevelId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "profession": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "maritalStatusId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "occupationId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "ethnicityId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "disabilityCategoryId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "householdCompositionTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "householdSize": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "childrenCount": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "dependentsCount": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "socioeconomicStratum": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "epsId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "arlId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "afpId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "bloodTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "healthRegimeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "healthPartnerId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "healthPartnerIdNumber": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "referredByTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "referredByName": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "contactPerson": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "contactPersonPhone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "responsible": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "responsiblePhone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "responsibleRelationship": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "properties": {
-              "additionalProperties": {
-                "maxLength": 20000,
-                "type": "string"
-              },
-              "maxProperties": 100,
               "type": "object",
-              "properties": {}
+              "properties": {},
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxProperties": 100
             },
             "firstName": {
-              "maxLength": 255,
               "type": "string",
+              "maxLength": 255,
               "deprecated": true,
               "description": "Deprecated: use `givenName`. Answered until 2027-01-28."
             },
             "lastName": {
-              "maxLength": 255,
               "type": "string",
+              "maxLength": 255,
               "deprecated": true,
               "description": "Deprecated: use `familyName`. Answered until 2027-01-28."
             },
             "mobile": {
-              "maxLength": 255,
               "type": "string",
+              "maxLength": 255,
               "deprecated": true,
               "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
             }
-          }
+          },
+          "additionalProperties": false
         },
         "bookingRoute": {
-          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
           "anyOf": [
             {
-              "const": "PRIVATE",
-              "type": "string"
+              "type": "string",
+              "const": "PRIVATE"
             },
             {
-              "const": "AXA_PREPAID",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_PREPAID"
             },
             {
-              "const": "AXA_ARL",
-              "type": "string"
+              "type": "string",
+              "const": "AXA_ARL"
             },
             {
-              "const": "PONAL_STARKEY",
-              "type": "string"
+              "type": "string",
+              "const": "PONAL_STARKEY"
             },
             {
-              "const": "EPS_SURA",
-              "type": "string"
+              "type": "string",
+              "const": "EPS_SURA"
             }
-          ]
+          ],
+          "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Create patient",
     "description": "Use the organization gMedic account. Some clinics need every detail of a patient an agent registers (names, document, birth date, sex, mobilePhone, email, address); a refusal names what is missing. At clinics with colored booking windows, send the patient's verified bookingRoute: an agreement route (EPS_SURA, AXA_PREPAID) registers them under that health partner. No automatic write retries; reconcile an unknown outcome before repeating.",
@@ -12088,43 +12088,42 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "patientId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "documentNumber": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 30,
-          "type": "string",
           "deprecated": true,
           "description": "Deprecated: use `patients.lookup`. Answered until 2027-01-28."
         },
@@ -12133,84 +12132,84 @@ export const commands = {
             {
               "anyOf": [
                 {
-                  "const": "CC",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CC"
                 },
                 {
-                  "const": "NIT",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NIT"
                 },
                 {
-                  "const": "CE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CE"
                 },
                 {
-                  "const": "NITE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NITE"
                 },
                 {
-                  "const": "PA",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PA"
                 },
                 {
-                  "const": "TI",
-                  "type": "string"
+                  "type": "string",
+                  "const": "TI"
                 },
                 {
-                  "const": "RC",
-                  "type": "string"
+                  "type": "string",
+                  "const": "RC"
                 },
                 {
-                  "const": "AS",
-                  "type": "string"
+                  "type": "string",
+                  "const": "AS"
                 }
               ]
             },
             {
               "anyOf": [
                 {
-                  "const": "MS",
-                  "type": "string"
+                  "type": "string",
+                  "const": "MS"
                 },
                 {
-                  "const": "CD",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CD"
                 },
                 {
-                  "const": "SC",
-                  "type": "string"
+                  "type": "string",
+                  "const": "SC"
                 },
                 {
-                  "const": "NU",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NU"
                 },
                 {
-                  "const": "PE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PE"
                 },
                 {
-                  "const": "PT",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PT"
                 },
                 {
-                  "const": "CV",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CV"
                 },
                 {
-                  "const": "NV",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NV"
                 }
               ]
             },
             {
               "anyOf": [
                 {
-                  "const": "DE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "DE"
                 },
                 {
-                  "const": "SI",
-                  "type": "string"
+                  "type": "string",
+                  "const": "SI"
                 }
               ]
             }
@@ -12219,16 +12218,17 @@ export const commands = {
           "description": "Deprecated: use `patients.lookup`. Answered until 2027-01-28."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `patientId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List patients",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. Find a patient by identity document with patients.lookup.",
@@ -12315,7 +12315,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -12323,28 +12322,28 @@ export const commands = {
       ],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "documentType": {
@@ -12352,99 +12351,100 @@ export const commands = {
             {
               "anyOf": [
                 {
-                  "const": "CC",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CC"
                 },
                 {
-                  "const": "NIT",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NIT"
                 },
                 {
-                  "const": "CE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CE"
                 },
                 {
-                  "const": "NITE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NITE"
                 },
                 {
-                  "const": "PA",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PA"
                 },
                 {
-                  "const": "TI",
-                  "type": "string"
+                  "type": "string",
+                  "const": "TI"
                 },
                 {
-                  "const": "RC",
-                  "type": "string"
+                  "type": "string",
+                  "const": "RC"
                 },
                 {
-                  "const": "AS",
-                  "type": "string"
+                  "type": "string",
+                  "const": "AS"
                 }
               ]
             },
             {
               "anyOf": [
                 {
-                  "const": "MS",
-                  "type": "string"
+                  "type": "string",
+                  "const": "MS"
                 },
                 {
-                  "const": "CD",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CD"
                 },
                 {
-                  "const": "SC",
-                  "type": "string"
+                  "type": "string",
+                  "const": "SC"
                 },
                 {
-                  "const": "NU",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NU"
                 },
                 {
-                  "const": "PE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PE"
                 },
                 {
-                  "const": "PT",
-                  "type": "string"
+                  "type": "string",
+                  "const": "PT"
                 },
                 {
-                  "const": "CV",
-                  "type": "string"
+                  "type": "string",
+                  "const": "CV"
                 },
                 {
-                  "const": "NV",
-                  "type": "string"
+                  "type": "string",
+                  "const": "NV"
                 }
               ]
             },
             {
               "anyOf": [
                 {
-                  "const": "DE",
-                  "type": "string"
+                  "type": "string",
+                  "const": "DE"
                 },
                 {
-                  "const": "SI",
-                  "type": "string"
+                  "type": "string",
+                  "const": "SI"
                 }
               ]
             }
           ]
         },
         "documentNumber": {
+          "type": "string",
           "minLength": 1,
-          "maxLength": 30,
-          "type": "string"
+          "maxLength": 30
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up patients by identity document",
     "description": "Use the organization gMedic account. Finds the patient with this exact document type and number. Read-only request; an empty page means no such patient, and provider failures are never empty results.",
@@ -12470,7 +12470,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "patientId",
@@ -12478,216 +12477,217 @@ export const commands = {
       ],
       "properties": {
         "patientId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "data": {
-          "additionalProperties": false,
           "type": "object",
           "properties": {
             "documentNumber": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "documentTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "sourceCountryCode": {
+              "type": "string",
               "maxLength": 3,
-              "minLength": 3,
-              "type": "string"
+              "minLength": 3
             },
             "expeditionPlaceCode": {
+              "type": "string",
               "maxLength": 5,
-              "minLength": 5,
-              "type": "string"
+              "minLength": 5
             },
             "givenName": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "familyName": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "email": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "phone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "mobilePhone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "genderId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "birthDate": {
+              "type": "string",
               "maxLength": 20000,
-              "pattern": "^[0-9]{8}$",
-              "type": "string"
+              "pattern": "^[0-9]{8}$"
             },
             "address": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "countryCode": {
+              "type": "string",
               "maxLength": 3,
-              "minLength": 3,
-              "type": "string"
+              "minLength": 3
             },
             "locationCode": {
+              "type": "string",
               "maxLength": 5,
-              "minLength": 5,
-              "type": "string"
+              "minLength": 5
             },
             "locationZoneTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "educationLevelId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "profession": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "maritalStatusId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "occupationId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "ethnicityId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "disabilityCategoryId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "householdCompositionTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "householdSize": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "childrenCount": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "dependentsCount": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "socioeconomicStratum": {
+              "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "epsId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "arlId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "afpId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "bloodTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "healthRegimeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "healthPartnerId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "healthPartnerIdNumber": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "referredByTypeId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "referredByName": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "contactPerson": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "contactPersonPhone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "responsible": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "responsiblePhone": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "responsibleRelationship": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "properties": {
-              "additionalProperties": {
-                "maxLength": 20000,
-                "type": "string"
-              },
-              "maxProperties": 100,
               "type": "object",
-              "properties": {}
+              "properties": {},
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "maxProperties": 100
             },
             "firstName": {
-              "maxLength": 255,
               "type": "string",
+              "maxLength": 255,
               "deprecated": true,
               "description": "Deprecated: use `givenName`. Answered until 2027-01-28."
             },
             "lastName": {
-              "maxLength": 255,
               "type": "string",
+              "maxLength": 255,
               "deprecated": true,
               "description": "Deprecated: use `familyName`. Answered until 2027-01-28."
             },
             "mobile": {
-              "maxLength": 255,
               "type": "string",
+              "maxLength": 255,
               "deprecated": true,
               "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
             }
-          }
+          },
+          "additionalProperties": false
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Update patient",
     "description": "Use the organization gMedic account. Send only the fields that change; the connector re-sends what gMedic's read answers in a writable form, but gMedic replaces the stored patient, so agreement, residence, EPS, ARL, occupation and fields its read omits are lost and its creation date is reset. An agent cannot change a patient's document, names or birth date, and at clinics with colored booking windows cannot update an existing patient at all: book with the contact in notificationNumber and notificationMail. No automatic write retries; reconcile an unknown outcome before repeating.",
@@ -12793,83 +12793,83 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "agentMode": {
-          "description": "Set true for voice/AI agents: at most 10 matches, each with summary, from a complete catalog search and a tenant-isolated catalog cache of at most 60 seconds.",
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Set true for voice/AI agents: at most 10 matches, each with summary, from a complete catalog search and a tenant-isolated catalog cache of at most 60 seconds."
         },
         "refresh": {
-          "description": "Bypass the agent catalog cache and read the provider now.",
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Bypass the agent catalog cache and read the provider now."
         },
         "serviceId": {
+          "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "Exact catalog id. Use q for a service name or code.",
-          "type": "string"
+          "description": "Exact catalog id. Use q for a service name or code."
         },
         "q": {
+          "type": "string",
           "minLength": 2,
           "maxLength": 120,
           "pattern": "\\S",
-          "description": "Search name, code and description across the catalog, ignoring accents and case. Use a distinctive word such as lavado. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure.",
-          "type": "string"
+          "description": "Search name, code and description across the catalog, ignoring accents and case. Use a distinctive word such as lavado. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure."
         },
         "active": {
-          "description": "Filter by the explicit catalog active flag. Omit to include unknown states.",
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Filter by the explicit catalog active flag. Omit to include unknown states."
         },
         "kind": {
-          "description": "Filter services or products. Use SERVICE for clinical service information.",
           "anyOf": [
             {
-              "const": "SERVICE",
-              "type": "string"
+              "type": "string",
+              "const": "SERVICE"
             },
             {
-              "const": "PRODUCT",
-              "type": "string"
+              "type": "string",
+              "const": "PRODUCT"
             }
-          ]
+          ],
+          "description": "Filter services or products. Use SERVICE for clinical service information."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
+          "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
           "description": "Deprecated: use `serviceId`. Answered until 2027-01-28.",
-          "type": "string",
           "deprecated": true
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List services",
     "description": "For voice/AI agents set agentMode=true: up to 10 matches, each with summary, a concise Spanish line with its exact id and code to read to the caller, from a complete catalog cache of at most 60 seconds. Use q (name/code, accent-insensitive), active and kind filters; use a short distinctive term and limit 5 for a caller question. Filtered searches inspect all provider pages before returning matching entries. Incomplete scans fail explicitly. Without filters, returns one catalog page. In every mode, follow pageInfo.nextCursor while hasNextPage is true before concluding an entry is absent. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure. A generic procedure or missing price does not establish the requested service or tariff, and an active entry does not confirm that the clinic offers it or its requirements, coverage or appointments: verify them with information from the clinic.",
@@ -12895,14 +12895,12 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "data"
       ],
       "properties": {
         "data": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "authorizationNumber",
@@ -12912,55 +12910,57 @@ export const commands = {
           ],
           "properties": {
             "authorizationNumber": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "patientId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "billingServiceId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "issueDate": {
+              "type": "string",
               "maxLength": 20000,
-              "pattern": "^[0-9]{8}$",
-              "type": "string"
+              "pattern": "^[0-9]{8}$"
             },
             "expirationDate": {
+              "type": "string",
               "maxLength": 20000,
-              "pattern": "^[0-9]{8}$",
-              "type": "string"
+              "pattern": "^[0-9]{8}$"
             },
             "active": {
               "type": "boolean"
             },
             "maxSessions": {
+              "type": "integer",
               "minimum": 1,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "defaultSessionsByAtention": {
+              "type": "integer",
               "minimum": 1,
-              "maximum": 9007199254740991,
-              "type": "integer"
+              "maximum": 9007199254740991
             },
             "invoiceId": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "externalInvoice": {
-              "maxLength": 255,
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             }
-          }
+          },
+          "additionalProperties": false
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Create session package",
     "description": "Use the organization gMedic account. No automatic write retries; reconcile an unknown outcome before repeating.",
@@ -13041,58 +13041,58 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "authorization": {
-          "maxLength": 20000,
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000
         },
         "sessionPackageId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "patientId": {
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "id": {
-          "pattern": "^[1-9][0-9]{0,14}$",
           "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
           "deprecated": true,
           "description": "Deprecated: use `sessionPackageId`. Answered until 2027-01-28."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List session packages",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -16821,6 +16821,20 @@ export const commands = {
         "description": "The confirmed contact phone."
       },
       {
+        "name": "secondaryPhone",
+        "flag": "secondary-phone",
+        "kind": "string",
+        "required": false,
+        "description": "Another confirmed contact phone, when the patient gives one."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed contact e-mail, when the patient has one."
+      },
+      {
         "name": "regimeId",
         "flag": "regime-id",
         "kind": "string",
@@ -16967,6 +16981,17 @@ export const commands = {
           "type": "string",
           "pattern": "^\\+?[0-9]{7,15}$",
           "description": "The confirmed contact phone."
+        },
+        "secondaryPhone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "Another confirmed contact phone, when the patient gives one."
+        },
+        "email": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "maxLength": 120,
+          "description": "The confirmed contact e-mail, when the patient has one."
         },
         "regimeId": {
           "type": "string",
@@ -156291,7 +156316,6 @@ export const schemaComponents = {
     }
   },
   "GmedicAgendaServicesPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -156300,24 +156324,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156327,8 +156349,8 @@ export const schemaComponents = {
             "code": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156338,8 +156360,8 @@ export const schemaComponents = {
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156349,8 +156371,8 @@ export const schemaComponents = {
             "description": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156360,21 +156382,20 @@ export const schemaComponents = {
             "type": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -156384,8 +156405,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -156395,15 +156416,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -156420,19 +156442,22 @@ export const schemaComponents = {
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAgendaServicesPageResponse": {
     "type": "object",
@@ -156463,7 +156488,6 @@ export const schemaComponents = {
     }
   },
   "GmedicAgendasPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -156472,24 +156496,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156499,8 +156521,8 @@ export const schemaComponents = {
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156510,21 +156532,20 @@ export const schemaComponents = {
             "category": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -156534,8 +156555,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -156545,15 +156566,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -156573,8 +156595,8 @@ export const schemaComponents = {
             "service": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156584,8 +156606,8 @@ export const schemaComponents = {
             "branchOffice": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156625,27 +156647,30 @@ export const schemaComponents = {
             "configId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAgendasPageResponse": {
     "type": "object",
@@ -156710,7 +156735,6 @@ export const schemaComponents = {
     }
   },
   "GmedicAppointmentsPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -156719,24 +156743,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156746,8 +156768,8 @@ export const schemaComponents = {
             "createdAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156757,8 +156779,8 @@ export const schemaComponents = {
             "creationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156770,8 +156792,8 @@ export const schemaComponents = {
             "updatedAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156781,8 +156803,8 @@ export const schemaComponents = {
             "modificationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156794,8 +156816,8 @@ export const schemaComponents = {
             "title": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156805,8 +156827,8 @@ export const schemaComponents = {
             "description": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156846,8 +156868,8 @@ export const schemaComponents = {
             "startsAt": {
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
@@ -156857,8 +156879,8 @@ export const schemaComponents = {
             "endsAt": {
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
@@ -156868,8 +156890,8 @@ export const schemaComponents = {
             "startDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156881,8 +156903,8 @@ export const schemaComponents = {
             "endDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156894,8 +156916,8 @@ export const schemaComponents = {
             "desiredDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156905,9 +156927,9 @@ export const schemaComponents = {
             "opportunityIndicator": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": -9007199254740991,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -156917,8 +156939,8 @@ export const schemaComponents = {
             "mainAttendantId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -156928,8 +156950,8 @@ export const schemaComponents = {
             "mainAttendantName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156939,8 +156961,8 @@ export const schemaComponents = {
             "mainAttendantIdentification": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -156950,21 +156972,20 @@ export const schemaComponents = {
             "mainAttendantDocumentType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -156974,8 +156995,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -156985,15 +157006,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -157003,8 +157025,8 @@ export const schemaComponents = {
             "mainAttendantPhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157014,8 +157036,8 @@ export const schemaComponents = {
             "mainAttendantMobile": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157025,8 +157047,8 @@ export const schemaComponents = {
             "mainAttendantEmail": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157036,21 +157058,20 @@ export const schemaComponents = {
             "appointmentColor": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157060,8 +157081,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157071,15 +157092,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -157089,21 +157111,20 @@ export const schemaComponents = {
             "status": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157113,8 +157134,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157124,15 +157145,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -157142,21 +157164,20 @@ export const schemaComponents = {
             "state": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157166,8 +157187,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157177,15 +157198,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -157197,21 +157219,20 @@ export const schemaComponents = {
             "rejectReason": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157221,8 +157242,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -157232,15 +157253,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -157250,9 +157272,9 @@ export const schemaComponents = {
             "modality": {
               "anyOf": [
                 {
+                  "type": "string",
                   "maxLength": 20000,
-                  "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown.",
-                  "type": "string"
+                  "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown."
                 },
                 {
                   "type": "null"
@@ -157262,8 +157284,8 @@ export const schemaComponents = {
             "videocallProvider": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157273,8 +157295,8 @@ export const schemaComponents = {
             "meetURL": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157284,8 +157306,8 @@ export const schemaComponents = {
             "agendaId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157295,8 +157317,8 @@ export const schemaComponents = {
             "agendaName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157326,8 +157348,8 @@ export const schemaComponents = {
             "branchOffice": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157337,8 +157359,8 @@ export const schemaComponents = {
             "location": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157348,8 +157370,8 @@ export const schemaComponents = {
             "service": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157359,8 +157381,8 @@ export const schemaComponents = {
             "serviceId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157370,8 +157392,8 @@ export const schemaComponents = {
             "authorization": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157381,8 +157403,8 @@ export const schemaComponents = {
             "medicalAuthorizationId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157392,9 +157414,9 @@ export const schemaComponents = {
             "authorizationSessions": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -157404,8 +157426,8 @@ export const schemaComponents = {
             "currentSessions": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157415,8 +157437,8 @@ export const schemaComponents = {
             "entidad": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157426,8 +157448,8 @@ export const schemaComponents = {
             "invoice": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157437,8 +157459,8 @@ export const schemaComponents = {
             "userType": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157448,8 +157470,8 @@ export const schemaComponents = {
             "cupCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157459,8 +157481,8 @@ export const schemaComponents = {
             "cupName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157470,8 +157492,8 @@ export const schemaComponents = {
             "mainDiagnosticCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157481,8 +157503,8 @@ export const schemaComponents = {
             "mainDiagnosticName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157492,8 +157514,8 @@ export const schemaComponents = {
             "consultationPurposeId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157503,8 +157525,8 @@ export const schemaComponents = {
             "consultationPurposeCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157514,8 +157536,8 @@ export const schemaComponents = {
             "consultationPurposeName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157525,8 +157547,8 @@ export const schemaComponents = {
             "externalCauseId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157536,8 +157558,8 @@ export const schemaComponents = {
             "externalCauseCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157547,8 +157569,8 @@ export const schemaComponents = {
             "externalCauseName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157558,8 +157580,8 @@ export const schemaComponents = {
             "medicalServiceId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157569,8 +157591,8 @@ export const schemaComponents = {
             "medicalServiceCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157580,8 +157602,8 @@ export const schemaComponents = {
             "medicalServiceName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157591,8 +157613,8 @@ export const schemaComponents = {
             "servicesGroupId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157602,8 +157624,8 @@ export const schemaComponents = {
             "servicesGroupCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157613,8 +157635,8 @@ export const schemaComponents = {
             "servicesGroupName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157624,8 +157646,8 @@ export const schemaComponents = {
             "serviceModalityId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157635,8 +157657,8 @@ export const schemaComponents = {
             "serviceModalityCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157646,8 +157668,8 @@ export const schemaComponents = {
             "serviceModalityName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157657,8 +157679,8 @@ export const schemaComponents = {
             "viaEntryId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157668,8 +157690,8 @@ export const schemaComponents = {
             "viaEntryCode": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157679,8 +157701,8 @@ export const schemaComponents = {
             "viaEntryName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157690,8 +157712,8 @@ export const schemaComponents = {
             "userObjectId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -157701,8 +157723,8 @@ export const schemaComponents = {
             "personCreator": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157712,8 +157734,8 @@ export const schemaComponents = {
             "date": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157725,8 +157747,8 @@ export const schemaComponents = {
             "time": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157735,19 +157757,22 @@ export const schemaComponents = {
               "deprecated": true,
               "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAppointmentsPageResponse": {
     "type": "object",
@@ -157778,7 +157803,6 @@ export const schemaComponents = {
     }
   },
   "GmedicAvailabilityPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -157787,24 +157811,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157814,9 +157836,9 @@ export const schemaComponents = {
             "appointmentDuration": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -157826,8 +157848,8 @@ export const schemaComponents = {
             "category": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157837,8 +157859,8 @@ export const schemaComponents = {
             "color": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157848,8 +157870,8 @@ export const schemaComponents = {
             "service": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157859,8 +157881,8 @@ export const schemaComponents = {
             "branchOffice": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -157870,17 +157892,15 @@ export const schemaComponents = {
             "days": {
               "anyOf": [
                 {
-                  "maxItems": 5000,
                   "type": "array",
                   "items": {
-                    "additionalProperties": false,
                     "type": "object",
                     "properties": {
                       "day": {
                         "anyOf": [
                           {
-                            "maxLength": 20000,
-                            "type": "string"
+                            "type": "string",
+                            "maxLength": 20000
                           },
                           {
                             "type": "null"
@@ -157890,17 +157910,15 @@ export const schemaComponents = {
                       "slots": {
                         "anyOf": [
                           {
-                            "maxItems": 5000,
                             "type": "array",
                             "items": {
-                              "additionalProperties": false,
                               "type": "object",
                               "properties": {
                                 "startsAt": {
                                   "anyOf": [
                                     {
-                                      "format": "date-time",
-                                      "type": "string"
+                                      "type": "string",
+                                      "format": "date-time"
                                     },
                                     {
                                       "type": "null"
@@ -157910,8 +157928,8 @@ export const schemaComponents = {
                                 "endsAt": {
                                   "anyOf": [
                                     {
-                                      "format": "date-time",
-                                      "type": "string"
+                                      "type": "string",
+                                      "format": "date-time"
                                     },
                                     {
                                       "type": "null"
@@ -157921,8 +157939,8 @@ export const schemaComponents = {
                                 "startDate": {
                                   "anyOf": [
                                     {
-                                      "maxLength": 20000,
-                                      "type": "string"
+                                      "type": "string",
+                                      "maxLength": 20000
                                     },
                                     {
                                       "type": "null"
@@ -157934,8 +157952,8 @@ export const schemaComponents = {
                                 "endDate": {
                                   "anyOf": [
                                     {
-                                      "maxLength": 20000,
-                                      "type": "string"
+                                      "type": "string",
+                                      "maxLength": 20000
                                     },
                                     {
                                       "type": "null"
@@ -157944,35 +157962,42 @@ export const schemaComponents = {
                                   "deprecated": true,
                                   "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
                                 }
-                              }
-                            }
+                              },
+                              "additionalProperties": false
+                            },
+                            "maxItems": 5000
                           },
                           {
                             "type": "null"
                           }
                         ]
                       }
-                    }
-                  }
+                    },
+                    "additionalProperties": false
+                  },
+                  "maxItems": 5000
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAvailabilityPageResponse": {
     "type": "object",
@@ -158003,7 +158028,6 @@ export const schemaComponents = {
     }
   },
   "GmedicAvailableDaysPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -158012,23 +158036,24 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "maxLength": 20000,
-          "type": "string"
-        }
+          "type": "string",
+          "maxLength": 20000
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAvailableDaysPageResponse": {
     "type": "object",
@@ -158127,7 +158152,6 @@ export const schemaComponents = {
     }
   },
   "GmedicBranchOfficesPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -158136,24 +158160,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158163,8 +158185,8 @@ export const schemaComponents = {
             "createdAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158174,8 +158196,8 @@ export const schemaComponents = {
             "creationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158187,8 +158209,8 @@ export const schemaComponents = {
             "updatedAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158198,8 +158220,8 @@ export const schemaComponents = {
             "modificationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158211,8 +158233,8 @@ export const schemaComponents = {
             "type": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158222,8 +158244,8 @@ export const schemaComponents = {
             "documentNumber": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158233,21 +158255,20 @@ export const schemaComponents = {
             "documentType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158257,8 +158278,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158268,15 +158289,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -158286,21 +158308,20 @@ export const schemaComponents = {
             "personType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158310,8 +158331,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158321,15 +158342,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -158339,8 +158361,8 @@ export const schemaComponents = {
             "givenName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158350,8 +158372,8 @@ export const schemaComponents = {
             "firstName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158363,8 +158385,8 @@ export const schemaComponents = {
             "familyName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158374,8 +158396,8 @@ export const schemaComponents = {
             "lastName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158387,8 +158409,8 @@ export const schemaComponents = {
             "legalName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158398,8 +158420,8 @@ export const schemaComponents = {
             "email": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158409,8 +158431,8 @@ export const schemaComponents = {
             "phone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158420,8 +158442,8 @@ export const schemaComponents = {
             "mobilePhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158431,8 +158453,8 @@ export const schemaComponents = {
             "mobile": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158444,8 +158466,8 @@ export const schemaComponents = {
             "address": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158455,21 +158477,20 @@ export const schemaComponents = {
             "location": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "code": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158479,8 +158500,8 @@ export const schemaComponents = {
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158490,8 +158511,8 @@ export const schemaComponents = {
                     "phoneCode": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158501,8 +158522,8 @@ export const schemaComponents = {
                     "globalCode": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -158512,15 +158533,16 @@ export const schemaComponents = {
                     "isoCode": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -158530,8 +158552,8 @@ export const schemaComponents = {
             "fullName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -158548,19 +158570,22 @@ export const schemaComponents = {
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicBranchOfficesPageResponse": {
     "type": "object",
@@ -158708,14 +158733,12 @@ export const schemaComponents = {
     }
   },
   "GmedicCreateAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "title",
@@ -158724,12 +158747,12 @@ export const schemaComponents = {
         ],
         "properties": {
           "title": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "description": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "allDay": {
             "type": "boolean"
@@ -158738,157 +158761,159 @@ export const schemaComponents = {
             "type": "boolean"
           },
           "startsAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "endsAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "startDate": {
+            "type": "string",
             "maxLength": 20000,
             "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
-            "type": "string",
             "deprecated": true,
             "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
           },
           "endDate": {
+            "type": "string",
             "maxLength": 20000,
             "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
-            "type": "string",
             "deprecated": true,
             "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
           },
           "desiredDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "agendaId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "patientId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "branchOfficeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "notificationMail": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "notificationNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "colorId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "location": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "stateId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "modality": {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           "serviceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "authorization": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "medicalAuthorizationId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "authorizationSessions": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "currentSessions": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "invoice": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "attentionTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "cupCode": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "consultationPurposeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "externalCauseId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "medicalServiceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "servicesGroupId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "serviceModalityId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "viaEntryId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "bookingRoute": {
-        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
         "anyOf": [
           {
-            "const": "PRIVATE",
-            "type": "string"
+            "type": "string",
+            "const": "PRIVATE"
           },
           {
-            "const": "AXA_PREPAID",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_PREPAID"
           },
           {
-            "const": "AXA_ARL",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_ARL"
           },
           {
-            "const": "PONAL_STARKEY",
-            "type": "string"
+            "type": "string",
+            "const": "PONAL_STARKEY"
           },
           {
-            "const": "EPS_SURA",
-            "type": "string"
+            "type": "string",
+            "const": "EPS_SURA"
           }
-        ]
+        ],
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreateAppointmentConflictError": {
     "type": "object",
@@ -158989,21 +159014,20 @@ export const schemaComponents = {
     }
   },
   "GmedicCreateAppointmentResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id"
     ],
     "properties": {
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "key": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159013,8 +159037,8 @@ export const schemaComponents = {
       "createdAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159024,8 +159048,8 @@ export const schemaComponents = {
       "creationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159037,8 +159061,8 @@ export const schemaComponents = {
       "updatedAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159048,8 +159072,8 @@ export const schemaComponents = {
       "modificationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159061,8 +159085,8 @@ export const schemaComponents = {
       "title": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159072,8 +159096,8 @@ export const schemaComponents = {
       "description": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159113,8 +159137,8 @@ export const schemaComponents = {
       "startsAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -159124,8 +159148,8 @@ export const schemaComponents = {
       "endsAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -159135,8 +159159,8 @@ export const schemaComponents = {
       "startDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159148,8 +159172,8 @@ export const schemaComponents = {
       "endDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159161,8 +159185,8 @@ export const schemaComponents = {
       "desiredDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159172,9 +159196,9 @@ export const schemaComponents = {
       "opportunityIndicator": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -159184,8 +159208,8 @@ export const schemaComponents = {
       "mainAttendantId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159195,8 +159219,8 @@ export const schemaComponents = {
       "mainAttendantName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159206,8 +159230,8 @@ export const schemaComponents = {
       "mainAttendantIdentification": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159217,21 +159241,20 @@ export const schemaComponents = {
       "mainAttendantDocumentType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159241,8 +159264,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159252,15 +159275,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -159270,8 +159294,8 @@ export const schemaComponents = {
       "mainAttendantPhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159281,8 +159305,8 @@ export const schemaComponents = {
       "mainAttendantMobile": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159292,8 +159316,8 @@ export const schemaComponents = {
       "mainAttendantEmail": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159303,21 +159327,20 @@ export const schemaComponents = {
       "appointmentColor": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159327,8 +159350,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159338,15 +159361,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -159356,21 +159380,20 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159380,8 +159403,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159391,15 +159414,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -159409,21 +159433,20 @@ export const schemaComponents = {
       "state": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159433,8 +159456,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159444,15 +159467,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -159464,21 +159488,20 @@ export const schemaComponents = {
       "rejectReason": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159488,8 +159511,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -159499,15 +159522,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -159517,9 +159541,9 @@ export const schemaComponents = {
       "modality": {
         "anyOf": [
           {
+            "type": "string",
             "maxLength": 20000,
-            "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown.",
-            "type": "string"
+            "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown."
           },
           {
             "type": "null"
@@ -159529,8 +159553,8 @@ export const schemaComponents = {
       "videocallProvider": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159540,8 +159564,8 @@ export const schemaComponents = {
       "meetURL": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159551,8 +159575,8 @@ export const schemaComponents = {
       "agendaId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159562,8 +159586,8 @@ export const schemaComponents = {
       "agendaName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159593,8 +159617,8 @@ export const schemaComponents = {
       "branchOffice": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159604,8 +159628,8 @@ export const schemaComponents = {
       "location": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159615,8 +159639,8 @@ export const schemaComponents = {
       "service": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159626,8 +159650,8 @@ export const schemaComponents = {
       "serviceId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159637,8 +159661,8 @@ export const schemaComponents = {
       "authorization": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159648,8 +159672,8 @@ export const schemaComponents = {
       "medicalAuthorizationId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159659,9 +159683,9 @@ export const schemaComponents = {
       "authorizationSessions": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -159671,8 +159695,8 @@ export const schemaComponents = {
       "currentSessions": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159682,8 +159706,8 @@ export const schemaComponents = {
       "entidad": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159693,8 +159717,8 @@ export const schemaComponents = {
       "invoice": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159704,8 +159728,8 @@ export const schemaComponents = {
       "userType": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159715,8 +159739,8 @@ export const schemaComponents = {
       "cupCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159726,8 +159750,8 @@ export const schemaComponents = {
       "cupName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159737,8 +159761,8 @@ export const schemaComponents = {
       "mainDiagnosticCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159748,8 +159772,8 @@ export const schemaComponents = {
       "mainDiagnosticName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159759,8 +159783,8 @@ export const schemaComponents = {
       "consultationPurposeId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159770,8 +159794,8 @@ export const schemaComponents = {
       "consultationPurposeCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159781,8 +159805,8 @@ export const schemaComponents = {
       "consultationPurposeName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159792,8 +159816,8 @@ export const schemaComponents = {
       "externalCauseId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159803,8 +159827,8 @@ export const schemaComponents = {
       "externalCauseCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159814,8 +159838,8 @@ export const schemaComponents = {
       "externalCauseName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159825,8 +159849,8 @@ export const schemaComponents = {
       "medicalServiceId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159836,8 +159860,8 @@ export const schemaComponents = {
       "medicalServiceCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159847,8 +159871,8 @@ export const schemaComponents = {
       "medicalServiceName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159858,8 +159882,8 @@ export const schemaComponents = {
       "servicesGroupId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159869,8 +159893,8 @@ export const schemaComponents = {
       "servicesGroupCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159880,8 +159904,8 @@ export const schemaComponents = {
       "servicesGroupName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159891,8 +159915,8 @@ export const schemaComponents = {
       "serviceModalityId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159902,8 +159926,8 @@ export const schemaComponents = {
       "serviceModalityCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159913,8 +159937,8 @@ export const schemaComponents = {
       "serviceModalityName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159924,8 +159948,8 @@ export const schemaComponents = {
       "viaEntryId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159935,8 +159959,8 @@ export const schemaComponents = {
       "viaEntryCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159946,8 +159970,8 @@ export const schemaComponents = {
       "viaEntryName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159957,8 +159981,8 @@ export const schemaComponents = {
       "userObjectId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -159968,8 +159992,8 @@ export const schemaComponents = {
       "personCreator": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159979,8 +160003,8 @@ export const schemaComponents = {
       "date": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -159992,8 +160016,8 @@ export const schemaComponents = {
       "time": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160002,7 +160026,8 @@ export const schemaComponents = {
         "deprecated": true,
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreateAppointmentResultResponse": {
     "type": "object",
@@ -160131,14 +160156,12 @@ export const schemaComponents = {
     }
   },
   "GmedicCreatePatientBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "documentNumber",
@@ -160146,233 +160169,235 @@ export const schemaComponents = {
         ],
         "properties": {
           "documentNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "documentTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "sourceCountryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "expeditionPlaceCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "givenName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "familyName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "email": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "phone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "mobilePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "genderId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "birthDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "address": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "countryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "locationCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "locationZoneTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "educationLevelId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "profession": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "maritalStatusId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "occupationId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "ethnicityId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "disabilityCategoryId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdCompositionTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdSize": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "childrenCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "dependentsCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "socioeconomicStratum": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "epsId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "arlId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "afpId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "bloodTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthRegimeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerIdNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "referredByTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "referredByName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPerson": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPersonPhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsible": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsiblePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsibleRelationship": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "properties": {
-            "additionalProperties": {
-              "maxLength": 20000,
-              "type": "string"
-            },
-            "maxProperties": 100,
             "type": "object",
-            "properties": {}
+            "properties": {},
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxProperties": 100
           },
           "firstName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `givenName`. Answered until 2027-01-28."
           },
           "lastName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `familyName`. Answered until 2027-01-28."
           },
           "mobile": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "bookingRoute": {
-        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
         "anyOf": [
           {
-            "const": "PRIVATE",
-            "type": "string"
+            "type": "string",
+            "const": "PRIVATE"
           },
           {
-            "const": "AXA_PREPAID",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_PREPAID"
           },
           {
-            "const": "AXA_ARL",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_ARL"
           },
           {
-            "const": "PONAL_STARKEY",
-            "type": "string"
+            "type": "string",
+            "const": "PONAL_STARKEY"
           },
           {
-            "const": "EPS_SURA",
-            "type": "string"
+            "type": "string",
+            "const": "EPS_SURA"
           }
-        ]
+        ],
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreatePatientNoteBadGatewayError": {
     "type": "object",
@@ -160424,7 +160449,6 @@ export const schemaComponents = {
     }
   },
   "GmedicCreatePatientNoteBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "patientId",
@@ -160432,11 +160456,10 @@ export const schemaComponents = {
     ],
     "properties": {
       "patientId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "date",
@@ -160444,24 +160467,26 @@ export const schemaComponents = {
         ],
         "properties": {
           "date": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
-            "type": "string"
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
           },
           "text": {
-            "maxLength": 1000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 1000
           },
           "alert": {
             "type": "boolean"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreatePatientNoteNotFoundError": {
     "type": "object",
@@ -160513,21 +160538,20 @@ export const schemaComponents = {
     }
   },
   "GmedicCreatePatientNoteResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id"
     ],
     "properties": {
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "key": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160537,8 +160561,8 @@ export const schemaComponents = {
       "date": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160548,8 +160572,8 @@ export const schemaComponents = {
       "text": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160569,8 +160593,8 @@ export const schemaComponents = {
       "user": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160580,15 +160604,16 @@ export const schemaComponents = {
       "patient": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreatePatientNoteResultResponse": {
     "type": "object",
@@ -160713,21 +160738,20 @@ export const schemaComponents = {
     }
   },
   "GmedicCreatePatientResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id"
     ],
     "properties": {
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "key": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160737,8 +160761,8 @@ export const schemaComponents = {
       "createdAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160748,8 +160772,8 @@ export const schemaComponents = {
       "updatedAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160759,8 +160783,8 @@ export const schemaComponents = {
       "documentNumber": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160770,21 +160794,20 @@ export const schemaComponents = {
       "documentType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -160794,8 +160817,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -160805,15 +160828,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -160823,8 +160847,8 @@ export const schemaComponents = {
       "givenName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160834,8 +160858,8 @@ export const schemaComponents = {
       "familyName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160845,8 +160869,8 @@ export const schemaComponents = {
       "healthCompanyName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160856,8 +160880,8 @@ export const schemaComponents = {
       "birthDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160867,9 +160891,9 @@ export const schemaComponents = {
       "ageInYears": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -160879,9 +160903,9 @@ export const schemaComponents = {
       "ageMonths": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -160891,9 +160915,9 @@ export const schemaComponents = {
       "birthdayDays": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -160903,8 +160927,8 @@ export const schemaComponents = {
       "email": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160914,8 +160938,8 @@ export const schemaComponents = {
       "phone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160925,8 +160949,8 @@ export const schemaComponents = {
       "mobilePhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160936,8 +160960,8 @@ export const schemaComponents = {
       "address": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160947,8 +160971,8 @@ export const schemaComponents = {
       "location": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -160958,21 +160982,20 @@ export const schemaComponents = {
       "gender": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -160982,8 +161005,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -160993,15 +161016,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161011,21 +161035,20 @@ export const schemaComponents = {
       "genderIdentity": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161035,8 +161058,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161046,15 +161069,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161064,8 +161088,8 @@ export const schemaComponents = {
       "contactPerson": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161075,8 +161099,8 @@ export const schemaComponents = {
       "contactPersonPhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161086,8 +161110,8 @@ export const schemaComponents = {
       "responsible": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161097,8 +161121,8 @@ export const schemaComponents = {
       "responsiblePhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161108,8 +161132,8 @@ export const schemaComponents = {
       "responsibleRelationship": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161119,21 +161143,20 @@ export const schemaComponents = {
       "healthRegime": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161143,8 +161166,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161154,15 +161177,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161172,8 +161196,8 @@ export const schemaComponents = {
       "jobCompany": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161183,21 +161207,20 @@ export const schemaComponents = {
       "referredBy": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161207,8 +161230,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161218,15 +161241,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161236,8 +161260,8 @@ export const schemaComponents = {
       "referredByName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161247,21 +161271,20 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161271,8 +161294,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161282,15 +161305,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161300,21 +161324,20 @@ export const schemaComponents = {
       "category": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161324,8 +161347,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161335,15 +161358,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161353,21 +161377,20 @@ export const schemaComponents = {
       "patientType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161377,8 +161400,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161388,15 +161411,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161406,21 +161430,20 @@ export const schemaComponents = {
       "educationLevel": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161430,8 +161453,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161441,15 +161464,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161459,8 +161483,8 @@ export const schemaComponents = {
       "profession": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161470,8 +161494,8 @@ export const schemaComponents = {
       "occupation": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161481,21 +161505,20 @@ export const schemaComponents = {
       "maritalStatus": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161505,8 +161528,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161516,15 +161539,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161534,21 +161558,20 @@ export const schemaComponents = {
       "ethnicity": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161558,8 +161581,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161569,15 +161592,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161587,21 +161611,20 @@ export const schemaComponents = {
       "disabilityCategory": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161611,8 +161634,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161622,15 +161645,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161640,21 +161664,20 @@ export const schemaComponents = {
       "householdCompositionType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161664,8 +161687,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161675,15 +161698,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161693,9 +161717,9 @@ export const schemaComponents = {
       "householdSize": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -161705,9 +161729,9 @@ export const schemaComponents = {
       "childrenCount": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -161717,9 +161741,9 @@ export const schemaComponents = {
       "dependentsCount": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -161729,9 +161753,9 @@ export const schemaComponents = {
       "socioeconomicStratum": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -161741,8 +161765,8 @@ export const schemaComponents = {
       "eps": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161752,8 +161776,8 @@ export const schemaComponents = {
       "arl": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161763,21 +161787,20 @@ export const schemaComponents = {
       "afp": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161787,8 +161810,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161798,15 +161821,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161816,14 +161840,14 @@ export const schemaComponents = {
       "properties": {
         "anyOf": [
           {
-            "maxProperties": 100,
             "type": "object",
             "patternProperties": {
-              "^(.*)$": {
-                "maxLength": 20000,
-                "type": "string"
+              "^.*$": {
+                "type": "string",
+                "maxLength": 20000
               }
-            }
+            },
+            "maxProperties": 100
           },
           {
             "type": "null"
@@ -161833,8 +161857,8 @@ export const schemaComponents = {
       "creationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161846,8 +161870,8 @@ export const schemaComponents = {
       "modificationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161859,8 +161883,8 @@ export const schemaComponents = {
       "firstName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161872,8 +161896,8 @@ export const schemaComponents = {
       "lastName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161885,8 +161909,8 @@ export const schemaComponents = {
       "mobile": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -161898,21 +161922,20 @@ export const schemaComponents = {
       "state": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161922,8 +161945,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -161933,15 +161956,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -161950,7 +161974,8 @@ export const schemaComponents = {
         "deprecated": true,
         "description": "Deprecated: use `status`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreatePatientResultResponse": {
     "type": "object",
@@ -162079,14 +162104,12 @@ export const schemaComponents = {
     }
   },
   "GmedicCreateSessionPackageBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "authorizationNumber",
@@ -162096,55 +162119,57 @@ export const schemaComponents = {
         ],
         "properties": {
           "authorizationNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "patientId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "billingServiceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "issueDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "expirationDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "active": {
             "type": "boolean"
           },
           "maxSessions": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "defaultSessionsByAtention": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "invoiceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "externalInvoice": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreateSessionPackageNotFoundError": {
     "type": "object",
@@ -162192,21 +162217,20 @@ export const schemaComponents = {
     }
   },
   "GmedicCreateSessionPackageResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id"
     ],
     "properties": {
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "key": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162216,8 +162240,8 @@ export const schemaComponents = {
       "createdAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162227,8 +162251,8 @@ export const schemaComponents = {
       "creationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162240,8 +162264,8 @@ export const schemaComponents = {
       "updatedAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162251,8 +162275,8 @@ export const schemaComponents = {
       "modificationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162264,8 +162288,8 @@ export const schemaComponents = {
       "number": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162275,8 +162299,8 @@ export const schemaComponents = {
       "healthPartner": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162286,8 +162310,8 @@ export const schemaComponents = {
       "patientId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -162297,21 +162321,20 @@ export const schemaComponents = {
       "patientDocumentType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -162321,8 +162344,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -162332,15 +162355,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -162350,8 +162374,8 @@ export const schemaComponents = {
       "patientDocumentNumber": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162361,8 +162385,8 @@ export const schemaComponents = {
       "patientFirstName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162372,8 +162396,8 @@ export const schemaComponents = {
       "patientLastName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162383,8 +162407,8 @@ export const schemaComponents = {
       "billingService": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162394,8 +162418,8 @@ export const schemaComponents = {
       "billingServiceId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -162405,8 +162429,8 @@ export const schemaComponents = {
       "issueDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162416,8 +162440,8 @@ export const schemaComponents = {
       "expirationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162437,9 +162461,9 @@ export const schemaComponents = {
       "maxSessions": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -162449,9 +162473,9 @@ export const schemaComponents = {
       "currentSessions": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -162461,9 +162485,9 @@ export const schemaComponents = {
       "availableSessions": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -162473,8 +162497,8 @@ export const schemaComponents = {
       "invoice": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -162484,8 +162508,8 @@ export const schemaComponents = {
       "invoiceId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -162495,15 +162519,16 @@ export const schemaComponents = {
       "documentId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicCreateSessionPackageResultResponse": {
     "type": "object",
@@ -162726,7 +162751,6 @@ export const schemaComponents = {
     }
   },
   "GmedicDictionaryEntrysPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -162735,41 +162759,42 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "name": {
-              "maxLength": 20000,
-              "type": "string"
+              "type": "string",
+              "maxLength": 20000
             },
             "label": {
-              "maxLength": 20000,
-              "type": "string"
+              "type": "string",
+              "maxLength": 20000
             },
             "value": {
-              "maxLength": 20000,
-              "type": "string"
+              "type": "string",
+              "maxLength": 20000
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicDictionaryEntrysPageResponse": {
     "type": "object",
@@ -162943,7 +162968,6 @@ export const schemaComponents = {
     }
   },
   "GmedicHealthPartnersPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -162952,24 +162976,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -162979,8 +163001,8 @@ export const schemaComponents = {
             "code": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -162990,8 +163012,8 @@ export const schemaComponents = {
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -163001,8 +163023,8 @@ export const schemaComponents = {
             "companyId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -163019,19 +163041,22 @@ export const schemaComponents = {
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicHealthPartnersPageResponse": {
     "type": "object",
@@ -163062,7 +163087,6 @@ export const schemaComponents = {
     }
   },
   "GmedicHealthPromotionEntitysPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -163071,24 +163095,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "code": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -163098,27 +163120,30 @@ export const schemaComponents = {
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicHealthPromotionEntitysPageResponse": {
     "type": "object",
@@ -163149,7 +163174,6 @@ export const schemaComponents = {
     }
   },
   "GmedicLaboralRiskManagersPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -163158,24 +163182,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "code": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -163185,27 +163207,30 @@ export const schemaComponents = {
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicLaboralRiskManagersPageResponse": {
     "type": "object",
@@ -165679,7 +165704,6 @@ export const schemaComponents = {
     }
   },
   "GmedicLookupPatientsBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -165687,28 +165711,28 @@ export const schemaComponents = {
     ],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "documentType": {
@@ -165716,99 +165740,100 @@ export const schemaComponents = {
           {
             "anyOf": [
               {
-                "const": "CC",
-                "type": "string"
+                "type": "string",
+                "const": "CC"
               },
               {
-                "const": "NIT",
-                "type": "string"
+                "type": "string",
+                "const": "NIT"
               },
               {
-                "const": "CE",
-                "type": "string"
+                "type": "string",
+                "const": "CE"
               },
               {
-                "const": "NITE",
-                "type": "string"
+                "type": "string",
+                "const": "NITE"
               },
               {
-                "const": "PA",
-                "type": "string"
+                "type": "string",
+                "const": "PA"
               },
               {
-                "const": "TI",
-                "type": "string"
+                "type": "string",
+                "const": "TI"
               },
               {
-                "const": "RC",
-                "type": "string"
+                "type": "string",
+                "const": "RC"
               },
               {
-                "const": "AS",
-                "type": "string"
+                "type": "string",
+                "const": "AS"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "MS",
-                "type": "string"
+                "type": "string",
+                "const": "MS"
               },
               {
-                "const": "CD",
-                "type": "string"
+                "type": "string",
+                "const": "CD"
               },
               {
-                "const": "SC",
-                "type": "string"
+                "type": "string",
+                "const": "SC"
               },
               {
-                "const": "NU",
-                "type": "string"
+                "type": "string",
+                "const": "NU"
               },
               {
-                "const": "PE",
-                "type": "string"
+                "type": "string",
+                "const": "PE"
               },
               {
-                "const": "PT",
-                "type": "string"
+                "type": "string",
+                "const": "PT"
               },
               {
-                "const": "CV",
-                "type": "string"
+                "type": "string",
+                "const": "CV"
               },
               {
-                "const": "NV",
-                "type": "string"
+                "type": "string",
+                "const": "NV"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "DE",
-                "type": "string"
+                "type": "string",
+                "const": "DE"
               },
               {
-                "const": "SI",
-                "type": "string"
+                "type": "string",
+                "const": "SI"
               }
             ]
           }
         ]
       },
       "documentNumber": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 30,
-        "type": "string"
+        "maxLength": 30
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicLookupPatientsNotFoundError": {
     "type": "object",
@@ -165967,7 +165992,6 @@ export const schemaComponents = {
     }
   },
   "GmedicOccupationsPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -165976,24 +166000,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "code": {
               "anyOf": [
                 {
-                  "maxLength": 255,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 255
                 },
                 {
                   "type": "null"
@@ -166003,8 +166025,8 @@ export const schemaComponents = {
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 255,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 255
                 },
                 {
                   "type": "null"
@@ -166014,27 +166036,30 @@ export const schemaComponents = {
             "mainOccupation": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicOccupationsPageResponse": {
     "type": "object",
@@ -166065,7 +166090,6 @@ export const schemaComponents = {
     }
   },
   "GmedicPatientMatchesPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -166074,24 +166098,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166101,8 +166123,8 @@ export const schemaComponents = {
             "createdAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166112,8 +166134,8 @@ export const schemaComponents = {
             "updatedAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166123,8 +166145,8 @@ export const schemaComponents = {
             "documentNumber": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166134,21 +166156,20 @@ export const schemaComponents = {
             "documentType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166158,8 +166179,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166169,15 +166190,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166187,8 +166209,8 @@ export const schemaComponents = {
             "givenName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166198,8 +166220,8 @@ export const schemaComponents = {
             "familyName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166209,8 +166231,8 @@ export const schemaComponents = {
             "healthCompanyName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166220,8 +166242,8 @@ export const schemaComponents = {
             "birthDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166231,9 +166253,9 @@ export const schemaComponents = {
             "ageInYears": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -166243,9 +166265,9 @@ export const schemaComponents = {
             "ageMonths": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -166255,9 +166277,9 @@ export const schemaComponents = {
             "birthdayDays": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -166267,8 +166289,8 @@ export const schemaComponents = {
             "email": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166278,8 +166300,8 @@ export const schemaComponents = {
             "phone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166289,8 +166311,8 @@ export const schemaComponents = {
             "mobilePhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166300,8 +166322,8 @@ export const schemaComponents = {
             "address": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166311,8 +166333,8 @@ export const schemaComponents = {
             "location": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166322,21 +166344,20 @@ export const schemaComponents = {
             "gender": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166346,8 +166367,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166357,15 +166378,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166375,21 +166397,20 @@ export const schemaComponents = {
             "genderIdentity": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166399,8 +166420,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166410,15 +166431,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166428,8 +166450,8 @@ export const schemaComponents = {
             "contactPerson": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166439,8 +166461,8 @@ export const schemaComponents = {
             "contactPersonPhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166450,8 +166472,8 @@ export const schemaComponents = {
             "responsible": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166461,8 +166483,8 @@ export const schemaComponents = {
             "responsiblePhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166472,8 +166494,8 @@ export const schemaComponents = {
             "responsibleRelationship": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166483,21 +166505,20 @@ export const schemaComponents = {
             "healthRegime": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166507,8 +166528,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166518,15 +166539,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166536,8 +166558,8 @@ export const schemaComponents = {
             "jobCompany": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166547,21 +166569,20 @@ export const schemaComponents = {
             "referredBy": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166571,8 +166592,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166582,15 +166603,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166600,8 +166622,8 @@ export const schemaComponents = {
             "referredByName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166611,21 +166633,20 @@ export const schemaComponents = {
             "status": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166635,8 +166656,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166646,15 +166667,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166664,21 +166686,20 @@ export const schemaComponents = {
             "category": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166688,8 +166709,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166699,15 +166720,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166717,21 +166739,20 @@ export const schemaComponents = {
             "patientType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166741,8 +166762,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166752,15 +166773,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166770,21 +166792,20 @@ export const schemaComponents = {
             "educationLevel": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166794,8 +166815,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166805,15 +166826,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166823,8 +166845,8 @@ export const schemaComponents = {
             "profession": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166834,8 +166856,8 @@ export const schemaComponents = {
             "occupation": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -166845,21 +166867,20 @@ export const schemaComponents = {
             "maritalStatus": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166869,8 +166890,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166880,15 +166901,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166898,21 +166920,20 @@ export const schemaComponents = {
             "ethnicity": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166922,8 +166943,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166933,15 +166954,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -166951,21 +166973,20 @@ export const schemaComponents = {
             "disabilityCategory": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166975,8 +166996,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -166986,15 +167007,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167004,21 +167026,20 @@ export const schemaComponents = {
             "householdCompositionType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167028,8 +167049,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167039,15 +167060,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167057,9 +167079,9 @@ export const schemaComponents = {
             "householdSize": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -167069,9 +167091,9 @@ export const schemaComponents = {
             "childrenCount": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -167081,9 +167103,9 @@ export const schemaComponents = {
             "dependentsCount": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -167093,9 +167115,9 @@ export const schemaComponents = {
             "socioeconomicStratum": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -167105,8 +167127,8 @@ export const schemaComponents = {
             "eps": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167116,8 +167138,8 @@ export const schemaComponents = {
             "arl": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167127,21 +167149,20 @@ export const schemaComponents = {
             "afp": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167151,8 +167172,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167162,15 +167183,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167180,33 +167202,36 @@ export const schemaComponents = {
             "properties": {
               "anyOf": [
                 {
-                  "maxProperties": 100,
                   "type": "object",
                   "patternProperties": {
-                    "^(.*)$": {
-                      "maxLength": 20000,
-                      "type": "string"
+                    "^.*$": {
+                      "type": "string",
+                      "maxLength": 20000
                     }
-                  }
+                  },
+                  "maxProperties": 100
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientMatchesPageResponse": {
     "type": "object",
@@ -167271,7 +167296,6 @@ export const schemaComponents = {
     }
   },
   "GmedicPatientNotesPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -167280,24 +167304,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167307,8 +167329,8 @@ export const schemaComponents = {
             "date": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167318,8 +167340,8 @@ export const schemaComponents = {
             "text": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167339,8 +167361,8 @@ export const schemaComponents = {
             "user": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167350,27 +167372,30 @@ export const schemaComponents = {
             "patient": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientNotesPageResponse": {
     "type": "object",
@@ -167435,7 +167460,6 @@ export const schemaComponents = {
     }
   },
   "GmedicPatientsPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -167444,24 +167468,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167471,8 +167493,8 @@ export const schemaComponents = {
             "createdAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167482,8 +167504,8 @@ export const schemaComponents = {
             "updatedAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167493,8 +167515,8 @@ export const schemaComponents = {
             "documentNumber": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167504,21 +167526,20 @@ export const schemaComponents = {
             "documentType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167528,8 +167549,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167539,15 +167560,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167557,8 +167579,8 @@ export const schemaComponents = {
             "givenName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167568,8 +167590,8 @@ export const schemaComponents = {
             "familyName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167579,8 +167601,8 @@ export const schemaComponents = {
             "healthCompanyName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167590,8 +167612,8 @@ export const schemaComponents = {
             "birthDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167601,9 +167623,9 @@ export const schemaComponents = {
             "ageInYears": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -167613,9 +167635,9 @@ export const schemaComponents = {
             "ageMonths": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -167625,9 +167647,9 @@ export const schemaComponents = {
             "birthdayDays": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -167637,8 +167659,8 @@ export const schemaComponents = {
             "email": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167648,8 +167670,8 @@ export const schemaComponents = {
             "phone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167659,8 +167681,8 @@ export const schemaComponents = {
             "mobilePhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167670,8 +167692,8 @@ export const schemaComponents = {
             "address": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167681,8 +167703,8 @@ export const schemaComponents = {
             "location": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167692,21 +167714,20 @@ export const schemaComponents = {
             "gender": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167716,8 +167737,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167727,15 +167748,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167745,21 +167767,20 @@ export const schemaComponents = {
             "genderIdentity": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167769,8 +167790,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167780,15 +167801,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167798,8 +167820,8 @@ export const schemaComponents = {
             "contactPerson": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167809,8 +167831,8 @@ export const schemaComponents = {
             "contactPersonPhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167820,8 +167842,8 @@ export const schemaComponents = {
             "responsible": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167831,8 +167853,8 @@ export const schemaComponents = {
             "responsiblePhone": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167842,8 +167864,8 @@ export const schemaComponents = {
             "responsibleRelationship": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167853,21 +167875,20 @@ export const schemaComponents = {
             "healthRegime": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167877,8 +167898,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167888,15 +167909,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167906,8 +167928,8 @@ export const schemaComponents = {
             "jobCompany": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167917,21 +167939,20 @@ export const schemaComponents = {
             "referredBy": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167941,8 +167962,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -167952,15 +167973,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -167970,8 +167992,8 @@ export const schemaComponents = {
             "referredByName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -167981,21 +168003,20 @@ export const schemaComponents = {
             "status": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168005,8 +168026,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168016,15 +168037,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168034,21 +168056,20 @@ export const schemaComponents = {
             "category": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168058,8 +168079,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168069,15 +168090,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168087,21 +168109,20 @@ export const schemaComponents = {
             "patientType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168111,8 +168132,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168122,15 +168143,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168140,21 +168162,20 @@ export const schemaComponents = {
             "educationLevel": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168164,8 +168185,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168175,15 +168196,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168193,8 +168215,8 @@ export const schemaComponents = {
             "profession": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168204,8 +168226,8 @@ export const schemaComponents = {
             "occupation": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168215,21 +168237,20 @@ export const schemaComponents = {
             "maritalStatus": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168239,8 +168260,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168250,15 +168271,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168268,21 +168290,20 @@ export const schemaComponents = {
             "ethnicity": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168292,8 +168313,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168303,15 +168324,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168321,21 +168343,20 @@ export const schemaComponents = {
             "disabilityCategory": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168345,8 +168366,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168356,15 +168377,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168374,21 +168396,20 @@ export const schemaComponents = {
             "householdCompositionType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168398,8 +168419,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168409,15 +168430,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168427,9 +168449,9 @@ export const schemaComponents = {
             "householdSize": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -168439,9 +168461,9 @@ export const schemaComponents = {
             "childrenCount": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -168451,9 +168473,9 @@ export const schemaComponents = {
             "dependentsCount": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -168463,9 +168485,9 @@ export const schemaComponents = {
             "socioeconomicStratum": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -168475,8 +168497,8 @@ export const schemaComponents = {
             "eps": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168486,8 +168508,8 @@ export const schemaComponents = {
             "arl": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168497,21 +168519,20 @@ export const schemaComponents = {
             "afp": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168521,8 +168542,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168532,15 +168553,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168550,14 +168572,14 @@ export const schemaComponents = {
             "properties": {
               "anyOf": [
                 {
-                  "maxProperties": 100,
                   "type": "object",
                   "patternProperties": {
-                    "^(.*)$": {
-                      "maxLength": 20000,
-                      "type": "string"
+                    "^.*$": {
+                      "type": "string",
+                      "maxLength": 20000
                     }
-                  }
+                  },
+                  "maxProperties": 100
                 },
                 {
                   "type": "null"
@@ -168567,8 +168589,8 @@ export const schemaComponents = {
             "creationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168580,8 +168602,8 @@ export const schemaComponents = {
             "modificationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168593,8 +168615,8 @@ export const schemaComponents = {
             "firstName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168606,8 +168628,8 @@ export const schemaComponents = {
             "lastName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168619,8 +168641,8 @@ export const schemaComponents = {
             "mobile": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168632,21 +168654,20 @@ export const schemaComponents = {
             "state": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168656,8 +168677,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -168667,15 +168688,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -168684,19 +168706,22 @@ export const schemaComponents = {
               "deprecated": true,
               "description": "Deprecated: use `status`. Answered until 2027-01-28."
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientsPageResponse": {
     "type": "object",
@@ -168925,7 +168950,6 @@ export const schemaComponents = {
     }
   },
   "GmedicServicesPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -168934,24 +168958,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168961,8 +168983,8 @@ export const schemaComponents = {
             "code": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168972,8 +168994,8 @@ export const schemaComponents = {
             "name": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168983,8 +169005,8 @@ export const schemaComponents = {
             "description": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -168994,21 +169016,20 @@ export const schemaComponents = {
             "type": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -169018,8 +169039,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -169029,15 +169050,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -169055,23 +169077,26 @@ export const schemaComponents = {
               ]
             },
             "summary": {
+              "type": "string",
               "maxLength": 600,
-              "description": "With agentMode: the entry as one concise Spanish line, with its exact id and code, to read to the caller.",
-              "type": "string"
+              "description": "With agentMode: the entry as one concise Spanish line, with its exact id and code, to read to the caller."
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicServicesPageResponse": {
     "type": "object",
@@ -169136,7 +169161,6 @@ export const schemaComponents = {
     }
   },
   "GmedicSessionPackagesPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -169145,24 +169169,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id"
           ],
           "properties": {
             "id": {
-              "pattern": "^[1-9][0-9]{0,14}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
             },
             "key": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169172,8 +169194,8 @@ export const schemaComponents = {
             "createdAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169183,8 +169205,8 @@ export const schemaComponents = {
             "creationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169196,8 +169218,8 @@ export const schemaComponents = {
             "updatedAt": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169207,8 +169229,8 @@ export const schemaComponents = {
             "modificationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169220,8 +169242,8 @@ export const schemaComponents = {
             "number": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169231,8 +169253,8 @@ export const schemaComponents = {
             "healthPartner": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169242,8 +169264,8 @@ export const schemaComponents = {
             "patientId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -169253,21 +169275,20 @@ export const schemaComponents = {
             "patientDocumentType": {
               "anyOf": [
                 {
-                  "additionalProperties": false,
                   "type": "object",
                   "required": [
                     "id"
                   ],
                   "properties": {
                     "id": {
-                      "pattern": "^[1-9][0-9]{0,14}$",
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
                     },
                     "name": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -169277,8 +169298,8 @@ export const schemaComponents = {
                     "label": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
@@ -169288,15 +169309,16 @@ export const schemaComponents = {
                     "value": {
                       "anyOf": [
                         {
-                          "maxLength": 20000,
-                          "type": "string"
+                          "type": "string",
+                          "maxLength": 20000
                         },
                         {
                           "type": "null"
                         }
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 {
                   "type": "null"
@@ -169306,8 +169328,8 @@ export const schemaComponents = {
             "patientDocumentNumber": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169317,8 +169339,8 @@ export const schemaComponents = {
             "patientFirstName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169328,8 +169350,8 @@ export const schemaComponents = {
             "patientLastName": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169339,8 +169361,8 @@ export const schemaComponents = {
             "billingService": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169350,8 +169372,8 @@ export const schemaComponents = {
             "billingServiceId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -169361,8 +169383,8 @@ export const schemaComponents = {
             "issueDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169372,8 +169394,8 @@ export const schemaComponents = {
             "expirationDate": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169393,9 +169415,9 @@ export const schemaComponents = {
             "maxSessions": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -169405,9 +169427,9 @@ export const schemaComponents = {
             "currentSessions": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -169417,9 +169439,9 @@ export const schemaComponents = {
             "availableSessions": {
               "anyOf": [
                 {
+                  "type": "integer",
                   "minimum": -9007199254740991,
-                  "maximum": 9007199254740991,
-                  "type": "integer"
+                  "maximum": 9007199254740991
                 },
                 {
                   "type": "null"
@@ -169429,8 +169451,8 @@ export const schemaComponents = {
             "invoice": {
               "anyOf": [
                 {
-                  "maxLength": 20000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 20000
                 },
                 {
                   "type": "null"
@@ -169440,8 +169462,8 @@ export const schemaComponents = {
             "invoiceId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
@@ -169451,27 +169473,30 @@ export const schemaComponents = {
             "documentId": {
               "anyOf": [
                 {
-                  "pattern": "^[1-9][0-9]{0,14}$",
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicSessionPackagesPageResponse": {
     "type": "object",
@@ -169551,196 +169576,196 @@ export const schemaComponents = {
     }
   },
   "GmedicUpdateAppointmentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "bookingRoute": {
-        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
         "anyOf": [
           {
-            "const": "PRIVATE",
-            "type": "string"
+            "type": "string",
+            "const": "PRIVATE"
           },
           {
-            "const": "AXA_PREPAID",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_PREPAID"
           },
           {
-            "const": "AXA_ARL",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_ARL"
           },
           {
-            "const": "PONAL_STARKEY",
-            "type": "string"
+            "type": "string",
+            "const": "PONAL_STARKEY"
           },
           {
-            "const": "EPS_SURA",
-            "type": "string"
+            "type": "string",
+            "const": "EPS_SURA"
           }
-        ]
+        ],
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
       },
       "color": {
         "anyOf": [
           {
             "anyOf": [
               {
-                "const": "BLUE",
-                "type": "string"
+                "type": "string",
+                "const": "BLUE"
               },
               {
-                "const": "RED",
-                "type": "string"
+                "type": "string",
+                "const": "RED"
               },
               {
-                "const": "PINK",
-                "type": "string"
+                "type": "string",
+                "const": "PINK"
               },
               {
-                "const": "PURPLE",
-                "type": "string"
+                "type": "string",
+                "const": "PURPLE"
               },
               {
-                "const": "DARK_PURPLE",
-                "type": "string"
+                "type": "string",
+                "const": "DARK_PURPLE"
               },
               {
-                "const": "STEELE_BLUE",
-                "type": "string"
+                "type": "string",
+                "const": "STEELE_BLUE"
               },
               {
-                "const": "LIGHT_BLUE",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_BLUE"
               },
               {
-                "const": "TEAL",
-                "type": "string"
+                "type": "string",
+                "const": "TEAL"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "LIGHT_TEAL",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_TEAL"
               },
               {
-                "const": "GREEN",
-                "type": "string"
+                "type": "string",
+                "const": "GREEN"
               },
               {
-                "const": "LIGHT_GREEN",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_GREEN"
               },
               {
-                "const": "YELLOW_GREEN",
-                "type": "string"
+                "type": "string",
+                "const": "YELLOW_GREEN"
               },
               {
-                "const": "YELLOW",
-                "type": "string"
+                "type": "string",
+                "const": "YELLOW"
               },
               {
-                "const": "ORANGE",
-                "type": "string"
+                "type": "string",
+                "const": "ORANGE"
               },
               {
-                "const": "RED_ORANGE",
-                "type": "string"
+                "type": "string",
+                "const": "RED_ORANGE"
               },
               {
-                "const": "LIGHT_BROWN",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_BROWN"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "LIGHT_PURPLE",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_PURPLE"
               },
               {
-                "const": "GREY",
-                "type": "string"
+                "type": "string",
+                "const": "GREY"
               },
               {
-                "const": "BLUE_GREY",
-                "type": "string"
+                "type": "string",
+                "const": "BLUE_GREY"
               },
               {
-                "const": "YELLOW_GREY",
-                "type": "string"
+                "type": "string",
+                "const": "YELLOW_GREY"
               },
               {
-                "const": "BROWN",
-                "type": "string"
+                "type": "string",
+                "const": "BROWN"
               }
             ]
           }
         ]
       },
       "startsAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "endsAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "startDate": {
-        "maxLength": 20000,
         "type": "string",
+        "maxLength": 20000,
         "deprecated": true,
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "endDate": {
-        "maxLength": 20000,
         "type": "string",
+        "maxLength": 20000,
         "deprecated": true,
         "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
       },
       "rejectReasonCode": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "status": {
         "anyOf": [
           {
-            "const": "SCHEDULED",
-            "type": "string"
+            "type": "string",
+            "const": "SCHEDULED"
           },
           {
-            "const": "ATTENDED",
-            "type": "string"
+            "type": "string",
+            "const": "ATTENDED"
           },
           {
-            "const": "UNATTENDED",
-            "type": "string"
+            "type": "string",
+            "const": "UNATTENDED"
           },
           {
-            "const": "CANCELED",
-            "type": "string"
+            "type": "string",
+            "const": "CANCELED"
           },
           {
-            "const": "PENALIZED",
-            "type": "string"
+            "type": "string",
+            "const": "PENALIZED"
           },
           {
-            "const": "CONFIRMED",
-            "type": "string"
+            "type": "string",
+            "const": "CONFIRMED"
           },
           {
-            "const": "DECLINED",
-            "type": "string"
+            "type": "string",
+            "const": "DECLINED"
           }
         ]
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicUpdateAppointmentConflictError": {
     "type": "object",
@@ -169841,21 +169866,20 @@ export const schemaComponents = {
     }
   },
   "GmedicUpdateAppointmentResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id"
     ],
     "properties": {
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "key": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -169865,8 +169889,8 @@ export const schemaComponents = {
       "createdAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -169876,8 +169900,8 @@ export const schemaComponents = {
       "creationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -169889,8 +169913,8 @@ export const schemaComponents = {
       "updatedAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -169900,8 +169924,8 @@ export const schemaComponents = {
       "modificationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -169913,8 +169937,8 @@ export const schemaComponents = {
       "title": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -169924,8 +169948,8 @@ export const schemaComponents = {
       "description": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -169965,8 +169989,8 @@ export const schemaComponents = {
       "startsAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -169976,8 +170000,8 @@ export const schemaComponents = {
       "endsAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -169987,8 +170011,8 @@ export const schemaComponents = {
       "startDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170000,8 +170024,8 @@ export const schemaComponents = {
       "endDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170013,8 +170037,8 @@ export const schemaComponents = {
       "desiredDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170024,9 +170048,9 @@ export const schemaComponents = {
       "opportunityIndicator": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -170036,8 +170060,8 @@ export const schemaComponents = {
       "mainAttendantId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170047,8 +170071,8 @@ export const schemaComponents = {
       "mainAttendantName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170058,8 +170082,8 @@ export const schemaComponents = {
       "mainAttendantIdentification": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170069,21 +170093,20 @@ export const schemaComponents = {
       "mainAttendantDocumentType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170093,8 +170116,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170104,15 +170127,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -170122,8 +170146,8 @@ export const schemaComponents = {
       "mainAttendantPhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170133,8 +170157,8 @@ export const schemaComponents = {
       "mainAttendantMobile": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170144,8 +170168,8 @@ export const schemaComponents = {
       "mainAttendantEmail": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170155,21 +170179,20 @@ export const schemaComponents = {
       "appointmentColor": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170179,8 +170202,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170190,15 +170213,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -170208,21 +170232,20 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170232,8 +170255,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170243,15 +170266,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -170261,21 +170285,20 @@ export const schemaComponents = {
       "state": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170285,8 +170308,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170296,15 +170319,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -170316,21 +170340,20 @@ export const schemaComponents = {
       "rejectReason": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170340,8 +170363,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -170351,15 +170374,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -170369,9 +170393,9 @@ export const schemaComponents = {
       "modality": {
         "anyOf": [
           {
+            "type": "string",
             "maxLength": 20000,
-            "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown.",
-            "type": "string"
+            "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown."
           },
           {
             "type": "null"
@@ -170381,8 +170405,8 @@ export const schemaComponents = {
       "videocallProvider": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170392,8 +170416,8 @@ export const schemaComponents = {
       "meetURL": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170403,8 +170427,8 @@ export const schemaComponents = {
       "agendaId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170414,8 +170438,8 @@ export const schemaComponents = {
       "agendaName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170445,8 +170469,8 @@ export const schemaComponents = {
       "branchOffice": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170456,8 +170480,8 @@ export const schemaComponents = {
       "location": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170467,8 +170491,8 @@ export const schemaComponents = {
       "service": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170478,8 +170502,8 @@ export const schemaComponents = {
       "serviceId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170489,8 +170513,8 @@ export const schemaComponents = {
       "authorization": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170500,8 +170524,8 @@ export const schemaComponents = {
       "medicalAuthorizationId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170511,9 +170535,9 @@ export const schemaComponents = {
       "authorizationSessions": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -170523,8 +170547,8 @@ export const schemaComponents = {
       "currentSessions": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170534,8 +170558,8 @@ export const schemaComponents = {
       "entidad": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170545,8 +170569,8 @@ export const schemaComponents = {
       "invoice": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170556,8 +170580,8 @@ export const schemaComponents = {
       "userType": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170567,8 +170591,8 @@ export const schemaComponents = {
       "cupCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170578,8 +170602,8 @@ export const schemaComponents = {
       "cupName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170589,8 +170613,8 @@ export const schemaComponents = {
       "mainDiagnosticCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170600,8 +170624,8 @@ export const schemaComponents = {
       "mainDiagnosticName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170611,8 +170635,8 @@ export const schemaComponents = {
       "consultationPurposeId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170622,8 +170646,8 @@ export const schemaComponents = {
       "consultationPurposeCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170633,8 +170657,8 @@ export const schemaComponents = {
       "consultationPurposeName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170644,8 +170668,8 @@ export const schemaComponents = {
       "externalCauseId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170655,8 +170679,8 @@ export const schemaComponents = {
       "externalCauseCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170666,8 +170690,8 @@ export const schemaComponents = {
       "externalCauseName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170677,8 +170701,8 @@ export const schemaComponents = {
       "medicalServiceId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170688,8 +170712,8 @@ export const schemaComponents = {
       "medicalServiceCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170699,8 +170723,8 @@ export const schemaComponents = {
       "medicalServiceName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170710,8 +170734,8 @@ export const schemaComponents = {
       "servicesGroupId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170721,8 +170745,8 @@ export const schemaComponents = {
       "servicesGroupCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170732,8 +170756,8 @@ export const schemaComponents = {
       "servicesGroupName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170743,8 +170767,8 @@ export const schemaComponents = {
       "serviceModalityId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170754,8 +170778,8 @@ export const schemaComponents = {
       "serviceModalityCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170765,8 +170789,8 @@ export const schemaComponents = {
       "serviceModalityName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170776,8 +170800,8 @@ export const schemaComponents = {
       "viaEntryId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170787,8 +170811,8 @@ export const schemaComponents = {
       "viaEntryCode": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170798,8 +170822,8 @@ export const schemaComponents = {
       "viaEntryName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170809,8 +170833,8 @@ export const schemaComponents = {
       "userObjectId": {
         "anyOf": [
           {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           {
             "type": "null"
@@ -170820,8 +170844,8 @@ export const schemaComponents = {
       "personCreator": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170831,8 +170855,8 @@ export const schemaComponents = {
       "date": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170844,8 +170868,8 @@ export const schemaComponents = {
       "time": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -170854,7 +170878,8 @@ export const schemaComponents = {
         "deprecated": true,
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicUpdateAppointmentResultResponse": {
     "type": "object",
@@ -170983,219 +171008,219 @@ export const schemaComponents = {
     }
   },
   "GmedicUpdatePatientBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "properties": {
           "documentNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "documentTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "sourceCountryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "expeditionPlaceCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "givenName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "familyName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "email": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "phone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "mobilePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "genderId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "birthDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "address": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "countryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "locationCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "locationZoneTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "educationLevelId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "profession": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "maritalStatusId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "occupationId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "ethnicityId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "disabilityCategoryId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdCompositionTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdSize": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "childrenCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "dependentsCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "socioeconomicStratum": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "epsId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "arlId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "afpId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "bloodTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthRegimeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerIdNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "referredByTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "referredByName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPerson": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPersonPhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsible": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsiblePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsibleRelationship": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "properties": {
-            "additionalProperties": {
-              "maxLength": 20000,
-              "type": "string"
-            },
-            "maxProperties": 100,
             "type": "object",
-            "properties": {}
+            "properties": {},
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxProperties": 100
           },
           "firstName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `givenName`. Answered until 2027-01-28."
           },
           "lastName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `familyName`. Answered until 2027-01-28."
           },
           "mobile": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicUpdatePatientNoteBadGatewayError": {
     "type": "object",
@@ -171247,14 +171272,12 @@ export const schemaComponents = {
     }
   },
   "GmedicUpdatePatientNoteBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "date",
@@ -171262,24 +171285,26 @@ export const schemaComponents = {
         ],
         "properties": {
           "date": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
-            "type": "string"
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
           },
           "text": {
-            "maxLength": 1000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 1000
           },
           "alert": {
             "type": "boolean"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicUpdatePatientNoteNotFoundError": {
     "type": "object",
@@ -171331,21 +171356,20 @@ export const schemaComponents = {
     }
   },
   "GmedicUpdatePatientNoteResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id"
     ],
     "properties": {
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "key": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171355,8 +171379,8 @@ export const schemaComponents = {
       "date": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171366,8 +171390,8 @@ export const schemaComponents = {
       "text": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171387,8 +171411,8 @@ export const schemaComponents = {
       "user": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171398,15 +171422,16 @@ export const schemaComponents = {
       "patient": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicUpdatePatientNoteResultResponse": {
     "type": "object",
@@ -171531,21 +171556,20 @@ export const schemaComponents = {
     }
   },
   "GmedicUpdatePatientResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id"
     ],
     "properties": {
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "key": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171555,8 +171579,8 @@ export const schemaComponents = {
       "createdAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171566,8 +171590,8 @@ export const schemaComponents = {
       "updatedAt": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171577,8 +171601,8 @@ export const schemaComponents = {
       "documentNumber": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171588,21 +171612,20 @@ export const schemaComponents = {
       "documentType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171612,8 +171635,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171623,15 +171646,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -171641,8 +171665,8 @@ export const schemaComponents = {
       "givenName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171652,8 +171676,8 @@ export const schemaComponents = {
       "familyName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171663,8 +171687,8 @@ export const schemaComponents = {
       "healthCompanyName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171674,8 +171698,8 @@ export const schemaComponents = {
       "birthDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171685,9 +171709,9 @@ export const schemaComponents = {
       "ageInYears": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -171697,9 +171721,9 @@ export const schemaComponents = {
       "ageMonths": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -171709,9 +171733,9 @@ export const schemaComponents = {
       "birthdayDays": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -171721,8 +171745,8 @@ export const schemaComponents = {
       "email": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171732,8 +171756,8 @@ export const schemaComponents = {
       "phone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171743,8 +171767,8 @@ export const schemaComponents = {
       "mobilePhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171754,8 +171778,8 @@ export const schemaComponents = {
       "address": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171765,8 +171789,8 @@ export const schemaComponents = {
       "location": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171776,21 +171800,20 @@ export const schemaComponents = {
       "gender": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171800,8 +171823,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171811,15 +171834,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -171829,21 +171853,20 @@ export const schemaComponents = {
       "genderIdentity": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171853,8 +171876,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171864,15 +171887,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -171882,8 +171906,8 @@ export const schemaComponents = {
       "contactPerson": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171893,8 +171917,8 @@ export const schemaComponents = {
       "contactPersonPhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171904,8 +171928,8 @@ export const schemaComponents = {
       "responsible": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171915,8 +171939,8 @@ export const schemaComponents = {
       "responsiblePhone": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171926,8 +171950,8 @@ export const schemaComponents = {
       "responsibleRelationship": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -171937,21 +171961,20 @@ export const schemaComponents = {
       "healthRegime": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171961,8 +171984,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -171972,15 +171995,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -171990,8 +172014,8 @@ export const schemaComponents = {
       "jobCompany": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172001,21 +172025,20 @@ export const schemaComponents = {
       "referredBy": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172025,8 +172048,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172036,15 +172059,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172054,8 +172078,8 @@ export const schemaComponents = {
       "referredByName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172065,21 +172089,20 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172089,8 +172112,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172100,15 +172123,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172118,21 +172142,20 @@ export const schemaComponents = {
       "category": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172142,8 +172165,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172153,15 +172176,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172171,21 +172195,20 @@ export const schemaComponents = {
       "patientType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172195,8 +172218,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172206,15 +172229,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172224,21 +172248,20 @@ export const schemaComponents = {
       "educationLevel": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172248,8 +172271,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172259,15 +172282,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172277,8 +172301,8 @@ export const schemaComponents = {
       "profession": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172288,8 +172312,8 @@ export const schemaComponents = {
       "occupation": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172299,21 +172323,20 @@ export const schemaComponents = {
       "maritalStatus": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172323,8 +172346,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172334,15 +172357,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172352,21 +172376,20 @@ export const schemaComponents = {
       "ethnicity": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172376,8 +172399,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172387,15 +172410,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172405,21 +172429,20 @@ export const schemaComponents = {
       "disabilityCategory": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172429,8 +172452,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172440,15 +172463,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172458,21 +172482,20 @@ export const schemaComponents = {
       "householdCompositionType": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172482,8 +172505,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172493,15 +172516,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172511,9 +172535,9 @@ export const schemaComponents = {
       "householdSize": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -172523,9 +172547,9 @@ export const schemaComponents = {
       "childrenCount": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -172535,9 +172559,9 @@ export const schemaComponents = {
       "dependentsCount": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -172547,9 +172571,9 @@ export const schemaComponents = {
       "socioeconomicStratum": {
         "anyOf": [
           {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           {
             "type": "null"
@@ -172559,8 +172583,8 @@ export const schemaComponents = {
       "eps": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172570,8 +172594,8 @@ export const schemaComponents = {
       "arl": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172581,21 +172605,20 @@ export const schemaComponents = {
       "afp": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172605,8 +172628,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172616,15 +172639,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172634,14 +172658,14 @@ export const schemaComponents = {
       "properties": {
         "anyOf": [
           {
-            "maxProperties": 100,
             "type": "object",
             "patternProperties": {
-              "^(.*)$": {
-                "maxLength": 20000,
-                "type": "string"
+              "^.*$": {
+                "type": "string",
+                "maxLength": 20000
               }
-            }
+            },
+            "maxProperties": 100
           },
           {
             "type": "null"
@@ -172651,8 +172675,8 @@ export const schemaComponents = {
       "creationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172664,8 +172688,8 @@ export const schemaComponents = {
       "modificationDate": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172677,8 +172701,8 @@ export const schemaComponents = {
       "firstName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172690,8 +172714,8 @@ export const schemaComponents = {
       "lastName": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172703,8 +172727,8 @@ export const schemaComponents = {
       "mobile": {
         "anyOf": [
           {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           {
             "type": "null"
@@ -172716,21 +172740,20 @@ export const schemaComponents = {
       "state": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
             ],
             "properties": {
               "id": {
-                "pattern": "^[1-9][0-9]{0,14}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,14}$"
               },
               "name": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172740,8 +172763,8 @@ export const schemaComponents = {
               "label": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
@@ -172751,15 +172774,16 @@ export const schemaComponents = {
               "value": {
                 "anyOf": [
                   {
-                    "maxLength": 20000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -172768,7 +172792,8 @@ export const schemaComponents = {
         "deprecated": true,
         "description": "Deprecated: use `status`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicUpdatePatientResultResponse": {
     "type": "object",
@@ -172897,7 +172922,6 @@ export const schemaComponents = {
     }
   },
   "GmedicVerifyConnectionBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "name",
@@ -172905,17 +172929,18 @@ export const schemaComponents = {
     ],
     "properties": {
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "apiToken": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 512,
-        "writeOnly": true,
-        "type": "string"
+        "writeOnly": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicVerifyConnectionNotFoundError": {
     "type": "object",
@@ -180304,6 +180329,17 @@ export const schemaComponents = {
         "type": "string",
         "pattern": "^\\+?[0-9]{7,15}$",
         "description": "The confirmed contact phone."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when the patient gives one."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed contact e-mail, when the patient has one."
       },
       "regimeId": {
         "type": "string",
@@ -257184,176 +257220,174 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "GmedicAgendaServicesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "serviceId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `serviceId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAgendasListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "branchOfficeId": {
+        "type": "string",
         "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1.",
-        "type": "string"
+        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
       },
       "agendaId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "serviceId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAppointmentsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agendaId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "date": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "appointmentId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "patientId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "pending": {
         "type": "boolean"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAppointmentsCreateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "title",
@@ -257362,12 +257396,12 @@ export const schemaComponents = {
         ],
         "properties": {
           "title": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "description": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "allDay": {
             "type": "boolean"
@@ -257376,450 +257410,451 @@ export const schemaComponents = {
             "type": "boolean"
           },
           "startsAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "endsAt": {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           "startDate": {
+            "type": "string",
             "maxLength": 20000,
             "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
-            "type": "string",
             "deprecated": true,
             "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
           },
           "endDate": {
+            "type": "string",
             "maxLength": 20000,
             "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}$",
-            "type": "string",
             "deprecated": true,
             "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
           },
           "desiredDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "agendaId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "patientId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "branchOfficeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "notificationMail": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "notificationNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "colorId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "location": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "stateId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "modality": {
-            "maxLength": 20000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 20000
           },
           "serviceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "authorization": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "medicalAuthorizationId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "authorizationSessions": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "currentSessions": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "invoice": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "attentionTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "cupCode": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "consultationPurposeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "externalCauseId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "medicalServiceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "servicesGroupId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "serviceModalityId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "viaEntryId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "bookingRoute": {
-        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
         "anyOf": [
           {
-            "const": "PRIVATE",
-            "type": "string"
+            "type": "string",
+            "const": "PRIVATE"
           },
           {
-            "const": "AXA_PREPAID",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_PREPAID"
           },
           {
-            "const": "AXA_ARL",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_ARL"
           },
           {
-            "const": "PONAL_STARKEY",
-            "type": "string"
+            "type": "string",
+            "const": "PONAL_STARKEY"
           },
           {
-            "const": "EPS_SURA",
-            "type": "string"
+            "type": "string",
+            "const": "EPS_SURA"
           }
-        ]
+        ],
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAppointmentsUpdateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "appointmentId"
     ],
     "properties": {
       "appointmentId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "bookingRoute": {
-        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
         "anyOf": [
           {
-            "const": "PRIVATE",
-            "type": "string"
+            "type": "string",
+            "const": "PRIVATE"
           },
           {
-            "const": "AXA_PREPAID",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_PREPAID"
           },
           {
-            "const": "AXA_ARL",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_ARL"
           },
           {
-            "const": "PONAL_STARKEY",
-            "type": "string"
+            "type": "string",
+            "const": "PONAL_STARKEY"
           },
           {
-            "const": "EPS_SURA",
-            "type": "string"
+            "type": "string",
+            "const": "EPS_SURA"
           }
-        ]
+        ],
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
       },
       "color": {
         "anyOf": [
           {
             "anyOf": [
               {
-                "const": "BLUE",
-                "type": "string"
+                "type": "string",
+                "const": "BLUE"
               },
               {
-                "const": "RED",
-                "type": "string"
+                "type": "string",
+                "const": "RED"
               },
               {
-                "const": "PINK",
-                "type": "string"
+                "type": "string",
+                "const": "PINK"
               },
               {
-                "const": "PURPLE",
-                "type": "string"
+                "type": "string",
+                "const": "PURPLE"
               },
               {
-                "const": "DARK_PURPLE",
-                "type": "string"
+                "type": "string",
+                "const": "DARK_PURPLE"
               },
               {
-                "const": "STEELE_BLUE",
-                "type": "string"
+                "type": "string",
+                "const": "STEELE_BLUE"
               },
               {
-                "const": "LIGHT_BLUE",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_BLUE"
               },
               {
-                "const": "TEAL",
-                "type": "string"
+                "type": "string",
+                "const": "TEAL"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "LIGHT_TEAL",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_TEAL"
               },
               {
-                "const": "GREEN",
-                "type": "string"
+                "type": "string",
+                "const": "GREEN"
               },
               {
-                "const": "LIGHT_GREEN",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_GREEN"
               },
               {
-                "const": "YELLOW_GREEN",
-                "type": "string"
+                "type": "string",
+                "const": "YELLOW_GREEN"
               },
               {
-                "const": "YELLOW",
-                "type": "string"
+                "type": "string",
+                "const": "YELLOW"
               },
               {
-                "const": "ORANGE",
-                "type": "string"
+                "type": "string",
+                "const": "ORANGE"
               },
               {
-                "const": "RED_ORANGE",
-                "type": "string"
+                "type": "string",
+                "const": "RED_ORANGE"
               },
               {
-                "const": "LIGHT_BROWN",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_BROWN"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "LIGHT_PURPLE",
-                "type": "string"
+                "type": "string",
+                "const": "LIGHT_PURPLE"
               },
               {
-                "const": "GREY",
-                "type": "string"
+                "type": "string",
+                "const": "GREY"
               },
               {
-                "const": "BLUE_GREY",
-                "type": "string"
+                "type": "string",
+                "const": "BLUE_GREY"
               },
               {
-                "const": "YELLOW_GREY",
-                "type": "string"
+                "type": "string",
+                "const": "YELLOW_GREY"
               },
               {
-                "const": "BROWN",
-                "type": "string"
+                "type": "string",
+                "const": "BROWN"
               }
             ]
           }
         ]
       },
       "startsAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "endsAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "startDate": {
-        "maxLength": 20000,
         "type": "string",
+        "maxLength": 20000,
         "deprecated": true,
         "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
       },
       "endDate": {
-        "maxLength": 20000,
         "type": "string",
+        "maxLength": 20000,
         "deprecated": true,
         "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
       },
       "rejectReasonCode": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "status": {
         "anyOf": [
           {
-            "const": "SCHEDULED",
-            "type": "string"
+            "type": "string",
+            "const": "SCHEDULED"
           },
           {
-            "const": "ATTENDED",
-            "type": "string"
+            "type": "string",
+            "const": "ATTENDED"
           },
           {
-            "const": "UNATTENDED",
-            "type": "string"
+            "type": "string",
+            "const": "UNATTENDED"
           },
           {
-            "const": "CANCELED",
-            "type": "string"
+            "type": "string",
+            "const": "CANCELED"
           },
           {
-            "const": "PENALIZED",
-            "type": "string"
+            "type": "string",
+            "const": "PENALIZED"
           },
           {
-            "const": "CONFIRMED",
-            "type": "string"
+            "type": "string",
+            "const": "CONFIRMED"
           },
           {
-            "const": "DECLINED",
-            "type": "string"
+            "type": "string",
+            "const": "DECLINED"
           }
         ]
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAvailabilityListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "agendaId"
     ],
     "properties": {
       "cursor": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 32768,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "Omit on the first lookup. For continuation, copy only a nextCursor returned by this exact query. Never supply an empty string, quotes, braces, a page number or an invented token.",
-        "type": "string"
+        "description": "Omit on the first lookup. For continuation, copy only a nextCursor returned by this exact query. Never supply an empty string, quotes, braces, a page number or an invented token."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "bookingRoute": {
-        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
         "anyOf": [
           {
-            "const": "PRIVATE",
-            "type": "string"
+            "type": "string",
+            "const": "PRIVATE"
           },
           {
-            "const": "AXA_PREPAID",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_PREPAID"
           },
           {
-            "const": "AXA_ARL",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_ARL"
           },
           {
-            "const": "PONAL_STARKEY",
-            "type": "string"
+            "type": "string",
+            "const": "PONAL_STARKEY"
           },
           {
-            "const": "EPS_SURA",
-            "type": "string"
+            "type": "string",
+            "const": "EPS_SURA"
           }
-        ]
+        ],
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
       },
       "agendaId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "from": {
+        "type": "string",
         "maxLength": 20000,
-        "description": "First day, YYYYMMDD.",
-        "type": "string"
+        "description": "First day, YYYYMMDD."
       },
       "to": {
+        "type": "string",
         "maxLength": 20000,
-        "description": "Last day, YYYYMMDD, at most six days after from.",
-        "type": "string"
+        "description": "Last day, YYYYMMDD, at most six days after from."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "startDate": {
+        "type": "string",
         "maxLength": 20000,
         "description": "Deprecated: use `from`. Answered until 2027-01-28.",
-        "type": "string",
         "deprecated": true
       },
       "endDate": {
+        "type": "string",
         "maxLength": 20000,
         "description": "Deprecated: use `to`. Answered until 2027-01-28.",
-        "type": "string",
         "deprecated": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicAvailableDaysListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "agendaId",
@@ -257827,151 +257862,151 @@ export const schemaComponents = {
     ],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agendaId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "month": {
+        "type": "string",
         "maxLength": 20000,
-        "pattern": "^[0-9]{6}$",
-        "type": "string"
+        "pattern": "^[0-9]{6}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicBranchOfficesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "branchOfficeId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `branchOfficeId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicConnectionsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicConnectionsGetInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId"
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicConnectionsDeleteInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId"
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicConnectionsVerifyInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -257980,346 +258015,346 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "apiToken": {
+        "type": "string",
         "minLength": 8,
         "maxLength": 512,
-        "writeOnly": true,
-        "type": "string"
+        "writeOnly": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicDictionaryEntriesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "class": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "dictionaryEntryId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "name": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `dictionaryEntryId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicHealthPartnersListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "code": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "healthPartnerId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "name": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `healthPartnerId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicHealthPromotionEntitiesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "code": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "healthPromotionEntityId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "name": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `healthPromotionEntityId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicLaboralRiskManagersListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "code": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "laboralRiskManagerId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "name": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `laboralRiskManagerId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicOccupationsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "code": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "occupationId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "name": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `occupationId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientNotesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "patientId"
     ],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "patientNoteId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "patientId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `patientNoteId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientNotesCreateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "patientId",
@@ -258327,11 +258362,10 @@ export const schemaComponents = {
     ],
     "properties": {
       "patientId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "date",
@@ -258339,27 +258373,28 @@ export const schemaComponents = {
         ],
         "properties": {
           "date": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
-            "type": "string"
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
           },
           "text": {
-            "maxLength": 1000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 1000
           },
           "alert": {
             "type": "boolean"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientNotesUpdateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "patientNoteId",
@@ -258367,11 +258402,10 @@ export const schemaComponents = {
     ],
     "properties": {
       "patientNoteId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "date",
@@ -258379,63 +258413,64 @@ export const schemaComponents = {
         ],
         "properties": {
           "date": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
-            "type": "string"
+            "pattern": "^[0-9]{8} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
           },
           "text": {
-            "maxLength": 1000,
-            "type": "string"
+            "type": "string",
+            "maxLength": 1000
           },
           "alert": {
             "type": "boolean"
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "patientId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "documentNumber": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 30,
-        "type": "string",
         "deprecated": true,
         "description": "Deprecated: use `patients.lookup`. Answered until 2027-01-28."
       },
@@ -258444,84 +258479,84 @@ export const schemaComponents = {
           {
             "anyOf": [
               {
-                "const": "CC",
-                "type": "string"
+                "type": "string",
+                "const": "CC"
               },
               {
-                "const": "NIT",
-                "type": "string"
+                "type": "string",
+                "const": "NIT"
               },
               {
-                "const": "CE",
-                "type": "string"
+                "type": "string",
+                "const": "CE"
               },
               {
-                "const": "NITE",
-                "type": "string"
+                "type": "string",
+                "const": "NITE"
               },
               {
-                "const": "PA",
-                "type": "string"
+                "type": "string",
+                "const": "PA"
               },
               {
-                "const": "TI",
-                "type": "string"
+                "type": "string",
+                "const": "TI"
               },
               {
-                "const": "RC",
-                "type": "string"
+                "type": "string",
+                "const": "RC"
               },
               {
-                "const": "AS",
-                "type": "string"
+                "type": "string",
+                "const": "AS"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "MS",
-                "type": "string"
+                "type": "string",
+                "const": "MS"
               },
               {
-                "const": "CD",
-                "type": "string"
+                "type": "string",
+                "const": "CD"
               },
               {
-                "const": "SC",
-                "type": "string"
+                "type": "string",
+                "const": "SC"
               },
               {
-                "const": "NU",
-                "type": "string"
+                "type": "string",
+                "const": "NU"
               },
               {
-                "const": "PE",
-                "type": "string"
+                "type": "string",
+                "const": "PE"
               },
               {
-                "const": "PT",
-                "type": "string"
+                "type": "string",
+                "const": "PT"
               },
               {
-                "const": "CV",
-                "type": "string"
+                "type": "string",
+                "const": "CV"
               },
               {
-                "const": "NV",
-                "type": "string"
+                "type": "string",
+                "const": "NV"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "DE",
-                "type": "string"
+                "type": "string",
+                "const": "DE"
               },
               {
-                "const": "SI",
-                "type": "string"
+                "type": "string",
+                "const": "SI"
               }
             ]
           }
@@ -258530,26 +258565,25 @@ export const schemaComponents = {
         "description": "Deprecated: use `patients.lookup`. Answered until 2027-01-28."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `patientId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientsCreateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "documentNumber",
@@ -258557,236 +258591,237 @@ export const schemaComponents = {
         ],
         "properties": {
           "documentNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "documentTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "sourceCountryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "expeditionPlaceCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "givenName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "familyName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "email": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "phone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "mobilePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "genderId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "birthDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "address": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "countryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "locationCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "locationZoneTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "educationLevelId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "profession": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "maritalStatusId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "occupationId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "ethnicityId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "disabilityCategoryId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdCompositionTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdSize": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "childrenCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "dependentsCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "socioeconomicStratum": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "epsId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "arlId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "afpId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "bloodTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthRegimeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerIdNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "referredByTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "referredByName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPerson": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPersonPhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsible": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsiblePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsibleRelationship": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "properties": {
-            "additionalProperties": {
-              "maxLength": 20000,
-              "type": "string"
-            },
-            "maxProperties": 100,
             "type": "object",
-            "properties": {}
+            "properties": {},
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxProperties": 100
           },
           "firstName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `givenName`. Answered until 2027-01-28."
           },
           "lastName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `familyName`. Answered until 2027-01-28."
           },
           "mobile": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "bookingRoute": {
-        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows.",
         "anyOf": [
           {
-            "const": "PRIVATE",
-            "type": "string"
+            "type": "string",
+            "const": "PRIVATE"
           },
           {
-            "const": "AXA_PREPAID",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_PREPAID"
           },
           {
-            "const": "AXA_ARL",
-            "type": "string"
+            "type": "string",
+            "const": "AXA_ARL"
           },
           {
-            "const": "PONAL_STARKEY",
-            "type": "string"
+            "type": "string",
+            "const": "PONAL_STARKEY"
           },
           {
-            "const": "EPS_SURA",
-            "type": "string"
+            "type": "string",
+            "const": "EPS_SURA"
           }
-        ]
+        ],
+        "description": "Verified payment route, required for agent scheduling at clinics using colored booking windows."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientsUpdateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "patientId",
@@ -258794,219 +258829,219 @@ export const schemaComponents = {
     ],
     "properties": {
       "patientId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "properties": {
           "documentNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "documentTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "sourceCountryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "expeditionPlaceCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "givenName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "familyName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "email": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "phone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "mobilePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "genderId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "birthDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "address": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "countryCode": {
+            "type": "string",
             "maxLength": 3,
-            "minLength": 3,
-            "type": "string"
+            "minLength": 3
           },
           "locationCode": {
+            "type": "string",
             "maxLength": 5,
-            "minLength": 5,
-            "type": "string"
+            "minLength": 5
           },
           "locationZoneTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "educationLevelId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "profession": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "maritalStatusId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "occupationId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "ethnicityId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "disabilityCategoryId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdCompositionTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "householdSize": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "childrenCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "dependentsCount": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "socioeconomicStratum": {
+            "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "epsId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "arlId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "afpId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "bloodTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthRegimeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "healthPartnerIdNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "referredByTypeId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "referredByName": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPerson": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "contactPersonPhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsible": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsiblePhone": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "responsibleRelationship": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "properties": {
-            "additionalProperties": {
-              "maxLength": 20000,
-              "type": "string"
-            },
-            "maxProperties": 100,
             "type": "object",
-            "properties": {}
+            "properties": {},
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxProperties": 100
           },
           "firstName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `givenName`. Answered until 2027-01-28."
           },
           "lastName": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `familyName`. Answered until 2027-01-28."
           },
           "mobile": {
-            "maxLength": 255,
             "type": "string",
+            "maxLength": 255,
             "deprecated": true,
             "description": "Deprecated: use `mobilePhone`. Answered until 2027-01-28."
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicPatientsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -259014,28 +259049,28 @@ export const schemaComponents = {
     ],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "documentType": {
@@ -259043,242 +259078,241 @@ export const schemaComponents = {
           {
             "anyOf": [
               {
-                "const": "CC",
-                "type": "string"
+                "type": "string",
+                "const": "CC"
               },
               {
-                "const": "NIT",
-                "type": "string"
+                "type": "string",
+                "const": "NIT"
               },
               {
-                "const": "CE",
-                "type": "string"
+                "type": "string",
+                "const": "CE"
               },
               {
-                "const": "NITE",
-                "type": "string"
+                "type": "string",
+                "const": "NITE"
               },
               {
-                "const": "PA",
-                "type": "string"
+                "type": "string",
+                "const": "PA"
               },
               {
-                "const": "TI",
-                "type": "string"
+                "type": "string",
+                "const": "TI"
               },
               {
-                "const": "RC",
-                "type": "string"
+                "type": "string",
+                "const": "RC"
               },
               {
-                "const": "AS",
-                "type": "string"
+                "type": "string",
+                "const": "AS"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "MS",
-                "type": "string"
+                "type": "string",
+                "const": "MS"
               },
               {
-                "const": "CD",
-                "type": "string"
+                "type": "string",
+                "const": "CD"
               },
               {
-                "const": "SC",
-                "type": "string"
+                "type": "string",
+                "const": "SC"
               },
               {
-                "const": "NU",
-                "type": "string"
+                "type": "string",
+                "const": "NU"
               },
               {
-                "const": "PE",
-                "type": "string"
+                "type": "string",
+                "const": "PE"
               },
               {
-                "const": "PT",
-                "type": "string"
+                "type": "string",
+                "const": "PT"
               },
               {
-                "const": "CV",
-                "type": "string"
+                "type": "string",
+                "const": "CV"
               },
               {
-                "const": "NV",
-                "type": "string"
+                "type": "string",
+                "const": "NV"
               }
             ]
           },
           {
             "anyOf": [
               {
-                "const": "DE",
-                "type": "string"
+                "type": "string",
+                "const": "DE"
               },
               {
-                "const": "SI",
-                "type": "string"
+                "type": "string",
+                "const": "SI"
               }
             ]
           }
         ]
       },
       "documentNumber": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 30,
-        "type": "string"
+        "maxLength": 30
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicServicesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "agentMode": {
-        "description": "Set true for voice/AI agents: at most 10 matches, each with summary, from a complete catalog search and a tenant-isolated catalog cache of at most 60 seconds.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Set true for voice/AI agents: at most 10 matches, each with summary, from a complete catalog search and a tenant-isolated catalog cache of at most 60 seconds."
       },
       "refresh": {
-        "description": "Bypass the agent catalog cache and read the provider now.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Bypass the agent catalog cache and read the provider now."
       },
       "serviceId": {
+        "type": "string",
         "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "Exact catalog id. Use q for a service name or code.",
-        "type": "string"
+        "description": "Exact catalog id. Use q for a service name or code."
       },
       "q": {
+        "type": "string",
         "minLength": 2,
         "maxLength": 120,
         "pattern": "\\S",
-        "description": "Search name, code and description across the catalog, ignoring accents and case. Use a distinctive word such as lavado. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure.",
-        "type": "string"
+        "description": "Search name, code and description across the catalog, ignoring accents and case. Use a distinctive word such as lavado. An empty completed search means no matching catalog entry, not that the clinic cannot perform the procedure."
       },
       "active": {
-        "description": "Filter by the explicit catalog active flag. Omit to include unknown states.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Filter by the explicit catalog active flag. Omit to include unknown states."
       },
       "kind": {
-        "description": "Filter services or products. Use SERVICE for clinical service information.",
         "anyOf": [
           {
-            "const": "SERVICE",
-            "type": "string"
+            "type": "string",
+            "const": "SERVICE"
           },
           {
-            "const": "PRODUCT",
-            "type": "string"
+            "type": "string",
+            "const": "PRODUCT"
           }
-        ]
+        ],
+        "description": "Filter services or products. Use SERVICE for clinical service information."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
+        "type": "string",
         "pattern": "^[1-9][0-9]{0,14}$",
         "description": "Deprecated: use `serviceId`. Answered until 2027-01-28.",
-        "type": "string",
         "deprecated": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicSessionPackagesListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "authorization": {
-        "maxLength": 20000,
-        "type": "string"
+        "type": "string",
+        "maxLength": 20000
       },
       "sessionPackageId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "patientId": {
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "id": {
-        "pattern": "^[1-9][0-9]{0,14}$",
         "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
         "deprecated": true,
         "description": "Deprecated: use `sessionPackageId`. Answered until 2027-01-28."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "GmedicSessionPackagesCreateInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data"
     ],
     "properties": {
       "data": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "authorizationNumber",
@@ -259288,55 +259322,57 @@ export const schemaComponents = {
         ],
         "properties": {
           "authorizationNumber": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "patientId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "billingServiceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "issueDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "expirationDate": {
+            "type": "string",
             "maxLength": 20000,
-            "pattern": "^[0-9]{8}$",
-            "type": "string"
+            "pattern": "^[0-9]{8}$"
           },
           "active": {
             "type": "boolean"
           },
           "maxSessions": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "defaultSessionsByAtention": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991,
-            "type": "integer"
+            "maximum": 9007199254740991
           },
           "invoiceId": {
-            "pattern": "^[1-9][0-9]{0,14}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
           },
           "externalInvoice": {
-            "maxLength": 255,
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           }
-        }
+        },
+        "additionalProperties": false
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "InsightsReportsListInput": {
     "type": "object",
@@ -261431,6 +261467,17 @@ export const schemaComponents = {
         "type": "string",
         "pattern": "^\\+?[0-9]{7,15}$",
         "description": "The confirmed contact phone."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when the patient gives one."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed contact e-mail, when the patient has one."
       },
       "regimeId": {
         "type": "string",
