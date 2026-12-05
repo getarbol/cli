@@ -137,9 +137,10 @@ response's data is printed as JSON; a failure prints its code and the request id
 that got no answer, that its outcome is unknown, and exits nonzero. Nothing is retried, even after 401
 or 403; reconcile an uncertain write before repeating it.
 
-`ARBOL_API_URL` selects a trusted HTTPS origin for new profiles and for machine credentials.
-For a machine application, use a deployment whose advertised issuer is authorized to receive its
-secret. A saved profile keeps the API it was created for.
+`ARBOL_API_URL` selects the HTTPS API for a new profile or for a key supplied through stdin or
+`ARBOL_API_KEY`. The CLI sends that key as a bearer credential to the selected API. For production
+use `https://api.getarbol.com`, the default. A saved profile keeps the API it was created for.
+Interactive login discovers its authorization server from that API.
 
 ## Your organization's own servers
 
