@@ -17,11 +17,11 @@ export const commands = {
         "description": "What uses it, such as \"Billing backend\"."
       },
       {
-        "name": "scopes",
-        "flag": "scopes",
+        "name": "integrations",
+        "flag": "integrations",
         "kind": "list",
         "required": true,
-        "description": ""
+        "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
       },
       {
         "name": "expiresAt",
@@ -35,7 +35,8 @@ export const commands = {
       "type": "object",
       "required": [
         "name",
-        "scopes"
+        "roles",
+        "integrations"
       ],
       "properties": {
         "name": {
@@ -44,84 +45,78 @@ export const commands = {
           "maxLength": 60,
           "description": "What uses it, such as \"Billing backend\"."
         },
-        "scopes": {
+        "roles": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 280,
-            "pattern": "^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*){2,}$"
+            "type": "object",
+            "required": [
+              "product",
+              "role"
+            ],
+            "properties": {
+              "product": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "raiz"
+                  },
+                  {
+                    "type": "string",
+                    "const": "agenda"
+                  },
+                  {
+                    "type": "string",
+                    "const": "ambar"
+                  },
+                  {
+                    "type": "string",
+                    "const": "account"
+                  }
+                ],
+                "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "A role name, such as calendar:operator."
+              }
+            },
+            "additionalProperties": false
           },
-          "minItems": 1,
-          "maxItems": 100,
-          "uniqueItems": true
+          "maxItems": 4,
+          "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
+        },
+        "integrations": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "all"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "maxItems": 100,
+              "uniqueItems": true
+            }
+          ],
+          "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
         },
         "expiresAt": {
           "type": "string",
           "format": "date-time",
           "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
-        },
-        "restrictions": {
-          "type": "object",
-          "patternProperties": {
-            "^[a-z][a-z0-9-]{1,63}$": {
-              "type": "object",
-              "required": [
-                "operations",
-                "connections"
-              ],
-              "properties": {
-                "operations": {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "minLength": 5,
-                        "maxLength": 200,
-                        "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-zA-Z][a-zA-Z0-9-]*){2,}$"
-                      },
-                      "minItems": 1,
-                      "maxItems": 200,
-                      "uniqueItems": true
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "The tools the key may call in this integration; null: every one its scopes admit."
-                },
-                "connections": {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
-                      },
-                      "minItems": 1,
-                      "maxItems": 50,
-                      "uniqueItems": true
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "The organization's connections of this integration the key may use; null: all of them."
-                }
-              },
-              "additionalProperties": false
-            }
-          },
-          "additionalProperties": false,
-          "maxProperties": 20,
-          "description": "Per integration (sura, visoft, agenda): what the key may use there. An integration left out is decided by the key's scopes alone."
         }
       },
       "additionalProperties": false
     },
     "title": "Create an API key",
-    "description": "Creates an API key for this organization with the chosen permissions, which must be ones the caller holds, and optionally restricted per integration to some of its tools and connections. Answers the key once.",
+    "description": "Creates an API key for this organization with a role per product and the integrations it may use, as a person is given them. It never gives more than the caller holds. An operation a product adds later is covered when the key's role covers it. Answers the key once.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -226,7 +221,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List the API keys",
-    "description": "The organization's API keys with the permissions each carries. The keys themselves are never shown again.",
+    "description": "The organization's API keys with the roles, integrations and permissions each holds. The keys themselves are never shown again.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -256,7 +251,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Rotate an API key",
-    "description": "Gives the API key a new secret and answers the new key once. The old key stops working within about two minutes.",
+    "description": "Gives the API key a new secret and answers the new key once. The old key can no longer obtain a token; a token it already obtained lasts until it expires, within ten minutes.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1149,6 +1144,81 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "account my-products list": {
+    "operation": "account.myProducts.list",
+    "sdkPath": [
+      "account",
+      "myProducts",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List my products",
+    "description": "The products the caller has in the current organization: those it has where they hold a role, with their roles there. A machine holds none.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "account organization get": {
     "operation": "account.organization.get",
     "sdkPath": [
@@ -1358,11 +1428,100 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "account permissions list": {
-    "operation": "account.permissions.list",
+  "account product-members list": {
+    "operation": "account.productMembers.list",
     "sdkPath": [
       "account",
-      "permissions",
+      "productMembers",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "productId",
+        "flag": "product-id",
+        "kind": "string",
+        "required": true,
+        "description": "The product: raiz, agenda, ambar or account."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "productId"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "productId": {
+          "type": "string",
+          "pattern": "^(raiz|agenda|ambar|account)$",
+          "description": "The product: raiz, agenda, ambar or account."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List who has a product",
+    "description": "The members who hold one of the product's roles, with that role, by name.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "account products list": {
+    "operation": "account.products.list",
+    "sdkPath": [
+      "account",
+      "products",
       "list"
     ],
     "pathField": null,
@@ -1427,8 +1586,8 @@ export const commands = {
       },
       "additionalProperties": false
     },
-    "title": "List the platform permissions",
-    "description": "Every permission an API key may carry, by product, and which of them the caller holds. A key never carries a permission its creator lacks.",
+    "title": "List the products",
+    "description": "The organization's products, with the roles each one offers and how many members hold one of them.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -8283,21 +8442,21 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber"
       ],
       "properties": {
         "documentNumber": {
-          "pattern": "^[A-Za-z0-9]{3,30}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{3,30}$"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up medical authorizations",
     "description": "Read authorizations for the supplied beneficiary document. Only a successful empty array means no matches; provider errors do not establish whether authorizations exist.",
@@ -8315,17 +8474,17 @@ export const commands = {
     "pathField": "connectionId",
     "fields": [],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId"
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Remove a provider connection",
     "description": "Remove the provider-owned connection before Account retires its sealed credentials. Login cooldowns remain durable.",
@@ -8343,17 +8502,17 @@ export const commands = {
     "pathField": "connectionId",
     "fields": [],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId"
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Get a provider connection",
     "description": "One connection owned by the verified organization. Never a credential or a provider request.",
@@ -8399,36 +8558,36 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [],
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "List provider connections",
     "description": "The organization’s Account connections, without reading credentials or contacting the provider.",
@@ -8489,7 +8648,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId",
@@ -8501,53 +8659,54 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "name": {
+          "type": "string",
           "minLength": 1,
-          "maxLength": 80,
-          "type": "string"
+          "maxLength": 80
         },
         "username": {
-          "pattern": "^[a-zA-Z0-9]{3,30}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9]{3,30}$"
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "NIT",
-              "type": "string"
+              "type": "string",
+              "const": "NIT"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             },
             {
-              "const": "PT",
-              "type": "string"
+              "type": "string",
+              "const": "PT"
             }
           ]
         },
         "password": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "secret": true,
-          "type": "string"
+          "secret": true
         },
         "providerCode": {
-          "pattern": "^[0-9]{1,20}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Verify a provider connection",
     "description": "Verify these credentials once before Account seals them. A rejected verification changes no active credential. The durable organization-wide budget prevents replacement connections from bypassing login protection.",
@@ -8623,7 +8782,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -8633,77 +8791,78 @@ export const commands = {
       ],
       "properties": {
         "documentNumber": {
-          "pattern": "^[A-Za-z0-9]{3,30}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{3,30}$"
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             }
           ]
         },
         "serviceType": {
           "anyOf": [
             {
-              "const": "outpatient",
-              "type": "string"
+              "type": "string",
+              "const": "outpatient"
             },
             {
-              "const": "emergency",
-              "type": "string"
+              "type": "string",
+              "const": "emergency"
             },
             {
-              "const": "laboratory",
-              "type": "string"
+              "type": "string",
+              "const": "laboratory"
             },
             {
-              "const": "therapy",
-              "type": "string"
+              "type": "string",
+              "const": "therapy"
             },
             {
-              "const": "radiology",
-              "type": "string"
+              "type": "string",
+              "const": "radiology"
             },
             {
-              "const": "other",
-              "type": "string"
+              "type": "string",
+              "const": "other"
             }
           ]
         },
         "contractNumber": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "description": "The plan to read, from an eligibility lookup. Required only when the person has several.",
-          "type": "string"
+          "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
         },
         "cupsCode": {
+          "type": "string",
           "pattern": "^[0-9A-Za-z-]{3,20}$",
-          "description": "The exact service code. Only this code is answered, never one that merely starts with it.",
-          "type": "string"
+          "description": "The exact service code. Only this code is answered, never one that merely starts with it."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up coverage of a service",
     "description": "Read whether a person's plan and this provider cover one exact service code in one service category, whether it requires an authorization and, when both cover it, the voucher quote. AXA lists each service under one category, so service_not_found there does not mean it is not covered. Generates no authorization.",
@@ -8765,7 +8924,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentNumber",
@@ -8774,66 +8932,67 @@ export const commands = {
       ],
       "properties": {
         "documentNumber": {
-          "pattern": "^[A-Za-z0-9]{3,30}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{3,30}$"
         },
         "documentType": {
           "anyOf": [
             {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             {
-              "const": "CE",
-              "type": "string"
+              "type": "string",
+              "const": "CE"
             },
             {
-              "const": "TI",
-              "type": "string"
+              "type": "string",
+              "const": "TI"
             },
             {
-              "const": "RC",
-              "type": "string"
+              "type": "string",
+              "const": "RC"
             },
             {
-              "const": "PA",
-              "type": "string"
+              "type": "string",
+              "const": "PA"
             }
           ]
         },
         "serviceType": {
           "anyOf": [
             {
-              "const": "outpatient",
-              "type": "string"
+              "type": "string",
+              "const": "outpatient"
             },
             {
-              "const": "emergency",
-              "type": "string"
+              "type": "string",
+              "const": "emergency"
             },
             {
-              "const": "laboratory",
-              "type": "string"
+              "type": "string",
+              "const": "laboratory"
             },
             {
-              "const": "therapy",
-              "type": "string"
+              "type": "string",
+              "const": "therapy"
             },
             {
-              "const": "radiology",
-              "type": "string"
+              "type": "string",
+              "const": "radiology"
             },
             {
-              "const": "other",
-              "type": "string"
+              "type": "string",
+              "const": "other"
             }
           ]
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up beneficiary eligibility",
     "description": "Read the plans or affiliation validation messages for a document and service category. Plans do not establish coverage for a specific CUPS, authorization, or voucher amount.",
@@ -8859,14 +9018,14 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Get provider profile",
     "description": "Read the organization's configured AXA provider name, code and branch. Authentication and renewal are internal.",
@@ -8916,7 +9075,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -8924,23 +9082,24 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         },
         "documentType": {
-          "description": "Citizen identification. Other document types have not been verified.",
+          "type": "string",
           "const": "CC",
-          "type": "string"
+          "description": "Citizen identification. Other document types have not been verified."
         },
         "documentNumber": {
-          "pattern": "^[0-9]{1,18}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[0-9]{1,18}$"
         },
         "agentMode": {
-          "description": "Answer with one concise Spanish text instead of structured fields.",
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Answer with one concise Spanish text instead of structured fields."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Lookup affiliations",
     "description": "Look up a citizen document in Comfachocó through an active organization connection. Returns found only for an exact source identity and not_found only for an explicit source negative. Provider failures are never evidence of non-affiliation. This does not verify the identity of the person presenting the document or determine eligibility. Set agentMode to true to receive the same observation as one concise Spanish text in the text field instead of structured fields; failures are unchanged.",
@@ -8961,8 +9120,8 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -8990,8 +9149,8 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -9048,7 +9207,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "name",
@@ -9059,32 +9217,33 @@ export const commands = {
       ],
       "properties": {
         "name": {
+          "type": "string",
           "minLength": 1,
-          "maxLength": 80,
-          "type": "string"
+          "maxLength": 80
         },
         "username": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 18,
-          "pattern": "^[A-Za-z0-9]+$",
-          "type": "string"
+          "pattern": "^[A-Za-z0-9]+$"
         },
         "password": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 18,
-          "writeOnly": true,
-          "type": "string"
+          "writeOnly": true
         },
         "documentType": {
-          "const": "CC",
-          "type": "string"
+          "type": "string",
+          "const": "CC"
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Verify a connection",
     "description": "Verify a provider login once before Account seals its credentials. A refused login leaves existing connections unchanged.",
@@ -13322,7 +13481,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -13330,149 +13488,69 @@ export const commands = {
       ],
       "properties": {
         "documentType": {
-          "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-          "anyOf": [
-            {
-              "const": "AS",
-              "type": "string"
-            },
-            {
-              "const": "CC",
-              "type": "string"
-            },
-            {
-              "const": "CD",
-              "type": "string"
-            },
-            {
-              "const": "CE",
-              "type": "string"
-            },
-            {
-              "const": "CN",
-              "type": "string"
-            },
-            {
-              "const": "ME",
-              "type": "string"
-            },
-            {
-              "const": "NT",
-              "type": "string"
-            },
-            {
-              "const": "NU",
-              "type": "string"
-            },
-            {
-              "const": "PC",
-              "type": "string"
-            },
-            {
-              "const": "PE",
-              "type": "string"
-            },
-            {
-              "const": "PS",
-              "type": "string"
-            },
-            {
-              "const": "PT",
-              "type": "string"
-            },
-            {
-              "const": "RC",
-              "type": "string"
-            },
-            {
-              "const": "SC",
-              "type": "string"
-            },
-            {
-              "const": "TI",
-              "type": "string"
-            }
-          ]
+          "enum": [
+            "AS",
+            "CC",
+            "CD",
+            "CE",
+            "CN",
+            "ME",
+            "NT",
+            "NU",
+            "PC",
+            "PE",
+            "PS",
+            "PT",
+            "RC",
+            "SC",
+            "TI"
+          ],
+          "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning."
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[A-Za-z0-9]{1,25}$",
-          "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
-          "type": "string"
+          "description": "Member document number as a string; preserve leading zeros. Never an organization selector."
         },
         "agentMode": {
+          "type": "boolean",
           "default": false,
-          "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission.",
-          "type": "boolean"
+          "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission."
         },
         "fields": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "documentType",
+              "documentNumber",
+              "affiliated",
+              "callerIsPrimaryProvider",
+              "status",
+              "state",
+              "kind",
+              "category",
+              "primaryProvider",
+              "messages",
+              "member",
+              "timings"
+            ]
+          },
           "minItems": 1,
           "maxItems": 12,
           "uniqueItems": true,
-          "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
-          "type": "array",
-          "items": {
-            "anyOf": [
-              {
-                "const": "documentType",
-                "type": "string"
-              },
-              {
-                "const": "documentNumber",
-                "type": "string"
-              },
-              {
-                "const": "affiliated",
-                "type": "string"
-              },
-              {
-                "const": "callerIsPrimaryProvider",
-                "type": "string"
-              },
-              {
-                "const": "status",
-                "type": "string"
-              },
-              {
-                "const": "state",
-                "type": "string"
-              },
-              {
-                "const": "kind",
-                "type": "string"
-              },
-              {
-                "const": "category",
-                "type": "string"
-              },
-              {
-                "const": "primaryProvider",
-                "type": "string"
-              },
-              {
-                "const": "messages",
-                "type": "string"
-              },
-              {
-                "const": "member",
-                "type": "string"
-              },
-              {
-                "const": "timings",
-                "type": "string"
-              }
-            ]
-          }
+          "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings."
         },
         "includeTimings": {
+          "type": "boolean",
           "default": false,
-          "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees.",
-          "type": "boolean"
+          "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up member affiliation",
     "description": "Read member affiliation and primary-provider warnings. Default: structured JSON. Set agentMode=true for concise Spanish text; fields selects top-level output properties. Request member explicitly for additional personal data and timings for measured durations. A provider failure is never an absent member; active affiliation never authorizes a procedure or confirms a clinic contract. No clinical writes are performed.",
@@ -13493,8 +13571,8 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -13522,8 +13600,8 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -13579,28 +13657,28 @@ export const commands = {
       "type": "object",
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         }
       },
@@ -13679,7 +13757,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "name",
@@ -13690,105 +13767,61 @@ export const commands = {
       ],
       "properties": {
         "name": {
+          "type": "string",
           "minLength": 1,
-          "maxLength": 80,
-          "type": "string"
+          "maxLength": 80
         },
         "username": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "description": "Provider portal login identifier; separate from the member document being queried.",
-          "type": "string"
+          "description": "Provider portal login identifier; separate from the member document being queried."
         },
         "password": {
+          "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "writeOnly": true,
-          "type": "string"
+          "writeOnly": true
         },
         "documentType": {
-          "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-          "anyOf": [
-            {
-              "const": "AS",
-              "type": "string"
-            },
-            {
-              "const": "CC",
-              "type": "string"
-            },
-            {
-              "const": "CD",
-              "type": "string"
-            },
-            {
-              "const": "CE",
-              "type": "string"
-            },
-            {
-              "const": "CN",
-              "type": "string"
-            },
-            {
-              "const": "ME",
-              "type": "string"
-            },
-            {
-              "const": "NT",
-              "type": "string"
-            },
-            {
-              "const": "NU",
-              "type": "string"
-            },
-            {
-              "const": "PC",
-              "type": "string"
-            },
-            {
-              "const": "PE",
-              "type": "string"
-            },
-            {
-              "const": "PS",
-              "type": "string"
-            },
-            {
-              "const": "PT",
-              "type": "string"
-            },
-            {
-              "const": "RC",
-              "type": "string"
-            },
-            {
-              "const": "SC",
-              "type": "string"
-            },
-            {
-              "const": "TI",
-              "type": "string"
-            }
-          ]
+          "enum": [
+            "AS",
+            "CC",
+            "CD",
+            "CE",
+            "CN",
+            "ME",
+            "NT",
+            "NU",
+            "PC",
+            "PE",
+            "PS",
+            "PT",
+            "RC",
+            "SC",
+            "TI"
+          ],
+          "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning."
         },
         "portal": {
           "anyOf": [
             {
-              "const": "affiliations",
-              "type": "string"
+              "type": "string",
+              "const": "affiliations"
             },
             {
-              "const": "precursoras",
-              "type": "string"
+              "type": "string",
+              "const": "precursoras"
             }
           ]
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Verify a provider connection",
     "description": "Verify these credentials once before Account seals them. A rejected verification changes no active credential. The durable organization-wide budget prevents replacement connections from bypassing login protection.",
@@ -13821,8 +13854,8 @@ export const commands = {
           "description": "The ingestion error report id."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -13862,8 +13895,8 @@ export const commands = {
           "description": "The ingestion id."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -13940,43 +13973,43 @@ export const commands = {
       "type": "object",
       "properties": {
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         },
         "providerId": {
-          "minimum": 1,
           "type": "integer",
+          "minimum": 1,
           "description": "The provider id."
         },
         "structureId": {
-          "minimum": 1,
           "type": "integer",
+          "minimum": 1,
           "description": "The structure id."
         },
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -14013,8 +14046,8 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9A-Za-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
           "description": "The connection id."
         }
       },
@@ -29878,7 +29911,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId",
@@ -29887,21 +29919,22 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
         },
         "documentType": {
-          "const": "CC",
-          "type": "string"
+          "type": "string",
+          "const": "CC"
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{6,15}$",
           "writeOnly": true,
           "x-sensitive": true,
-          "description": "Exact authorized member document. Send it only in the request body.",
-          "type": "string"
+          "description": "Exact authorized member document. Send it only in the request body."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up one member’s IPS affiliation",
     "description": "Consult current affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
@@ -29957,33 +29990,33 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "description": "The connection id."
         },
         "cursor": {
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-          "type": "string"
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
         },
         "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "anyOf": [
             {
-              "const": "forward",
-              "type": "string"
+              "type": "string",
+              "const": "forward"
             },
             {
-              "const": "backward",
-              "type": "string"
+              "type": "string",
+              "const": "backward"
             }
           ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
           "default": "forward"
         },
         "limit": {
+          "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "type": "integer",
           "default": 25
         }
       },
@@ -30010,7 +30043,6 @@ export const commands = {
     "inputSchema": {
       "anyOf": [
         {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "connectionId",
@@ -30020,45 +30052,45 @@ export const commands = {
           ],
           "properties": {
             "connectionId": {
-              "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
             },
             "branchId": {
+              "type": "integer",
               "minimum": 1,
-              "maximum": 2147483647,
-              "type": "integer"
+              "maximum": 2147483647
             },
             "siteId": {
+              "type": "integer",
               "minimum": 1,
-              "maximum": 2147483647,
-              "type": "integer"
+              "maximum": 2147483647
             },
             "choiceCursor": {
+              "type": "string",
               "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-              "type": "string"
+              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
             },
             "documentType": {
-              "const": "CC",
-              "type": "string"
+              "type": "string",
+              "const": "CC"
             },
             "documentNumber": {
+              "type": "string",
               "pattern": "^[0-9]{6,15}$",
               "writeOnly": true,
               "x-sensitive": true,
-              "description": "Exact authorized member document. Send it only in the request body.",
-              "type": "string"
+              "description": "Exact authorized member document. Send it only in the request body."
             },
             "day": {
+              "type": "string",
               "format": "date",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "description": "A local calendar date in YYYY-MM-DD format.",
-              "type": "string"
+              "description": "A local calendar date in YYYY-MM-DD format."
             }
-          }
+          },
+          "additionalProperties": false
         },
         {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "connectionId",
@@ -30067,62 +30099,63 @@ export const commands = {
           ],
           "properties": {
             "connectionId": {
-              "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "type": "string"
+              "type": "string",
+              "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
             },
             "from": {
+              "type": "string",
               "format": "date",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "description": "A local calendar date in YYYY-MM-DD format.",
-              "type": "string"
+              "description": "A local calendar date in YYYY-MM-DD format."
             },
             "to": {
+              "type": "string",
               "format": "date",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "description": "A local calendar date in YYYY-MM-DD format.",
-              "type": "string"
+              "description": "A local calendar date in YYYY-MM-DD format."
             },
             "branchId": {
+              "type": "integer",
               "minimum": 1,
-              "maximum": 2147483647,
-              "type": "integer"
+              "maximum": 2147483647
             },
             "siteId": {
+              "type": "integer",
               "minimum": 1,
-              "maximum": 2147483647,
-              "type": "integer"
+              "maximum": 2147483647
             },
             "choiceCursor": {
+              "type": "string",
               "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-              "type": "string"
+              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
             },
             "cursor": {
-              "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-              "type": "string"
+              "type": "string",
+              "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
             },
             "direction": {
-              "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
               "anyOf": [
                 {
-                  "const": "forward",
-                  "type": "string"
+                  "type": "string",
+                  "const": "forward"
                 },
                 {
-                  "const": "backward",
-                  "type": "string"
+                  "type": "string",
+                  "const": "backward"
                 }
               ],
+              "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
               "default": "forward"
             },
             "limit": {
+              "type": "integer",
               "minimum": 1,
               "maximum": 100,
               "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-              "type": "integer",
               "default": 25
             }
-          }
+          },
+          "additionalProperties": false
         }
       ]
     },
@@ -30195,7 +30228,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId",
@@ -30205,42 +30237,43 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
         },
         "branchId": {
+          "type": "integer",
           "minimum": 1,
-          "maximum": 2147483647,
-          "type": "integer"
+          "maximum": 2147483647
         },
         "siteId": {
+          "type": "integer",
           "minimum": 1,
-          "maximum": 2147483647,
-          "type": "integer"
+          "maximum": 2147483647
         },
         "choiceCursor": {
+          "type": "string",
           "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-          "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-          "type": "string"
+          "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
         },
         "documentType": {
-          "const": "CC",
-          "type": "string"
+          "type": "string",
+          "const": "CC"
         },
         "documentNumber": {
+          "type": "string",
           "pattern": "^[0-9]{6,15}$",
           "writeOnly": true,
           "x-sensitive": true,
-          "description": "Exact authorized member document. Send it only in the request body.",
-          "type": "string"
+          "description": "Exact authorized member document. Send it only in the request body."
         },
         "day": {
+          "type": "string",
           "format": "date",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "A local calendar date in YYYY-MM-DD format.",
-          "type": "string"
+          "description": "A local calendar date in YYYY-MM-DD format."
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up filing records for one member and day",
     "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns a count or location_required with permitted choices. Start without branchId or siteId. For location_required, repeat with the chosen ID in field, or pass nextChoiceCursor as choiceCursor for more choices.",
@@ -30280,7 +30313,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "connectionId",
@@ -30289,20 +30321,21 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
         },
         "prefix": {
+          "type": "string",
           "pattern": "^[a-zA-Z0-9_-]{1,15}$",
-          "x-sensitive": true,
-          "type": "string"
+          "x-sensitive": true
         },
         "invoiceNumber": {
+          "type": "string",
           "pattern": "^[0-9]{1,18}$",
-          "x-sensitive": true,
-          "type": "string"
+          "x-sensitive": true
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up an exact IPS invoice reference",
     "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns the number of matching rows. Outside the provider’s live reporting hours, REPORTING_WINDOW_CLOSED gives the opening hour (inclusive), closing hour (exclusive) and time zone. Payment or rejection requires separate evidence.",
@@ -30331,8 +30364,8 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
+          "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "description": "The connection id."
         }
       },
@@ -30415,7 +30448,6 @@ export const commands = {
       }
     ],
     "inputSchema": {
-      "additionalProperties": false,
       "type": "object",
       "required": [
         "documentType",
@@ -30423,99 +30455,55 @@ export const commands = {
       ],
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9a-z]{26}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
         },
         "providerId": {
+          "type": "string",
           "pattern": "^[1-9][0-9]{0,8}$",
-          "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default.",
-          "type": "string"
+          "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default."
         },
         "documentType": {
-          "anyOf": [
-            {
-              "const": "AS",
-              "type": "string"
-            },
-            {
-              "const": "CC",
-              "type": "string"
-            },
-            {
-              "const": "CD",
-              "type": "string"
-            },
-            {
-              "const": "CE",
-              "type": "string"
-            },
-            {
-              "const": "CN",
-              "type": "string"
-            },
-            {
-              "const": "MS",
-              "type": "string"
-            },
-            {
-              "const": "NI",
-              "type": "string"
-            },
-            {
-              "const": "NU",
-              "type": "string"
-            },
-            {
-              "const": "PA",
-              "type": "string"
-            },
-            {
-              "const": "PD",
-              "type": "string"
-            },
-            {
-              "const": "PE",
-              "type": "string"
-            },
-            {
-              "const": "PT",
-              "type": "string"
-            },
-            {
-              "const": "RC",
-              "type": "string"
-            },
-            {
-              "const": "SC",
-              "type": "string"
-            },
-            {
-              "const": "TI",
-              "type": "string"
-            }
+          "enum": [
+            "AS",
+            "CC",
+            "CD",
+            "CE",
+            "CN",
+            "MS",
+            "NI",
+            "NU",
+            "PA",
+            "PD",
+            "PE",
+            "PT",
+            "RC",
+            "SC",
+            "TI"
           ]
         },
         "documentNumber": {
-          "pattern": "^[A-Za-z0-9]{1,25}$",
-          "type": "string"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,25}$"
         },
         "company": {
           "anyOf": [
             {
-              "const": "sanitas",
-              "type": "string"
+              "type": "string",
+              "const": "sanitas"
             },
             {
-              "const": "colsanitas",
-              "type": "string"
+              "type": "string",
+              "const": "colsanitas"
             },
             {
-              "const": "medisanitas",
-              "type": "string"
+              "type": "string",
+              "const": "medisanitas"
             }
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "title": "Look up affiliation",
     "description": "Read one matching member contract from an active Account connection. Confirmed affiliation results are reused for seven days. When the provider lists no contract for the document in the company, the answer is outcome noContract with active null: an answer, not a failure and not inactive, so confirm the document number and the company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
@@ -30547,13 +30535,13 @@ export const commands = {
       "type": "object",
       "properties": {
         "connectionId": {
-          "pattern": "^con_[0-9a-z]{26}$",
           "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
           "description": "The connection id."
         },
         "expand": {
-          "const": "providers",
           "type": "string",
+          "const": "providers",
           "description": "The expand."
         }
       },
@@ -36275,22 +36263,51 @@ export const schemaComponents = {
     "required": [
       "id",
       "name",
+      "roles",
+      "integrations",
       "scopes",
       "createdAt",
       "expiresAt",
-      "createdBy",
-      "restrictions"
+      "createdBy"
     ],
     "properties": {
       "id": {
         "type": "string",
         "minLength": 1,
         "maxLength": 256,
-        "description": "The machine application's client id."
+        "description": "The key's client id."
       },
       "name": {
         "type": "string",
         "maxLength": 256
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountApiKeyRole"
+        },
+        "maxItems": 4,
+        "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
+      },
+      "integrations": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "all"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        ],
+        "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
       },
       "scopes": {
         "type": "array",
@@ -36298,30 +36315,17 @@ export const schemaComponents = {
           "type": "string",
           "maxLength": 280
         },
-        "maxItems": 1000
+        "maxItems": 1000,
+        "description": "What its roles and integrations give today, in this organization."
       },
       "createdAt": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date-time"
-          },
-          {
-            "type": "null"
-          }
-        ]
+        "type": "string",
+        "format": "date-time"
       },
       "expiresAt": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date-time"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "The UTC instant at which the key stops working. Null for a legacy key without a deadline."
+        "type": "string",
+        "format": "date-time",
+        "description": "The UTC instant at which the key stops working."
       },
       "createdBy": {
         "anyOf": [
@@ -36333,25 +36337,6 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
-      },
-      "restrictions": {
-        "anyOf": [
-          {
-            "type": "object",
-            "patternProperties": {
-              "^[a-z][a-z0-9-]{1,63}$": {
-                "$ref": "#/components/schemas/AccountApiKeyRestriction"
-              }
-            },
-            "additionalProperties": false,
-            "maxProperties": 20,
-            "description": "Per integration (sura, visoft, agenda): what the key may use there. An integration left out is decided by the key's scopes alone."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "What the key may use per integration beyond its scopes; null: its scopes alone."
       }
     },
     "additionalProperties": false
@@ -36473,50 +36458,39 @@ export const schemaComponents = {
       }
     }
   },
-  "AccountApiKeyRestriction": {
+  "AccountApiKeyRole": {
     "type": "object",
     "required": [
-      "operations",
-      "connections"
+      "product",
+      "role"
     ],
     "properties": {
-      "operations": {
+      "product": {
         "anyOf": [
           {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 5,
-              "maxLength": 200,
-              "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-zA-Z][a-zA-Z0-9-]*){2,}$"
-            },
-            "minItems": 1,
-            "maxItems": 200,
-            "uniqueItems": true
+            "type": "string",
+            "const": "raiz"
           },
           {
-            "type": "null"
+            "type": "string",
+            "const": "agenda"
+          },
+          {
+            "type": "string",
+            "const": "ambar"
+          },
+          {
+            "type": "string",
+            "const": "account"
           }
         ],
-        "description": "The tools the key may call in this integration; null: every one its scopes admit."
+        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
       },
-      "connections": {
-        "anyOf": [
-          {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
-            },
-            "minItems": 1,
-            "maxItems": 50,
-            "uniqueItems": true
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "The organization's connections of this integration the key may use; null: all of them."
+      "role": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "A role name, such as calendar:operator."
       }
     },
     "additionalProperties": false
@@ -38492,7 +38466,8 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "name",
-      "scopes"
+      "roles",
+      "integrations"
     ],
     "properties": {
       "name": {
@@ -38501,33 +38476,38 @@ export const schemaComponents = {
         "maxLength": 60,
         "description": "What uses it, such as \"Billing backend\"."
       },
-      "scopes": {
+      "roles": {
         "type": "array",
         "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 280,
-          "pattern": "^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*){2,}$"
+          "$ref": "#/components/schemas/AccountApiKeyRole"
         },
-        "minItems": 1,
-        "maxItems": 100,
-        "uniqueItems": true
+        "maxItems": 4,
+        "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
+      },
+      "integrations": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "all"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        ],
+        "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
       },
       "expiresAt": {
         "type": "string",
         "format": "date-time",
         "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
-      },
-      "restrictions": {
-        "type": "object",
-        "patternProperties": {
-          "^[a-z][a-z0-9-]{1,63}$": {
-            "$ref": "#/components/schemas/AccountApiKeyRestriction"
-          }
-        },
-        "additionalProperties": false,
-        "maxProperties": 20,
-        "description": "Per integration (sura, visoft, agenda): what the key may use there. An integration left out is decided by the key's scopes alone."
       }
     },
     "additionalProperties": false
@@ -38611,9 +38591,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AccountAccountNotConfiguredFailure"
-      },
-      {
         "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     ],
@@ -38621,7 +38598,6 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     }
@@ -39543,9 +39519,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AccountAccountNotConfiguredFailure"
-      },
-      {
         "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     ],
@@ -39553,7 +39526,6 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     }
@@ -40816,9 +40788,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AccountAccountNotConfiguredFailure"
-      },
-      {
         "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     ],
@@ -40826,7 +40795,6 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     }
@@ -40978,6 +40946,55 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountListMyProductsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountListMyProductsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountListMyProductsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountAccountNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
+        "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
   "AccountListOrganizationsServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -41027,7 +41044,7 @@ export const schemaComponents = {
       }
     }
   },
-  "AccountListPermissionsServiceUnavailableError": {
+  "AccountListProductMembersServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
     "additionalProperties": false,
@@ -41048,14 +41065,63 @@ export const schemaComponents = {
         "const": null
       },
       "error": {
-        "$ref": "#/components/schemas/AccountListPermissionsServiceUnavailableFailure"
+        "$ref": "#/components/schemas/AccountListProductMembersServiceUnavailableFailure"
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
-  "AccountListPermissionsServiceUnavailableFailure": {
+  "AccountListProductMembersServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountAccountNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
+        "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountListProductsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountListProductsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountListProductsServiceUnavailableFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
@@ -41490,6 +41556,108 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountMyProduct": {
+    "type": "object",
+    "required": [
+      "id",
+      "roles",
+      "administers"
+    ],
+    "properties": {
+      "id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "raiz"
+          },
+          {
+            "type": "string",
+            "const": "agenda"
+          },
+          {
+            "type": "string",
+            "const": "ambar"
+          },
+          {
+            "type": "string",
+            "const": "account"
+          }
+        ],
+        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "A role name, such as calendar:operator."
+        },
+        "maxItems": 3,
+        "description": "The caller's roles in it."
+      },
+      "administers": {
+        "type": "boolean",
+        "description": "Whether the caller may change who has it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountMyProductPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountMyProduct"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountMyProductPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountMyProductPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "AccountOrganization": {
     "type": "object",
     "required": [
@@ -41582,6 +41750,122 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountOrganizationProduct": {
+    "type": "object",
+    "required": [
+      "id",
+      "roles",
+      "seatsInUse",
+      "seatsAllowed"
+    ],
+    "properties": {
+      "id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "raiz"
+          },
+          {
+            "type": "string",
+            "const": "agenda"
+          },
+          {
+            "type": "string",
+            "const": "ambar"
+          },
+          {
+            "type": "string",
+            "const": "account"
+          }
+        ],
+        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "A role name, such as calendar:operator."
+        },
+        "maxItems": 3,
+        "description": "The roles an administrator may give in it, most access first."
+      },
+      "seatsInUse": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The members who hold one of its roles now."
+      },
+      "seatsAllowed": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How many may hold one at once; null while the organization has no fixed limit."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountOrganizationProductPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountOrganizationProduct"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountOrganizationProductPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountOrganizationProductPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "AccountPaymentMethodSetup": {
     "type": "object",
     "required": [
@@ -41623,98 +41907,6 @@ export const schemaComponents = {
       }
     }
   },
-  "AccountPermission": {
-    "type": "object",
-    "required": [
-      "value",
-      "description",
-      "group",
-      "granted"
-    ],
-    "properties": {
-      "value": {
-        "type": "string",
-        "maxLength": 280
-      },
-      "description": {
-        "anyOf": [
-          {
-            "type": "string",
-            "maxLength": 500
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "group": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "raiz"
-          },
-          {
-            "type": "string",
-            "const": "agenda"
-          },
-          {
-            "type": "string",
-            "const": "ambar"
-          },
-          {
-            "type": "string",
-            "const": "sura"
-          },
-          {
-            "type": "string",
-            "const": "visoft"
-          },
-          {
-            "type": "string",
-            "const": "salud-total"
-          },
-          {
-            "type": "string",
-            "const": "nueva-eps"
-          },
-          {
-            "type": "string",
-            "const": "comfachoco"
-          },
-          {
-            "type": "string",
-            "const": "oficlinic"
-          },
-          {
-            "type": "string",
-            "const": "pijaos-salud"
-          },
-          {
-            "type": "string",
-            "const": "famisanar"
-          },
-          {
-            "type": "string",
-            "const": "sanitas"
-          },
-          {
-            "type": "string",
-            "const": "gmedic"
-          },
-          {
-            "type": "string",
-            "const": "account"
-          }
-        ],
-        "description": "The product or integration the permission belongs to."
-      },
-      "granted": {
-        "type": "boolean",
-        "description": "The caller holds it, so an API key they create may carry it."
-      }
-    },
-    "additionalProperties": false
-  },
   "AccountPermissionNotGrantableFailure": {
     "type": "object",
     "description": "An API key cannot hold a permission you do not hold.",
@@ -41749,7 +41941,69 @@ export const schemaComponents = {
       }
     }
   },
-  "AccountPermissionPage": {
+  "AccountProductMember": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "email",
+      "picture",
+      "role",
+      "self"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 1024
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 320
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "picture": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 2048
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "role": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "A role name, such as calendar:operator."
+      },
+      "self": {
+        "type": "boolean",
+        "description": "The caller themselves."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountProductMemberPage": {
     "type": "object",
     "required": [
       "data",
@@ -41760,7 +42014,7 @@ export const schemaComponents = {
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AccountPermission"
+          "$ref": "#/components/schemas/AccountProductMember"
         },
         "description": "Items admitted by this resource contract within the verified organization."
       },
@@ -41776,7 +42030,7 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "AccountPermissionPageResponse": {
+  "AccountProductMemberPageResponse": {
     "type": "object",
     "description": "A successful answer.",
     "additionalProperties": false,
@@ -41794,7 +42048,7 @@ export const schemaComponents = {
         ]
       },
       "data": {
-        "$ref": "#/components/schemas/AccountPermissionPage"
+        "$ref": "#/components/schemas/AccountProductMemberPage"
       },
       "error": {
         "const": null
@@ -42123,6 +42377,51 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountRotateApiKeyForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountRotateApiKeyForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountRotateApiKeyForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountPermissionNotGrantableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "PERMISSION_NOT_GRANTABLE": "#/components/schemas/AccountPermissionNotGrantableFailure"
+      }
+    }
+  },
   "AccountRotateApiKeyServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -42157,9 +42456,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
-        "$ref": "#/components/schemas/AccountAccountNotConfiguredFailure"
-      },
-      {
         "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     ],
@@ -42167,7 +42463,6 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
         "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
       }
     }
@@ -151198,8 +151493,6 @@ export const schemaComponents = {
     }
   },
   "AxxaGetProviderResult": {
-    "additionalProperties": false,
-    "title": "AXA provider",
     "type": "object",
     "required": [
       "code",
@@ -151208,20 +151501,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "code": {
-        "pattern": "^[0-9]{1,20}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$"
       },
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 200,
-        "type": "string"
+        "maxLength": 200
       },
       "branch": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 200,
-        "type": "string"
+        "maxLength": 200
       }
-    }
+    },
+    "additionalProperties": false,
+    "title": "AXA provider"
   },
   "AxxaGetProviderResultResponse": {
     "type": "object",
@@ -151704,21 +151999,21 @@ export const schemaComponents = {
     }
   },
   "AxxaLookupAuthorizationsBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber"
     ],
     "properties": {
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{3,30}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaLookupAuthorizationsConflictError": {
     "type": "object",
@@ -151819,8 +152114,6 @@ export const schemaComponents = {
     }
   },
   "AxxaLookupAuthorizationsResult": {
-    "additionalProperties": false,
-    "description": "Only an empty authorizations array confirms no matches. Provider failures are errors.",
     "type": "object",
     "required": [
       "authorizations",
@@ -151828,10 +152121,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "authorizations": {
-        "maxItems": 100,
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "authorizationNumber",
@@ -151844,36 +152135,34 @@ export const schemaComponents = {
           ],
           "properties": {
             "authorizationNumber": {
+              "type": "string",
               "minLength": 1,
-              "maxLength": 100,
-              "type": "string"
+              "maxLength": 100
             },
             "requestNumber": {
+              "type": "string",
               "minLength": 1,
-              "maxLength": 100,
-              "type": "string"
+              "maxLength": 100
             },
             "requestedAt": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 100,
-              "description": "Date as displayed by AXA; no timezone is inferred.",
-              "type": "string"
+              "description": "Date as displayed by AXA; no timezone is inferred."
             },
             "authorizedAt": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 100,
-              "description": "Date as displayed by AXA; no timezone is inferred.",
-              "type": "string"
+              "description": "Date as displayed by AXA; no timezone is inferred."
             },
             "product": {
-              "maxLength": 200,
-              "type": "string"
+              "type": "string",
+              "maxLength": 200
             },
             "services": {
-              "maxItems": 100,
               "type": "array",
               "items": {
-                "additionalProperties": false,
                 "type": "object",
                 "required": [
                   "code",
@@ -151881,19 +152170,20 @@ export const schemaComponents = {
                 ],
                 "properties": {
                   "code": {
+                    "type": "string",
                     "minLength": 1,
-                    "maxLength": 100,
-                    "type": "string"
+                    "maxLength": 100
                   },
                   "description": {
-                    "maxLength": 2000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 2000
                   }
-                }
-              }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 100
             },
             "diagnosis": {
-              "additionalProperties": false,
               "type": "object",
               "required": [
                 "code",
@@ -151901,23 +152191,25 @@ export const schemaComponents = {
               ],
               "properties": {
                 "code": {
+                  "type": "string",
                   "minLength": 1,
-                  "maxLength": 100,
-                  "type": "string"
+                  "maxLength": 100
                 },
                 "description": {
-                  "maxLength": 2000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 2000
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
       },
       "beneficiary": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "name",
@@ -151925,22 +152217,25 @@ export const schemaComponents = {
             ],
             "properties": {
               "name": {
+                "type": "string",
                 "minLength": 1,
-                "maxLength": 300,
-                "type": "string"
+                "maxLength": 300
               },
               "documentNumber": {
-                "pattern": "^[A-Za-z0-9]{3,30}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{3,30}$"
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false,
+    "description": "Only an empty authorizations array confirms no matches. Provider failures are errors."
   },
   "AxxaLookupAuthorizationsResultResponse": {
     "type": "object",
@@ -152114,7 +152409,6 @@ export const schemaComponents = {
     }
   },
   "AxxaLookupCoverageBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -152124,77 +152418,78 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{3,30}$"
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           }
         ]
       },
       "serviceType": {
         "anyOf": [
           {
-            "const": "outpatient",
-            "type": "string"
+            "type": "string",
+            "const": "outpatient"
           },
           {
-            "const": "emergency",
-            "type": "string"
+            "type": "string",
+            "const": "emergency"
           },
           {
-            "const": "laboratory",
-            "type": "string"
+            "type": "string",
+            "const": "laboratory"
           },
           {
-            "const": "therapy",
-            "type": "string"
+            "type": "string",
+            "const": "therapy"
           },
           {
-            "const": "radiology",
-            "type": "string"
+            "type": "string",
+            "const": "radiology"
           },
           {
-            "const": "other",
-            "type": "string"
+            "type": "string",
+            "const": "other"
           }
         ]
       },
       "contractNumber": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "The plan to read, from an eligibility lookup. Required only when the person has several.",
-        "type": "string"
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
       },
       "cupsCode": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z-]{3,20}$",
-        "description": "The exact service code. Only this code is answered, never one that merely starts with it.",
-        "type": "string"
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaLookupCoverageConflictError": {
     "type": "object",
@@ -152295,8 +152590,6 @@ export const schemaComponents = {
     }
   },
   "AxxaLookupCoverageResult": {
-    "additionalProperties": false,
-    "description": "AXA's answer for one exact service, in one service category. Affiliation, coverage, authorization and the voucher are separate facts, and none confirms an appointment.",
     "type": "object",
     "required": [
       "status",
@@ -152308,35 +152601,33 @@ export const schemaComponents = {
     ],
     "properties": {
       "status": {
-        "description": "found: the service exists in this category. service_not_found: this category does not list that code; another category may. plan_required: name one of the plans. plan_restricted: AXA offers no service search on this plan, see its notice. validation_required: see the messages.",
         "anyOf": [
           {
-            "const": "found",
-            "type": "string"
+            "type": "string",
+            "const": "found"
           },
           {
-            "const": "service_not_found",
-            "type": "string"
+            "type": "string",
+            "const": "service_not_found"
           },
           {
-            "const": "plan_required",
-            "type": "string"
+            "type": "string",
+            "const": "plan_required"
           },
           {
-            "const": "plan_restricted",
-            "type": "string"
+            "type": "string",
+            "const": "plan_restricted"
           },
           {
-            "const": "validation_required",
-            "type": "string"
+            "type": "string",
+            "const": "validation_required"
           }
-        ]
+        ],
+        "description": "found: the service exists in this category. service_not_found: this category does not list that code; another category may. plan_required: name one of the plans. plan_restricted: AXA offers no service search on this plan, see its notice. validation_required: see the messages."
       },
       "plans": {
-        "maxItems": 100,
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "name",
@@ -152345,33 +152636,34 @@ export const schemaComponents = {
           ],
           "properties": {
             "name": {
+              "type": "string",
               "minLength": 1,
-              "maxLength": 300,
-              "type": "string"
+              "maxLength": 300
             },
             "contractNumber": {
+              "type": "string",
               "minLength": 1,
-              "maxLength": 100,
-              "type": "string"
+              "maxLength": 100
             },
             "notice": {
               "anyOf": [
                 {
-                  "maxLength": 2000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 2000
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
       },
       "selectedPlan": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "name",
@@ -152380,27 +152672,28 @@ export const schemaComponents = {
             ],
             "properties": {
               "name": {
+                "type": "string",
                 "minLength": 1,
-                "maxLength": 300,
-                "type": "string"
+                "maxLength": 300
               },
               "contractNumber": {
+                "type": "string",
                 "minLength": 1,
-                "maxLength": 100,
-                "type": "string"
+                "maxLength": 100
               },
               "notice": {
                 "anyOf": [
                   {
-                    "maxLength": 2000,
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 2000
                   },
                   {
                     "type": "null"
                   }
                 ]
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -152410,7 +152703,6 @@ export const schemaComponents = {
       "service": {
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "cupsCode",
@@ -152427,15 +152719,14 @@ export const schemaComponents = {
                 "type": "string"
               },
               "affiliateCovered": {
-                "description": "Whether the person's plan covers it.",
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the person's plan covers it."
               },
               "providerCovered": {
-                "description": "Whether this provider has an agreement for it.",
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether this provider has an agreement for it."
               },
               "authorizationRequired": {
-                "description": "Null when AXA answers that it does not apply.",
                 "anyOf": [
                   {
                     "type": "boolean"
@@ -152443,9 +152734,11 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Null when AXA answers that it does not apply."
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
@@ -152453,10 +152746,8 @@ export const schemaComponents = {
         ]
       },
       "voucher": {
-        "description": "Read only when both coverages hold.",
         "anyOf": [
           {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "status",
@@ -152464,51 +152755,55 @@ export const schemaComponents = {
             ],
             "properties": {
               "status": {
-                "description": "quoted: AXA stated an amount. not_enabled: AXA reports no voucher for this service. unavailable: AXA did not answer, which says nothing about the amount.",
                 "anyOf": [
                   {
-                    "const": "quoted",
-                    "type": "string"
+                    "type": "string",
+                    "const": "quoted"
                   },
                   {
-                    "const": "not_enabled",
-                    "type": "string"
+                    "type": "string",
+                    "const": "not_enabled"
                   },
                   {
-                    "const": "unavailable",
-                    "type": "string"
+                    "type": "string",
+                    "const": "unavailable"
                   }
-                ]
+                ],
+                "description": "quoted: AXA stated an amount. not_enabled: AXA reports no voucher for this service. unavailable: AXA did not answer, which says nothing about the amount."
               },
               "amount": {
-                "description": "COP. AXA's quote at this moment for this service: not a balance and not proof of payment.",
                 "anyOf": [
                   {
-                    "minimum": 0,
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0
                   },
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "COP. AXA's quote at this moment for this service: not a balance and not proof of payment."
               }
-            }
+            },
+            "additionalProperties": false
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Read only when both coverages hold."
       },
       "validationMessages": {
-        "maxItems": 20,
         "type": "array",
         "items": {
+          "type": "string",
           "minLength": 1,
-          "maxLength": 2000,
-          "type": "string"
-        }
+          "maxLength": 2000
+        },
+        "maxItems": 20
       }
-    }
+    },
+    "additionalProperties": false,
+    "description": "AXA's answer for one exact service, in one service category. Affiliation, coverage, authorization and the voucher are separate facts, and none confirms an appointment."
   },
   "AxxaLookupCoverageResultResponse": {
     "type": "object",
@@ -152682,7 +152977,6 @@ export const schemaComponents = {
     }
   },
   "AxxaLookupEligibilityBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -152691,66 +152985,67 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{3,30}$"
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           }
         ]
       },
       "serviceType": {
         "anyOf": [
           {
-            "const": "outpatient",
-            "type": "string"
+            "type": "string",
+            "const": "outpatient"
           },
           {
-            "const": "emergency",
-            "type": "string"
+            "type": "string",
+            "const": "emergency"
           },
           {
-            "const": "laboratory",
-            "type": "string"
+            "type": "string",
+            "const": "laboratory"
           },
           {
-            "const": "therapy",
-            "type": "string"
+            "type": "string",
+            "const": "therapy"
           },
           {
-            "const": "radiology",
-            "type": "string"
+            "type": "string",
+            "const": "radiology"
           },
           {
-            "const": "other",
-            "type": "string"
+            "type": "string",
+            "const": "other"
           }
         ]
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaLookupEligibilityConflictError": {
     "type": "object",
@@ -152851,8 +153146,6 @@ export const schemaComponents = {
     }
   },
   "AxxaLookupEligibilityResult": {
-    "additionalProperties": false,
-    "description": "Observed plan/validation result for this service category. This does not establish coverage for a CUPS, active authorization, or a voucher amount.",
     "type": "object",
     "required": [
       "status",
@@ -152863,20 +153156,18 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "const": "plans_found",
-            "type": "string"
+            "type": "string",
+            "const": "plans_found"
           },
           {
-            "const": "validation_required",
-            "type": "string"
+            "type": "string",
+            "const": "validation_required"
           }
         ]
       },
       "plans": {
-        "maxItems": 100,
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "name",
@@ -152885,39 +153176,43 @@ export const schemaComponents = {
           ],
           "properties": {
             "name": {
+              "type": "string",
               "minLength": 1,
-              "maxLength": 300,
-              "type": "string"
+              "maxLength": 300
             },
             "contractNumber": {
+              "type": "string",
               "minLength": 1,
-              "maxLength": 100,
-              "type": "string"
+              "maxLength": 100
             },
             "notice": {
               "anyOf": [
                 {
-                  "maxLength": 2000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 2000
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
       },
       "validationMessages": {
-        "maxItems": 20,
         "type": "array",
         "items": {
+          "type": "string",
           "minLength": 1,
-          "maxLength": 2000,
-          "type": "string"
-        }
+          "maxLength": 2000
+        },
+        "maxItems": 20
       }
-    }
+    },
+    "additionalProperties": false,
+    "description": "Observed plan/validation result for this service category. This does not establish coverage for a CUPS, active authorization, or a voucher amount."
   },
   "AxxaLookupEligibilityResultResponse": {
     "type": "object",
@@ -153261,7 +153556,6 @@ export const schemaComponents = {
     }
   },
   "AxxaVerifyConnectionBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "name",
@@ -153272,48 +153566,49 @@ export const schemaComponents = {
     ],
     "properties": {
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "username": {
-        "pattern": "^[a-zA-Z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9]{3,30}$"
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           }
         ]
       },
       "password": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 200,
-        "type": "string"
+        "maxLength": 200
       },
       "providerCode": {
-        "pattern": "^[0-9]{1,20}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaVerifyConnectionConflictError": {
     "type": "object",
@@ -153512,7 +153807,6 @@ export const schemaComponents = {
     }
   },
   "ComfachocoComfachocoAffiliationFound": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "status",
@@ -153521,20 +153815,20 @@ export const schemaComponents = {
     ],
     "properties": {
       "status": {
-        "const": "found",
-        "type": "string"
+        "type": "string",
+        "const": "found"
       },
       "observedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "member": {
         "$ref": "#/components/schemas/ComfachocoComfachocoMember"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoComfachocoAffiliationNotFound": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "status",
@@ -153543,20 +153837,20 @@ export const schemaComponents = {
     ],
     "properties": {
       "status": {
-        "const": "not_found",
-        "type": "string"
+        "type": "string",
+        "const": "not_found"
       },
       "observedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "member": {
         "type": "null"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoComfachocoAffiliationText": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "text"
@@ -153565,10 +153859,10 @@ export const schemaComponents = {
       "text": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoComfachocoConnection": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -153578,8 +153872,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "name": {
         "type": "string"
@@ -153587,31 +153881,32 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           {
-            "const": "disabled",
-            "type": "string"
+            "type": "string",
+            "const": "disabled"
           },
           {
-            "const": "failed",
-            "type": "string"
+            "type": "string",
+            "const": "failed"
           }
         ]
       },
       "verifiedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoComfachocoConnectionResponse": {
     "type": "object",
@@ -153642,7 +153937,6 @@ export const schemaComponents = {
     }
   },
   "ComfachocoComfachocoMember": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -153685,7 +153979,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoConnectionNotFoundError": {
     "type": "object",
@@ -154271,7 +154566,6 @@ export const schemaComponents = {
     }
   },
   "ComfachocoLookupAffiliationBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -154279,23 +154573,24 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "documentType": {
-        "description": "Citizen identification. Other document types have not been verified.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Citizen identification. Other document types have not been verified."
       },
       "documentNumber": {
-        "pattern": "^[0-9]{1,18}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{1,18}$"
       },
       "agentMode": {
-        "description": "Answer with one concise Spanish text instead of structured fields.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Answer with one concise Spanish text instead of structured fields."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoLookupAffiliationResult": {
     "anyOf": [
@@ -154629,7 +154924,6 @@ export const schemaComponents = {
     }
   },
   "ComfachocoVerifyConnectionBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "name",
@@ -154639,32 +154933,32 @@ export const schemaComponents = {
     ],
     "properties": {
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "username": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 18,
-        "pattern": "^[A-Za-z0-9]+$",
-        "type": "string"
+        "pattern": "^[A-Za-z0-9]+$"
       },
       "password": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 18,
-        "writeOnly": true,
-        "type": "string"
+        "writeOnly": true
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoVerifyConnectionResult": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -154673,20 +154967,20 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           "stateRef": {
-            "pattern": "^[a-f0-9]{64}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           },
           "summary": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -154695,17 +154989,18 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "rejected",
-            "type": "string"
+            "type": "string",
+            "const": "rejected"
           },
           "errorCode": {
             "type": "string"
           },
           "stateRef": {
-            "pattern": "^[a-f0-9]{64}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
-        }
+        },
+        "additionalProperties": false
       }
     ]
   },
@@ -154877,7 +155172,6 @@ export const schemaComponents = {
     }
   },
   "Connection": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -154887,8 +155181,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "name": {
         "type": "string"
@@ -154896,35 +155190,36 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           {
-            "const": "disabled",
-            "type": "string"
+            "type": "string",
+            "const": "disabled"
           },
           {
-            "const": "failed",
-            "type": "string"
+            "type": "string",
+            "const": "failed"
           },
           {
-            "const": "not_configured",
-            "type": "string"
+            "type": "string",
+            "const": "not_configured"
           }
         ]
       },
       "verifiedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ConnectionNotFoundError": {
     "type": "object",
@@ -154989,7 +155284,6 @@ export const schemaComponents = {
     }
   },
   "ConnectionPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -154998,22 +155292,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/Connection"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ConnectionPageResponse": {
     "type": "object",
@@ -173037,10 +173332,10 @@ export const schemaComponents = {
     }
   },
   "HttpsUrl": {
+    "type": "string",
     "format": "uri",
     "pattern": "^https://",
-    "maxLength": 2048,
-    "type": "string"
+    "maxLength": 2048
   },
   "InsightsGetReportResult": {
     "type": "object",
@@ -174823,7 +175118,6 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsIngestion": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -174842,12 +175136,12 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/NuevaEpsUuid"
       },
       "providerId": {
-        "minimum": 1,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 1
       },
       "structureId": {
-        "minimum": 1,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 1
       },
       "status": {
         "type": "string"
@@ -174856,28 +175150,28 @@ export const schemaComponents = {
         "type": "string"
       },
       "totalRows": {
-        "minimum": 0,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 0
       },
       "validRows": {
-        "minimum": 0,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 0
       },
       "invalidRows": {
-        "minimum": 0,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 0
       },
       "insertedRows": {
-        "minimum": 0,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 0
       },
       "createdAt": {
         "type": "string"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsIngestionErrorReport": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -174893,14 +175187,15 @@ export const schemaComponents = {
         "type": "string"
       },
       "byteLength": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 16777216,
-        "type": "integer"
+        "maximum": 16777216
       },
       "download": {
         "$ref": "#/components/schemas/SignedUrl"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsIngestionErrorReportResponse": {
     "type": "object",
@@ -174931,7 +175226,6 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsIngestionPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -174940,22 +175234,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/NuevaEpsIngestion"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsIngestionPageResponse": {
     "type": "object",
@@ -175617,7 +175912,6 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsLookupAffiliationBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -175625,149 +175919,69 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentType": {
-        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "ME",
-            "type": "string"
-          },
-          {
-            "const": "NT",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PC",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PS",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
-        ]
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "NU",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ],
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[A-Za-z0-9]{1,25}$",
-        "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
-        "type": "string"
+        "description": "Member document number as a string; preserve leading zeros. Never an organization selector."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission.",
-        "type": "boolean"
+        "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission."
       },
       "fields": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "documentType",
+            "documentNumber",
+            "affiliated",
+            "callerIsPrimaryProvider",
+            "status",
+            "state",
+            "kind",
+            "category",
+            "primaryProvider",
+            "messages",
+            "member",
+            "timings"
+          ]
+        },
         "minItems": 1,
         "maxItems": 12,
         "uniqueItems": true,
-        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "const": "documentType",
-              "type": "string"
-            },
-            {
-              "const": "documentNumber",
-              "type": "string"
-            },
-            {
-              "const": "affiliated",
-              "type": "string"
-            },
-            {
-              "const": "callerIsPrimaryProvider",
-              "type": "string"
-            },
-            {
-              "const": "status",
-              "type": "string"
-            },
-            {
-              "const": "state",
-              "type": "string"
-            },
-            {
-              "const": "kind",
-              "type": "string"
-            },
-            {
-              "const": "category",
-              "type": "string"
-            },
-            {
-              "const": "primaryProvider",
-              "type": "string"
-            },
-            {
-              "const": "messages",
-              "type": "string"
-            },
-            {
-              "const": "member",
-              "type": "string"
-            },
-            {
-              "const": "timings",
-              "type": "string"
-            }
-          ]
-        }
+        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings."
       },
       "includeTimings": {
+        "type": "boolean",
         "default": false,
-        "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees.",
-        "type": "boolean"
+        "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsLookupAffiliationConflictError": {
     "type": "object",
@@ -175878,90 +176092,44 @@ export const schemaComponents = {
   "NuevaEpsLookupAffiliationResult": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "properties": {
           "documentType": {
-            "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-            "anyOf": [
-              {
-                "const": "AS",
-                "type": "string"
-              },
-              {
-                "const": "CC",
-                "type": "string"
-              },
-              {
-                "const": "CD",
-                "type": "string"
-              },
-              {
-                "const": "CE",
-                "type": "string"
-              },
-              {
-                "const": "CN",
-                "type": "string"
-              },
-              {
-                "const": "ME",
-                "type": "string"
-              },
-              {
-                "const": "NT",
-                "type": "string"
-              },
-              {
-                "const": "NU",
-                "type": "string"
-              },
-              {
-                "const": "PC",
-                "type": "string"
-              },
-              {
-                "const": "PE",
-                "type": "string"
-              },
-              {
-                "const": "PS",
-                "type": "string"
-              },
-              {
-                "const": "PT",
-                "type": "string"
-              },
-              {
-                "const": "RC",
-                "type": "string"
-              },
-              {
-                "const": "SC",
-                "type": "string"
-              },
-              {
-                "const": "TI",
-                "type": "string"
-              }
-            ]
+            "enum": [
+              "AS",
+              "CC",
+              "CD",
+              "CE",
+              "CN",
+              "ME",
+              "NT",
+              "NU",
+              "PC",
+              "PE",
+              "PS",
+              "PT",
+              "RC",
+              "SC",
+              "TI"
+            ],
+            "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning."
           },
           "documentNumber": {
+            "type": "string",
             "pattern": "^[A-Za-z0-9]{1,25}$",
-            "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
-            "type": "string"
+            "description": "Member document number as a string; preserve leading zeros. Never an organization selector."
           },
           "affiliated": {
-            "description": "True only when the portal returns ACTIVO. A provider failure is an error, never false.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True only when the portal returns ACTIVO. A provider failure is an error, never false."
           },
           "callerIsPrimaryProvider": {
-            "description": "Whether the portal identifies the authenticated provider as the assigned primary provider. This is not a medical authorization.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the portal identifies the authenticated provider as the assigned primary provider. This is not a medical authorization."
           },
           "status": {
-            "description": "Original affiliation status reported by Nueva EPS, for example ACTIVO; not connection status.",
-            "type": "string"
+            "type": "string",
+            "description": "Original affiliation status reported by Nueva EPS, for example ACTIVO; not connection status."
           },
           "state": {
             "type": "string",
@@ -175969,22 +176137,20 @@ export const schemaComponents = {
             "description": "Deprecated: use `status`. Answered until 2027-01-28."
           },
           "kind": {
-            "description": "Original affiliate type reported by Nueva EPS; preserve the provider value.",
-            "type": "string"
+            "type": "string",
+            "description": "Original affiliate type reported by Nueva EPS; preserve the provider value."
           },
           "category": {
-            "description": "Original affiliate category reported by Nueva EPS; preserve the provider value.",
-            "type": "string"
+            "type": "string",
+            "description": "Original affiliate category reported by Nueva EPS; preserve the provider value."
           },
           "primaryProvider": {
-            "description": "Name of the assigned primary provider, when present; not an Arbol provider identifier.",
-            "type": "string"
+            "type": "string",
+            "description": "Name of the assigned primary provider, when present; not an Arbol provider identifier."
           },
           "messages": {
-            "maxItems": 100,
             "type": "array",
             "items": {
-              "additionalProperties": false,
               "type": "object",
               "required": [
                 "level",
@@ -175994,25 +176160,25 @@ export const schemaComponents = {
                 "level": {
                   "anyOf": [
                     {
-                      "const": "error",
-                      "type": "string"
+                      "type": "string",
+                      "const": "error"
                     },
                     {
-                      "const": "info",
-                      "type": "string"
+                      "type": "string",
+                      "const": "info"
                     }
                   ]
                 },
                 "text": {
-                  "maxLength": 4000,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 4000
                 }
-              }
-            }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 100
           },
           "member": {
-            "additionalProperties": false,
-            "description": "Additional member data. Returned only when fields explicitly includes member; null means the portal omitted that field.",
             "type": "object",
             "required": [
               "address",
@@ -176028,7 +176194,6 @@ export const schemaComponents = {
             ],
             "properties": {
               "address": {
-                "description": "Dirección Residencia, exactly as supplied by the portal.",
                 "anyOf": [
                   {
                     "type": "string"
@@ -176036,22 +176201,22 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Dirección Residencia, exactly as supplied by the portal."
               },
               "age": {
-                "description": "Edad in completed years; never calculated from another field.",
                 "anyOf": [
                   {
-                    "minimum": 0,
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 0
                   },
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Edad in completed years; never calculated from another field."
               },
               "birthDate": {
-                "description": "Fecha Nacimiento in the original portal format; no inferred time zone.",
                 "anyOf": [
                   {
                     "type": "string"
@@ -176059,10 +176224,10 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Fecha Nacimiento in the original portal format; no inferred time zone."
               },
               "city": {
-                "description": "Municipio.",
                 "anyOf": [
                   {
                     "type": "string"
@@ -176070,22 +176235,22 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Municipio."
               },
               "contributedWeeks": {
-                "description": "Semanas Cotizadas.",
                 "anyOf": [
                   {
-                    "minimum": 0,
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 0
                   },
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Semanas Cotizadas."
               },
               "queriedAt": {
-                "description": "Fecha/Hora Consulta as reported by the portal, with its original format.",
                 "anyOf": [
                   {
                     "type": "string"
@@ -176093,10 +176258,10 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Fecha/Hora Consulta as reported by the portal, with its original format."
               },
               "sex": {
-                "description": "Sexo, unchanged provider value.",
                 "anyOf": [
                   {
                     "type": "string"
@@ -176104,10 +176269,10 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Sexo, unchanged provider value."
               },
               "stateProvince": {
-                "description": "Departamento.",
                 "anyOf": [
                   {
                     "type": "string"
@@ -176115,10 +176280,10 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Departamento."
               },
               "phone": {
-                "description": "Teléfono, preserved as text.",
                 "anyOf": [
                   {
                     "type": "string"
@@ -176126,7 +176291,8 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Teléfono, preserved as text."
               },
               "telephone": {
                 "anyOf": [
@@ -176140,10 +176306,11 @@ export const schemaComponents = {
                 "deprecated": true,
                 "description": "Deprecated: use `phone`. Answered until 2027-01-28."
               }
-            }
+            },
+            "additionalProperties": false,
+            "description": "Additional member data. Returned only when fields explicitly includes member; null means the portal omitted that field."
           },
           "timings": {
-            "additionalProperties": false,
             "type": "object",
             "required": [
               "connectionMs",
@@ -176156,51 +176323,50 @@ export const schemaComponents = {
             ],
             "properties": {
               "connectionMs": {
+                "type": "number",
                 "minimum": 0,
-                "description": "Account directory selection in this Worker.",
-                "type": "number"
+                "description": "Account directory selection in this Worker."
               },
               "accountMs": {
+                "type": "number",
                 "minimum": 0,
-                "description": "Inclusive Account DO call: vault, queue, container admission and provider execution.",
-                "type": "number"
+                "description": "Inclusive Account DO call: vault, queue, container admission and provider execution."
               },
               "sessionMs": {
-                "description": "Provider session check or login inside the container; included in accountMs.",
                 "anyOf": [
                   {
-                    "minimum": 0,
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0
                   },
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Provider session check or login inside the container; included in accountMs."
               },
               "lookupMs": {
-                "description": "Fresh portal view plus affiliation query and bounded retries; included in accountMs.",
                 "anyOf": [
                   {
-                    "minimum": 0,
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0
                   },
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Fresh portal view plus affiliation query and bounded retries; included in accountMs."
               },
               "mappingMs": {
+                "type": "number",
                 "minimum": 0,
-                "description": "Parse and map the provider response in this Worker.",
-                "type": "number"
+                "description": "Parse and map the provider response in this Worker."
               },
               "totalMs": {
+                "type": "number",
                 "minimum": 0,
-                "description": "Operation handler through result mapping; excludes outer Gateway/network and representation encoding. Do not sum overlapping measurements.",
-                "type": "number"
+                "description": "Operation handler through result mapping; excludes outer Gateway/network and representation encoding. Do not sum overlapping measurements."
               },
               "sessionReused": {
-                "description": "Whether a session was already available when provider execution began.",
                 "anyOf": [
                   {
                     "type": "boolean"
@@ -176208,25 +176374,28 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Whether a session was already available when provider execution began."
               }
-            }
+            },
+            "additionalProperties": false
           }
         },
+        "additionalProperties": false,
         "description": "Structured affiliation; fields may project its top-level properties."
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "text"
         ],
         "properties": {
           "text": {
-            "description": "Concise Spanish affiliation answer when agentMode=true.",
-            "type": "string"
+            "type": "string",
+            "description": "Concise Spanish affiliation answer when agentMode=true."
           }
-        }
+        },
+        "additionalProperties": false
       }
     ]
   },
@@ -176557,7 +176726,6 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsPrecursorasCatalog": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "applications",
@@ -176568,7 +176736,6 @@ export const schemaComponents = {
       "applications": {
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "code",
@@ -176581,13 +176748,13 @@ export const schemaComponents = {
             "name": {
               "type": "string"
             }
-          }
+          },
+          "additionalProperties": false
         }
       },
       "providers": {
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id",
@@ -176595,19 +176762,19 @@ export const schemaComponents = {
           ],
           "properties": {
             "id": {
-              "minimum": 1,
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "name": {
               "type": "string"
             }
-          }
+          },
+          "additionalProperties": false
         }
       },
       "structures": {
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id",
@@ -176616,8 +176783,8 @@ export const schemaComponents = {
           ],
           "properties": {
             "id": {
-              "minimum": 1,
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             "name": {
               "type": "string"
@@ -176625,10 +176792,12 @@ export const schemaComponents = {
             "fieldCount": {
               "type": "integer"
             }
-          }
+          },
+          "additionalProperties": false
         }
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsPrecursorasCatalogResponse": {
     "type": "object",
@@ -176761,9 +176930,9 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsUuid": {
+    "type": "string",
     "format": "uuid",
-    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-    "type": "string"
+    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
   },
   "NuevaEpsVerifyConnectionBadGatewayError": {
     "type": "object",
@@ -176811,7 +176980,6 @@ export const schemaComponents = {
     }
   },
   "NuevaEpsVerifyConnectionBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "name",
@@ -176821,100 +176989,56 @@ export const schemaComponents = {
     ],
     "properties": {
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "username": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "Provider portal login identifier; separate from the member document being queried.",
-        "type": "string"
+        "description": "Provider portal login identifier; separate from the member document being queried."
       },
       "password": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "writeOnly": true,
-        "type": "string"
+        "writeOnly": true
       },
       "documentType": {
-        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "ME",
-            "type": "string"
-          },
-          {
-            "const": "NT",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PC",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PS",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
-        ]
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "NU",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ],
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning."
       },
       "portal": {
         "anyOf": [
           {
-            "const": "affiliations",
-            "type": "string"
+            "type": "string",
+            "const": "affiliations"
           },
           {
-            "const": "precursoras",
-            "type": "string"
+            "type": "string",
+            "const": "precursoras"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsVerifyConnectionConflictError": {
     "type": "object",
@@ -235926,7 +236050,6 @@ export const schemaComponents = {
     }
   },
   "SaludTotalAffiliationLookup": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "status",
@@ -235936,32 +236059,33 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "const": "matched",
-            "type": "string"
+            "type": "string",
+            "const": "matched"
           },
           {
-            "const": "no_match",
-            "type": "string"
+            "type": "string",
+            "const": "no_match"
           },
           {
-            "const": "ambiguous",
-            "type": "string"
+            "type": "string",
+            "const": "ambiguous"
           }
         ]
       },
       "providerStatus": {
         "anyOf": [
           {
+            "type": "string",
             "minLength": 1,
-            "maxLength": 160,
-            "type": "string"
+            "maxLength": 160
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalAffiliationLookupResponse": {
     "type": "object",
@@ -235992,7 +236116,6 @@ export const schemaComponents = {
     }
   },
   "SaludTotalAuthorization": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -236011,16 +236134,16 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer"
+        "maximum": 2147483647
       },
       "number": {
         "anyOf": [
           {
+            "type": "string",
             "minLength": 1,
-            "maxLength": 100,
-            "type": "string"
+            "maxLength": 100
           },
           {
             "type": "null"
@@ -236028,17 +236151,16 @@ export const schemaComponents = {
         ]
       },
       "status": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 250,
-        "type": "string"
+        "maxLength": 250
       },
       "statusId": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer"
+        "maximum": 2147483647
       },
       "patient": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "id",
@@ -236048,42 +236170,43 @@ export const schemaComponents = {
         ],
         "properties": {
           "id": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "documentType": {
+            "type": "string",
             "minLength": 1,
-            "maxLength": 30,
-            "type": "string"
+            "maxLength": 30
           },
           "documentNumber": {
+            "type": "string",
             "minLength": 1,
-            "maxLength": 30,
-            "type": "string"
+            "maxLength": 30
           },
           "fullName": {
+            "type": "string",
             "minLength": 1,
-            "maxLength": 512,
-            "type": "string"
+            "maxLength": 512
           }
-        }
+        },
+        "additionalProperties": false
       },
       "siteId": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer"
+        "maximum": 2147483647
       },
       "siteName": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 250,
-        "type": "string"
+        "maxLength": 250
       },
       "issuedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -236093,8 +236216,8 @@ export const schemaComponents = {
       "approvedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -236104,10 +236227,10 @@ export const schemaComponents = {
       "validUntil": {
         "anyOf": [
           {
+            "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "A local calendar date in YYYY-MM-DD format.",
-            "type": "string"
+            "description": "A local calendar date in YYYY-MM-DD format."
           },
           {
             "type": "null"
@@ -236115,11 +236238,8 @@ export const schemaComponents = {
         ]
       },
       "items": {
-        "minItems": 1,
-        "maxItems": 2000,
         "type": "array",
         "items": {
-          "additionalProperties": false,
           "type": "object",
           "required": [
             "id",
@@ -236130,42 +236250,44 @@ export const schemaComponents = {
           ],
           "properties": {
             "id": {
+              "type": "integer",
               "minimum": 1,
-              "maximum": 2147483647,
-              "type": "integer"
+              "maximum": 2147483647
             },
             "serviceCode": {
-              "maxLength": 100,
-              "type": "string"
+              "type": "string",
+              "maxLength": 100
             },
             "serviceName": {
-              "maxLength": 1500,
-              "type": "string"
+              "type": "string",
+              "maxLength": 1500
             },
             "quantity": {
-              "minimum": 0,
-              "type": "number"
+              "type": "number",
+              "minimum": 0
             },
             "orderNumber": {
               "anyOf": [
                 {
-                  "maxLength": 512,
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 512
                 },
                 {
                   "type": "null"
                 }
               ]
             }
-          }
-        }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 2000
       },
       "observedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "document": {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -236177,28 +236299,28 @@ export const schemaComponents = {
           "status": {
             "anyOf": [
               {
-                "const": "not_downloaded",
-                "type": "string"
+                "type": "string",
+                "const": "not_downloaded"
               },
               {
-                "const": "stored",
-                "type": "string"
+                "type": "string",
+                "const": "stored"
               },
               {
-                "const": "requires_provider_action",
-                "type": "string"
+                "type": "string",
+                "const": "requires_provider_action"
               }
             ]
           },
           "contentType": {
-            "const": "application/pdf",
-            "type": "string"
+            "type": "string",
+            "const": "application/pdf"
           },
           "byteLength": {
             "anyOf": [
               {
-                "minimum": 1,
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               {
                 "type": "null"
@@ -236208,17 +236330,19 @@ export const schemaComponents = {
           "sha256": {
             "anyOf": [
               {
-                "pattern": "^[a-f0-9]{64}$",
-                "type": "string"
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
               },
               {
                 "type": "null"
               }
             ]
           }
-        }
+        },
+        "additionalProperties": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalAuthorizationDocumentUnavailableFailure": {
     "type": "object",
@@ -236317,7 +236441,6 @@ export const schemaComponents = {
     }
   },
   "SaludTotalAuthorizationPage": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "data",
@@ -236329,16 +236452,16 @@ export const schemaComponents = {
     ],
     "properties": {
       "data": {
-        "description": "Items admitted by this resource contract within the verified organization.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/SaludTotalAuthorization"
-        }
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
-        "description": "Discriminator for a resource list response.",
+        "type": "string",
         "const": "list",
-        "type": "string"
+        "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
@@ -236347,31 +236470,32 @@ export const schemaComponents = {
       "source": {
         "anyOf": [
           {
-            "const": "provider",
-            "type": "string"
+            "type": "string",
+            "const": "provider"
           },
           {
-            "const": "stored",
-            "type": "string"
+            "type": "string",
+            "const": "stored"
           }
         ]
       },
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       },
       "observedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalAuthorizationPageResponse": {
     "type": "object",
@@ -236584,17 +236708,17 @@ export const schemaComponents = {
     }
   },
   "SaludTotalCountNoticesResult": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "count"
     ],
     "properties": {
       "count": {
-        "minimum": 0,
-        "type": "integer"
+        "type": "integer",
+        "minimum": 0
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalCountNoticesResultResponse": {
     "type": "object",
@@ -236761,17 +236885,17 @@ export const schemaComponents = {
     }
   },
   "SaludTotalDownloadAuthorizationDocumentBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId"
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalDownloadAuthorizationDocumentConflictError": {
     "type": "object",
@@ -237024,7 +237148,6 @@ export const schemaComponents = {
     }
   },
   "SaludTotalInvoiceLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -237033,25 +237156,25 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       },
       "prefix": {
+        "type": "string",
         "pattern": "^[a-zA-Z0-9_-]{1,15}$",
-        "x-sensitive": true,
-        "type": "string"
+        "x-sensitive": true
       },
       "invoiceNumber": {
+        "type": "string",
         "pattern": "^[0-9]{1,18}$",
-        "x-sensitive": true,
-        "type": "string"
+        "x-sensitive": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalInvoiceLookupResult": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -237059,17 +237182,17 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "no_match",
-            "type": "string"
+            "type": "string",
+            "const": "no_match"
           },
           "recordCount": {
-            "const": 0,
-            "type": "number"
+            "type": "number",
+            "const": 0
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -237077,14 +237200,15 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "records_found",
-            "type": "string"
+            "type": "string",
+            "const": "records_found"
           },
           "recordCount": {
-            "minimum": 1,
-            "type": "integer"
+            "type": "integer",
+            "minimum": 1
           }
-        }
+        },
+        "additionalProperties": false
       }
     ]
   },
@@ -237401,7 +237525,6 @@ export const schemaComponents = {
     }
   },
   "SaludTotalLookupAffiliationBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -237410,21 +237533,22 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{6,15}$",
         "writeOnly": true,
         "x-sensitive": true,
-        "description": "Exact authorized member document. Send it only in the request body.",
-        "type": "string"
+        "description": "Exact authorized member document. Send it only in the request body."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalLookupAffiliationConflictError": {
     "type": "object",
@@ -237645,7 +237769,6 @@ export const schemaComponents = {
   "SaludTotalLookupAuthorizationsBody": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "connectionId",
@@ -237655,45 +237778,45 @@ export const schemaComponents = {
         ],
         "properties": {
           "connectionId": {
-            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
           },
           "branchId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "siteId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "choiceCursor": {
+            "type": "string",
             "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-            "type": "string"
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
           },
           "documentType": {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           "documentNumber": {
+            "type": "string",
             "pattern": "^[0-9]{6,15}$",
             "writeOnly": true,
             "x-sensitive": true,
-            "description": "Exact authorized member document. Send it only in the request body.",
-            "type": "string"
+            "description": "Exact authorized member document. Send it only in the request body."
           },
           "day": {
+            "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "A local calendar date in YYYY-MM-DD format.",
-            "type": "string"
+            "description": "A local calendar date in YYYY-MM-DD format."
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "connectionId",
@@ -237702,62 +237825,63 @@ export const schemaComponents = {
         ],
         "properties": {
           "connectionId": {
-            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
           },
           "from": {
+            "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "A local calendar date in YYYY-MM-DD format.",
-            "type": "string"
+            "description": "A local calendar date in YYYY-MM-DD format."
           },
           "to": {
+            "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "A local calendar date in YYYY-MM-DD format.",
-            "type": "string"
+            "description": "A local calendar date in YYYY-MM-DD format."
           },
           "branchId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "siteId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "choiceCursor": {
+            "type": "string",
             "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-            "type": "string"
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
           },
           "cursor": {
-            "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-            "type": "string"
+            "type": "string",
+            "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
           },
           "direction": {
-            "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
             "anyOf": [
               {
-                "const": "forward",
-                "type": "string"
+                "type": "string",
+                "const": "forward"
               },
               {
-                "const": "backward",
-                "type": "string"
+                "type": "string",
+                "const": "backward"
               }
             ],
+            "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
             "default": "forward"
           },
           "limit": {
+            "type": "integer",
             "minimum": 1,
             "maximum": 100,
             "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-            "type": "integer",
             "default": 25
           }
-        }
+        },
+        "additionalProperties": false
       }
     ]
   },
@@ -237878,7 +238002,6 @@ export const schemaComponents = {
   "SaludTotalLookupAuthorizationsResult": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -237890,8 +238013,8 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "location_required",
-            "type": "string"
+            "type": "string",
+            "const": "location_required"
           },
           "recordCount": {
             "type": "null"
@@ -237899,33 +238022,30 @@ export const schemaComponents = {
           "scope": {
             "anyOf": [
               {
-                "const": "institution",
-                "type": "string"
+                "type": "string",
+                "const": "institution"
               },
               {
-                "const": "site",
-                "type": "string"
+                "type": "string",
+                "const": "site"
               }
             ]
           },
           "field": {
             "anyOf": [
               {
-                "const": "branchId",
-                "type": "string"
+                "type": "string",
+                "const": "branchId"
               },
               {
-                "const": "siteId",
-                "type": "string"
+                "type": "string",
+                "const": "siteId"
               }
             ]
           },
           "choices": {
-            "minItems": 1,
-            "maxItems": 25,
             "type": "array",
             "items": {
-              "additionalProperties": false,
               "type": "object",
               "required": [
                 "id",
@@ -237933,17 +238053,20 @@ export const schemaComponents = {
               ],
               "properties": {
                 "id": {
+                  "type": "integer",
                   "minimum": 1,
-                  "maximum": 2147483647,
-                  "type": "integer"
+                  "maximum": 2147483647
                 },
                 "name": {
+                  "type": "string",
                   "minLength": 1,
-                  "maxLength": 250,
-                  "type": "string"
+                  "maxLength": 250
                 }
-              }
-            }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 25
           },
           "nextChoiceCursor": {
             "anyOf": [
@@ -237955,10 +238078,10 @@ export const schemaComponents = {
               }
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -237969,28 +238092,28 @@ export const schemaComponents = {
           "status": {
             "anyOf": [
               {
-                "const": "member_no_match",
-                "type": "string"
+                "type": "string",
+                "const": "member_no_match"
               },
               {
-                "const": "member_ambiguous",
-                "type": "string"
+                "type": "string",
+                "const": "member_ambiguous"
               },
               {
-                "const": "no_records",
-                "type": "string"
+                "type": "string",
+                "const": "no_records"
               },
               {
-                "const": "records_found",
-                "type": "string"
+                "type": "string",
+                "const": "records_found"
               }
             ]
           },
           "recordCount": {
             "anyOf": [
               {
-                "minimum": 0,
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               {
                 "type": "null"
@@ -238000,16 +238123,17 @@ export const schemaComponents = {
           "scope": {
             "anyOf": [
               {
-                "const": "institution",
-                "type": "string"
+                "type": "string",
+                "const": "institution"
               },
               {
-                "const": "site",
-                "type": "string"
+                "type": "string",
+                "const": "site"
               }
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
         "$ref": "#/components/schemas/SaludTotalAuthorizationPage"
@@ -238687,7 +238811,6 @@ export const schemaComponents = {
   "SaludTotalRecordAvailability": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -238699,8 +238822,8 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "location_required",
-            "type": "string"
+            "type": "string",
+            "const": "location_required"
           },
           "recordCount": {
             "type": "null"
@@ -238708,33 +238831,30 @@ export const schemaComponents = {
           "scope": {
             "anyOf": [
               {
-                "const": "institution",
-                "type": "string"
+                "type": "string",
+                "const": "institution"
               },
               {
-                "const": "site",
-                "type": "string"
+                "type": "string",
+                "const": "site"
               }
             ]
           },
           "field": {
             "anyOf": [
               {
-                "const": "branchId",
-                "type": "string"
+                "type": "string",
+                "const": "branchId"
               },
               {
-                "const": "siteId",
-                "type": "string"
+                "type": "string",
+                "const": "siteId"
               }
             ]
           },
           "choices": {
-            "minItems": 1,
-            "maxItems": 25,
             "type": "array",
             "items": {
-              "additionalProperties": false,
               "type": "object",
               "required": [
                 "id",
@@ -238742,17 +238862,20 @@ export const schemaComponents = {
               ],
               "properties": {
                 "id": {
+                  "type": "integer",
                   "minimum": 1,
-                  "maximum": 2147483647,
-                  "type": "integer"
+                  "maximum": 2147483647
                 },
                 "name": {
+                  "type": "string",
                   "minLength": 1,
-                  "maxLength": 250,
-                  "type": "string"
+                  "maxLength": 250
                 }
-              }
-            }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 25
           },
           "nextChoiceCursor": {
             "anyOf": [
@@ -238764,10 +238887,10 @@ export const schemaComponents = {
               }
             ]
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -238778,28 +238901,28 @@ export const schemaComponents = {
           "status": {
             "anyOf": [
               {
-                "const": "member_no_match",
-                "type": "string"
+                "type": "string",
+                "const": "member_no_match"
               },
               {
-                "const": "member_ambiguous",
-                "type": "string"
+                "type": "string",
+                "const": "member_ambiguous"
               },
               {
-                "const": "no_records",
-                "type": "string"
+                "type": "string",
+                "const": "no_records"
               },
               {
-                "const": "records_found",
-                "type": "string"
+                "type": "string",
+                "const": "records_found"
               }
             ]
           },
           "recordCount": {
             "anyOf": [
               {
-                "minimum": 0,
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               {
                 "type": "null"
@@ -238809,16 +238932,17 @@ export const schemaComponents = {
           "scope": {
             "anyOf": [
               {
-                "const": "institution",
-                "type": "string"
+                "type": "string",
+                "const": "institution"
               },
               {
-                "const": "site",
-                "type": "string"
+                "type": "string",
+                "const": "site"
               }
             ]
           }
-        }
+        },
+        "additionalProperties": false
       }
     ]
   },
@@ -238885,7 +239009,6 @@ export const schemaComponents = {
     }
   },
   "SaludTotalReportingWindowClosedFailureData": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "opensAtHour",
@@ -238894,23 +239017,23 @@ export const schemaComponents = {
     ],
     "properties": {
       "opensAtHour": {
+        "type": "integer",
         "minimum": 0,
-        "maximum": 23,
-        "type": "integer"
+        "maximum": 23
       },
       "closesAtHour": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 24,
-        "type": "integer"
+        "maximum": 24
       },
       "timeZone": {
-        "const": "America/Bogota",
-        "type": "string"
+        "type": "string",
+        "const": "America/Bogota"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalScopedDayLookup": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -238920,42 +239043,43 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       },
       "branchId": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer"
+        "maximum": 2147483647
       },
       "siteId": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer"
+        "maximum": 2147483647
       },
       "choiceCursor": {
+        "type": "string",
         "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-        "type": "string"
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{6,15}$",
         "writeOnly": true,
         "x-sensitive": true,
-        "description": "Exact authorized member document. Send it only in the request body.",
-        "type": "string"
+        "description": "Exact authorized member document. Send it only in the request body."
       },
       "day": {
+        "type": "string",
         "format": "date",
         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-        "description": "A local calendar date in YYYY-MM-DD format.",
-        "type": "string"
+        "description": "A local calendar date in YYYY-MM-DD format."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalSessionClosedFailure": {
     "type": "object",
@@ -239459,7 +239583,6 @@ export const schemaComponents = {
     }
   },
   "SanitasLookupAffiliationBody": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -239467,99 +239590,55 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9a-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
       },
       "providerId": {
+        "type": "string",
         "pattern": "^[1-9][0-9]{0,8}$",
-        "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default.",
-        "type": "string"
+        "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default."
       },
       "documentType": {
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "MS",
-            "type": "string"
-          },
-          {
-            "const": "NI",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PA",
-            "type": "string"
-          },
-          {
-            "const": "PD",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
         ]
       },
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{1,25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
         "anyOf": [
           {
-            "const": "sanitas",
-            "type": "string"
+            "type": "string",
+            "const": "sanitas"
           },
           {
-            "const": "colsanitas",
-            "type": "string"
+            "type": "string",
+            "const": "colsanitas"
           },
           {
-            "const": "medisanitas",
-            "type": "string"
+            "type": "string",
+            "const": "medisanitas"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SanitasLookupAffiliationConflictError": {
     "type": "object",
@@ -239990,7 +240069,6 @@ export const schemaComponents = {
     }
   },
   "SanitasSanitasAffiliation": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -240006,92 +240084,47 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentType": {
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "MS",
-            "type": "string"
-          },
-          {
-            "const": "NI",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PA",
-            "type": "string"
-          },
-          {
-            "const": "PD",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
         ]
       },
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{1,25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
         "anyOf": [
           {
-            "const": "sanitas",
-            "type": "string"
+            "type": "string",
+            "const": "sanitas"
           },
           {
-            "const": "colsanitas",
-            "type": "string"
+            "type": "string",
+            "const": "colsanitas"
           },
           {
-            "const": "medisanitas",
-            "type": "string"
+            "type": "string",
+            "const": "medisanitas"
           }
         ]
       },
       "checkedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "active": {
         "anyOf": [
@@ -240104,15 +240137,15 @@ export const schemaComponents = {
         ]
       },
       "status": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 200,
-        "type": "string"
+        "maxLength": 200
       },
       "plan": {
         "anyOf": [
           {
-            "maxLength": 500,
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           {
             "type": "null"
@@ -240122,8 +240155,8 @@ export const schemaComponents = {
       "contractNumber": {
         "anyOf": [
           {
-            "maxLength": 500,
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           {
             "type": "null"
@@ -240133,8 +240166,8 @@ export const schemaComponents = {
       "category": {
         "anyOf": [
           {
-            "maxLength": 500,
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           {
             "type": "null"
@@ -240144,18 +240177,18 @@ export const schemaComponents = {
       "affiliateType": {
         "anyOf": [
           {
-            "maxLength": 500,
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           {
             "type": "null"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SanitasSanitasConnection": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "id",
@@ -240166,16 +240199,14 @@ export const schemaComponents = {
     ],
     "properties": {
       "id": {
-        "pattern": "^con_[0-9a-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
       },
       "providers": {
         "anyOf": [
           {
-            "maxItems": 100,
             "type": "array",
             "items": {
-              "additionalProperties": false,
               "type": "object",
               "required": [
                 "id",
@@ -240192,8 +240223,10 @@ export const schemaComponents = {
                 "selected": {
                   "type": "boolean"
                 }
-              }
-            }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 100
           },
           {
             "type": "null"
@@ -240203,20 +240236,20 @@ export const schemaComponents = {
       "status": {
         "anyOf": [
           {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           {
-            "const": "failed",
-            "type": "string"
+            "type": "string",
+            "const": "failed"
           }
         ]
       },
       "verifiedAt": {
         "anyOf": [
           {
-            "format": "date-time",
-            "type": "string"
+            "type": "string",
+            "format": "date-time"
           },
           {
             "type": "null"
@@ -240233,7 +240266,8 @@ export const schemaComponents = {
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SanitasSanitasConnectionResponse": {
     "type": "object",
@@ -240264,7 +240298,6 @@ export const schemaComponents = {
     }
   },
   "SanitasSanitasNoContract": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -240276,101 +240309,57 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentType": {
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "MS",
-            "type": "string"
-          },
-          {
-            "const": "NI",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PA",
-            "type": "string"
-          },
-          {
-            "const": "PD",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
         ]
       },
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{1,25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
         "anyOf": [
           {
-            "const": "sanitas",
-            "type": "string"
+            "type": "string",
+            "const": "sanitas"
           },
           {
-            "const": "colsanitas",
-            "type": "string"
+            "type": "string",
+            "const": "colsanitas"
           },
           {
-            "const": "medisanitas",
-            "type": "string"
+            "type": "string",
+            "const": "medisanitas"
           }
         ]
       },
       "checkedAt": {
-        "format": "date-time",
-        "type": "string"
+        "type": "string",
+        "format": "date-time"
       },
       "active": {
         "type": "null"
       },
       "outcome": {
-        "const": "noContract",
-        "type": "string"
+        "type": "string",
+        "const": "noContract"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SessionExpiredFailure": {
     "type": "object",
@@ -240407,7 +240396,6 @@ export const schemaComponents = {
     }
   },
   "SignedUrl": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "url",
@@ -240419,11 +240407,12 @@ export const schemaComponents = {
         "description": "The signed URL. Anyone holding it has access until it expires."
       },
       "expiresAt": {
+        "type": "string",
         "format": "date-time",
-        "description": "When the URL stops working.",
-        "type": "string"
+        "description": "When the URL stops working."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SisbenClassificationPresentation": {
     "anyOf": [
@@ -247423,7 +247412,6 @@ export const schemaComponents = {
   "VerifyConnectionResult": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -247432,8 +247420,8 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "active",
-            "type": "string"
+            "type": "string",
+            "const": "active"
           },
           "stateRef": {
             "type": "string"
@@ -247441,10 +247429,10 @@ export const schemaComponents = {
           "summary": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "status",
@@ -247452,13 +247440,14 @@ export const schemaComponents = {
         ],
         "properties": {
           "status": {
-            "const": "rejected",
-            "type": "string"
+            "type": "string",
+            "const": "rejected"
           },
           "errorCode": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       }
     ]
   },
@@ -252257,7 +252246,8 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "name",
-      "scopes"
+      "roles",
+      "integrations"
     ],
     "properties": {
       "name": {
@@ -252266,78 +252256,72 @@ export const schemaComponents = {
         "maxLength": 60,
         "description": "What uses it, such as \"Billing backend\"."
       },
-      "scopes": {
+      "roles": {
         "type": "array",
         "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 280,
-          "pattern": "^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*){2,}$"
+          "type": "object",
+          "required": [
+            "product",
+            "role"
+          ],
+          "properties": {
+            "product": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "raiz"
+                },
+                {
+                  "type": "string",
+                  "const": "agenda"
+                },
+                {
+                  "type": "string",
+                  "const": "ambar"
+                },
+                {
+                  "type": "string",
+                  "const": "account"
+                }
+              ],
+              "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "A role name, such as calendar:operator."
+            }
+          },
+          "additionalProperties": false
         },
-        "minItems": 1,
-        "maxItems": 100,
-        "uniqueItems": true
+        "maxItems": 4,
+        "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
+      },
+      "integrations": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "all"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        ],
+        "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
       },
       "expiresAt": {
         "type": "string",
         "format": "date-time",
         "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
-      },
-      "restrictions": {
-        "type": "object",
-        "patternProperties": {
-          "^[a-z][a-z0-9-]{1,63}$": {
-            "type": "object",
-            "required": [
-              "operations",
-              "connections"
-            ],
-            "properties": {
-              "operations": {
-                "anyOf": [
-                  {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 5,
-                      "maxLength": 200,
-                      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-zA-Z][a-zA-Z0-9-]*){2,}$"
-                    },
-                    "minItems": 1,
-                    "maxItems": 200,
-                    "uniqueItems": true
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "The tools the key may call in this integration; null: every one its scopes admit."
-              },
-              "connections": {
-                "anyOf": [
-                  {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
-                    },
-                    "minItems": 1,
-                    "maxItems": 50,
-                    "uniqueItems": true
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "The organization's connections of this integration the key may use; null: all of them."
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "additionalProperties": false,
-        "maxProperties": 20,
-        "description": "Per integration (sura, visoft, agenda): what the key may use there. An integration left out is decided by the key's scopes alone."
       }
     },
     "additionalProperties": false
@@ -252813,6 +252797,38 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AccountMyProductsListInput": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
   "AccountOrganizationGetInput": {
     "type": "object",
     "properties": {},
@@ -252905,7 +252921,46 @@ export const schemaComponents = {
     "properties": {},
     "additionalProperties": false
   },
-  "AccountPermissionsListInput": {
+  "AccountProductMembersListInput": {
+    "type": "object",
+    "required": [
+      "productId"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "productId": {
+        "type": "string",
+        "pattern": "^(raiz|agenda|ambar|account)$",
+        "description": "The product: raiz, agenda, ambar or account."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountProductsListInput": {
     "type": "object",
     "required": [],
     "properties": {
@@ -256728,82 +256783,81 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "AxxaAuthorizationsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber"
     ],
     "properties": {
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{3,30}$"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaConnectionsListInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [],
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaConnectionsGetInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId"
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaConnectionsDeleteInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId"
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaConnectionsVerifyInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -256815,56 +256869,56 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "username": {
-        "pattern": "^[a-zA-Z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9]{3,30}$"
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "NIT",
-            "type": "string"
+            "type": "string",
+            "const": "NIT"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           },
           {
-            "const": "PT",
-            "type": "string"
+            "type": "string",
+            "const": "PT"
           }
         ]
       },
       "password": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "secret": true,
-        "type": "string"
+        "secret": true
       },
       "providerCode": {
-        "pattern": "^[0-9]{1,20}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaCoverageLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -256874,80 +256928,80 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{3,30}$"
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           }
         ]
       },
       "serviceType": {
         "anyOf": [
           {
-            "const": "outpatient",
-            "type": "string"
+            "type": "string",
+            "const": "outpatient"
           },
           {
-            "const": "emergency",
-            "type": "string"
+            "type": "string",
+            "const": "emergency"
           },
           {
-            "const": "laboratory",
-            "type": "string"
+            "type": "string",
+            "const": "laboratory"
           },
           {
-            "const": "therapy",
-            "type": "string"
+            "type": "string",
+            "const": "therapy"
           },
           {
-            "const": "radiology",
-            "type": "string"
+            "type": "string",
+            "const": "radiology"
           },
           {
-            "const": "other",
-            "type": "string"
+            "type": "string",
+            "const": "other"
           }
         ]
       },
       "contractNumber": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "The plan to read, from an eligibility lookup. Required only when the person has several.",
-        "type": "string"
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
       },
       "cupsCode": {
+        "type": "string",
         "pattern": "^[0-9A-Za-z-]{3,20}$",
-        "description": "The exact service code. Only this code is answered, never one that merely starts with it.",
-        "type": "string"
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaEligibilityLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentNumber",
@@ -256956,79 +257010,79 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{3,30}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{3,30}$"
       },
       "documentType": {
         "anyOf": [
           {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           {
-            "const": "CE",
-            "type": "string"
+            "type": "string",
+            "const": "CE"
           },
           {
-            "const": "TI",
-            "type": "string"
+            "type": "string",
+            "const": "TI"
           },
           {
-            "const": "RC",
-            "type": "string"
+            "type": "string",
+            "const": "RC"
           },
           {
-            "const": "PA",
-            "type": "string"
+            "type": "string",
+            "const": "PA"
           }
         ]
       },
       "serviceType": {
         "anyOf": [
           {
-            "const": "outpatient",
-            "type": "string"
+            "type": "string",
+            "const": "outpatient"
           },
           {
-            "const": "emergency",
-            "type": "string"
+            "type": "string",
+            "const": "emergency"
           },
           {
-            "const": "laboratory",
-            "type": "string"
+            "type": "string",
+            "const": "laboratory"
           },
           {
-            "const": "therapy",
-            "type": "string"
+            "type": "string",
+            "const": "therapy"
           },
           {
-            "const": "radiology",
-            "type": "string"
+            "type": "string",
+            "const": "radiology"
           },
           {
-            "const": "other",
-            "type": "string"
+            "type": "string",
+            "const": "other"
           }
         ]
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "AxxaProviderGetInput": {
-    "additionalProperties": false,
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoAffiliationsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -257036,30 +257090,31 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       },
       "documentType": {
-        "description": "Citizen identification. Other document types have not been verified.",
+        "type": "string",
         "const": "CC",
-        "type": "string"
+        "description": "Citizen identification. Other document types have not been verified."
       },
       "documentNumber": {
-        "pattern": "^[0-9]{1,18}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[0-9]{1,18}$"
       },
       "agentMode": {
-        "description": "Answer with one concise Spanish text instead of structured fields.",
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Answer with one concise Spanish text instead of structured fields."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "ComfachocoConnectionsDeleteInput": {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -257072,8 +257127,8 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -257083,7 +257138,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "ComfachocoConnectionsVerifyInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "name",
@@ -257094,32 +257148,33 @@ export const schemaComponents = {
     ],
     "properties": {
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "username": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 18,
-        "pattern": "^[A-Za-z0-9]+$",
-        "type": "string"
+        "pattern": "^[A-Za-z0-9]+$"
       },
       "password": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 18,
-        "writeOnly": true,
-        "type": "string"
+        "writeOnly": true
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "FamisanarAffiliationsLookupInput": {
     "type": "object",
@@ -259438,7 +259493,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "NuevaEpsAffiliationsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -259446,176 +259500,96 @@ export const schemaComponents = {
     ],
     "properties": {
       "documentType": {
-        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "ME",
-            "type": "string"
-          },
-          {
-            "const": "NT",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PC",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PS",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
-        ]
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "NU",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ],
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning."
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[A-Za-z0-9]{1,25}$",
-        "description": "Member document number as a string; preserve leading zeros. Never an organization selector.",
-        "type": "string"
+        "description": "Member document number as a string; preserve leading zeros. Never an organization selector."
       },
       "agentMode": {
+        "type": "boolean",
         "default": false,
-        "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission.",
-        "type": "boolean"
+        "description": "True: concise Spanish text in data.text (HTTP) and MCP text content. False or omitted: structured JSON. Presentation never changes tenant, coverage or provider admission."
       },
       "fields": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "documentType",
+            "documentNumber",
+            "affiliated",
+            "callerIsPrimaryProvider",
+            "status",
+            "state",
+            "kind",
+            "category",
+            "primaryProvider",
+            "messages",
+            "member",
+            "timings"
+          ]
+        },
         "minItems": 1,
         "maxItems": 12,
         "uniqueItems": true,
-        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "const": "documentType",
-              "type": "string"
-            },
-            {
-              "const": "documentNumber",
-              "type": "string"
-            },
-            {
-              "const": "affiliated",
-              "type": "string"
-            },
-            {
-              "const": "callerIsPrimaryProvider",
-              "type": "string"
-            },
-            {
-              "const": "status",
-              "type": "string"
-            },
-            {
-              "const": "state",
-              "type": "string"
-            },
-            {
-              "const": "kind",
-              "type": "string"
-            },
-            {
-              "const": "category",
-              "type": "string"
-            },
-            {
-              "const": "primaryProvider",
-              "type": "string"
-            },
-            {
-              "const": "messages",
-              "type": "string"
-            },
-            {
-              "const": "member",
-              "type": "string"
-            },
-            {
-              "const": "timings",
-              "type": "string"
-            }
-          ]
-        }
+        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings."
       },
       "includeTimings": {
+        "type": "boolean",
         "default": false,
-        "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees.",
-        "type": "boolean"
+        "description": "Include measured operation durations; equivalent to requesting timings in fields. Durations overlap as documented and are observations, not latency guarantees."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsConnectionsListInput": {
     "type": "object",
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       }
     },
@@ -259625,8 +259599,8 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -259639,8 +259613,8 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -259650,7 +259624,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "NuevaEpsConnectionsVerifyInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "name",
@@ -259661,105 +259634,61 @@ export const schemaComponents = {
     ],
     "properties": {
       "name": {
+        "type": "string",
         "minLength": 1,
-        "maxLength": 80,
-        "type": "string"
+        "maxLength": 80
       },
       "username": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "Provider portal login identifier; separate from the member document being queried.",
-        "type": "string"
+        "description": "Provider portal login identifier; separate from the member document being queried."
       },
       "password": {
+        "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "writeOnly": true,
-        "type": "string"
+        "writeOnly": true
       },
       "documentType": {
-        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning.",
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "ME",
-            "type": "string"
-          },
-          {
-            "const": "NT",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PC",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PS",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
-        ]
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "NU",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ],
+        "description": "Document type code accepted by Nueva EPS; provider-specific codes retain their original meaning."
       },
       "portal": {
         "anyOf": [
           {
-            "const": "affiliations",
-            "type": "string"
+            "type": "string",
+            "const": "affiliations"
           },
           {
-            "const": "precursoras",
-            "type": "string"
+            "type": "string",
+            "const": "precursoras"
           }
         ]
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "NuevaEpsIngestionErrorReportsGetInput": {
     "type": "object",
@@ -259769,8 +259698,8 @@ export const schemaComponents = {
         "description": "The ingestion error report id."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -259783,43 +259712,43 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       },
       "providerId": {
-        "minimum": 1,
         "type": "integer",
+        "minimum": 1,
         "description": "The provider id."
       },
       "structureId": {
-        "minimum": 1,
         "type": "integer",
+        "minimum": 1,
         "description": "The structure id."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -259837,8 +259766,8 @@ export const schemaComponents = {
         "description": "The ingestion id."
       },
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -259851,8 +259780,8 @@ export const schemaComponents = {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9A-Za-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
         "description": "The connection id."
       }
     },
@@ -269293,7 +269222,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "SaludTotalAffiliationsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -269302,53 +269230,54 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{6,15}$",
         "writeOnly": true,
         "x-sensitive": true,
-        "description": "Exact authorized member document. Send it only in the request body.",
-        "type": "string"
+        "description": "Exact authorized member document. Send it only in the request body."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalAuthorizationsListInput": {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "description": "The connection id."
       },
       "cursor": {
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-        "type": "string"
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
       "direction": {
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "anyOf": [
           {
-            "const": "forward",
-            "type": "string"
+            "type": "string",
+            "const": "forward"
           },
           {
-            "const": "backward",
-            "type": "string"
+            "type": "string",
+            "const": "backward"
           }
         ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
         "default": "forward"
       },
       "limit": {
+        "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "type": "integer",
         "default": 25
       }
     },
@@ -269360,7 +269289,6 @@ export const schemaComponents = {
   "SaludTotalAuthorizationsLookupInput": {
     "anyOf": [
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "connectionId",
@@ -269370,45 +269298,45 @@ export const schemaComponents = {
         ],
         "properties": {
           "connectionId": {
-            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
           },
           "branchId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "siteId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "choiceCursor": {
+            "type": "string",
             "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-            "type": "string"
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
           },
           "documentType": {
-            "const": "CC",
-            "type": "string"
+            "type": "string",
+            "const": "CC"
           },
           "documentNumber": {
+            "type": "string",
             "pattern": "^[0-9]{6,15}$",
             "writeOnly": true,
             "x-sensitive": true,
-            "description": "Exact authorized member document. Send it only in the request body.",
-            "type": "string"
+            "description": "Exact authorized member document. Send it only in the request body."
           },
           "day": {
+            "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "A local calendar date in YYYY-MM-DD format.",
-            "type": "string"
+            "description": "A local calendar date in YYYY-MM-DD format."
           }
-        }
+        },
+        "additionalProperties": false
       },
       {
-        "additionalProperties": false,
         "type": "object",
         "required": [
           "connectionId",
@@ -269417,67 +269345,67 @@ export const schemaComponents = {
         ],
         "properties": {
           "connectionId": {
-            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "type": "string"
+            "type": "string",
+            "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
           },
           "from": {
+            "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "A local calendar date in YYYY-MM-DD format.",
-            "type": "string"
+            "description": "A local calendar date in YYYY-MM-DD format."
           },
           "to": {
+            "type": "string",
             "format": "date",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "A local calendar date in YYYY-MM-DD format.",
-            "type": "string"
+            "description": "A local calendar date in YYYY-MM-DD format."
           },
           "branchId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "siteId": {
+            "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647,
-            "type": "integer"
+            "maximum": 2147483647
           },
           "choiceCursor": {
+            "type": "string",
             "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-            "type": "string"
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
           },
           "cursor": {
-            "description": "Opaque cursor returned by pageInfo; omit it to request the first page.",
-            "type": "string"
+            "type": "string",
+            "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
           },
           "direction": {
-            "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
             "anyOf": [
               {
-                "const": "forward",
-                "type": "string"
+                "type": "string",
+                "const": "forward"
               },
               {
-                "const": "backward",
-                "type": "string"
+                "type": "string",
+                "const": "backward"
               }
             ],
+            "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
             "default": "forward"
           },
           "limit": {
+            "type": "integer",
             "minimum": 1,
             "maximum": 100,
             "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-            "type": "integer",
             "default": 25
           }
-        }
+        },
+        "additionalProperties": false
       }
     ]
   },
   "SaludTotalFilingsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -269487,45 +269415,45 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       },
       "branchId": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer"
+        "maximum": 2147483647
       },
       "siteId": {
+        "type": "integer",
         "minimum": 1,
-        "maximum": 2147483647,
-        "type": "integer"
+        "maximum": 2147483647
       },
       "choiceCursor": {
+        "type": "string",
         "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices.",
-        "type": "string"
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
       },
       "documentType": {
-        "const": "CC",
-        "type": "string"
+        "type": "string",
+        "const": "CC"
       },
       "documentNumber": {
+        "type": "string",
         "pattern": "^[0-9]{6,15}$",
         "writeOnly": true,
         "x-sensitive": true,
-        "description": "Exact authorized member document. Send it only in the request body.",
-        "type": "string"
+        "description": "Exact authorized member document. Send it only in the request body."
       },
       "day": {
+        "type": "string",
         "format": "date",
         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-        "description": "A local calendar date in YYYY-MM-DD format.",
-        "type": "string"
+        "description": "A local calendar date in YYYY-MM-DD format."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalInvoicesLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "connectionId",
@@ -269534,27 +269462,28 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$"
       },
       "prefix": {
+        "type": "string",
         "pattern": "^[a-zA-Z0-9_-]{1,15}$",
-        "x-sensitive": true,
-        "type": "string"
+        "x-sensitive": true
       },
       "invoiceNumber": {
+        "type": "string",
         "pattern": "^[0-9]{1,18}$",
-        "x-sensitive": true,
-        "type": "string"
+        "x-sensitive": true
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalNoticesCountInput": {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
+        "pattern": "^con_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "description": "The connection id."
       }
     },
@@ -269564,7 +269493,6 @@ export const schemaComponents = {
     "additionalProperties": false
   },
   "SanitasAffiliationsLookupInput": {
-    "additionalProperties": false,
     "type": "object",
     "required": [
       "documentType",
@@ -269572,111 +269500,67 @@ export const schemaComponents = {
     ],
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9a-z]{26}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
       },
       "providerId": {
+        "type": "string",
         "pattern": "^[1-9][0-9]{0,8}$",
-        "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default.",
-        "type": "string"
+        "description": "An exact provider context id from getConnection(expand: providers), required when the source has no selected default."
       },
       "documentType": {
-        "anyOf": [
-          {
-            "const": "AS",
-            "type": "string"
-          },
-          {
-            "const": "CC",
-            "type": "string"
-          },
-          {
-            "const": "CD",
-            "type": "string"
-          },
-          {
-            "const": "CE",
-            "type": "string"
-          },
-          {
-            "const": "CN",
-            "type": "string"
-          },
-          {
-            "const": "MS",
-            "type": "string"
-          },
-          {
-            "const": "NI",
-            "type": "string"
-          },
-          {
-            "const": "NU",
-            "type": "string"
-          },
-          {
-            "const": "PA",
-            "type": "string"
-          },
-          {
-            "const": "PD",
-            "type": "string"
-          },
-          {
-            "const": "PE",
-            "type": "string"
-          },
-          {
-            "const": "PT",
-            "type": "string"
-          },
-          {
-            "const": "RC",
-            "type": "string"
-          },
-          {
-            "const": "SC",
-            "type": "string"
-          },
-          {
-            "const": "TI",
-            "type": "string"
-          }
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
         ]
       },
       "documentNumber": {
-        "pattern": "^[A-Za-z0-9]{1,25}$",
-        "type": "string"
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
         "anyOf": [
           {
-            "const": "sanitas",
-            "type": "string"
+            "type": "string",
+            "const": "sanitas"
           },
           {
-            "const": "colsanitas",
-            "type": "string"
+            "type": "string",
+            "const": "colsanitas"
           },
           {
-            "const": "medisanitas",
-            "type": "string"
+            "type": "string",
+            "const": "medisanitas"
           }
         ]
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SanitasConnectionsGetInput": {
     "type": "object",
     "properties": {
       "connectionId": {
-        "pattern": "^con_[0-9a-z]{26}$",
         "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
         "description": "The connection id."
       },
       "expand": {
-        "const": "providers",
         "type": "string",
+        "const": "providers",
         "description": "The expand."
       }
     },
@@ -272643,4 +272527,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:operate","account:connections:read","account:connections:reconcile","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","famisanar:affiliations:read","famisanar:connections:write","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:manage","account:connections:operate","account:connections:read","account:connections:reconcile","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","account:products:read","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","famisanar:affiliations:read","famisanar:connections:write","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
