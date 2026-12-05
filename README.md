@@ -36,13 +36,14 @@ An API key given to one command, through `--api-key-stdin` or `ARBOL_API_KEY`, w
 profile, as `GH_TOKEN` does for `gh`: scripts, servers and CI can run without saving anything.
 When `arbol auth login` without `--profile` signs in as someone else, or to another organization,
 than the default profile is, it asks where the login goes: a new profile (it suggests a name from the
-organization), in place of the profile, or beside it in the same profile (`arbol auth switch` moves
+organization), in place of the profile, or beside it in the same profile (`arbol org use` moves
 between them). In a script it saves nothing and asks for `--profile` instead. `--profile <name>`
 always saves the login in that profile.
 
-`arbol auth status` prints which credential is in use and, for a login, its organization;
-`arbol auth logout` signs a login out, or forgets a profile's API key (the key itself works until it
-is revoked in Arbol Account).
+`arbol auth status` shows the credential selected by local configuration. With `--check`, it looks
+up the organization through the API and exits nonzero if that fails. Add `--json` for scripts. A
+successful check adds `verified: true` to the JSON. `arbol auth logout` signs a login out or forgets
+a profile's API key. The key works until it is revoked in Arbol Account.
 
 ## Login
 
@@ -50,8 +51,9 @@ is revoked in Arbol Account).
 arbol auth login
 arbol sura appointments lookup --help
 arbol agenda appointments list --limit 25
-arbol auth switch [<name|org_…>]
-arbol auth status
+arbol org list
+arbol org use org_example
+arbol auth status --check
 arbol auth logout
 ```
 
@@ -65,10 +67,15 @@ and discovers how to sign in from it, as an MCP client does:
 
 Login then opens the system browser (Authorization Code with S256 PKCE and the loopback callback,
 `http://127.0.0.1:43817/callback`). When you belong to several organizations, the sign-in page asks
-which one after you sign in. `arbol auth switch` lists the organizations you belong to. It switches
-at once when a saved session is still usable. For other sessions it signs in again through single sign-on.
-`arbol auth switch <name|org_…>` does the same without asking, for scripts. The session is for the
-organization the verified ID token names.
+which one after you sign in. `arbol org list` prints your memberships and marks the active one with
+`*`. Add `--json` for scripts. `arbol org use <name|org_…>` changes the default organization of the
+selected login profile. It reuses a usable saved session and opens the browser when it needs a new
+one. `arbol auth switch` is an alias.
+
+Pass `--organization org_…` to an operation or `auth status` to use a saved login in the selected
+profile for one command. For example, `arbol raiz agents list --organization org_example` leaves
+the profile's default unchanged. To open a missing session, run `arbol org use org_example`. An API
+key already belongs to one organization.
 
 The scopes asked for are every permission of the API's release, because a token's authority is its
 scopes intersected with the person's role permissions; `ARBOL_SCOPES` replaces them. Asking for a
@@ -126,9 +133,9 @@ word: its published id without hyphens, so `salud-total.affiliations.lookup` is
 `arbol saludtotal affiliations lookup` (and `policia-colombia` is `policiacolombia`). The published id
 still works where you typed it before (`arbol salud-total …`). `arbol <service>`
 lists a service's commands; `--help` after one prints its fields, the values each accepts, their
-defaults and an example. `--dry-run` prints the request a command would send (method, URL and body)
-without reading a credential or sending anything. A deletion asks for confirmation on a terminal; a
-script passes `--yes`.
+defaults and an example. `--dry-run` prints the request and its organization when local metadata
+identifies it. The preview leaves credentials unopened and sends no request. A deletion prompt shows
+the organization or says that the API key determines it. A script passes `--yes` to confirm.
 
 Each input field is a flag (`--integration-id sura`), or the whole input comes from
 `--input file.json` (`--input -` reads stdin; flags override its fields; with `--api-key-stdin`, use a

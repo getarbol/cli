@@ -7,7 +7,7 @@ import * as oauth from 'oauth4webapi';
 
 import { ORGANIZATION_ID } from './config';
 import type { AuthConfig } from './config';
-import type { Credentials, Session } from './credentials';
+import type { Credentials, Login, Session } from './credentials';
 
 async function authority(address: string): Promise<oauth.AuthorizationServer> {
   const issuer = new URL(address);
@@ -233,8 +233,8 @@ export async function forgetAll(credentials: Credentials): Promise<boolean> {
 }
 
 /** Refresh once under a cross-process lock. A lost rotating response forces reauthentication. */
-export async function accessToken(credentials: Credentials): Promise<string> {
-  const login = await credentials.active();
+export async function accessToken(credentials: Credentials, selected?: Login): Promise<string> {
+  const login = selected ?? (await credentials.active());
   const again = `run arbol auth login --profile ${credentials.profile}`;
   return credentials.locked(login.key, async () => {
     const session = await credentials.session(login);

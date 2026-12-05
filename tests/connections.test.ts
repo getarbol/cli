@@ -104,6 +104,7 @@ describe('arbol connections', () => {
       method: 'POST',
       url: `${API}/v1/connections/${CONNECTION}/tools/buscar_citas`,
       body: { documento: '123' },
+      organization: { id: null, source: 'unavailable' },
     });
     expect(received).toHaveLength(0);
   });
