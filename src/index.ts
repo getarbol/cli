@@ -9,7 +9,7 @@ import { ApiError, createClient } from '@arbol-ai/sdk';
 import addFormats from 'ajv-formats';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-import { chosenApi, ORGANIZATION_ID } from './config';
+import { chosenApi } from './config';
 import type { AuthConfig } from './config';
 import {
   CONNECTION_FLAGS,
@@ -26,7 +26,7 @@ import { Credentials, sessionRequiresLogin } from './credentials';
 import { discover, discoverResource } from './discovery';
 import { commands as generatedCommands, schemaComponents } from './generated/commands';
 import generation from './generated/generation.json' with { type: 'json' };
-import { accessToken, forgetAll, keep, login, logout, machineAccessToken, revoke, signIn } from './oauth';
+import { accessToken, forgetAll, keep, login, logout, revoke, signIn } from './oauth';
 import type { SignedIn } from './oauth';
 import {
   accountOperatorCommands,
@@ -98,7 +98,6 @@ Flags
   --profile <name>                The profile to use or save (default: ARBOL_PROFILE, then the default)
   --input <file|->                JSON input (- reads stdin); flags override its fields
   --api-key-stdin                 Read an API key (arb_live_…) from stdin, for this command only
-  --organization <org_…>          Name the organization for machine credentials
   --json                          Machine-readable output for auth status and auth profiles
   --dry-run                       Show the request without sending it
   -y, --yes                       Confirm a deletion without asking
@@ -112,8 +111,7 @@ Examples
   arbol visoft connections list --profile ci
   ARBOL_API_KEY=… arbol sura appointments lookup --help
 
-Machine commands take an API key from --api-key-stdin or ARBOL_API_KEY, or Auth0 credentials
-from ARBOL_M2M_CLIENT_ID and ARBOL_M2M_CLIENT_SECRET with --organization. Without either,
+Machine commands take an API key from --api-key-stdin or ARBOL_API_KEY. Without a key,
 commands use the profile --profile or ARBOL_PROFILE names, then the default profile.
 A login's session and a saved API key are sealed on this machine. Sign-in is discovered from
 the API (ARBOL_API_URL, else https://api.getarbol.com). Requests are never retried.
@@ -140,7 +138,6 @@ const GLOBAL = {
   'api-key-stdin': { type: 'boolean' },
   input: { type: 'string' },
   profile: { type: 'string' },
-  organization: { type: 'string' },
 } as const;
 
 async function stdin(limit: number): Promise<string> {
@@ -342,30 +339,17 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     }
     return chosen;
   };
-  const apiKeySelected = Boolean(values['api-key-stdin'] || process.env.ARBOL_API_KEY);
-  const clientId = process.env.ARBOL_M2M_CLIENT_ID;
-  const clientSecret = process.env.ARBOL_M2M_CLIENT_SECRET;
-  const m2mSelected = clientId !== undefined || clientSecret !== undefined;
-  const machine = apiKeySelected || m2mSelected;
-  if (apiKeySelected && m2mSelected) {
-    throw new UsageError('Choose either an Arbol API key or Auth0 machine credentials');
+  const machine = Boolean(values['api-key-stdin'] || process.env.ARBOL_API_KEY);
+  const legacyMachine =
+    process.env.ARBOL_M2M_CLIENT_ID !== undefined || process.env.ARBOL_M2M_CLIENT_SECRET !== undefined;
+  if (legacyMachine && !machine) {
+    throw new UsageError(
+      'Replace ARBOL_M2M credentials with an Arbol API key in ARBOL_API_KEY or --api-key-stdin'
+    );
   }
   if (machine && values.profile) {
     throw new UsageError('A machine credential and --profile both name a credential');
   }
-  const organizationId = values.organization;
-  if (organizationId !== undefined && !m2mSelected) {
-    throw new UsageError('--organization requires Auth0 machine credentials');
-  }
-  const machineCredentials = () => {
-    if (!clientId || !/^[\w-]+$/.test(clientId) || !clientSecret?.trim()) {
-      throw new UsageError('Set both ARBOL_M2M_CLIENT_ID and ARBOL_M2M_CLIENT_SECRET');
-    }
-    if (!organizationId || !ORGANIZATION_ID.test(organizationId)) {
-      throw new UsageError('Machine authentication requires --organization with an exact Auth0 organization id');
-    }
-    return { clientId, clientSecret, organizationId };
-  };
   if (servers) {
     const flags: ConnectionFlags = {
       arguments: (values as Record<string, unknown>).arguments as string | undefined,
@@ -397,26 +381,6 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     }
     // Scripts read JSON; a person at a terminal reads sentences.
     const json = Boolean(values.json) || !process.stdout.isTTY;
-    if (m2mSelected) {
-      if (action !== 'status' || positionals.length !== 2) {
-        throw new UsageError(
-          'Auth0 machine credentials support auth status. Unset them to manage a user login.'
-        );
-      }
-      const credentials = machineCredentials();
-      const status = {
-        credential: 'auth0-m2m',
-        clientId: credentials.clientId,
-        organizationId: credentials.organizationId,
-        configured: true,
-      };
-      process.stdout.write(
-        json
-          ? `${JSON.stringify(status)}\n`
-          : `Auth0 machine credentials configured for ${status.organizationId} (client ${status.clientId}).\n`
-      );
-      return;
-    }
     if (action === 'status' && positionals.length === 2 && process.env.ARBOL_API_KEY) {
       const key = API_KEY.exec(process.env.ARBOL_API_KEY.trim());
       const status = {
@@ -760,7 +724,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   let api: string;
   const operator = isAccountOperator(command.operation);
   if (operator && machine) throw new UsageError('Account administration requires a staff user login');
-  if (apiKeySelected) {
+  if (machine) {
     if (values['api-key-stdin'] && process.env.ARBOL_API_KEY) {
       throw new UsageError('Provide one API key source');
     }
@@ -771,11 +735,6 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     }
     token = key;
     api = chosenApi();
-  } else if (m2mSelected) {
-    const credentials = machineCredentials();
-    api = chosenApi();
-    const resource = await discoverResource(api);
-    token = await machineAccessToken(resource, credentials);
   } else {
     const { name, profile } = await required();
     if (operator && profile.kind !== 'login')
