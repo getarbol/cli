@@ -63,11 +63,12 @@ and discovers how to sign in from it, as an MCP client does:
 1. `/.well-known/oauth-protected-resource` (RFC 9728) names the resource tokens are issued for and the
    authorization server, whose own metadata names its endpoints and keys.
 2. `/.well-known/oauth-client/arbol-cli` (RFC 7591 client metadata) names the CLI's public client (no
-   secret), the loopback address a login returns to, and the scopes to ask for.
+   secret), and the scopes to ask for.
 
-Login then opens the system browser (Authorization Code with S256 PKCE and the loopback callback,
-`http://127.0.0.1:43817/callback`). When you belong to several organizations, the sign-in page asks
-which one after you sign in. `arbol org list` prints your memberships and marks the active one with
+Login prints a verification link and a short code, and opens Arbol ID in the browser.
+With `--no-browser`, open the link on any device and enter the code. Check that the code
+matches your terminal, choose the organization, and approve. The CLI receives the tokens
+through the OAuth Device Authorization Grant (RFC 8628). `arbol org list` prints your memberships and marks the active one with
 `*`. Add `--json` for scripts. `arbol org use <name|org_…>` changes the default organization of the
 selected login profile. It reuses a usable saved session and opens the browser when it needs a new
 one. `arbol auth switch` is an alias.
@@ -81,8 +82,7 @@ The scopes asked for are every permission of the API's release, because a token'
 scopes intersected with the person's role permissions; `ARBOL_SCOPES` replaces them. Asking for a
 scope does not grant it.
 
-The CLI verifies state, nonce and S256 PKCE and the ID token's signature and organization.
-`--no-browser` prints the URL for manual opening but still uses the loopback callback on this machine.
+The CLI verifies the signed ID token and the organization before saving the session.
 
 ## Where sessions and keys are kept
 

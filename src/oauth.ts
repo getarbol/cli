@@ -1,9 +1,8 @@
 import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { createServer } from 'node:http';
 import { win32 } from 'node:path';
 
 import * as oauth from 'oauth4webapi';
+import * as oidc from 'openid-client';
 
 import { ORGANIZATION_ID } from './config';
 import type { AuthConfig } from './config';
@@ -51,8 +50,7 @@ export interface SignInOptions {
   noBrowser?: boolean;
   /** The organization to sign in to; otherwise the sign-in page asks, or takes the only one. */
   organizationId?: string;
-  /** The organization's name, read with the new session's token; null if unknown. */
-  nameOrganization?: (accessToken: string) => Promise<string | null>;
+  expectedSubject?: string;
   /**
    * Runs before the browser opens: reading the OS credential store there fails early when it is
    * unavailable, and creates the key sessions are sealed under, the one time it is written.
@@ -60,122 +58,71 @@ export interface SignInOptions {
   preflight?: () => Promise<unknown>;
 }
 
-/**
- * Native public-client PKCE with a loopback callback. `arbol auth login` lets the sign-in page ask the person
- * which organization after they sign in (or take their only one); `arbol auth switch` passes the one
- * the person chose from their list, and single sign-on spares them the password. Either way
- * the session is for the organization the verified ID token names. Nothing is saved: the caller
- * decides which profile keeps it.
- */
+/** The person approves the device in Arbol ID. Only its signed ID token selects the local login. */
 export async function signIn(
   config: AuthConfig,
-  { noBrowser = false, organizationId, nameOrganization = () => Promise.resolve(null), preflight }: SignInOptions = {}
+  { noBrowser = false, organizationId, expectedSubject, preflight }: SignInOptions = {}
 ): Promise<SignedIn> {
   await preflight?.();
-  // The loopback address the client allows (RFC 8252), as the API's client document names it.
-  const redirect = new URL(config.redirectUri);
-  if (redirect.protocol !== 'http:' || redirect.hostname !== '127.0.0.1' || !redirect.port) {
-    throw new Error('The CLI can only receive a login on a 127.0.0.1 loopback address');
-  }
   const as = await authority(config.issuer);
-  if (!as.authorization_endpoint) {
-    throw new Error('Issuer has no authorization endpoint');
+  if (!as.device_authorization_endpoint) {
+    throw new Error('This issuer does not offer device authorization for the CLI');
   }
-  const verifier = oauth.generateRandomCodeVerifier();
-  const state = oauth.generateRandomState();
-  const nonce = oauth.generateRandomNonce();
-  const authorization = new URL(as.authorization_endpoint);
-  if (authorization.protocol !== 'https:') {
-    throw new Error('Issuer authorization endpoint must use HTTPS');
-  }
-  for (const [key, value] of Object.entries({
-    response_type: 'code',
-    client_id: config.clientId,
-    redirect_uri: config.redirectUri,
+  const provider = new oidc.Configuration(as, config.clientId, client(config), oidc.None());
+  oidc.enableNonRepudiationChecks(provider);
+  const device = await oidc.initiateDeviceAuthorization(provider, {
     scope: config.scopes,
-    audience: config.audience,
-    ...(organizationId ? { organization: organizationId } : {}),
-    state,
-    nonce,
-    code_challenge: await oauth.calculatePKCECodeChallenge(verifier),
-    code_challenge_method: 'S256',
-  })) {
-    authorization.searchParams.set(key, value);
-  }
-  const callback = Promise.withResolvers<URLSearchParams>();
-  const server = createServer((request, response) => {
-    const url = new URL(request.url ?? '/', config.redirectUri);
-    response.setHeader('cache-control', 'no-store');
-    response.setHeader('content-type', 'text/plain; charset=utf-8');
-    if (request.method !== 'GET' || url.pathname !== redirect.pathname || url.searchParams.get('state') !== state) {
-      response.writeHead(400);
-      response.end('Invalid login callback');
-      return;
-    }
-    response.end(
-      url.searchParams.has('error')
-        ? 'Arbol login failed. Return to your terminal.'
-        : 'Arbol login received. Return to your terminal.'
-    );
-    callback.resolve(url.searchParams);
+    resource: config.audience,
   });
-  // `once` rejects if the port cannot be bound, before anything waits on the browser.
-  server.listen(Number(redirect.port), '127.0.0.1');
-  await once(server, 'listening');
-  const timeout = setTimeout(() => callback.reject(new Error('Browser login timed out')), 180_000);
-  server.on('error', (error) => callback.reject(error));
-  try {
-    process.stderr.write(`Sign in to Arbol:\n${authorization.href}\n`);
-    if (!noBrowser) {
-      openBrowser(authorization.href);
+  const verify = new URL(device.verification_uri);
+  const complete = new URL(device.verification_uri_complete ?? device.verification_uri);
+  for (const page of [verify, complete]) {
+    if (
+      page.protocol !== 'https:' ||
+      page.origin !== new URL(as.issuer).origin ||
+      page.username ||
+      page.password
+    ) {
+      throw new Error('The device verification page must be on the HTTPS issuer');
     }
-    const returned = await callback.promise;
-    // The sign-in service names why it refused (an organization this app may not use, a denied consent…).
-    const refusal = returned.get('error');
-    if (refusal) {
-      throw new Error(`The sign-in was refused: ${returned.get('error_description') ?? refusal}`);
-    }
-    const parameters = oauth.validateAuthResponse(as, client(config), returned, state);
-    const response = await oauth.authorizationCodeGrantRequest(
-      as,
-      client(config),
-      oauth.None(),
-      parameters,
-      config.redirectUri,
-      verifier,
-      { signal: AbortSignal.timeout(30_000) }
-    );
-    const tokens = await oauth.processAuthorizationCodeResponse(as, client(config), response, {
-      expectedNonce: nonce,
-      requireIdToken: true,
-    });
-    await oauth.validateApplicationLevelSignature(as, response, { signal: AbortSignal.timeout(15_000) });
-    const claims = oauth.getValidatedIdTokenClaims(tokens);
-    const organization = claims?.org_id;
-    if (!claims || typeof organization !== 'string' || !ORGANIZATION_ID.test(organization)) {
-      throw new Error(
-        'This login selected no organization; ask your organization to give you access to Arbol'
-      );
-    }
-    if (organizationId !== undefined && organization !== organizationId) {
-      throw new Error('You were signed in to another organization than the one chosen');
-    }
-    if (typeof tokens.expires_in !== 'number' || tokens.expires_in <= 0) {
-      throw new Error('Issuer omitted the access-token lifetime');
-    }
-    const session: Session = {
-      accessToken: tokens.access_token,
-      refreshToken: tokens.refresh_token,
-      expiresAt: Date.now() + tokens.expires_in * 1000,
-      subject: claims.sub,
-      organizationId: organization,
-    };
-    return { session, organizationName: await nameOrganization(tokens.access_token).catch(() => null) };
-  } finally {
-    clearTimeout(timeout);
-    server.closeAllConnections();
-    server.close();
   }
+  process.stderr.write(`Open ${verify.href} and enter the code ${device.user_code}\n`);
+  if (organizationId) process.stderr.write(`Select organization ${organizationId} in Arbol ID.\n`);
+  if (!noBrowser) openBrowser(complete.href);
+  const tokens = await oidc.pollDeviceAuthorizationGrant(provider, device).catch((error: unknown) => {
+    if (error instanceof oidc.ResponseBodyError && error.error === 'access_denied') {
+      throw new Error('The device login was denied in Arbol ID');
+    }
+    if (
+      (error instanceof oidc.ResponseBodyError && error.error === 'expired_token') ||
+      (error instanceof oidc.ClientError && error.code === 'OAUTH_TIMEOUT')
+    ) {
+      throw new Error('The device code expired. Run arbol auth login for a new code');
+    }
+    throw error;
+  });
+  const claims = tokens.claims();
+  if (expectedSubject && claims?.sub !== expectedSubject) {
+    throw new Error('The device was approved by a different user');
+  }
+  const organization = claims?.org_id;
+  if (!claims || typeof organization !== 'string' || !ORGANIZATION_ID.test(organization)) {
+    throw new Error('This login selected no organization; ask your organization to give you access to Arbol');
+  }
+  if (organizationId !== undefined && organization !== organizationId) {
+    throw new Error('You were signed in to another organization than the one chosen');
+  }
+  if (typeof tokens.expires_in !== 'number' || tokens.expires_in <= 0) {
+    throw new Error('Issuer omitted the access-token lifetime');
+  }
+  const session: Session = {
+    accessToken: tokens.access_token,
+    refreshToken: tokens.refresh_token,
+    expiresAt: Date.now() + tokens.expires_in * 1000,
+    subject: claims.sub,
+    organizationId: organization,
+  };
+  return { session, organizationName: typeof claims.org_name === 'string' ? claims.org_name : null };
 }
 
 /** Save a session under a login profile and use it. */
@@ -190,7 +137,10 @@ export async function keep(credentials: Credentials, { session, organizationName
 }
 
 /** Sign in and keep the session under the same login profile, as `arbol auth switch` does. */
-export async function login(credentials: Credentials, options: Omit<SignInOptions, 'preflight'> = {}): Promise<void> {
+export async function login(
+  credentials: Credentials,
+  options: Omit<SignInOptions, 'preflight'> = {}
+): Promise<void> {
   await credentials.initialize();
   const signed = await signIn(credentials.config, {
     ...options,

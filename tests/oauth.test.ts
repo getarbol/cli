@@ -3,12 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import * as oauth from 'oauth4webapi';
 import { Credentials } from '../src/credentials';
 import type { SecretStore } from '../src/credentials';
 import { login, accessToken, logout } from '../src/oauth';
 
-test('native PKCE takes the organization the sign-in chooses, serializes rotation and never retries a lost refresh', async () => {
+test('device authorization takes the organization the sign-in chooses, serializes rotation and never retries a lost refresh', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'arbol-oauth-protocol-'));
   const secrets = new Map<string, string>();
   const store: SecretStore = {
@@ -26,7 +25,6 @@ test('native PKCE takes the organization the sign-in chooses, serializes rotatio
     audience: 'https://api.getarbol.com',
     api: 'https://api.getarbol.com',
     scopes: 'openid offline_access',
-    redirectUri: 'http://127.0.0.1:43817/callback',
   };
   const credentials = new Credentials(config, { profile: 'default', store, root: directory });
   const pair = await crypto.subtle.generateKey(
@@ -47,13 +45,12 @@ test('native PKCE takes the organization the sign-in chooses, serializes rotatio
   };
   const originalFetch = globalThis.fetch;
   const originalWrite = process.stderr.write.bind(process.stderr);
-  let authorization: URL | undefined;
+  let output = '';
   let exchanged = 0;
   let refreshes = 0;
   let revocations = 0;
   let loseRefresh = false;
   let wrongOrganization = false;
-  let callbackWork: Promise<unknown> | undefined;
   async function token(): Promise<string> {
     const now = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'local-fixture' })).toString('base64url');
@@ -64,7 +61,6 @@ test('native PKCE takes the organization the sign-in chooses, serializes rotatio
         sub: 'user_fixture',
         iat: now,
         exp: now + 300,
-        nonce: authorization?.searchParams.get('nonce'),
         org_id: wrongOrganization ? 'org_wrong' : 'org_fixture',
       })
     ).toString('base64url');
@@ -74,17 +70,27 @@ test('native PKCE takes the organization the sign-in chooses, serializes rotatio
   globalThis.fetch = Object.assign(
     async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
-      if (url.startsWith('http://127.0.0.1:43817/')) {
-        return originalFetch(input, init);
-      }
       if (url === `${config.issuer}.well-known/openid-configuration`) {
         return Response.json({
           issuer: config.issuer,
-          authorization_endpoint: `${config.issuer}authorize`,
+          device_authorization_endpoint: `${config.issuer}device/code`,
           token_endpoint: `${config.issuer}oauth/token`,
           jwks_uri: `${config.issuer}jwks`,
           revocation_endpoint: `${config.issuer}oauth/revoke`,
           id_token_signing_alg_values_supported: ['RS256'],
+        });
+      }
+      if (url === `${config.issuer}device/code`) {
+        const body = new URLSearchParams(String(init?.body));
+        expect(body.get('resource')).toBe(config.audience);
+        expect(body.get('scope')).toBe(config.scopes);
+        expect(body.get('client_id')).toBe(config.clientId);
+        return Response.json({
+          device_code: 'fixture-private',
+          user_code: 'FIXTURE1',
+          verification_uri: `${config.issuer}device`,
+          expires_in: 60,
+          interval: 1,
         });
       }
       if (url === `${config.issuer}jwks`) {
@@ -97,12 +103,9 @@ test('native PKCE takes the organization the sign-in chooses, serializes rotatio
       if (url === `${config.issuer}oauth/token`) {
         const params = new URLSearchParams(String(init?.body));
         expect(params.get('client_secret')).toBeNull();
-        if (params.get('grant_type') === 'authorization_code') {
+        if (params.get('grant_type') === 'urn:ietf:params:oauth:grant-type:device_code') {
           exchanged++;
-          expect(params.get('redirect_uri')).toBe(config.redirectUri);
-          expect(await oauth.calculatePKCECodeChallenge(params.get('code_verifier') ?? '')).toBe(
-            authorization?.searchParams.get('code_challenge') as string
-          );
+          expect(params.get('device_code')).toBe('fixture-private');
           return Response.json({
             access_token: 'synthetic-access',
             refresh_token: 'synthetic-refresh',
@@ -127,26 +130,14 @@ test('native PKCE takes the organization the sign-in chooses, serializes rotatio
     { preconnect: originalFetch.preconnect }
   );
   process.stderr.write = ((chunk: string | Uint8Array) => {
-    const line = String(chunk)
-      .split('\n')
-      .find((part) => part.startsWith(`${config.issuer}authorize?`));
-    if (line) {
-      authorization = new URL(line);
-      callbackWork = (async () => {
-        const invalid = await originalFetch(`${config.redirectUri}?code=fixture&state=wrong`);
-        expect(invalid.status).toBe(400);
-        await originalFetch(
-          `${config.redirectUri}?code=fixture&state=${authorization?.searchParams.get('state')}`
-        );
-      })();
-    }
+    output += String(chunk);
     return true;
   }) as typeof process.stderr.write;
   try {
     // The sign-in chooses the organization: the request names none, and the session is for the signed one.
     await login(credentials, { noBrowser: true });
-    await callbackWork;
-    expect(authorization?.searchParams.has('organization')).toBe(false);
+    expect(output).toContain('FIXTURE1');
+    expect(output).not.toContain('fixture-private');
     expect(exchanged).toBe(1);
     const profile = await credentials.active();
     expect(profile.organizationId).toBe('org_fixture');
@@ -169,8 +160,7 @@ test('native PKCE takes the organization the sign-in chooses, serializes rotatio
     await expect(login(credentials, { noBrowser: true, organizationId: 'org_fixture' })).rejects.toThrow(
       'another organization than the one chosen'
     );
-    expect(authorization?.searchParams.get('organization')).toBe('org_fixture');
-    await callbackWork;
+    expect(output).toContain('Select organization org_fixture');
     expect((await credentials.session(profile)).refreshing).toBe(true);
     await logout(credentials);
     expect(revocations).toBe(1);

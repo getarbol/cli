@@ -76,7 +76,7 @@ Usage
   arbol <command> [flags]
 
 Auth
-  auth login [--no-browser]       Sign in; the sign-in page asks which organization
+  auth login [--no-browser]       Sign in with a device code on any browser
   auth api-key                    Save an API key (arb_live_…), read from stdin, as a profile
   auth profiles [--json]          Your profiles; * marks the default
   auth use <profile>              Make a profile the default
@@ -490,7 +490,6 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         const here = credentialsFor(name, auth);
         const signed = await signIn(auth, {
           noBrowser: values['no-browser'],
-          nameOrganization: (token) => nameOrganization(api, token),
           preflight: () => here.store.get(here.loginKey('keyring-preflight', 'any')),
         });
         // A profile named on purpose takes the login as it is. The default profile, signed in as someone
@@ -1148,12 +1147,6 @@ async function placement(
   }
 }
 
-/** The organization's name as Account shows it, so a login can be named. */
-async function nameOrganization(api: string, token: string): Promise<string | null> {
-  const { data } = await createClient({ baseUrl: api, token }).account.organization.get({});
-  return typeof data.name === 'string' ? data.name : null;
-}
-
 /**
  * The organization an API key belongs to, which also proves the API accepts it before it is saved. A
  * key restricted to other operations may not read its organization: it is saved without one.
@@ -1265,27 +1258,6 @@ function matchOrganization(organizations: Membership[], query: string): Membersh
   throw new Error(`You belong to no organization named "${query}"; run arbol org list to see yours`);
 }
 
-/** Ask which organization by number on a terminal; a script names it instead. */
-async function chooseOrganization(organizations: Membership[]): Promise<Membership> {
-  if (!(process.stdin.isTTY && process.stderr.isTTY)) {
-    throw new Error('Name the organization: arbol org use <name|org_…>');
-  }
-  for (const [index, organization] of organizations.entries()) {
-    process.stderr.write(`  ${index + 1}. ${organization.name}${organization.current ? '  (in use)' : ''}\n`);
-  }
-  const prompt = createInterface({ input: process.stdin, output: process.stderr });
-  try {
-    const answer = await prompt.question('Organization: ');
-    const chosen = organizations[Number(answer.trim()) - 1];
-    if (!chosen) {
-      throw new Error('Choose one of the numbers listed');
-    }
-    return chosen;
-  } finally {
-    prompt.close();
-  }
-}
-
 /**
  * `arbol auth switch`: the person's organizations, the one in use marked. A session already saved
  * is used at once; any other is signed in to again, and single sign-on asks for no
@@ -1297,26 +1269,26 @@ async function switchOrganization(
   noBrowser: boolean | undefined
 ): Promise<void> {
   const active = await credentials.active();
-  const organizations = await memberships(credentials);
-  const chosen = query ? matchOrganization(organizations, query) : await chooseOrganization(organizations);
-  const logins = await credentials.logins();
-  const known = logins.find(
-    (entry) => entry.subject === active.subject && entry.organizationId === chosen.id
-  );
-  if (known) {
-    try {
-      await credentials.use(known);
-      process.stderr.write(`Using ${chosen.name} (${chosen.id}).\n`);
-      return;
-    } catch {
-      // Its saved session cannot be used: sign in to this organization again.
+  let organizationId = query;
+  if (query && !/^org_[A-Za-z0-9]+$/.test(query)) {
+    const organizations = await memberships(credentials);
+    organizationId = matchOrganization(organizations, query).id;
+  }
+  if (organizationId) {
+    const known = await credentials.logins();
+    const saved = known.find(entry => entry.subject === active.subject && entry.organizationId === organizationId);
+    if (saved) {
+      try {
+        await credentials.use(saved);
+        const label = saved.organizationName ? `${saved.organizationName} (${organizationId})` : organizationId;
+        process.stderr.write(`Using ${label}.\n`);
+        return;
+      } catch {
+        // An expired or missing session needs a new grant from the issuer.
+      }
     }
   }
-  await login(credentials, {
-    noBrowser,
-    organizationId: chosen.id,
-    nameOrganization: (token) => nameOrganization(credentials.config.api, token),
-  });
+  await login(credentials, { noBrowser, organizationId, expectedSubject: active.subject });
 }
 
 /** The JSON input: stdin for `-`, otherwise a bounded file. */

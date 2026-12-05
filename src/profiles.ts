@@ -49,7 +49,7 @@ function isProfile(value: unknown): value is Profile {
     const auth = entry.auth as Record<string, unknown> | undefined;
     return (
       !!auth &&
-      ['issuer', 'clientId', 'audience', 'api', 'scopes', 'redirectUri'].every(
+      ['issuer', 'clientId', 'audience', 'api', 'scopes'].every(
         (field) => typeof auth[field] === 'string'
       )
     );
