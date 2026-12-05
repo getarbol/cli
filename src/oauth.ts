@@ -20,45 +20,6 @@ function client(config: AuthConfig): oauth.Client {
   return { client_id: config.clientId, id_token_signed_response_alg: 'RS256' };
 }
 
-/** Exchange the machine's secret once for a token bound to the requested organization. */
-export async function machineAccessToken(
-  resource: Pick<AuthConfig, 'issuer' | 'audience'>,
-  credentials: { clientId: string; clientSecret: string; organizationId: string }
-): Promise<string> {
-  const server = await authority(resource.issuer);
-  if (!server.token_endpoint || new URL(server.token_endpoint).origin !== new URL(resource.issuer).origin) {
-    throw new Error('The machine token endpoint must belong to the configured issuer');
-  }
-  const machine = { client_id: credentials.clientId };
-  const response = await oauth.clientCredentialsGrantRequest(
-    server,
-    machine,
-    oauth.ClientSecretPost(credentials.clientSecret),
-    { audience: resource.audience, organization: credentials.organizationId },
-    { signal: AbortSignal.timeout(15_000) }
-  );
-  if (!response.ok) {
-    await response.body?.cancel();
-    throw new Error(`The authorization server refused the machine token request (HTTP ${response.status})`);
-  }
-  let accessToken: string;
-  let claims: { org_id?: unknown } | undefined;
-  try {
-    ({ access_token: accessToken } = await oauth.processClientCredentialsResponse(server, machine, response));
-    const segments = accessToken.split('.');
-    if (segments.length === 3 && segments[1]) {
-      claims = JSON.parse(Buffer.from(segments[1], 'base64url').toString('utf-8'));
-    }
-  } catch {
-    throw new Error('The authorization server returned an invalid machine access token');
-  }
-  // The API verifies the bearer and its scopes. This check prevents sending it to the wrong tenant.
-  if (claims?.org_id !== credentials.organizationId) {
-    throw new Error('The machine token does not match the requested organization');
-  }
-  return accessToken;
-}
-
 /** The system command that opens a URL in the default browser. */
 function browserCommand(url: string): [string, string[]] {
   if (process.platform === 'darwin') {

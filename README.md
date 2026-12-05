@@ -116,16 +116,10 @@ ARBOL_API_KEY="$(cat /secure/path/arbol-key)" arbol visoft connections list
 arbol sura appointments lookup --api-key-stdin < /secure/path/arbol-key
 ```
 
-An Auth0 application configured for `client_credentials` and `client_secret_post` can also run
-commands. Set `ARBOL_M2M_CLIENT_ID` and `ARBOL_M2M_CLIENT_SECRET` through your runtime's secret
-store and specify `--organization` with the exact organization ID. The application's grant must
-include that organization and the API scopes the operation requires. Each command requests a fresh
-token for that organization and the selected API. `auth status` reports local configuration.
-
-```sh
-arbol auth status --organization org_example --json
-arbol account organization get --organization org_example
-```
+For automation that used direct OAuth client credentials, replace the old machine environment
+settings and the organization flag with a key issued for the same organization. Set the new
+credential through the runtime's secret store as `ARBOL_API_KEY`, or supply it through stdin.
+`arbol auth status --json` reports the selected key's client ID from local configuration.
 
 Commands are `arbol <service> <resource> <verb> [id]`, the operation's public name. A service is one
 word: its published id without hyphens, so `salud-total.affiliations.lookup` is
