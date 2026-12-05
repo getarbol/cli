@@ -9,7 +9,7 @@ import { ApiError, createClient } from '@arbol-ai/sdk';
 import addFormats from 'ajv-formats';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-import { chosenApi } from './config';
+import { chosenApi, ORGANIZATION_ID } from './config';
 import type { AuthConfig } from './config';
 import {
   CONNECTION_FLAGS,
@@ -80,9 +80,13 @@ Auth
   auth api-key                    Save an API key (arb_live_…), read from stdin, as a profile
   auth profiles [--json]          Your profiles; * marks the default
   auth use <profile>              Make a profile the default
-  auth switch [<name|org_…>]      Use another of your organizations (a login profile)
-  auth status [--json]            Which credential commands use, and for whom
+  auth status [--check] [--json]  Show the selected credential and verify it with --check
   auth logout                     Sign out, or forget the profile's API key
+
+Organizations
+  org list [--json]               List your organizations and mark the active one
+  org use [<name|org_…>]          Change the default organization for this login profile
+  auth switch [<name|org_…>]      Alias for org use
 
 Operations
   <service> <resource> <verb>     Run one; arbol <service> lists its commands
@@ -96,9 +100,10 @@ Services
 
 Flags
   --profile <name>                The profile to use or save (default: ARBOL_PROFILE, then the default)
+  --organization <org_…>          Use a saved organization for just this command
   --input <file|->                JSON input (- reads stdin); flags override its fields
   --api-key-stdin                 Read an API key (arb_live_…) from stdin, for this command only
-  --json                          Machine-readable output for auth status and auth profiles
+  --json                          Machine-readable output for auth status, auth profiles and org list
   --dry-run                       Show the request without sending it
   -y, --yes                       Confirm a deletion without asking
   -h, --help                      Help for any command
@@ -106,6 +111,8 @@ Flags
 
 Examples
   arbol auth login
+  arbol org list
+  arbol org use org_example
   arbol agenda appointments list --limit 25
   arbol auth api-key --profile ci < /secure/path/arbol-key
   arbol visoft connections list --profile ci
@@ -129,6 +136,7 @@ const API_KEY = /^arb_(?:live|test)_([A-Za-z0-9]{16,64})_[A-Za-z0-9_-]{32,128}$/
 type Command = (typeof commands)[keyof typeof commands];
 type Field = Command['fields'][number] & { choices?: readonly unknown[]; default?: unknown };
 const GLOBAL = {
+  check: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
   json: { type: 'boolean' },
@@ -137,6 +145,7 @@ const GLOBAL = {
   'no-browser': { type: 'boolean' },
   'api-key-stdin': { type: 'boolean' },
   input: { type: 'string' },
+  organization: { type: 'string' },
   profile: { type: 'string' },
 } as const;
 
@@ -270,7 +279,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   const words = commandWords(
     parseArgs({ args: argv, allowPositionals: true, strict: false, options: GLOBAL }).positionals
   );
-  const found = words[0] === 'auth' ? null : findCommand(words);
+  const found = words[0] === 'auth' || words[0] === 'org' ? null : findCommand(words);
   // `arbol connections …`: an organization's own servers (./connections), which take one more flag.
   const servers = words[0] === CONNECTIONS;
   const fieldOptions = Object.fromEntries(
@@ -301,7 +310,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   if (
     !positionals.length ||
     (values.help && !found && !servers) ||
-    (positionals[0] === 'auth' && positionals.length === 1)
+    ((positionals[0] === 'auth' || positionals[0] === 'org') && positionals.length === 1)
   ) {
     process.stdout.write(HELP);
     return;
@@ -340,6 +349,20 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     return chosen;
   };
   const machine = Boolean(values['api-key-stdin'] || process.env.ARBOL_API_KEY);
+  const { organization } = values;
+  const authStatus = positionals[0] === 'auth' && positionals[1] === 'status';
+  if (values.check && !authStatus) {
+    throw new UsageError('--check applies to arbol auth status');
+  }
+  if (organization !== undefined && !ORGANIZATION_ID.test(organization)) {
+    throw new UsageError('--organization requires an exact organization id');
+  }
+  if (organization !== undefined && machine) {
+    throw new UsageError('--organization selects a saved user login and cannot be combined with an API key');
+  }
+  if (organization !== undefined && !authStatus && !found && !servers) {
+    throw new UsageError('--organization applies to operations and auth status; use org use to change the default');
+  }
   const legacyMachine =
     process.env.ARBOL_M2M_CLIENT_ID !== undefined || process.env.ARBOL_M2M_CLIENT_SECRET !== undefined;
   if (legacyMachine && !machine) {
@@ -358,12 +381,40 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       input: values.input,
       json: values.json,
       noBrowser: values['no-browser'],
+      organization,
     };
     await connectionCommand(positionals, flags, { machine, selected, required, credentialsFor });
     return;
   }
-  if (positionals[0] === 'auth') {
-    const action = positionals[1];
+  if (positionals[0] === 'org' && positionals[1] !== 'use') {
+    if (
+      positionals[1] !== 'list' ||
+      positionals.length !== 2 ||
+      values.input ||
+      values['api-key-stdin'] ||
+      values['dry-run'] ||
+      values.yes ||
+      values['no-browser']
+    ) {
+      throw new UsageError('Use arbol org list [--json] or arbol org use [<name|org_…>] [--no-browser]');
+    }
+    const { name, profile } = await required();
+    if (profile.kind !== 'login') {
+      throw new UsageError(`Profile ${name} holds an API key, which belongs to one organization`);
+    }
+    const organizations = await memberships(credentialsFor(name, profile.auth));
+    if (values.json || !process.stdout.isTTY) {
+      process.stdout.write(`${JSON.stringify(organizations)}\n`);
+    } else if (organizations.length === 0) {
+      process.stdout.write('No organizations.\n');
+    } else {
+      const lines = organizations.map(({ current, id, name }) => `${current ? '*' : ' '} ${name} (${id})`);
+      process.stdout.write(`${lines.join('\n')}\n`);
+    }
+    return;
+  }
+  if (positionals[0] === 'auth' || positionals[0] === 'org') {
+    const action = positionals[0] === 'org' ? 'switch' : positionals[1];
     if (values.input || values['api-key-stdin']) {
       throw new UsageError(
         'Auth commands accept neither operation input nor --api-key-stdin; arbol auth api-key reads a key from stdin'
@@ -377,20 +428,31 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       throw new UsageError('--json applies to arbol auth status and arbol auth profiles');
     }
     if (values['no-browser'] && action !== 'login' && action !== 'switch') {
-      throw new UsageError('--no-browser applies only to arbol auth login and arbol auth switch');
+      throw new UsageError('--no-browser applies to arbol auth login and arbol org use');
     }
     // Scripts read JSON; a person at a terminal reads sentences.
     const json = Boolean(values.json) || !process.stdout.isTTY;
     if (action === 'status' && positionals.length === 2 && process.env.ARBOL_API_KEY) {
-      const key = API_KEY.exec(process.env.ARBOL_API_KEY.trim());
+      const apiKey = process.env.ARBOL_API_KEY.trim();
+      const key = API_KEY.exec(apiKey);
+      let checked: Awaited<ReturnType<typeof verifyOrganization>> | undefined;
+      if (values.check) {
+        if (!key) {
+          throw new Error('ARBOL_API_KEY is set but is not an Arbol API key (arb_live_…)');
+        }
+        checked = await verifyOrganization(chosenApi(), apiKey);
+      }
       const status = {
         credential: 'api-key',
         source: 'ARBOL_API_KEY',
         valid: Boolean(key),
         keyId: key?.[1] ?? null,
+        ...(checked ? { organizationId: checked.id, organizationName: checked.name, verified: true } : {}),
       };
       if (json) {
         process.stdout.write(`${JSON.stringify(status)}\n`);
+      } else if (checked) {
+        process.stdout.write(`API key verified for ${checked.name} (${checked.id}).\n`);
       } else if (key) {
         process.stdout.write(`Using the API key in ARBOL_API_KEY (${key[1]}); it wins over every profile.\n`);
       } else {
@@ -568,7 +630,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       }
       case 'switch': {
         if (positionals.length > 3) {
-          throw new UsageError('Usage: arbol auth switch [<name|org_…>] [--profile <name>]');
+          throw new UsageError('Usage: arbol org use [<name|org_…>] [--profile <name>] [--no-browser]');
         }
         const { name, profile } = await required();
         if (profile.kind !== 'login') {
@@ -579,34 +641,50 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       }
       case 'status': {
         if (positionals.length !== 2) {
-          throw new UsageError('Usage: arbol auth status [--profile <name>] [--json]');
+          throw new UsageError('Usage: arbol auth status [--profile <name>] [--organization org_…] [--check] [--json]');
         }
         const { name, profile } = await required();
+        const api = apiOf(profile);
+        if (values.check && process.env.ARBOL_API_URL && chosenApi() !== api) {
+          throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
+        }
         if (profile.kind === 'api-key') {
+          if (organization !== undefined) {
+            throw new UsageError('--organization selects a saved user login and cannot be combined with an API key');
+          }
+          const checked = values.check
+            ? await verifyOrganization(api, await profiles.apiKey(name), profile.organizationId)
+            : undefined;
           const status = {
             credential: 'api-key',
             source: 'profile',
             profile: name,
             api: profile.api,
             keyId: profile.keyId,
-            organizationId: profile.organizationId,
-            organizationName: profile.organizationName,
+            organizationId: checked?.id ?? profile.organizationId,
+            organizationName: checked?.name ?? profile.organizationName,
+            ...(checked ? { verified: true } : {}),
           };
-          const organization = profile.organizationName
-            ? ` of ${profile.organizationName}${profile.organizationId ? ` (${profile.organizationId})` : ''}`
+          const label = status.organizationName
+            ? ` of ${status.organizationName}${status.organizationId ? ` (${status.organizationId})` : ''}`
             : '';
           process.stdout.write(
             json
               ? `${JSON.stringify(status)}\n`
-              : `Profile ${name}: API key ${profile.keyId}${organization}.\n`
+              : `Profile ${name}: API key ${profile.keyId}${label}.\n${checked ? 'The API verified this key.\n' : ''}`
           );
           return;
         }
         const credentials = credentialsFor(name, profile.auth);
-        const active = await credentials.active();
+        const active = await credentials.select(organization);
+        const checked = values.check
+          ? await verifyOrganization(api, await accessToken(credentials, active), active.organizationId)
+          : undefined;
         const session = await credentials.session(active);
         const organizationName =
-          (await credentials.logins()).find((known) => known.key === active.key)?.organizationName ?? null;
+          checked?.name ??
+          (await credentials.logins()).find((known) => known.key === active.key)?.organizationName ??
+          null;
         const status = {
           credential: 'login',
           profile: name,
@@ -616,11 +694,12 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
           organizationName,
           expiresAt: new Date(session.expiresAt).toISOString(),
           requiresLogin: sessionRequiresLogin(session),
+          ...(values.check ? { verified: true } : {}),
         };
         process.stdout.write(
           json
             ? `${JSON.stringify(status)}\n`
-            : `Profile ${name}: signed in to ${organizationName ? `${organizationName} (${active.organizationId})` : active.organizationId} as ${active.subject}.\n${
+            : `Profile ${name}: signed in to ${organizationName ? `${organizationName} (${active.organizationId})` : active.organizationId} as ${active.subject}.\n${values.check ? 'The API verified this session.\n' : ''}${
                 status.requiresLogin
                   ? `The session has ended: run arbol auth login --profile ${name}.\n`
                   : `The access token expires ${status.expiresAt}${session.refreshToken ? ' and renews by itself' : ''}.\n`
@@ -662,7 +741,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     );
   }
   if (values['no-browser']) {
-    throw new UsageError('--no-browser applies only to arbol auth login and arbol auth switch');
+    throw new UsageError('--no-browser applies to arbol auth login and arbol org use');
   }
   if (values.json) {
     throw new UsageError('--json applies to arbol auth status; operations always print JSON');
@@ -708,23 +787,29 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       `Invalid input: ${reasons.slice(0, 5).join('; ')}${reasons.length > 5 ? '; …' : ''}`
     );
   }
+  const operator = isAccountOperator(command.operation);
   if (values['dry-run']) {
     // What would be sent, before any credential is read: nothing leaves this machine.
-    const profile = machine ? null : await selected();
-    const api = profile ? apiOf(profile.profile) : chosenApi();
-    process.stdout.write(
-      `${JSON.stringify(isAccountOperator(command.operation) ? accountOperatorRequest(api, command.operation, input) : await dryRun(api, command.operation, input), null, 2)}\n`
-    );
+    const chosen = machine ? null : await selected();
+    const api = chosen ? apiOf(chosen.profile) : chosenApi();
+    const target = await previewOrganization(organization, machine, chosen, credentialsFor);
+    const request = operator
+      ? accountOperatorRequest(api, command.operation, input)
+      : await dryRun(api, command.operation, input);
+    process.stdout.write(`${JSON.stringify({ ...request, organization: target }, null, 2)}\n`);
     return;
   }
-  if (command.confirmation && !values.yes) {
-    await confirm(command.confirmation);
+  const confirmation = values.yes ? undefined : command.confirmation;
+  if (confirmation && !(process.stdin.isTTY && process.stderr.isTTY)) {
+    throw new UsageError(`${confirmation}\nPass --yes to confirm it.`);
   }
   let token: string;
   let api: string;
-  const operator = isAccountOperator(command.operation);
   if (operator && machine) throw new UsageError('Account administration requires a staff user login');
   if (machine) {
+    if (confirmation) {
+      await confirm(`${confirmation}\nOrganization: assigned to the API key`);
+    }
     if (values['api-key-stdin'] && process.env.ARBOL_API_KEY) {
       throw new UsageError('Provide one API key source');
     }
@@ -743,10 +828,22 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     if (process.env.ARBOL_API_URL && chosenApi() !== api) {
       throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
     }
-    token =
-      profile.kind === 'login'
-        ? await accessToken(credentialsFor(name, profile.auth))
-        : await profiles.apiKey(name);
+    if (profile.kind === 'login') {
+      const credentials = credentialsFor(name, profile.auth);
+      const login = await credentials.select(organization);
+      if (confirmation) {
+        await confirm(`${confirmation}\nOrganization: ${login.organizationId}`);
+      }
+      token = await accessToken(credentials, login);
+    } else {
+      if (organization !== undefined) {
+        throw new UsageError('--organization selects a saved user login and cannot be combined with an API key');
+      }
+      if (confirmation) {
+        await confirm(`${confirmation}\nOrganization: ${profile.organizationId ?? 'assigned to the API key'}`);
+      }
+      token = await profiles.apiKey(name);
+    }
   }
   let data: unknown;
   try {
@@ -779,6 +876,7 @@ interface ConnectionFlags {
   input: string | undefined;
   json: boolean | undefined;
   noBrowser: boolean | undefined;
+  organization: string | undefined;
 }
 
 /** How a command finds its profile and its login, as `main` resolves them. */
@@ -839,7 +937,7 @@ async function connectionCommand(
     throw new UsageError('--json applies to arbol auth status; these commands always print JSON');
   }
   if (flags.noBrowser) {
-    throw new UsageError('--no-browser applies only to arbol auth login and arbol auth switch');
+    throw new UsageError('--no-browser applies to arbol auth login and arbol org use');
   }
   if (access.machine) {
     throw new UsageError(`${PERSON_ONLY}. Remove the machine credential from this command.`);
@@ -855,9 +953,10 @@ async function connectionCommand(
     // What would be sent, before any credential is read: nothing leaves this machine.
     const chosen = await access.selected();
     const api = chosen ? apiOf(chosen.profile) : chosenApi();
+    const target = await previewOrganization(flags.organization, false, chosen, access.credentialsFor);
     const request =
       tool === undefined ? toolsListRequest(api, connectionId) : toolRunRequest(api, connectionId, tool, args);
-    process.stdout.write(`${JSON.stringify(request, null, 2)}\n`);
+    process.stdout.write(`${JSON.stringify({ ...request, organization: target }, null, 2)}\n`);
     return;
   }
   const { name, profile } = await access.required();
@@ -868,7 +967,9 @@ async function connectionCommand(
   if (process.env.ARBOL_API_URL && chosenApi() !== api) {
     throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
   }
-  const token = await accessToken(access.credentialsFor(name, profile.auth));
+  const credentials = access.credentialsFor(name, profile.auth);
+  const login = await credentials.select(flags.organization);
+  const token = await accessToken(credentials, login);
   if (tool === undefined) {
     const tools = await listConnectionTools(api, token, connectionId);
     process.stdout.write(`${JSON.stringify(tools, null, 2)}\n`);
@@ -912,6 +1013,30 @@ function apiOf(profile: Profile): string {
   return profile.kind === 'login' ? profile.auth.api : profile.api;
 }
 
+async function previewOrganization(
+  organization: string | undefined,
+  machine: boolean,
+  chosen: Awaited<ReturnType<ProfileAccess['selected']>>,
+  credentialsFor: ProfileAccess['credentialsFor']
+) {
+  if (machine) {
+    return { id: null, source: 'api-key' };
+  }
+  if (chosen?.profile.kind === 'api-key') {
+    if (organization !== undefined) {
+      throw new UsageError('--organization selects a saved user login and cannot be combined with an API key');
+    }
+    return { id: chosen.profile.organizationId, source: 'api-key' };
+  }
+  if (organization !== undefined) {
+    return { id: organization, source: 'argument' };
+  }
+  const login = chosen
+    ? await credentialsFor(chosen.name, chosen.profile.auth).active({ createDirectory: false }).catch(() => null)
+    : null;
+  return { id: login?.organizationId ?? null, source: login ? 'saved-login' : 'unavailable' };
+}
+
 /** The request an operation would send: its method, URL and body, as the SDK builds them. */
 async function dryRun(api: string, name: string, input: Record<string, unknown>) {
   const capture = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -937,9 +1062,6 @@ async function dryRun(api: string, name: string, input: Record<string, unknown>)
 
 /** A deletion goes ahead only when the person types yes; a script passes --yes instead. */
 async function confirm(sentence: string): Promise<void> {
-  if (!(process.stdin.isTTY && process.stderr.isTTY)) {
-    throw new UsageError(`${sentence}\nPass --yes to confirm it.`);
-  }
   const prompt = createInterface({ input: process.stdin, output: process.stderr });
   try {
     const answer = await prompt.question(`${sentence}\nType yes to continue: `);
@@ -949,6 +1071,14 @@ async function confirm(sentence: string): Promise<void> {
   } finally {
     prompt.close();
   }
+}
+
+async function verifyOrganization(api: string, token: string, expectedId?: string | null) {
+  const { data } = await createClient({ baseUrl: api, token }).account.organization.get({});
+  if (!data?.id || (expectedId && data.id !== expectedId)) {
+    throw new Error('The API did not confirm the organization of the selected credential');
+  }
+  return { id: data.id, name: data.name };
 }
 
 /** A profile name from an organization's name, unused: `Somos Salud IPS` is `somos-salud-ips`. */
@@ -1086,8 +1216,22 @@ interface Membership {
 
 async function memberships(credentials: Credentials): Promise<Membership[]> {
   const client = createClient({ baseUrl: credentials.config.api, token: await accessToken(credentials) });
-  const { data } = await client.account.organizations.list({ limit: 100 });
-  return data.data;
+  const organizations: Membership[] = [];
+  const cursors = new Set<string>();
+  let cursor: string | undefined;
+  for (;;) {
+    const { data } = await client.account.organizations.list({ limit: 100, cursor });
+    organizations.push(...data.data);
+    if (!data.pageInfo.hasNextPage) {
+      return organizations;
+    }
+    const next = data.pageInfo.nextCursor;
+    if (!next || cursors.has(next)) {
+      throw new Error('Organization discovery returned an invalid cursor');
+    }
+    cursors.add(next);
+    cursor = next;
+  }
 }
 
 /** Lowercase, without accents, to match an organization's name the way a person types it. */
@@ -1118,13 +1262,13 @@ function matchOrganization(organizations: Membership[], query: string): Membersh
       `"${query}" names several organizations (${matches.map((organization) => organization.name).join(', ')})`
     );
   }
-  throw new Error(`You belong to no organization named "${query}"; run arbol auth switch to see yours`);
+  throw new Error(`You belong to no organization named "${query}"; run arbol org list to see yours`);
 }
 
 /** Ask which organization by number on a terminal; a script names it instead. */
 async function chooseOrganization(organizations: Membership[]): Promise<Membership> {
   if (!(process.stdin.isTTY && process.stderr.isTTY)) {
-    throw new Error('Name the organization: arbol auth switch <name|org_…>');
+    throw new Error('Name the organization: arbol org use <name|org_…>');
   }
   for (const [index, organization] of organizations.entries()) {
     process.stderr.write(`  ${index + 1}. ${organization.name}${organization.current ? '  (in use)' : ''}\n`);
@@ -1162,7 +1306,7 @@ async function switchOrganization(
   if (known) {
     try {
       await credentials.use(known);
-      process.stderr.write(`Using ${chosen.name}.\n`);
+      process.stderr.write(`Using ${chosen.name} (${chosen.id}).\n`);
       return;
     } catch {
       // Its saved session cannot be used: sign in to this organization again.

@@ -141,6 +141,7 @@ describe('commands Forge generated', () => {
     const printed = JSON.parse(await run([...name.split(' '), '--dry-run']));
     expect(printed.operation).toBe(command.operation);
     expect(printed.url.startsWith('https://api.getarbol.com/v1/')).toBe(true);
+    expect(printed.organization).toEqual({ id: null, source: 'unavailable' });
   });
 
   test('a deletion off a terminal needs --yes, and nothing is sent without it', async () => {
@@ -234,6 +235,25 @@ describe('profiles', () => {
     expect(status).not.toContain(key);
     await run(['auth', 'logout'], on);
     expect(JSON.parse(await run(['auth', 'profiles', '--json'], on))).toEqual([]);
+  });
+
+  test('auth status --check verifies the API key against its organization', async () => {
+    const on = await machine();
+    const key = await keyProfile(on, 'ci');
+    globalThis.fetch = (async (input, init) => {
+      const request = new Request(String(input instanceof Request ? input.url : input), init);
+      expect(request.headers.get('authorization')).toBe(`Bearer ${key}`);
+      expect(new URL(request.url).pathname).toBe('/v1/account/organization');
+      return Response.json({
+        success: true,
+        data: { id: 'org_A1b2C3d4', name: 'Clinic' },
+        error: null,
+        metadata: { requestId: 'request_1' },
+      });
+    }) as typeof fetch;
+    const status = await run(['auth', 'status', '--check', '--json'], on);
+    expect(JSON.parse(status)).toMatchObject({ organizationId: 'org_A1b2C3d4', verified: true });
+    expect(status).not.toContain(key);
   });
 });
 

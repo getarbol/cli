@@ -56,8 +56,10 @@ export function hash(value: string): string {
 }
 
 /** ~/.arbol, owned by the person and closed to everyone else, before anything is read from it. */
-export async function privateDirectory(path: string): Promise<void> {
-  await mkdir(path, { recursive: true, mode: 0o700 });
+export async function privateDirectory(path: string, create = true): Promise<void> {
+  if (create) {
+    await mkdir(path, { recursive: true, mode: 0o700 });
+  }
   const stat = await lstat(path);
   if (
     stat.isSymbolicLink() ||
@@ -103,8 +105,8 @@ export class Credentials {
   async initialize(): Promise<void> {
     await privateDirectory(this.directory);
   }
-  async active(): Promise<Login> {
-    await this.initialize();
+  async active({ createDirectory = true } = {}): Promise<Login> {
+    await privateDirectory(this.directory, createDirectory);
     let raw: unknown;
     try {
       raw = JSON.parse(await readFile(join(this.directory, 'active.json'), 'utf-8'));
@@ -125,6 +127,23 @@ export class Credentials {
       throw new Error('Invalid local login metadata');
     }
     return { key: raw.key, subject: raw.subject, organizationId: raw.organizationId };
+  }
+  /** Select a saved organization for one command while keeping the profile's active login. */
+  async select(organizationId?: string): Promise<Login> {
+    const active = await this.active();
+    if (!organizationId || organizationId === active.organizationId) {
+      return active;
+    }
+    const logins = await this.logins();
+    const login = logins.find(
+      (known) => known.subject === active.subject && known.organizationId === organizationId
+    );
+    if (!login) {
+      throw new Error(
+        `No saved login for ${organizationId} in profile ${this.profile}. Run arbol org use ${organizationId} --profile ${this.profile}`
+      );
+    }
+    return login;
   }
   /** Every organization signed in to under this profile (names only; tokens stay in sealed sessions). */
   async logins(): Promise<KnownLogin[]> {
