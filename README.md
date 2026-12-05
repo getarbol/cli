@@ -13,8 +13,6 @@ arbol --version
 ```
 
 It needs Node.js 26 or newer, whose `fetch` and `Temporal` the SDK uses. The same command updates it.
-An `arbol` installed before the CLI was on npm comes first or blocks the install: remove it with
-`npm uninstall --global @getarbol/cli`, or delete `~/.local/bin/arbol` and `~/.local/share/arbol`.
 
 ## Profiles
 
