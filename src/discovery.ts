@@ -47,19 +47,6 @@ function httpsUrl(value: unknown): value is string {
   }
 }
 
-/** A loopback redirect a native app may listen on (RFC 8252): http://127.0.0.1:<port>/<path>. */
-function loopback(value: unknown): value is string {
-  if (typeof value !== 'string') {
-    return false;
-  }
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' && url.hostname === '127.0.0.1' && url.port !== '' && !url.search;
-  } catch {
-    return false;
-  }
-}
-
 /** The issuer and audience the API names in its protected resource metadata. */
 export async function discoverResource(api: string, fetcher: typeof fetch = fetch) {
   const resource = await document(`${api}${RESOURCE_METADATA}`, fetcher);
@@ -77,7 +64,7 @@ export async function discoverResource(api: string, fetcher: typeof fetch = fetc
 /**
  * How to sign in to an Arbol API, discovered from the API itself the way an MCP client does: its
  * resource metadata names the resource tokens are issued for and the authorization server, and its
- * client document the CLI's public client, the loopback address a login returns to and the scopes to
+ * client document the CLI's public client and the scopes to
  * ask for. Only the API's origin is configured; the authorization server's own metadata is read when
  * signing in (`./oauth`).
  */
@@ -98,13 +85,9 @@ export async function discover(
   if (client.token_endpoint_auth_method !== 'none') {
     throw new Error('The Arbol CLI signs in as a public client, with no secret');
   }
-  const redirectUri = (Array.isArray(client.redirect_uris) ? client.redirect_uris : []).find(loopback);
-  if (!redirectUri) {
-    throw new Error(`${api}${CLIENT_METADATA} names no loopback redirect`);
-  }
   const scopes = env.ARBOL_SCOPES ?? client.scope;
   if (typeof scopes !== 'string' || !scopes.split(' ').includes('openid')) {
     throw new Error('The scopes to ask for must include openid');
   }
-  return { ...resource, clientId, scopes, api, redirectUri };
+  return { ...resource, clientId, scopes, api };
 }

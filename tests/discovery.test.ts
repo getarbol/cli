@@ -43,7 +43,6 @@ describe('discovery', () => {
       audience: API,
       api: API,
       scopes: CLIENT.scope,
-      redirectUri: 'http://127.0.0.1:43817/callback',
     });
     // Never followed somewhere else.
     expect(requests.map(({ init }) => init?.redirect)).toEqual(['error', 'error']);
@@ -74,13 +73,13 @@ describe('discovery', () => {
     ).rejects.toThrow('no HTTPS authorization server');
   });
 
-  test('refuses a client with a secret, a redirect off the loopback, or no openid scope', async () => {
+  test('requires a public client and openid regardless of registered redirects', async () => {
     await expect(
       discover(API, {}, documents(RESOURCE, { ...CLIENT, token_endpoint_auth_method: 'client_secret_basic' }).fetcher)
     ).rejects.toThrow('public client');
     await expect(
       discover(API, {}, documents(RESOURCE, { ...CLIENT, redirect_uris: ['https://example.com/callback'] }).fetcher)
-    ).rejects.toThrow('no loopback redirect');
+    ).resolves.toMatchObject({ clientId: CLIENT.client_id });
     await expect(
       discover(API, {}, documents(RESOURCE, { ...CLIENT, scope: 'profile' }).fetcher)
     ).rejects.toThrow('openid');

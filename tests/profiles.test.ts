@@ -37,7 +37,7 @@ const LOGIN: Profile = {
     audience: 'https://api.getarbol.com',
     api: 'https://api.getarbol.com',
     scopes: 'openid offline_access',
-    redirectUri: 'http://127.0.0.1:43817/callback',
+
   },
 };
 const KEY = `arb_live_${'a'.repeat(20)}_${'b'.repeat(40)}`;

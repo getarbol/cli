@@ -6,15 +6,13 @@ export const ORGANIZATION_ID = /^org_[A-Za-z0-9]+$/;
 export interface AuthConfig {
   /** The authorization server the API's resource metadata names. */
   issuer: string;
-  /** The CLI's public client at that server (PKCE, no secret). */
+  /** The CLI's public client at that server (device authorization, no secret). */
   clientId: string;
   /** The API's resource identifier, which tokens are issued for. */
   audience: string;
   /** The API's origin, where commands are sent. */
   api: string;
   scopes: string;
-  /** The loopback address a login returns to. */
-  redirectUri: string;
 }
 
 /** An HTTPS origin, with nothing after it. */
