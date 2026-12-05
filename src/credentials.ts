@@ -10,6 +10,8 @@ import type { KeyStore } from './storage';
 
 /** One organization a person signed in to under a login profile. */
 export interface Login {
+  /** The signed grant reference shared by every organization in this approval. */
+  organizationGrant?: string;
   key: string;
   subject: string;
   organizationId: string;
@@ -20,6 +22,8 @@ export interface KnownLogin extends Login {
   organizationName: string | null;
 }
 export interface Session {
+  organizationGrant?: string;
+  organizations?: { id: string; name: string }[];
   accessToken: string;
   refreshToken?: string;
   expiresAt: number;
@@ -47,6 +51,7 @@ function isKnownLogin(value: unknown): value is KnownLogin {
     typeof entry.key === 'string' &&
     typeof entry.subject === 'string' &&
     typeof entry.organizationId === 'string' &&
+    (entry.organizationGrant === undefined || typeof entry.organizationGrant === 'string') &&
     (entry.organizationName === null || typeof entry.organizationName === 'string')
   );
 }
@@ -122,11 +127,16 @@ export class Credentials {
       typeof raw.key !== 'string' ||
       typeof raw.subject !== 'string' ||
       typeof raw.organizationId !== 'string' ||
-      raw.key !== this.loginKey(raw.subject, raw.organizationId)
+      ('organizationGrant' in raw && typeof raw.organizationGrant !== 'string') ||
+      raw.key !==
+        this.loginKey(
+          raw.subject,
+          'organizationGrant' in raw ? String(raw.organizationGrant) : raw.organizationId
+        )
     ) {
       throw new Error('Invalid local login metadata');
     }
-    return { key: raw.key, subject: raw.subject, organizationId: raw.organizationId };
+    return raw as Login;
   }
   /** Select a saved organization for one command while keeping the profile's active login. */
   async select(organizationId?: string): Promise<Login> {
@@ -134,16 +144,20 @@ export class Credentials {
     if (!organizationId || organizationId === active.organizationId) {
       return active;
     }
-    const logins = await this.logins();
-    const login = logins.find(
-      (known) => known.subject === active.subject && known.organizationId === organizationId
-    );
+    const login = await this.savedOrganization(active, organizationId);
     if (!login) {
       throw new Error(
         `No saved login for ${organizationId} in profile ${this.profile}. Run arbol org use ${organizationId} --profile ${this.profile}`
       );
     }
     return login;
+  }
+  async savedOrganization(active: Login, organizationId: string): Promise<KnownLogin | undefined> {
+    const known = await this.logins();
+    const matches = known.filter(
+      (entry) => entry.subject === active.subject && entry.organizationId === organizationId
+    );
+    return matches.find((entry) => entry.key === active.key) ?? matches.at(-1);
   }
   /** Every organization signed in to under this profile (names only; tokens stay in sealed sessions). */
   async logins(): Promise<KnownLogin[]> {
@@ -156,10 +170,14 @@ export class Credentials {
     }
     const known = (Array.isArray(raw) ? raw : []).filter(
       (entry): entry is KnownLogin =>
-        isKnownLogin(entry) && entry.key === this.loginKey(entry.subject, entry.organizationId)
+        isKnownLogin(entry) &&
+        entry.key === this.loginKey(entry.subject, entry.organizationGrant ?? entry.organizationId)
     );
     const active = await this.active().catch(() => null);
-    if (active && !known.some((login) => login.key === active.key)) {
+    if (
+      active &&
+      !known.some((login) => login.key === active.key && login.organizationId === active.organizationId)
+    ) {
       known.push({ ...active, organizationName: null });
     }
     return known;
@@ -170,11 +188,7 @@ export class Credentials {
     if (sessionRequiresLogin(session)) {
       throw new Error('Saved session requires sign-in');
     }
-    await this.#write('active.json', {
-      key: login.key,
-      subject: login.subject,
-      organizationId: login.organizationId,
-    });
+    await this.#write('active.json', login);
   }
   /** Drop an organization from the logins, and stop using it if it was in use. */
   async forget(login: Login): Promise<void> {
@@ -187,9 +201,10 @@ export class Credentials {
     }
   }
   /** The login a session belongs to. */
-  loginOf(session: Pick<Session, 'subject' | 'organizationId'>): Login {
+  loginOf(session: Pick<Session, 'subject' | 'organizationId' | 'organizationGrant'>): Login {
     return {
-      key: this.loginKey(session.subject, session.organizationId),
+      key: this.loginKey(session.subject, session.organizationGrant ?? session.organizationId),
+      organizationGrant: session.organizationGrant,
       subject: session.subject,
       organizationId: session.organizationId,
     };
@@ -208,7 +223,10 @@ export class Credentials {
       typeof value.accessToken !== 'string' ||
       !Number.isFinite(value.expiresAt) ||
       value.subject !== login.subject ||
-      value.organizationId !== login.organizationId ||
+      value.organizationGrant !== login.organizationGrant ||
+      (!login.organizationGrant && value.organizationId !== login.organizationId) ||
+      (login.organizationGrant &&
+        !value.organizations?.some((org: { id: string }) => org.id === login.organizationId)) ||
       (value.refreshToken !== undefined && typeof value.refreshToken !== 'string')
     ) {
       throw new Error('Invalid saved session');
@@ -222,7 +240,12 @@ export class Credentials {
     await this.store.set(login.key, JSON.stringify(session));
     const logins = await this.logins();
     const others = logins.filter((known) => known.key !== login.key);
-    await this.#write('logins.json', [...others, { ...login, organizationName }]);
+    const granted = session.organizations?.map((org) => ({
+      ...login,
+      organizationId: org.id,
+      organizationName: org.name,
+    })) ?? [{ ...login, organizationName }];
+    await this.#write('logins.json', [...others, ...granted]);
     await this.#write('active.json', login);
   }
   /** Replace one metadata file atomically, readable only by its owner. */

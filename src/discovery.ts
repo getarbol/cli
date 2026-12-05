@@ -89,5 +89,8 @@ export async function discover(
   if (typeof scopes !== 'string' || !scopes.split(' ').includes('openid')) {
     throw new Error('The scopes to ask for must include openid');
   }
-  return { ...resource, clientId, scopes, api };
+  const choice = client.arbol_organization_scope;
+  const enabled = choice === 'arbol:organizations:choose' && !env.ARBOL_SCOPES;
+  const requested = enabled ? [...new Set([...scopes.split(' '), choice])].join(' ') : scopes;
+  return { ...resource, clientId, scopes: requested, api };
 }

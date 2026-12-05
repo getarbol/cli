@@ -65,8 +65,11 @@ and discovers how to sign in from it, as an MCP client does:
 
 Login prints a verification link and a short code, and opens Arbol ID in the browser.
 With `--no-browser`, open the link on any device and enter the code. Check that the code
-matches your terminal, choose the organization, and approve. The CLI receives the tokens
-through the OAuth Device Authorization Grant (RFC 8628). `arbol org list` prints your memberships and marks the active one with
+matches your terminal, choose one organization or all your current organizations, and approve.
+When you approve all, you can switch among them without signing in again. Joining another
+organization later requires new consent. Leaving an organization removes it from this login’s
+authorized list. The CLI receives the tokens
+through the OAuth Device Authorization Grant (RFC 8628). `arbol org list` shows the organizations for your login and marks the active one with
 `*`. Add `--json` for scripts. `arbol org use <name|org_…>` changes the default organization of the
 selected login profile. It reuses a usable saved session and opens the browser when it needs a new
 one. `arbol auth switch` is an alias.

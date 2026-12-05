@@ -58,6 +58,31 @@ export interface SignInOptions {
   preflight?: () => Promise<unknown>;
 }
 
+async function approvedOrganizations(
+  issuer: string,
+  token: string
+): Promise<NonNullable<Session['organizations']>> {
+  const response = await fetch(new URL('/api/auth/authorized-organizations', issuer), {
+    headers: { authorization: `Bearer ${token}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    throw new Error('Could not read the organizations approved in Arbol ID');
+  }
+  const body = (await response.json()) as { organizations?: { id: string; name: string }[] };
+  if (
+    !Array.isArray(body.organizations) ||
+    !body.organizations.every(
+      (org) =>
+        org && typeof org.id === 'string' && ORGANIZATION_ID.test(org.id) && typeof org.name === 'string'
+    )
+  ) {
+    throw new Error('Invalid authorized organizations from Arbol ID');
+  }
+  return body.organizations;
+}
+
 /** The person approves the device in Arbol ID. Only its signed ID token selects the local login. */
 export async function signIn(
   config: AuthConfig,
@@ -105,7 +130,17 @@ export async function signIn(
   if (expectedSubject && claims?.sub !== expectedSubject) {
     throw new Error('The device was approved by a different user');
   }
-  const organization = claims?.org_id;
+  let organization = claims?.org_id;
+  let organizations: Session['organizations'];
+  let organizationName = typeof claims?.org_name === 'string' ? claims.org_name : null;
+  if (typeof claims?.arbol_organization_grant === 'string') {
+    organizations = await approvedOrganizations(as.issuer, tokens.access_token);
+    const selected = organizationId
+      ? organizations.find((org) => org.id === organizationId)
+      : organizations[0];
+    organization = selected?.id;
+    organizationName = selected?.name ?? null;
+  }
   if (!claims || typeof organization !== 'string' || !ORGANIZATION_ID.test(organization)) {
     throw new Error('This login selected no organization; ask your organization to give you access to Arbol');
   }
@@ -116,21 +151,28 @@ export async function signIn(
     throw new Error('Issuer omitted the access-token lifetime');
   }
   const session: Session = {
+    organizations,
+    organizationGrant:
+      typeof claims.arbol_organization_grant === 'string' ? claims.arbol_organization_grant : undefined,
     accessToken: tokens.access_token,
     refreshToken: tokens.refresh_token,
     expiresAt: Date.now() + tokens.expires_in * 1000,
     subject: claims.sub,
     organizationId: organization,
   };
-  return { session, organizationName: typeof claims.org_name === 'string' ? claims.org_name : null };
+  return { session, organizationName };
 }
 
 /** Save a session under a login profile and use it. */
 export async function keep(credentials: Credentials, { session, organizationName }: SignedIn): Promise<void> {
   await credentials.initialize();
-  await credentials.locked(credentials.loginKey(session.subject, session.organizationId), () =>
+  await credentials.locked(credentials.loginOf(session).key, () =>
     credentials.save(session, organizationName)
   );
+  if (session.organizations)
+    process.stderr.write(
+      `Authorized ${session.organizations.length} organizations. Use arbol org use to switch.\n`
+    );
   process.stderr.write(
     `Signed in to ${organizationName ?? session.organizationId}${organizationName ? ` (${session.organizationId})` : ''}.\n`
   );
@@ -169,7 +211,9 @@ export async function revoke(config: AuthConfig, refreshToken: string): Promise<
  */
 export async function forgetAll(credentials: Credentials): Promise<boolean> {
   let confirmed = true;
-  for (const login of await credentials.logins()) {
+  const logins = await credentials.logins();
+  const grants = new Map(logins.map((entry) => [entry.key, entry]));
+  for (const login of grants.values()) {
     await credentials.locked(login.key, async () => {
       const session = await credentials.session(login).catch(() => null);
       if (session?.refreshToken && !(await revoke(credentials.config, session.refreshToken))) {
@@ -183,8 +227,7 @@ export async function forgetAll(credentials: Credentials): Promise<boolean> {
 }
 
 /** Refresh once under a cross-process lock. A lost rotating response forces reauthentication. */
-export async function accessToken(credentials: Credentials, selected?: Login): Promise<string> {
-  const login = selected ?? (await credentials.active());
+async function currentSession(credentials: Credentials, login: Login): Promise<Session> {
   const again = `run arbol auth login --profile ${credentials.profile}`;
   return credentials.locked(login.key, async () => {
     const session = await credentials.session(login);
@@ -194,7 +237,7 @@ export async function accessToken(credentials: Credentials, selected?: Login): P
     // Only a renewable session needs the early refresh window.
     const refreshWindow = session.refreshToken ? 60_000 : 0;
     if (session.expiresAt > Date.now() + refreshWindow) {
-      return session.accessToken;
+      return session;
     }
     if (!session.refreshToken) {
       throw new Error(`The session expired; ${again}`);
@@ -213,28 +256,67 @@ export async function accessToken(credentials: Credentials, selected?: Login): P
       if (tokens.id_token) {
         await oauth.validateApplicationLevelSignature(as, response, { signal: AbortSignal.timeout(15_000) });
         const claims = oauth.getValidatedIdTokenClaims(tokens);
-        if (!claims || claims.sub !== session.subject || claims.org_id !== session.organizationId) {
+        if (
+          !claims ||
+          claims.sub !== session.subject ||
+          (session.organizations
+            ? claims.arbol_organization_grant !== session.organizationGrant
+            : claims.org_id !== session.organizationId)
+        ) {
           throw new Error('Refresh changed the user or organization');
         }
       }
       if (typeof tokens.expires_in !== 'number' || tokens.expires_in <= 0) {
         throw new Error('Invalid refreshed token lifetime');
       }
-      await credentials.store.set(
-        login.key,
-        JSON.stringify({
-          ...session,
-          accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token ?? session.refreshToken,
-          expiresAt: Date.now() + tokens.expires_in * 1000,
-          refreshing: false,
-        })
-      );
-      return tokens.access_token;
+      const renewed = {
+        ...session,
+        accessToken: tokens.access_token,
+        refreshToken: tokens.refresh_token ?? session.refreshToken,
+        expiresAt: Date.now() + tokens.expires_in * 1000,
+        refreshing: false,
+      };
+      await credentials.store.set(login.key, JSON.stringify(renewed));
+      return renewed;
     } catch {
       throw new Error(`Refresh failed or its outcome is unknown. It was not retried; ${again}`);
     }
   });
+}
+
+/** Multi-organization profiles may read their approved memberships even after losing their default one. */
+export async function approvedMemberships(credentials: Credentials) {
+  const login = await credentials.active();
+  const session = await currentSession(credentials, login);
+  if (!session.organizations) {
+    return null;
+  }
+  const approved = await approvedOrganizations(credentials.config.issuer, session.accessToken);
+  return approved.map((org) => ({ ...org, current: org.id === login.organizationId }));
+}
+
+export async function accessToken(credentials: Credentials, selected?: Login): Promise<string> {
+  const login = selected ?? (await credentials.active());
+  const current = await currentSession(credentials, login);
+  if (!current.organizations) {
+    return current.accessToken;
+  }
+  const as = await authority(credentials.config.issuer);
+  const exchange = await oauth.genericTokenEndpointRequest(
+    as,
+    client(credentials.config),
+    oauth.None(),
+    'urn:ietf:params:oauth:grant-type:token-exchange',
+    new URLSearchParams({
+      subject_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+      subject_token: current.accessToken,
+      resource: credentials.config.audience,
+      organization: login.organizationId,
+    }),
+    { signal: AbortSignal.timeout(15_000) }
+  );
+  const result = await oauth.processGenericTokenEndpointResponse(as, client(credentials.config), exchange);
+  return result.access_token;
 }
 
 export async function logout(credentials: Credentials): Promise<void> {
