@@ -26,7 +26,7 @@ import { Credentials, sessionRequiresLogin } from './credentials';
 import { discover, discoverResource } from './discovery';
 import { commands as generatedCommands, schemaComponents } from './generated/commands';
 import generation from './generated/generation.json' with { type: 'json' };
-import { accessToken, forgetAll, keep, login, logout, revoke, signIn } from './oauth';
+import { accessToken, approvedMemberships, forgetAll, keep, login, logout, revoke, signIn } from './oauth';
 import type { SignedIn } from './oauth';
 import {
   accountOperatorCommands,
@@ -503,7 +503,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
             (current.subject !== signed.session.subject ||
               current.organizationId !== signed.session.organizationId)
           ) {
-            const known = (await before.logins()).find((entry) => entry.key === current.key);
+            const known = (await before.logins()).find(
+              (entry) => entry.key === current.key && entry.organizationId === current.organizationId
+            );
             let choice: Placement;
             try {
               choice = await placement(
@@ -582,7 +584,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
             const credentials = credentialsFor(name, profile.auth);
             const active = await credentials.active().catch(() => null);
             const known = active
-              ? (await credentials.logins()).find((entry) => entry.key === active.key)
+              ? (await credentials.logins()).find(
+                  (entry) => entry.key === active.key && entry.organizationId === active.organizationId
+                )
               : undefined;
             return {
               name,
@@ -682,7 +686,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         const session = await credentials.session(active);
         const organizationName =
           checked?.name ??
-          (await credentials.logins()).find((known) => known.key === active.key)?.organizationName ??
+          (await credentials.logins()).find(
+            (known) => known.key === active.key && known.organizationId === active.organizationId
+          )?.organizationName ??
           null;
         const status = {
           credential: 'login',
@@ -1208,6 +1214,8 @@ interface Membership {
 }
 
 async function memberships(credentials: Credentials): Promise<Membership[]> {
+  const approved = await approvedMemberships(credentials);
+  if (approved) return approved;
   const client = createClient({ baseUrl: credentials.config.api, token: await accessToken(credentials) });
   const organizations: Membership[] = [];
   const cursors = new Set<string>();
@@ -1269,15 +1277,37 @@ async function switchOrganization(
   noBrowser: boolean | undefined
 ): Promise<void> {
   const active = await credentials.active();
+  if (!query && (await credentials.session(active)).organizationGrant) {
+    const approved = (await approvedMemberships(credentials)) ?? [];
+    if (!approved.length) throw new Error('This login has no current authorized organizations.');
+    if (!process.stdin.isTTY || !process.stderr.isTTY) {
+      throw new UsageError(
+        'Choose an organization with arbol org use <name|id>. Run arbol org list to see yours.'
+      );
+    }
+    const prompt = createInterface({ input: process.stdin, output: process.stderr });
+    try {
+      for (const [index, org] of approved.entries())
+        process.stderr.write(`${index + 1}. ${org.name} (${org.id})\n`);
+      const answer = (await prompt.question('Organization number, name or ID: ')).trim();
+      const choice = /^\d+$/.test(answer) ? approved[Number(answer) - 1] : undefined;
+      if (!answer || (/^\d+$/.test(answer) && !choice)) throw new UsageError('Choose a listed organization.');
+      query = choice?.id ?? matchOrganization(approved, answer).id;
+    } finally {
+      prompt.close();
+    }
+  }
   let organizationId = query;
   if (query && !/^org_[A-Za-z0-9]+$/.test(query)) {
     const organizations = await memberships(credentials);
     organizationId = matchOrganization(organizations, query).id;
   }
   if (organizationId) {
-    const known = await credentials.logins();
-    const saved = known.find(entry => entry.subject === active.subject && entry.organizationId === organizationId);
+    const saved = await credentials.savedOrganization(active, organizationId);
     if (saved) {
+      if (saved.organizationGrant) {
+        await accessToken(credentials, saved);
+      }
       try {
         await credentials.use(saved);
         const label = saved.organizationName ? `${saved.organizationName} (${organizationId})` : organizationId;

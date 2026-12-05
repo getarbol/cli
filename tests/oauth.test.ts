@@ -51,6 +51,7 @@ test('device authorization takes the organization the sign-in chooses, serialize
   let revocations = 0;
   let loseRefresh = false;
   let wrongOrganization = false;
+  let multiple = false;
   async function token(): Promise<string> {
     const now = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'local-fixture' })).toString('base64url');
@@ -61,7 +62,9 @@ test('device authorization takes the organization the sign-in chooses, serialize
         sub: 'user_fixture',
         iat: now,
         exp: now + 300,
-        org_id: wrongOrganization ? 'org_wrong' : 'org_fixture',
+        ...(multiple
+          ? { arbol_organization_grant: 'orgset_fixture' }
+          : { org_id: wrongOrganization ? 'org_wrong' : 'org_fixture' }),
       })
     ).toString('base64url');
     const value = `${header}.${payload}`;
@@ -93,6 +96,15 @@ test('device authorization takes the organization the sign-in chooses, serialize
           interval: 1,
         });
       }
+      if (url === `${config.issuer}api/auth/authorized-organizations`) {
+        expect(new Headers(init?.headers).get('authorization')).toBe('Bearer synthetic-access');
+        return Response.json({
+          organizations: [
+            { id: 'org_alpha', name: 'Alpha' },
+            { id: 'org_bravo', name: 'Bravo' },
+          ],
+        });
+      }
       if (url === `${config.issuer}jwks`) {
         return Response.json({ keys: [publicKey] });
       }
@@ -112,6 +124,14 @@ test('device authorization takes the organization the sign-in chooses, serialize
             token_type: 'Bearer',
             expires_in: 300,
             id_token: await token(),
+          });
+        }
+        if (params.get('grant_type') === 'urn:ietf:params:oauth:grant-type:token-exchange') {
+          expect(params.get('subject_token')).toBe('synthetic-access');
+          return Response.json({
+            access_token: `organization-${params.get('organization')}`,
+            token_type: 'Bearer',
+            expires_in: 60,
           });
         }
         refreshes++;
@@ -165,6 +185,19 @@ test('device authorization takes the organization the sign-in chooses, serialize
     await logout(credentials);
     expect(revocations).toBe(1);
     expect(await store.get(profile.key)).toBeNull();
+    multiple = true;
+    await login(credentials, { noBrowser: true });
+    const alpha = await credentials.active();
+    const bravo = await credentials.select('org_bravo');
+    expect(bravo.key).toBe(alpha.key);
+    expect(await accessToken(credentials, bravo)).toBe('organization-org_bravo');
+    expect((await credentials.active()).organizationId).toBe('org_alpha');
+    await credentials.use(bravo);
+    expect(await accessToken(credentials)).toBe('organization-org_bravo');
+    await expect(credentials.select('org_future')).rejects.toThrow('No saved login');
+    await logout(credentials);
+    expect(await credentials.logins()).toEqual([]);
+    expect(revocations).toBe(2);
   } finally {
     globalThis.fetch = originalFetch;
     process.stderr.write = originalWrite;
