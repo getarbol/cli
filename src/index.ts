@@ -36,11 +36,12 @@ import {
   OperatorRefusal,
 } from './operator/account-connections';
 import {
-  callHomeSuperadministrator,
+  callStaffOperation,
   GRANT_HOME_SUPERADMINISTRATOR,
-  homeSuperadministratorCommands,
-  homeSuperadministratorRequest,
-} from './operator/home-superadministrator';
+  RETIRE_ORGANIZATION,
+  staffCommands,
+  staffRequest,
+} from './operator/staff-operations';
 import { Profiles, validProfileName } from './profiles';
 import type { Profile } from './profiles';
 import type { KeyStore } from './storage';
@@ -50,7 +51,7 @@ declare const ARBOL_CLI_VERSION: string | undefined;
 const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev';
 /** The API release the commands were generated from. */
 const RELEASE = generation.release;
-const commands = { ...generatedCommands, ...accountOperatorCommands, ...homeSuperadministratorCommands };
+const commands = { ...generatedCommands, ...accountOperatorCommands, ...staffCommands };
 /** Forge names the SDK properties; public operation names can contain hyphenated namespaces. */
 const SDK_PATHS = new Map<string, readonly string[]>(
   Object.values(commands).map((command) => [command.operation, command.sdkPath])
@@ -799,16 +800,20 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     );
   }
   const accountOperator = isAccountOperator(command.operation);
-  const homeSuperadministrator = command.operation === GRANT_HOME_SUPERADMINISTRATOR;
-  const operator = accountOperator || homeSuperadministrator;
+  const name = command.operation;
+  const staffOperation = name === GRANT_HOME_SUPERADMINISTRATOR || name === RETIRE_ORGANIZATION;
+  if (command.operation === RETIRE_ORGANIZATION && organization && organization !== input.organizationId) {
+    throw new UsageError('The selected organization must match the organization being retired.');
+  }
+  const operator = accountOperator || staffOperation;
   if (values['dry-run']) {
     // What would be sent, before any credential is read: nothing leaves this machine.
     const chosen = machine ? null : await selected();
     const api = chosen ? apiOf(chosen.profile) : chosenApi();
-    const target = await previewOrganization(organization, machine, chosen, credentialsFor);
+    const target = await previewOrganization(command.operation === RETIRE_ORGANIZATION ? String(input.organizationId) : organization, machine, chosen, credentialsFor);
     let request;
-    if (homeSuperadministrator) {
-      request = homeSuperadministratorRequest(api, input);
+    if (staffOperation) {
+      request = staffRequest(api, name, input);
     } else if (accountOperator) {
       request = accountOperatorRequest(api, command.operation, input);
     } else {
@@ -848,7 +853,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     }
     if (profile.kind === 'login') {
       const credentials = credentialsFor(name, profile.auth);
-      const login = await credentials.select(organization);
+      const target = command.operation === RETIRE_ORGANIZATION ? String(input.organizationId) : organization;
+      const login = await credentials.select(target);
       if (confirmation) {
         await confirm(`${confirmation}\nOrganization: ${login.organizationId}`);
       }
@@ -866,8 +872,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   let data: unknown;
   try {
     // The exact schema above validates this dynamic boundary; the SDK itself is statically typed.
-    if (homeSuperadministrator) {
-      data = await callHomeSuperadministrator(api, token, input);
+    if (staffOperation) {
+      data = await callStaffOperation(api, token, name, input);
     } else if (accountOperator) {
       data = await callAccountOperator(api, token, command.operation, input);
     } else {
