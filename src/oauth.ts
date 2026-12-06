@@ -6,6 +6,7 @@ import * as oidc from 'openid-client';
 
 import { ORGANIZATION_ID } from './config';
 import type { AuthConfig } from './config';
+import { refreshCanRepeat } from './credentials';
 import type { Credentials, Login, Session } from './credentials';
 
 async function authority(address: string): Promise<oauth.AuthorizationServer> {
@@ -111,7 +112,10 @@ export async function signIn(
       throw new Error('The device verification page must be on the HTTPS issuer');
     }
   }
-  process.stderr.write(`Open ${verify.href} and enter the code ${device.user_code}\n`);
+  process.stderr.write(
+    `Open ${verify.href} and check that Arbol ID shows the code ${device.user_code}\n`
+  );
+  process.stderr.write('For scripts and CI, use an API key instead: arbol auth api-key\n');
   if (organizationId) process.stderr.write(`Select organization ${organizationId} in Arbol ID.\n`);
   if (!noBrowser) openBrowser(complete.href);
   const tokens = await oidc.pollDeviceAuthorizationGrant(provider, device).catch((error: unknown) => {
@@ -226,31 +230,59 @@ export async function forgetAll(credentials: Credentials): Promise<boolean> {
   return confirmed;
 }
 
-/** Refresh once under a cross-process lock. A lost rotating response forces reauthentication. */
+/** A renewal Identity answered and refused, or one that changed who is signed in: it is never repeated. */
+class RefreshRefused extends Error {}
+
+/**
+ * Whether a failed renewal may have reached Identity without its answer reaching the CLI: the network
+ * dropped, it timed out, or Identity failed. Identity's own refusal and a renewal that changed the
+ * signed-in person are answers, and are not repeated.
+ */
+function refreshOutcomeUnknown(error: unknown): boolean {
+  if (error instanceof RefreshRefused) {
+    return false;
+  }
+  if (error instanceof oauth.ResponseBodyError) {
+    return error.status >= 500;
+  }
+  return true;
+}
+
+/**
+ * Refresh under a cross-process lock. The rotating response can be lost after Identity rotated the
+ * token, so the session is marked first; a renewal whose answer was lost is sent again with the same
+ * refresh token while Identity still answers it with the same tokens (REFRESH_REPEAT_MS), from this
+ * command or the next one. Past that window, or when Identity refused it, the person signs in again.
+ */
 async function currentSession(credentials: Credentials, login: Login): Promise<Session> {
   const again = `run arbol auth login --profile ${credentials.profile}`;
   return credentials.locked(login.key, async () => {
     const session = await credentials.session(login);
-    if (session.refreshing) {
+    const repeating = session.refreshing === true;
+    if (repeating && !refreshCanRepeat(session)) {
       throw new Error(`A previous refresh has an unknown outcome; ${again}`);
     }
     // Only a renewable session needs the early refresh window.
     const refreshWindow = session.refreshToken ? 60_000 : 0;
-    if (session.expiresAt > Date.now() + refreshWindow) {
+    if (!repeating && session.expiresAt > Date.now() + refreshWindow) {
       return session;
     }
     if (!session.refreshToken) {
       throw new Error(`The session expired; ${again}`);
     }
     const as = await authority(credentials.config.issuer);
-    await credentials.store.set(login.key, JSON.stringify({ ...session, refreshing: true }));
-    try {
+    const marked = { ...session, refreshing: true, refreshStartedAt: session.refreshStartedAt ?? Date.now() };
+    if (!repeating) {
+      await credentials.store.set(login.key, JSON.stringify(marked));
+    }
+    const refreshToken = session.refreshToken;
+    const renew = async (): Promise<Session> => {
       const response = await oauth.refreshTokenGrantRequest(
         as,
         client(credentials.config),
         oauth.None(),
-        session.refreshToken,
-        { signal: AbortSignal.timeout(30_000) }
+        refreshToken,
+        { signal: AbortSignal.timeout(15_000) }
       );
       const tokens = await oauth.processRefreshTokenResponse(as, client(credentials.config), response);
       if (tokens.id_token) {
@@ -263,24 +295,44 @@ async function currentSession(credentials: Credentials, login: Login): Promise<S
             ? claims.arbol_organization_grant !== session.organizationGrant
             : claims.org_id !== session.organizationId)
         ) {
-          throw new Error('Refresh changed the user or organization');
+          throw new RefreshRefused('Refresh changed the user or organization');
         }
       }
       if (typeof tokens.expires_in !== 'number' || tokens.expires_in <= 0) {
-        throw new Error('Invalid refreshed token lifetime');
+        throw new RefreshRefused('Invalid refreshed token lifetime');
       }
-      const renewed = {
+      const renewed: Session = {
         ...session,
         accessToken: tokens.access_token,
-        refreshToken: tokens.refresh_token ?? session.refreshToken,
+        refreshToken: tokens.refresh_token ?? refreshToken,
         expiresAt: Date.now() + tokens.expires_in * 1000,
         refreshing: false,
+        refreshStartedAt: undefined,
       };
       await credentials.store.set(login.key, JSON.stringify(renewed));
       return renewed;
-    } catch {
-      throw new Error(`Refresh failed or its outcome is unknown. It was not retried; ${again}`);
+    };
+    try {
+      return await renew();
+    } catch (error) {
+      if (!refreshOutcomeUnknown(error)) {
+        throw new Error(`Arbol ID refused the refresh; ${again}`);
+      }
     }
+    // Sent once more, at once, while Identity still answers it with the same tokens.
+    if (refreshCanRepeat(marked)) {
+      try {
+        return await renew();
+      } catch (error) {
+        if (!refreshOutcomeUnknown(error)) {
+          throw new Error(`Arbol ID refused the refresh; ${again}`);
+        }
+      }
+    }
+    if (refreshCanRepeat(marked)) {
+      throw new Error(`Refresh did not reach Arbol ID. Run the command again in a few seconds, or ${again}`);
+    }
+    throw new Error(`Refresh failed or its outcome is unknown; ${again}`);
   });
 }
 

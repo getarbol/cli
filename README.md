@@ -64,8 +64,8 @@ and discovers how to sign in from it, as an MCP client does:
    secret), and the scopes to ask for.
 
 Login prints a verification link and a short code, and opens Arbol ID in the browser.
-With `--no-browser`, open the link on any device and enter the code. Check that the code
-matches your terminal, choose one organization or all your current organizations, and approve.
+The code is not a device ID: it only ties the browser to this terminal. With `--no-browser`, open
+the link on any device and enter the code. Check that the code matches your terminal, choose one organization or all your current organizations, and approve.
 When you approve all, you can switch among them without signing in again. Joining another
 organization later requires new consent. Leaving an organization removes it from this login’s
 authorized list. The CLI receives the tokens
@@ -107,8 +107,10 @@ as it does for `gh`, so the CLI never asks. Like `gh`, any program running as yo
 through it; another user, a backup or a stolen disk cannot. The key never appears in a command line.
 
 Each refresh is locked across processes. Before a rotating exchange the keyring records an
-in-progress marker. A lost response or crash requires a fresh login, never a blind retry with the
-previous refresh token. A stale `.lock` after a crashed process is removed only after confirming that
+in-progress marker. Arbol ID answers a renewal sent again within thirty seconds with the same tokens
+and issues nothing new, so a lost response is sent again once at once, and the next command may send
+it again within twenty seconds of the first try. After that, or when Arbol ID refused the renewal, sign
+in again. A session lasts thirty days after its last renewal. A stale `.lock` after a crashed process is removed only after confirming that
 process stopped; then log in again. Logout removes local credentials even if remote revocation fails
 and reports that uncertainty. It does not pretend already-issued tokens vanish immediately.
 

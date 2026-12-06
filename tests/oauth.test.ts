@@ -49,7 +49,7 @@ test('device authorization takes the organization the sign-in chooses, serialize
   let exchanged = 0;
   let refreshes = 0;
   let revocations = 0;
-  let loseRefresh = false;
+  let loseRefresh = 0;
   let wrongOrganization = false;
   let multiple = false;
   async function token(): Promise<string> {
@@ -135,8 +135,9 @@ test('device authorization takes the organization the sign-in chooses, serialize
           });
         }
         refreshes++;
-        if (loseRefresh) {
-          throw new Error('Synthetic lost rotating response');
+        if (loseRefresh > 0) {
+          loseRefresh--;
+          throw new TypeError('Synthetic lost rotating response');
         }
         return Response.json({
           access_token: 'synthetic-renewed',
@@ -170,11 +171,23 @@ test('device authorization takes the organization the sign-in chooses, serialize
     expect(refreshes).toBe(1);
     session = await credentials.session(profile);
     expect(session.refreshToken).toBe('synthetic-rotated');
-    loseRefresh = true;
+    // A lost answer is sent again at once with the same token, and the session goes on.
+    loseRefresh = 1;
     await store.set(profile.key, JSON.stringify({ ...session, expiresAt: 0 }));
-    await expect(accessToken(credentials)).rejects.toThrow('not retried');
+    expect(await accessToken(credentials)).toBe('synthetic-renewed');
+    expect(refreshes).toBe(3);
+    session = await credentials.session(profile);
+    expect(session.refreshing).toBe(false);
+    // Lost every time: the next command may still repeat it inside Identity's window, and not after.
+    loseRefresh = Number.POSITIVE_INFINITY;
+    await store.set(profile.key, JSON.stringify({ ...session, expiresAt: 0 }));
+    await expect(accessToken(credentials)).rejects.toThrow('in a few seconds');
+    expect(refreshes).toBe(5);
+    session = await credentials.session(profile);
+    expect(session.refreshing).toBe(true);
+    await store.set(profile.key, JSON.stringify({ ...session, refreshStartedAt: Date.now() - 60_000 }));
     await expect(accessToken(credentials)).rejects.toThrow('previous refresh');
-    expect(refreshes).toBe(2);
+    expect(refreshes).toBe(5);
     wrongOrganization = true;
     // arbol auth switch names the organization the person chose; another one signed in is refused.
     await expect(login(credentials, { noBrowser: true, organizationId: 'org_fixture' })).rejects.toThrow(

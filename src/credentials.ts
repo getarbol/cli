@@ -30,10 +30,27 @@ export interface Session {
   subject: string;
   organizationId: string;
   refreshing?: boolean;
+  /** When the renewal still marked `refreshing` was first sent. */
+  refreshStartedAt?: number;
+}
+
+/**
+ * Identity answers a renewal sent again within thirty seconds with the very same tokens, and issues
+ * nothing new (REFRESH_TOKEN_REUSE_SECONDS in Arbol ID). The CLI repeats one whose answer was lost only
+ * well inside that window; after it, the old token would end the sign-in.
+ */
+export const REFRESH_REPEAT_MS = 20_000;
+
+/** Whether a renewal whose answer was lost may still be sent again with the same refresh token. */
+export function refreshCanRepeat(session: Session, now = Date.now()): boolean {
+  return session.refreshStartedAt !== undefined && now - session.refreshStartedAt < REFRESH_REPEAT_MS;
 }
 
 export function sessionRequiresLogin(session: Session): boolean {
-  return Boolean(session.refreshing || (!session.refreshToken && session.expiresAt <= Date.now()));
+  if (session.refreshing) {
+    return !refreshCanRepeat(session);
+  }
+  return !session.refreshToken && session.expiresAt <= Date.now();
 }
 
 export interface SecretStore {
