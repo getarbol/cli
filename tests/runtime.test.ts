@@ -70,12 +70,12 @@ async function keyProfile(on: Awaited<ReturnType<typeof machine>>, name: string,
   return key;
 }
 
-test('retirement refuses a mismatched selection and requires a human profile', async () => {
+test('the former Meristemo and staff retirement commands are unavailable', async () => {
   const on = await machine();
-  await keyProfile(on, 'ci');
-  const input = ['meristemo','organizations','retire','org_Fixture','--slug','fixture','--reason','Fixture cleanup','--yes'];
-  await expect(run([...input, '--organization','org_Other'], on)).rejects.toThrow('must match');
-  await expect(run([...input, '--profile','ci'], on)).rejects.toThrow('requires a user signed in through Arbol ID');
+  const target = ['organizations', 'retire', 'org_Fixture', '--dry-run'];
+  for (const service of ['meristemo', 'staff']) {
+    await expect(run([service, ...target], on)).rejects.toThrow('Unknown command');
+  }
 });
 
 describe('commands Forge generated', () => {
