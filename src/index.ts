@@ -36,12 +36,6 @@ import {
   isAccountOperator,
   OperatorRefusal,
 } from './operator/account-connections';
-import {
-  callStaffOperation,
-  RETIRE_ORGANIZATION,
-  staffCommands,
-  staffRequest,
-} from './operator/staff-operations';
 import { Profiles, validProfileName } from './profiles';
 import type { Profile } from './profiles';
 import type { KeyStore } from './storage';
@@ -51,7 +45,7 @@ declare const ARBOL_CLI_VERSION: string | undefined;
 const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev';
 /** The API release the commands were generated from. */
 const RELEASE = generation.release;
-const commands = { ...generatedCommands, ...accountOperatorCommands, ...staffCommands };
+const commands = { ...generatedCommands, ...accountOperatorCommands };
 /** Forge names the SDK properties; public operation names can contain hyphenated namespaces. */
 const SDK_PATHS = new Map<string, readonly string[]>(
   Object.values(commands).map((command) => [command.operation, command.sdkPath])
@@ -70,9 +64,6 @@ const SERVICE_IDS = new Map<string, string>(
     name.split(' ')[0] ?? '',
   ])
 );
-
-// Existing scripts can still use the former command prefix.
-SERVICE_IDS.set('staff', 'meristemo');
 
 /** The words as the commands spell them: a service typed by its published id becomes its command word. */
 function commandWords(words: string[]): string[] {
@@ -1051,21 +1042,14 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   const accountOperator = isAccountOperator(command.operation);
   const name = command.operation;
-  const staffOperation = name === RETIRE_ORGANIZATION;
-  if (command.operation === RETIRE_ORGANIZATION && organization && organization !== input.organizationId) {
-    throw new UsageError('The selected organization must match the organization being retired.');
-  }
-  const operator = accountOperator || staffOperation;
   const effect = sensitiveEffect(name, input);
   if (values['dry-run']) {
     // What would be sent, before any credential is read: nothing leaves this machine.
     const chosen = machine ? null : await selected();
     const api = chosen ? apiOf(chosen.profile) : chosenApi();
-    const target = await previewOrganization(command.operation === RETIRE_ORGANIZATION ? String(input.organizationId) : organization, machine, chosen, credentialsFor);
+    const target = await previewOrganization(organization, machine, chosen, credentialsFor);
     let request;
-    if (staffOperation) {
-      request = staffRequest(api, input);
-    } else if (accountOperator) {
+    if (accountOperator) {
       request = accountOperatorRequest(api, command.operation, input);
     } else {
       request = await dryRun(api, command.operation, input);
@@ -1102,7 +1086,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   let api: string;
   let targetOrganization: string | null = null;
   let confirmed = false;
-  if (operator && machine) throw new UsageError('This operation requires a user signed in through Arbol ID');
+  if (accountOperator && machine) throw new UsageError('This operation requires a user signed in through Arbol ID');
   if (name === WALLET_TOP_UP && machine) throw new UsageError('Credit purchases require a user login.');
   if (machine) {
     if (values['api-key-stdin'] && process.env.ARBOL_API_KEY) {
@@ -1117,7 +1101,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     api = chosenApi();
   } else {
     const { name, profile } = await required();
-    if (operator && profile.kind !== 'login')
+    if (accountOperator && profile.kind !== 'login')
       throw new UsageError('This operation requires a user signed in through Arbol ID');
     api = apiOf(profile);
     if (process.env.ARBOL_API_URL && chosenApi() !== api) {
@@ -1125,8 +1109,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     }
     if (profile.kind === 'login') {
       const credentials = credentialsFor(name, profile.auth);
-      const target = command.operation === RETIRE_ORGANIZATION ? String(input.organizationId) : organization;
-      const login = await credentials.select(target);
+      const login = await credentials.select(organization);
       targetOrganization = login.organizationId;
       if (confirmation && !values.yes) {
         await confirm(`${confirmation}\nOrganization: ${login.organizationId}`);
@@ -1151,9 +1134,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   let data: unknown;
   try {
     // The exact schema above validates this dynamic boundary; the SDK itself is statically typed.
-    if (staffOperation) {
-      data = await callStaffOperation(api, token, input);
-    } else if (accountOperator) {
+    if (accountOperator) {
       data = await callAccountOperator(api, token, command.operation, input);
     } else {
       data = await call(createClient({ baseUrl: api, token }), command.operation, input);
