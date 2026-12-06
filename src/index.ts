@@ -35,6 +35,12 @@ import {
   isAccountOperator,
   OperatorRefusal,
 } from './operator/account-connections';
+import {
+  callHomeSuperadministrator,
+  GRANT_HOME_SUPERADMINISTRATOR,
+  homeSuperadministratorCommands,
+  homeSuperadministratorRequest,
+} from './operator/home-superadministrator';
 import { Profiles, validProfileName } from './profiles';
 import type { Profile } from './profiles';
 import type { KeyStore } from './storage';
@@ -44,7 +50,7 @@ declare const ARBOL_CLI_VERSION: string | undefined;
 const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev';
 /** The API release the commands were generated from. */
 const RELEASE = generation.release;
-const commands = { ...generatedCommands, ...accountOperatorCommands };
+const commands = { ...generatedCommands, ...accountOperatorCommands, ...homeSuperadministratorCommands };
 /** Forge names the SDK properties; public operation names can contain hyphenated namespaces. */
 const SDK_PATHS = new Map<string, readonly string[]>(
   Object.values(commands).map((command) => [command.operation, command.sdkPath])
@@ -792,15 +798,22 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       `Invalid input: ${reasons.slice(0, 5).join('; ')}${reasons.length > 5 ? '; …' : ''}`
     );
   }
-  const operator = isAccountOperator(command.operation);
+  const accountOperator = isAccountOperator(command.operation);
+  const homeSuperadministrator = command.operation === GRANT_HOME_SUPERADMINISTRATOR;
+  const operator = accountOperator || homeSuperadministrator;
   if (values['dry-run']) {
     // What would be sent, before any credential is read: nothing leaves this machine.
     const chosen = machine ? null : await selected();
     const api = chosen ? apiOf(chosen.profile) : chosenApi();
     const target = await previewOrganization(organization, machine, chosen, credentialsFor);
-    const request = operator
-      ? accountOperatorRequest(api, command.operation, input)
-      : await dryRun(api, command.operation, input);
+    let request;
+    if (homeSuperadministrator) {
+      request = homeSuperadministratorRequest(api, input);
+    } else if (accountOperator) {
+      request = accountOperatorRequest(api, command.operation, input);
+    } else {
+      request = await dryRun(api, command.operation, input);
+    }
     process.stdout.write(`${JSON.stringify({ ...request, organization: target }, null, 2)}\n`);
     return;
   }
@@ -810,7 +823,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   let token: string;
   let api: string;
-  if (operator && machine) throw new UsageError('Account administration requires a staff user login');
+  if (operator && machine) throw new UsageError('This operation requires a staff user login');
   if (machine) {
     if (confirmation) {
       await confirm(`${confirmation}\nOrganization: assigned to the API key`);
@@ -828,7 +841,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   } else {
     const { name, profile } = await required();
     if (operator && profile.kind !== 'login')
-      throw new UsageError('Account administration requires a staff user login');
+      throw new UsageError('This operation requires a staff user login');
     api = apiOf(profile);
     if (process.env.ARBOL_API_URL && chosenApi() !== api) {
       throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
@@ -853,9 +866,13 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   let data: unknown;
   try {
     // The exact schema above validates this dynamic boundary; the SDK itself is statically typed.
-    data = operator
-      ? await callAccountOperator(api, token, command.operation, input)
-      : await call(createClient({ baseUrl: api, token }), command.operation, input);
+    if (homeSuperadministrator) {
+      data = await callHomeSuperadministrator(api, token, input);
+    } else if (accountOperator) {
+      data = await callAccountOperator(api, token, command.operation, input);
+    } else {
+      data = await call(createClient({ baseUrl: api, token }), command.operation, input);
+    }
   } catch (error) {
     // A write that got no answer may still have happened.
     if (!(error instanceof ApiError) && !(error instanceof OperatorRefusal) && command.effect !== 'read') {
