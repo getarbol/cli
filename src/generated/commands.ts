@@ -1333,6 +1333,81 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "account organization-apps list": {
+    "operation": "account.organizationApps.list",
+    "sdkPath": [
+      "account",
+      "organizationApps",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List the organization's own apps",
+    "description": "The apps built for the current organization, by name: where each one opens, the APIs it calls and who signs in to it, which is every member of the organization.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "account organizations list": {
     "operation": "account.organizations.list",
     "sdkPath": [
@@ -40995,6 +41070,51 @@ export const schemaComponents = {
       }
     }
   },
+  "AccountListOrganizationAppsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountListOrganizationAppsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountListOrganizationAppsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
   "AccountListOrganizationsServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -41694,6 +41814,113 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "AccountOrganizationApp": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "url",
+      "apis",
+      "access"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Its sign-in client."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "url": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https://"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Where it opens; null when it registered no address."
+      },
+      "apis": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https://"
+        },
+        "maxItems": 20,
+        "description": "The APIs it calls in the organization's name."
+      },
+      "access": {
+        "type": "string",
+        "const": "organization",
+        "description": "Who signs in to it: every member of the organization, and nobody else."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountOrganizationAppPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AccountOrganizationApp"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountOrganizationAppPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountOrganizationAppPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
   },
   "AccountOrganizationPage": {
     "type": "object",
@@ -252880,6 +253107,38 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountOrganizationAppsListInput": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
       }
     },
     "additionalProperties": false
