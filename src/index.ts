@@ -38,7 +38,6 @@ import {
 } from './operator/account-connections';
 import {
   callStaffOperation,
-  GRANT_HOME_SUPERADMINISTRATOR,
   RETIRE_ORGANIZATION,
   staffCommands,
   staffRequest,
@@ -1049,7 +1048,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   const accountOperator = isAccountOperator(command.operation);
   const name = command.operation;
-  const staffOperation = name === GRANT_HOME_SUPERADMINISTRATOR || name === RETIRE_ORGANIZATION;
+  const staffOperation = name === RETIRE_ORGANIZATION;
   if (command.operation === RETIRE_ORGANIZATION && organization && organization !== input.organizationId) {
     throw new UsageError('The selected organization must match the organization being retired.');
   }
@@ -1062,7 +1061,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     const target = await previewOrganization(command.operation === RETIRE_ORGANIZATION ? String(input.organizationId) : organization, machine, chosen, credentialsFor);
     let request;
     if (staffOperation) {
-      request = staffRequest(api, name, input);
+      request = staffRequest(api, input);
     } else if (accountOperator) {
       request = accountOperatorRequest(api, command.operation, input);
     } else {
@@ -1150,7 +1149,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   try {
     // The exact schema above validates this dynamic boundary; the SDK itself is statically typed.
     if (staffOperation) {
-      data = await callStaffOperation(api, token, name, input);
+      data = await callStaffOperation(api, token, input);
     } else if (accountOperator) {
       data = await callAccountOperator(api, token, command.operation, input);
     } else {

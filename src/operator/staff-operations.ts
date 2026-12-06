@@ -1,8 +1,6 @@
 import { DEFAULT_API } from '../config';
 import { OperatorRefusal } from './account-connections';
 
-export const GRANT_HOME_SUPERADMINISTRATOR = 'staff.superadministrators.grant';
-
 export const RETIRE_ORGANIZATION = 'staff.organizations.retire';
 
 export const staffCommands = {
@@ -25,36 +23,17 @@ export const staffCommands = {
       additionalProperties: false,
     },
     title: 'Retire an organization',
-    description: 'Retire the selected organization and revoke its sign-in access as an Arbol AI superadministrator.',
+    description: 'Retire the selected organization and revoke its sign-in access as a member of the Meristemo team.',
     effect: 'delete' as const,
     confirmation: 'Permanently retire this organization and revoke its access?',
     hidden: true,
   },
-  'staff superadministrators grant': {
-    operation: GRANT_HOME_SUPERADMINISTRATOR,
-    sdkPath: [] as string[],
-    pathField: 'userId',
-    fields: [] as { name: string; flag: string; kind: 'string'; required: boolean; description: string }[],
-    inputSchema: {
-      type: 'object',
-      properties: { userId: { type: 'string', pattern: '^[\\w.-]+\\|[\\w.@|-]{1,200}$' } },
-      required: ['userId'],
-      additionalProperties: false,
-    },
-    title: 'Grant Arbol AI superadministrator access',
-    description: 'Give a verified Arbol employee superadministrator access through the internal operator tools.',
-    effect: 'write' as const,
-    confirmation: null,
-    hidden: true,
-  },
 };
 
-type StaffOperation = typeof GRANT_HOME_SUPERADMINISTRATOR | typeof RETIRE_ORGANIZATION;
-
-export function staffRequest(api: string, operation: StaffOperation, input: Record<string, unknown>, useRunner = false) {
-  const tool = operation === RETIRE_ORGANIZATION ? 'internal_retire_organization' : 'internal_grant_home_superadministrator';
+export function staffRequest(api: string, input: Record<string, unknown>, useRunner = false) {
+  const tool = 'internal_retire_organization';
   return {
-    operation,
+    operation: RETIRE_ORGANIZATION,
     method: 'POST',
     url: new URL('/', api === DEFAULT_API ? 'https://mcp.getarbol.com' : api).href,
     body: {
@@ -93,13 +72,13 @@ async function rpc(url: string, token: string, body: object) {
   return { answer: JSON.parse(json ?? 'null'), requestId: response.headers.get('x-request-id') };
 }
 
-export async function callStaffOperation(api: string, token: string, operation: StaffOperation, input: Record<string, unknown>) {
-  const { url } = staffRequest(api, operation, input);
+export async function callStaffOperation(api: string, token: string, input: Record<string, unknown>) {
+  const { url } = staffRequest(api, input);
   const listing = await rpc(url, token, { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
   const tools = listing.answer?.result?.tools;
   if (!Array.isArray(tools)) throw new Error('Unable to read the staff tool catalog');
   const useRunner = tools.some((tool: { name: string }) => tool.name === 'run_write_tool');
-  const request = staffRequest(api, operation, input, useRunner);
+  const request = staffRequest(api, input, useRunner);
   const { answer, requestId } = await rpc(url, token, request.body);
   if (answer?.error?.code === -32602) throw new OperatorRefusal('TOOL_UNAVAILABLE', requestId);
   if (!answer?.result?.content?.[0]?.text) throw new Error('Invalid staff tool response');
@@ -110,14 +89,8 @@ export async function callStaffOperation(api: string, token: string, operation: 
       : 'OUTCOME_UNKNOWN';
     throw new OperatorRefusal(code, requestId);
   }
-  if (operation === RETIRE_ORGANIZATION) {
-    if (value?.organizationId !== input.organizationId || typeof value.requestRef !== 'string' || typeof value.retiredAt !== 'string') {
-      throw new Error('Invalid Identity retirement receipt');
-    }
-    return value;
-  }
-  if (value?.userId !== input.userId || value?.staffLevel !== 'superadmin' || !Array.isArray(value.roles)) {
-    throw new Error('Invalid Identity receipt');
+  if (value?.organizationId !== input.organizationId || typeof value.requestRef !== 'string' || typeof value.retiredAt !== 'string') {
+    throw new Error('Invalid Identity retirement receipt');
   }
   return value;
 }
