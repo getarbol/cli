@@ -1667,6 +1667,57 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "account products update": {
+    "operation": "account.products.update",
+    "sdkPath": [
+      "account",
+      "products",
+      "update"
+    ],
+    "pathField": "productId",
+    "fields": [
+      {
+        "name": "arbiRole",
+        "flag": "arbi-role",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "productId",
+        "arbiRole"
+      ],
+      "properties": {
+        "productId": {
+          "type": "string",
+          "pattern": "^(raiz|agenda|ambar|account)$",
+          "description": "The product: raiz, agenda, ambar or account."
+        },
+        "arbiRole": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "A role name, such as calendar:operator."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Set Arbi's product role",
+    "description": "Set the highest role Arbi may use in this organization's product. A null role turns its tools off.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "account registry-installations update": {
     "operation": "account.registryInstallations.update",
     "sdkPath": [
@@ -41982,6 +42033,7 @@ export const schemaComponents = {
     "required": [
       "id",
       "roles",
+      "arbiRole",
       "seatsInUse",
       "seatsAllowed"
     ],
@@ -42017,6 +42069,20 @@ export const schemaComponents = {
         },
         "maxItems": 3,
         "description": "The roles an administrator may give in it, most access first."
+      },
+      "arbiRole": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "A role name, such as calendar:operator."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The highest role Arbi may use for this product. Null disables its tools."
       },
       "seatsInUse": {
         "type": "integer",
@@ -43687,6 +43753,149 @@ export const schemaComponents = {
     }
   },
   "AccountUpdateMemberServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountAccountNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "ACCOUNT_NOT_CONFIGURED": "#/components/schemas/AccountAccountNotConfiguredFailure",
+        "IDENTITY_UNAVAILABLE": "#/components/schemas/AccountIdentityUnavailableFailure"
+      }
+    }
+  },
+  "AccountUpdateProductBody": {
+    "type": "object",
+    "required": [
+      "arbiRole"
+    ],
+    "properties": {
+      "arbiRole": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "A role name, such as calendar:operator."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountUpdateProductResult": {
+    "type": "object",
+    "required": [
+      "productId",
+      "arbiRole"
+    ],
+    "properties": {
+      "productId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "raiz"
+          },
+          {
+            "type": "string",
+            "const": "agenda"
+          },
+          {
+            "type": "string",
+            "const": "ambar"
+          },
+          {
+            "type": "string",
+            "const": "account"
+          }
+        ],
+        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+      },
+      "arbiRole": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "A role name, such as calendar:operator."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "AccountUpdateProductResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/AccountUpdateProductResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountUpdateProductServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/AccountUpdateProductServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "AccountUpdateProductServiceUnavailableFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
@@ -253251,6 +253460,34 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AccountProductsUpdateInput": {
+    "type": "object",
+    "required": [
+      "productId",
+      "arbiRole"
+    ],
+    "properties": {
+      "productId": {
+        "type": "string",
+        "pattern": "^(raiz|agenda|ambar|account)$",
+        "description": "The product: raiz, agenda, ambar or account."
+      },
+      "arbiRole": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "A role name, such as calendar:operator."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
   "AccountRegistryInstallationsUpdateInput": {
     "type": "object",
     "required": [
@@ -272786,4 +273023,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:manage","account:connections:operate","account:connections:read","account:connections:reconcile","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","account:products:read","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","axxa:authorizations:read","axxa:connections:read","axxa:connections:write","axxa:eligibility:read","axxa:provider:read","comfachoco:affiliations:read","comfachoco:connections:read","comfachoco:connections:write","comfachoco:mcp:use","famisanar:affiliations:read","famisanar:connections:write","gmedic:agendas:read","gmedic:appointments:read","gmedic:appointments:write","gmedic:availability:read","gmedic:catalogs:read","gmedic:connections:read","gmedic:connections:write","gmedic:patient-notes:read","gmedic:patient-notes:write","gmedic:patients:read","gmedic:patients:write","gmedic:sessions:read","gmedic:sessions:write","insights:reports:read","nueva-eps:affiliations:read","nueva-eps:connections:read","nueva-eps:connections:write","nueva-eps:precursoras:read","oficlinic:appointments:read","oficlinic:appointments:write","oficlinic:availability:read","oficlinic:connections:read","oficlinic:connections:write","oficlinic:daily-roster:read","oficlinic:mcp:use","oficlinic:patients:read","oficlinic:patients:write","oficlinic:payers:read","oficlinic:professionals:read","oficlinic:services:read","oficlinic:services:write","pijaos-salud:affiliations:read","pijaos-salud:connections:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read","salud-total:affiliations:read","salud-total:authorizations:read","salud-total:connections:read","salud-total:connections:write","salud-total:filings:read","salud-total:invoices:read","salud-total:notices:read","salud-total:portals:read","salud-total:references:read","sanitas:affiliations:read","sanitas:connections:read","sanitas:connections:write","sura:affiliations:read","sura:appointments:read","sura:appointments:write","sura:connections:read","sura:connections:write","visoft:appointments:read","visoft:appointments:write","visoft:connections:read","visoft:connections:write","visoft:patients:write"] as const;
+export const humanScopes = ["account:api-keys:read","account:api-keys:write","account:billing:operate","account:billing:read","account:billing:write","account:connections:manage","account:connections:operate","account:connections:read","account:connections:reconcile","account:connections:write","account:members:read","account:members:write","account:organizations:read","account:organizations:write","account:products:read","agenda:appointments:read","agenda:appointments:write","agenda:availability:read","agenda:bookings:read","agenda:bookings:write","agenda:locations:read","agenda:offerings:read","agenda:offerings:write","agenda:resources:read","agenda:resources:write","agenda:schedule-rules:read","agenda:schedule-rules:write","agenda:services:read","agenda:services:write","agenda:waitlist:read","agenda:waitlist:write","arbol:integrations:read","arbol:integrations:write","raiz:agents:read","raiz:agents:write","raiz:campaigns:read","raiz:campaigns:write","raiz:changes:read","raiz:channels:read","raiz:channels:write","raiz:contacts:read","raiz:contacts:write","raiz:conversations:read","raiz:conversations:write","raiz:definitions:read","raiz:definitions:write","raiz:facts:write","raiz:knowledge:read","raiz:knowledge:write","raiz:organization:read","raiz:organization:write","raiz:profiles:read","raiz:profiles:write","raiz:reports:read","raiz:staff:operate","raiz:suppressions:read","raiz:suppressions:write","raiz:tasks:read","raiz:tasks:write","raiz:templates:read","raiz:templates:write","raiz:voices:read"] as const;
