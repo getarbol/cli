@@ -319,7 +319,7 @@ export async function accessToken(credentials: Credentials, selected?: Login): P
   return result.access_token;
 }
 
-export async function logout(credentials: Credentials): Promise<void> {
+export async function logout(credentials: Credentials, quiet = false): Promise<void> {
   const login = await credentials.active();
   await credentials.locked(login.key, async () => {
     const session = await credentials.session(login);
@@ -349,8 +349,10 @@ export async function logout(credentials: Credentials): Promise<void> {
         'Local credentials removed, but remote refresh-token revocation could not be confirmed'
       );
     }
-    process.stderr.write(
-      'Local credentials removed and refresh-token revocation requested. Existing access tokens expire normally.\n'
-    );
+    if (!quiet) {
+      process.stderr.write(
+        'Local credentials removed and refresh-token revocation requested. Existing access tokens expire normally.\n'
+      );
+    }
   });
 }

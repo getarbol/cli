@@ -123,6 +123,7 @@ export function generationDocument(
       'x-arbol-document': {
         personScopes,
         schemas: ((document.components as JsonObject).schemas ?? {}) as JsonObject,
+        resultSchemas: Object.fromEntries(operations.map((op) => [op.id, schemas[op.outputType]])),
       },
       responses: {
         // Every schema a client types is a model: Forge models what the document's methods use.

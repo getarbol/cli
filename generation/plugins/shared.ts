@@ -51,6 +51,7 @@ export interface Operation {
 export interface DocumentData {
   personScopes: string[];
   schemas: Record<string, unknown>;
+  resultSchemas: Record<string, unknown>;
 }
 
 export interface Surfaces {

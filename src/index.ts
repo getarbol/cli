@@ -26,6 +26,7 @@ import { Credentials, sessionRequiresLogin } from './credentials';
 import { discover, discoverResource } from './discovery';
 import { commands as generatedCommands, schemaComponents } from './generated/commands';
 import generation from './generated/generation.json' with { type: 'json' };
+import { resultSchemas } from './generated/result-schemas';
 import { accessToken, approvedMemberships, forgetAll, keep, login, logout, revoke, signIn } from './oauth';
 import type { SignedIn } from './oauth';
 import {
@@ -58,7 +59,8 @@ const SDK_PATHS = new Map<string, readonly string[]>(
 );
 
 /** The services this release serves, as their commands spell them: one word each (`saludtotal`). */
-const SERVICES = [...new Set(Object.keys(commands).map((name) => name.split(' ')[0]))].toSorted();
+const publicCommands = Object.entries(commands).filter(([, command]) => !command.hidden);
+const SERVICES = [...new Set(publicCommands.map(([name]) => name.split(' ')[0]))].toSorted();
 /**
  * A service's published id, as the API, MCP and older releases of this CLI spell it (`salud-total`),
  * and the word its commands use now. Either one runs the command; help shows the word.
@@ -110,14 +112,17 @@ Flags
   --organization <org_…>          Use a saved organization for just this command
   --input <file|->                JSON input (- reads stdin); flags override its fields
   --api-key-stdin                 Read an API key (arb_live_…) from stdin, for this command only
-  --json                          Machine-readable output for auth status, auth profiles and org list
+  --json                          Print one JSON result or a structured error
+  --non-interactive               Disable terminal prompts
   --dry-run                       Show the request without sending it
-  -y, --yes                       Confirm a deletion without asking
+  -y, --yes                       Confirm a consequential operation without asking
   -h, --help                      Help for any command
   -v, --version                   Print the version
 
 Examples
   arbol auth login
+  arbol help search "list agents"
+  arbol raiz agents list --help --json
   arbol org list
   arbol org use org_example
   arbol agenda appointments list --limit 25
@@ -133,8 +138,28 @@ More at https://github.com/getarbol/project-arbol-cli
 `;
 
 /** A mistake in how the command was typed: exit code 2, as POSIX tools do. */
-class UsageError extends Error {
+type FailureDetails = {
+  status?: 'error' | 'action_required';
+  exitCode?: number;
+  userActionRequired?: boolean;
+  data?: Record<string, unknown>;
+  requestId?: string;
+  retryable?: boolean;
+  next?: { command: string; argv: string[]; when?: string }[];
+};
+
+class CliError extends Error {
+  constructor(readonly reason: string, message: string, readonly details: FailureDetails = {}) {
+    super(message);
+  }
+}
+
+class UsageError extends CliError {
   override name = 'UsageError';
+
+  constructor(message: string, reason = 'invalid_arguments', details: FailureDetails = {}) {
+    super(reason, message, { exitCode: 2, ...details });
+  }
 }
 
 /** `arb_live_<client id>_<client secret>`, as the API reads it. */
@@ -142,11 +167,53 @@ const API_KEY = /^arb_(?:live|test)_([A-Za-z0-9]{16,64})_[A-Za-z0-9_-]{32,128}$/
 
 type Command = (typeof commands)[keyof typeof commands];
 type Field = Command['fields'][number] & { choices?: readonly unknown[]; default?: unknown };
+const commandsByName = new Map<string, Command>(Object.entries(commands));
+const WALLET_TOP_UP = 'account.walletTopUps.create';
+const ROTATE_API_KEY = 'account.apiKeys.rotate';
+const CREATE_API_KEY = 'account.apiKeys.create';
+const SENSITIVE_OPERATIONS = {
+  [WALLET_TOP_UP]: 'Confirm the credit purchase and its cost. With --yes, also pass --organization.',
+  [ROTATE_API_KEY]: 'Confirm replacing the secret of the specified API key.',
+} as const;
+
+const BUILTIN_HELP: Readonly<Record<string, readonly [summary: string, argumentsAndOptions: string]>> = {
+  'auth login': ['Sign in with an OAuth device code', '[--profile <NAME>] [--no-browser]'],
+  'auth api-key': ['Read and save an API key from stdin', '[--profile <NAME>] [--json]'],
+  'auth profiles': ['List saved profiles and mark the default', '[--json]'],
+  'auth use': ['Make a profile the default', '<PROFILE> [--json]'],
+  'auth status': ['Show the selected credential and verify it with --check', '[--profile <NAME>] [--organization <ID>] [--check] [--json]'],
+  'auth logout': ["Sign out or forget the profile's saved API key", '[--profile <NAME>] [--json]'],
+  'org list': ['List the organizations approved for the login', '[--profile <NAME>] [--json]'],
+  'org use': ['Change the default organization of a login profile', '[<NAME|ID>] [--profile <NAME>] [--no-browser] [--json]'],
+  'help search': ['Search for commands by name, description and options', '<QUERY> [--json]'],
+  'connections tools list': ['List the tools offered by a custom connection', '<CONNECTION_ID> [--profile <NAME>] [--organization <ID>] [--dry-run] [--json]'],
+  'connections tools run': ['Run a tool on a custom connection', '<CONNECTION_ID> <TOOL> [--arguments <JSON> | --input <FILE|->] [--profile <NAME>] [--organization <ID>] [--dry-run] [--json]'],
+};
+const textResult = { type: 'string' };
+const nullableTextResult = { type: ['string', 'null'] };
+const objectResult = (properties: Record<string, object>, required = Object.keys(properties)) =>
+  ({ type: 'object', properties, required });
+const builtinResults: Record<string, object> = {
+  'auth api-key': objectResult({
+    profile: textResult, keyId: textResult, organizationId: nullableTextResult, outcome: { const: 'saved' },
+  }),
+  'auth use': objectResult({ profile: textResult, outcome: { const: 'selected' } }),
+  'auth logout': objectResult({
+    profile: textResult, outcome: { enum: ['forgotten', 'signed_out'] }, remoteRevocation: { const: 'not_requested' },
+  }, ['profile', 'outcome']),
+  'org list': { type: 'array', items: objectResult({ id: textResult, name: textResult, current: { type: 'boolean' } }) },
+  'org use': objectResult({
+    organizationId: textResult, organizationName: nullableTextResult, outcome: { const: 'selected' },
+  }),
+  'connections tools list': { type: 'array' },
+  'connections tools run': { description: 'The successful result returned by the connection’s MCP tool.' },
+};
 const GLOBAL = {
   check: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
   json: { type: 'boolean' },
+  'non-interactive': { type: 'boolean' },
   yes: { type: 'boolean', short: 'y' },
   'dry-run': { type: 'boolean' },
   'no-browser': { type: 'boolean' },
@@ -155,6 +222,25 @@ const GLOBAL = {
   organization: { type: 'string' },
   profile: { type: 'string' },
 } as const;
+
+function routingArgs(argv: string[]) {
+  return parseArgs({ args: argv, allowPositionals: true, strict: false, options: {
+    ...GLOBAL, ...CONNECTION_FLAGS, all: { type: 'boolean' },
+  } });
+}
+
+function writeJson(result: unknown, explicit = false, indent = 2): void {
+  let spacing: number | undefined = indent;
+  if (explicit) spacing = process.stdout.isTTY ? 2 : undefined;
+  process.stdout.write(`${JSON.stringify(result ?? null, null, spacing)}\n`);
+}
+
+function mayPrompt(values: { json?: boolean; 'non-interactive'?: boolean; input?: string; 'api-key-stdin'?: boolean }) {
+  return Boolean(process.stdin.isTTY && process.stderr.isTTY && !values.json &&
+    !values['non-interactive'] && !process.env.CI && !process.env.CODEX_CI &&
+    !process.env.CODEX_THREAD_ID && !process.env.CLAUDECODE &&
+    values.input !== '-' && !values['api-key-stdin']);
+}
 
 async function stdin(limit: number): Promise<string> {
   const chunks: Buffer[] = [];
@@ -180,9 +266,8 @@ async function boundedFile(path: string, limit = 16 * 1024 * 1024): Promise<Buff
 function findCommand(words: string[]): { name: string; command: Command } | null {
   for (const length of [3, 2]) {
     const name = words.slice(0, length).join(' ');
-    if (words.length >= length && Object.hasOwn(commands, name)) {
-      return { name, command: commands[name as keyof typeof commands] };
-    }
+    const command = words.length >= length ? commandsByName.get(name) : undefined;
+    if (command) return { name, command };
   }
   return null;
 }
@@ -247,24 +332,155 @@ function usage(name: string, command: Command): string {
     ...(fields.length ? ['', `Flags\n${fields.map(flagHelp).join('\n')}`] : []),
     '',
     `Example\n  ${example}`,
-    ...(command.confirmation ? ['', 'It asks for confirmation; --yes confirms it in a script.'] : []),
+    ...(command.confirmation || Object.hasOwn(SENSITIVE_OPERATIONS, command.operation)
+      ? ['', 'Confirmation is required. Use --yes to confirm in a script.',
+          SENSITIVE_OPERATIONS[command.operation as keyof typeof SENSITIVE_OPERATIONS] ?? ''].filter(Boolean)
+      : []),
     '',
     `It calls ${command.operation}${command.effect === 'read' ? '' : ` (${command.effect})`}. --dry-run shows the request without sending it.`,
     '',
   ].join('\n');
 }
 
+const helpPaths = [...Object.keys(BUILTIN_HELP), ...publicCommands.map(([name]) => name)].toSorted();
+
+function helpChildren(path: string) {
+  const prefix = path ? `${path} ` : '';
+  const names = helpPaths.filter((name) => name.startsWith(prefix))
+    .map((name) => name.slice(prefix.length).split(' ')[0]);
+  return [...new Set(names)].map((name) => {
+    const fullPath = `${prefix}${name}`;
+    const summary = BUILTIN_HELP[fullPath]?.[0] ?? commandsByName.get(fullPath)?.title ?? `Commands for ${name}`;
+    return { path: fullPath.split(' '), summary };
+  });
+}
+
+function helpOptions(command?: Command, syntax = '') {
+  const globals = Object.entries(GLOBAL).filter(([name]) =>
+    ['help', 'version', 'json', 'non-interactive'].includes(name) ||
+    syntax.includes(`--${name}`) ||
+    (command && ['profile', 'organization', 'input', 'api-key-stdin', 'dry-run'].includes(name)) ||
+    (name === 'yes' && command && (command.confirmation || Object.hasOwn(SENSITIVE_OPERATIONS, command.operation)))
+  );
+  return [
+    ...globals.map(([name, option]) => ({ name: `--${name}`, type: option.type, short: 'short' in option ? `-${option.short}` : null })),
+    ...(command?.fields ?? []).map((field: Field) => ({
+      name: `--${field.flag}`, type: field.kind, description: field.description, required: field.required,
+      valueHint: field.kind.toUpperCase(), default: field.default, acceptedValues: field.choices,
+    })),
+  ].toSorted((left, right) => left.name.localeCompare(right.name));
+}
+
+function helpMetadata(path: string, command?: Command) {
+  const syntax = BUILTIN_HELP[path]?.[1] ?? '';
+  const argumentsText = syntax.split(/(?:^| )\[--/, 1)[0].trim();
+  return {
+    path: path ? path.split(' ') : [],
+    summary: command?.title ?? BUILTIN_HELP[path]?.[0] ?? (path ? `Commands for ${path}` : 'Use the Arbol platform from your terminal'),
+    description: command?.description || undefined,
+    subcommands: command || Object.hasOwn(BUILTIN_HELP, path) ? [] : helpChildren(path),
+    arguments: command?.pathField ? [{ name: command.pathField, required: true }]
+      : [...argumentsText.matchAll(/(\[)?<([A-Z_|-]+)>/g)].map((match) => ({ name: match[2], required: !match[1] })),
+    options: helpOptions(command, syntax),
+    lifecycle: null,
+    resultSchema: command ? resultSchemas[command.operation] ?? null : builtinResults[path] ?? null,
+  };
+}
+
+/** Keep every result reference resolvable with the command help, without copying unused schemas. */
+function helpDocument(paths: string[], all = false) {
+  const documents = paths.map((path) => helpMetadata(path, commandsByName.get(path)));
+  const schemas: Record<string, unknown> = {};
+  function collect(value: unknown): void {
+    if (!value || typeof value !== 'object') return;
+    for (const [name, child] of Object.entries(value)) {
+      if (name === '$ref' && typeof child === 'string' && child.startsWith('#/components/schemas/')) {
+        const key = child.slice('#/components/schemas/'.length);
+        if (!Object.hasOwn(schemas, key) && Object.hasOwn(schemaComponents, key)) {
+          schemas[key] = schemaComponents[key as keyof typeof schemaComponents];
+          if (key === 'AccountIssuedApiKey') {
+            const schema = schemaComponents.AccountIssuedApiKey;
+            schemas[key] = { ...schema, properties: { ...schema.properties, key: {
+              ...schema.properties.key, secret: true, delivered: true,
+            } } };
+          }
+          collect(schemas[key]);
+        }
+      } else {
+        collect(child);
+      }
+    }
+  }
+  for (const document of documents) collect(document.resultSchema);
+  const data = all ? { commands: documents } : documents[0];
+  return { ...data, ...(Object.keys(schemas).length ? { components: { schemas } } : {}) };
+}
+
+/** Help is resolved from local metadata before parsing required inputs or opening a profile. */
+function showHelp(words: string[], json = false, exact = false): void {
+  if (words[0] === 'auth' && words[1] === 'switch') words = ['org', 'use', ...words.slice(2)];
+  const builtinPath = words.slice(0, words[0] === CONNECTIONS ? 3 : 2).join(' ');
+  const builtin = Object.hasOwn(BUILTIN_HELP, builtinPath) ? BUILTIN_HELP[builtinPath] : undefined;
+  const found = findCommand(words);
+  const path = builtin ? builtinPath : found?.name ?? words.join(' ');
+  const children = helpChildren(path);
+  if ((exact && path !== words.join(' ')) || (path && !builtin && !found && !children.length)) {
+    throw new UsageError(`Unknown command: arbol ${words.join(' ')}\nRun arbol --help.`, 'unknown_command');
+  }
+  if (json) {
+    writeJson(helpDocument([path]), true);
+  } else if (builtin) {
+    process.stdout.write(`${builtin[0]}\n\nUsage\n  arbol ${path} ${builtin[1]}\n`);
+  } else if (found) {
+    process.stdout.write(usage(found.name, found.command));
+  } else if (!path) {
+    process.stdout.write(HELP);
+  } else if (path === CONNECTIONS || path === 'connections tools') {
+    process.stdout.write(CONNECTIONS_HELP);
+  } else {
+    const listing = group(words);
+    process.stdout.write(listing ?? children.map(({ path, summary }) => `  arbol ${path.join(' ')}  ${summary}\n`).join(''));
+  }
+}
+
+function searchHelp(query: string, json: boolean): void {
+  const terms = folded(query).match(/[\p{L}\p{N}]+/gu);
+  if (!terms?.length) throw new UsageError('Use arbol help search <QUERY>.');
+  const matches = helpPaths.flatMap((path) => {
+    const command = commandsByName.get(path);
+    const summary = command?.title ?? BUILTIN_HELP[path]?.[0] ?? '';
+    const primary: string[] = folded(`${path} ${summary}`).match(/[\p{L}\p{N}]+/gu) ?? [];
+    const flagNames = command?.fields.map((field) => field.flag).join(' ') ?? BUILTIN_HELP[path]?.[1] ?? '';
+    const secondary = folded(`${command?.description ?? ''} ${flagNames}`).match(/[\p{L}\p{N}]+/gu) ?? [];
+    const scores = terms.map((term) => {
+      if (primary.includes(term)) return 3;
+      if (primary.some((word) => word.startsWith(term))) return 2;
+      return secondary.some((word) => word.startsWith(term)) ? 1 : 0;
+    });
+    if (scores.includes(0)) return [];
+    const score = scores.reduce<number>((total, value) => total + value, 0);
+    return [{ path: path.split(' '), summary, score }];
+  }).toSorted((left, right) => right.score - left.score).slice(0, 10)
+    .map(({ path, summary }) => ({ path, summary }));
+  if (json) {
+    writeJson({ commands: matches }, true);
+    return;
+  }
+  if (!matches.length) {
+    process.stdout.write(`No commands match ${JSON.stringify(query)}.\n`);
+    return;
+  }
+  process.stdout.write(matches.map(({ path, summary }) => `  arbol ${path.join(' ')}  ${summary}\n`).join(''));
+}
+
 /** Every command under a prefix such as `agenda` or `agenda appointments`, or null when none is. */
 function group(words: string[]): string | null {
   const prefix = `${words.join(' ')} `;
-  const names = Object.keys(commands).filter(
-    (name) => name.startsWith(prefix) && !commands[name as keyof typeof commands].hidden
-  );
-  if (!words.length || !names.length) {
+  const entries = publicCommands.filter(([name]) => name.startsWith(prefix));
+  if (!words.length || !entries.length) {
     return null;
   }
-  const usages = names.map((name) => {
-    const command = commands[name as keyof typeof commands];
+  const usages = entries.map(([name, command]) => {
     return {
       line: `arbol ${name}${command.pathField ? ` <${command.pathField}>` : ''}`,
       title: command.title,
@@ -283,9 +499,30 @@ export interface Environment {
 
 export async function main(argv: string[], { root, keys }: Environment = {}): Promise<void> {
   // A first, lenient pass finds the command wherever its flags are; the strict pass then knows its fields.
-  const words = commandWords(
-    parseArgs({ args: argv, allowPositionals: true, strict: false, options: GLOBAL }).positionals
-  );
+  const first = routingArgs(argv);
+  const words = commandWords(first.positionals);
+  const json = first.values.json === true;
+  if (words[0] === 'help') {
+    if (first.values.all === true && words.length === 1) {
+      if (!json) throw new UsageError('Use arbol help --all --json for the complete command catalog.');
+      writeJson(helpDocument(helpPaths, true), true);
+    } else if (words[1] === 'search') {
+      if (first.values.help === true) showHelp(['help', 'search'], json);
+      else searchHelp(words.slice(2).join(' '), json);
+    } else {
+      showHelp(commandWords(words.slice(1)), json, true);
+    }
+    return;
+  }
+  if (first.values.help === true) {
+    showHelp(words, json);
+    return;
+  }
+  if (first.values.version === true) {
+    if (json) writeJson({ version: VERSION }, true);
+    else process.stdout.write(`arbol ${VERSION} (Arbol API ${RELEASE})\n`);
+    return;
+  }
   const found = words[0] === 'auth' || words[0] === 'org' ? null : findCommand(words);
   // `arbol connections …`: an organization's own servers (./connections), which take one more flag.
   const servers = words[0] === CONNECTIONS;
@@ -301,29 +538,24 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       options: { ...GLOBAL, ...fieldOptions, ...(servers ? CONNECTION_FLAGS : {}) },
     });
   } catch (error) {
-    throw new UsageError(`${error instanceof Error ? error.message : String(error)}\nRun arbol --help.`);
+    const unknown = error instanceof Error && 'code' in error && error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION';
+    throw new UsageError(`${error instanceof Error ? error.message : String(error)}\nRun arbol --help.`,
+      unknown ? 'unknown_option' : 'invalid_arguments');
   }
   const { values } = parsed;
   const positionals = commandWords(parsed.positionals);
-  if (values.version) {
-    process.stdout.write(`arbol ${VERSION} (Arbol API ${RELEASE})\n`);
-    return;
-  }
+  const interactive = mayPrompt(values);
   const listing = found ? null : group(positionals);
   if (listing) {
-    process.stdout.write(listing);
+    if (json) showHelp(positionals, true);
+    else process.stdout.write(listing);
     return;
   }
   if (
     !positionals.length ||
-    (values.help && !found && !servers) ||
     ((positionals[0] === 'auth' || positionals[0] === 'org') && positionals.length === 1)
   ) {
-    process.stdout.write(HELP);
-    return;
-  }
-  if (values.help && found) {
-    process.stdout.write(usage(found.name, found.command));
+    showHelp(positionals, json);
     return;
   }
   const profiles = new Profiles({ root, keys });
@@ -349,9 +581,10 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   const required = async (): Promise<{ name: string; profile: Profile }> => {
     const chosen = await selected();
     if (!chosen) {
-      throw new Error(
-        'No profile to use: run arbol auth login, or save an API key with arbol auth api-key --profile <name>'
-      );
+      throw new CliError('login_required',
+        'No profile to use: run arbol auth login, or save an API key with arbol auth api-key --profile <name>',
+        { status: 'action_required', userActionRequired: true,
+          next: [{ command: 'arbol auth login', argv: ['arbol', 'auth', 'login'] }] });
     }
     return chosen;
   };
@@ -381,10 +614,13 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     throw new UsageError('A machine credential and --profile both name a credential');
   }
   if (servers) {
+    if (positionals.length === 1 || (positionals.length === 2 && positionals[1] === 'tools')) {
+      showHelp(positionals, json);
+      return;
+    }
     const flags: ConnectionFlags = {
       arguments: (values as Record<string, unknown>).arguments as string | undefined,
       dryRun: values['dry-run'],
-      help: values.help,
       input: values.input,
       json: values.json,
       noBrowser: values['no-browser'],
@@ -411,7 +647,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     }
     const organizations = await memberships(credentialsFor(name, profile.auth));
     if (values.json || !process.stdout.isTTY) {
-      process.stdout.write(`${JSON.stringify(organizations)}\n`);
+      writeJson(organizations, json, 0);
     } else if (organizations.length === 0) {
       process.stdout.write('No organizations.\n');
     } else {
@@ -431,14 +667,11 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     if (values['dry-run'] || values.yes) {
       throw new UsageError('--dry-run and --yes apply to operations, not to auth commands');
     }
-    if (values.json && action !== 'status' && action !== 'profiles') {
-      throw new UsageError('--json applies to arbol auth status and arbol auth profiles');
-    }
     if (values['no-browser'] && action !== 'login' && action !== 'switch') {
       throw new UsageError('--no-browser applies to arbol auth login and arbol org use');
     }
     // Scripts read JSON; a person at a terminal reads sentences.
-    const json = Boolean(values.json) || !process.stdout.isTTY;
+    const machineOutput = json || !process.stdout.isTTY;
     if (action === 'status' && positionals.length === 2 && process.env.ARBOL_API_KEY) {
       const apiKey = process.env.ARBOL_API_KEY.trim();
       const key = API_KEY.exec(apiKey);
@@ -456,8 +689,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         keyId: key?.[1] ?? null,
         ...(checked ? { organizationId: checked.id, organizationName: checked.name, verified: true } : {}),
       };
-      if (json) {
-        process.stdout.write(`${JSON.stringify(status)}\n`);
+      if (machineOutput) {
+        writeJson(status, json, 0);
       } else if (checked) {
         process.stdout.write(`API key verified for ${checked.name} (${checked.id}).\n`);
       } else if (key) {
@@ -485,6 +718,12 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         if (positionals.length !== 2) {
           throw new UsageError('Usage: arbol auth login [--profile <name>] [--no-browser]');
         }
+        if (json) {
+          throw new CliError('login_required', 'Approve the device login in a browser to continue.', {
+            status: 'action_required', userActionRequired: true,
+            next: [{ command: 'arbol auth login', argv: ['arbol', 'auth', 'login'] }],
+          });
+        }
         const { name, existing } = await target('login');
         const api = existing?.kind === 'login' ? existing.auth.api : chosenApi();
         if (process.env.ARBOL_API_URL && chosenApi() !== api) {
@@ -496,7 +735,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         const auth = await discover(api);
         const here = credentialsFor(name, auth);
         const signed = await signIn(auth, {
-          noBrowser: values['no-browser'],
+          noBrowser: values['no-browser'] || !interactive,
           preflight: () => here.store.get(here.loginKey('keyring-preflight', 'any')),
         });
         // A profile named on purpose takes the login as it is. The default profile, signed in as someone
@@ -519,7 +758,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
                 name,
                 known ?? { ...current, organizationName: null },
                 signed,
-                profiles
+                profiles,
+                interactive
               );
             } catch (error) {
               // The login is not kept: its refresh token is not left valid behind it.
@@ -550,9 +790,12 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         if (positionals.length !== 2) {
           throw new UsageError('Usage: arbol auth api-key [--profile <name>] < key-file');
         }
+        if (!interactive && process.stdin.isTTY) {
+          throw new UsageError('Pipe the API key on stdin.', 'missing_input', { status: 'action_required' });
+        }
         const { name, existing } = await target('api-key');
         const api = process.env.ARBOL_API_URL || existing?.kind !== 'api-key' ? chosenApi() : existing.api;
-        const key = (process.stdin.isTTY ? await hidden('Arbol API key: ') : await stdin(512)).trim();
+        const key = (interactive ? await hidden('Arbol API key: ') : await stdin(512)).trim();
         const parsed = API_KEY.exec(key);
         if (!parsed?.[1]) {
           throw new UsageError('That is not an Arbol API key (arb_live_…)');
@@ -566,9 +809,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
           organizationId: organization?.id ?? null,
           organizationName: organization?.name ?? null,
         });
-        process.stderr.write(
-          `Saved API key ${parsed[1]}${organization ? ` of ${organization.name}` : ''}${await saved(name)}.\n`
-        );
+        if (json) writeJson({ profile: name, keyId: parsed[1], organizationId: organization?.id ?? null, outcome: 'saved' }, true);
+        else process.stderr.write(`Saved API key ${parsed[1]}${organization ? ` of ${organization.name}` : ''}${await saved(name)}.\n`);
         return;
       }
       case 'profiles': {
@@ -606,8 +848,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
             };
           })
         );
-        if (json) {
-          process.stdout.write(`${JSON.stringify(rows)}\n`);
+        if (machineOutput) {
+          writeJson(rows, json, 0);
           return;
         }
         if (!rows.length) {
@@ -635,18 +877,26 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
           throw new UsageError('Usage: arbol auth use <profile>');
         }
         await profiles.setDefault(validProfileName(name));
-        process.stderr.write(`Commands now use profile ${name}.\n`);
+        if (json) writeJson({ profile: name, outcome: 'selected' }, true);
+        else process.stderr.write(`Commands now use profile ${name}.\n`);
         return;
       }
       case 'switch': {
         if (positionals.length > 3) {
           throw new UsageError('Usage: arbol org use [<name|org_…>] [--profile <name>] [--no-browser]');
         }
+        if (!interactive && !positionals[2]) {
+          throw new UsageError('Choose an organization with arbol org use <name|id>. Run arbol org list to see yours.',
+            'missing_scope', { status: 'action_required' });
+        }
         const { name, profile } = await required();
         if (profile.kind !== 'login') {
           throw new UsageError(`Profile ${name} holds an API key, which belongs to one organization`);
         }
-        await switchOrganization(credentialsFor(name, profile.auth), positionals[2], values['no-browser']);
+        const selection = await switchOrganization(credentialsFor(name, profile.auth), positionals[2], {
+          noBrowser: values['no-browser'] || !interactive, json,
+        });
+        if (json) writeJson(selection, true);
         return;
       }
       case 'status': {
@@ -678,11 +928,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
           const label = status.organizationName
             ? ` of ${status.organizationName}${status.organizationId ? ` (${status.organizationId})` : ''}`
             : '';
-          process.stdout.write(
-            json
-              ? `${JSON.stringify(status)}\n`
-              : `Profile ${name}: API key ${profile.keyId}${label}.\n${checked ? 'The API verified this key.\n' : ''}`
-          );
+          if (machineOutput) writeJson(status, json, 0);
+          else process.stdout.write(`Profile ${name}: API key ${profile.keyId}${label}.\n${checked ? 'The API verified this key.\n' : ''}`);
           return;
         }
         const credentials = credentialsFor(name, profile.auth);
@@ -708,10 +955,9 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
           requiresLogin: sessionRequiresLogin(session),
           ...(values.check ? { verified: true } : {}),
         };
-        process.stdout.write(
-          json
-            ? `${JSON.stringify(status)}\n`
-            : `Profile ${name}: signed in to ${organizationName ? `${organizationName} (${active.organizationId})` : active.organizationId} as ${active.subject}.\n${values.check ? 'The API verified this session.\n' : ''}${
+        if (machineOutput) writeJson(status, json, 0);
+        else process.stdout.write(
+          `Profile ${name}: signed in to ${organizationName ? `${organizationName} (${active.organizationId})` : active.organizationId} as ${active.subject}.\n${values.check ? 'The API verified this session.\n' : ''}${
                 status.requiresLogin
                   ? `The session has ended: run arbol auth login --profile ${name}.\n`
                   : `The access token expires ${status.expiresAt}${session.refreshToken ? ' and renews by itself' : ''}.\n`
@@ -726,20 +972,20 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         const { name, profile } = await required();
         if (profile.kind === 'api-key') {
           await profiles.remove(name);
-          process.stderr.write(
-            `Forgot the API key of profile ${name}. The key itself works until it is revoked in Arbol Account.\n`
-          );
+          if (json) writeJson({ profile: name, outcome: 'forgotten', remoteRevocation: 'not_requested' }, true);
+          else process.stderr.write(`Forgot the API key of profile ${name}. The key itself works until it is revoked in Arbol Account.\n`);
           return;
         }
         const credentials = credentialsFor(name, profile.auth);
         try {
-          await logout(credentials);
+          await logout(credentials, json);
         } finally {
           // A profile with no organization left signed in is gone with its last session.
           if (!(await credentials.logins()).length) {
             await profiles.remove(name);
           }
         }
+        if (json) writeJson({ profile: name, outcome: 'signed_out' }, true);
         return;
       }
       default: {
@@ -749,14 +995,12 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   if (!found) {
     throw new UsageError(
-      `Unknown command: arbol ${positionals.join(' ')}\nServices: ${SERVICES.join(', ')}. Run arbol --help.`
+      `Unknown command: arbol ${positionals.join(' ')}\nServices: ${SERVICES.join(', ')}. Run arbol --help.`,
+      'unknown_command'
     );
   }
   if (values['no-browser']) {
     throw new UsageError('--no-browser applies to arbol auth login and arbol org use');
-  }
-  if (values.json) {
-    throw new UsageError('--json applies to arbol auth status; operations always print JSON');
   }
   const { command } = found;
   const rest = positionals.slice(found.name.split(' ').length);
@@ -796,7 +1040,11 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       ...new Set((validate.errors ?? []).map((error) => `${error.instancePath || 'input'} ${error.message}`)),
     ];
     throw new UsageError(
-      `Invalid input: ${reasons.slice(0, 5).join('; ')}${reasons.length > 5 ? '; …' : ''}`
+      `Invalid input: ${reasons.slice(0, 5).join('; ')}${reasons.length > 5 ? '; …' : ''}`,
+      'invalid_arguments',
+      { data: { issues: (validate.errors ?? []).map((error) => ({
+        field: error.instancePath || 'input', reason: error.keyword, message: error.message,
+      })) } }
     );
   }
   const accountOperator = isAccountOperator(command.operation);
@@ -806,6 +1054,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     throw new UsageError('The selected organization must match the organization being retired.');
   }
   const operator = accountOperator || staffOperation;
+  const effect = sensitiveEffect(name, input);
   if (values['dry-run']) {
     // What would be sent, before any credential is read: nothing leaves this machine.
     const chosen = machine ? null : await selected();
@@ -819,20 +1068,41 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     } else {
       request = await dryRun(api, command.operation, input);
     }
-    process.stdout.write(`${JSON.stringify({ ...request, organization: target }, null, 2)}\n`);
+    writeJson({ ...request, organization: target, ...(effect && { effects: effect }) }, json);
     return;
   }
-  const confirmation = values.yes ? undefined : command.confirmation;
-  if (confirmation && !(process.stdin.isTTY && process.stderr.isTTY)) {
-    throw new UsageError(`${confirmation}\nPass --yes to confirm it.`);
+  const explicitOrganizationRequired = name === WALLET_TOP_UP && !organization;
+  if (values.yes && explicitOrganizationRequired) {
+    throw new UsageError('With --yes, a credit purchase requires an explicit --organization.',
+      'missing_scope', { status: 'action_required', data: { effects: effect } });
+  }
+  const confirmation = effect?.summary ?? command.confirmation;
+  if (confirmation && !values.yes && !interactive) {
+    const organizationOption = explicitOrganizationRequired ? ' and --organization <ID>' : '';
+    let next: FailureDetails['next'];
+    if (effect) {
+      const argv = ['arbol', ...found.name.split(' ')];
+      if (name === WALLET_TOP_UP) argv.push('--credits', String(input.credits), '--organization', organization ?? '<ORG_ID>');
+      else {
+        const id = String(input.apiKeyId);
+        argv.push(/^[A-Za-z0-9_-]+$/.test(id) ? id : '<API_KEY_ID>');
+        if (organization) argv.push('--organization', organization);
+      }
+      if (named) argv.push('--profile', named);
+      if (values['api-key-stdin']) argv.push('--api-key-stdin');
+      argv.push('--yes');
+      next = [{ argv, command: argv.join(' '), when: 'Only after a human approves the displayed effects.' }];
+    }
+    throw new UsageError(`${confirmation}\nPass --yes${organizationOption} to confirm it.`, 'confirmation_required',
+      { status: 'action_required', userActionRequired: true, data: { effects: effect ?? { summary: confirmation }, organizationId: organization ?? null }, next });
   }
   let token: string;
   let api: string;
+  let targetOrganization: string | null = null;
+  let confirmed = false;
   if (operator && machine) throw new UsageError('This operation requires a staff user login');
+  if (name === WALLET_TOP_UP && machine) throw new UsageError('Credit purchases require a user login.');
   if (machine) {
-    if (confirmation) {
-      await confirm(`${confirmation}\nOrganization: assigned to the API key`);
-    }
     if (values['api-key-stdin'] && process.env.ARBOL_API_KEY) {
       throw new UsageError('Provide one API key source');
     }
@@ -855,19 +1125,26 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       const credentials = credentialsFor(name, profile.auth);
       const target = command.operation === RETIRE_ORGANIZATION ? String(input.organizationId) : organization;
       const login = await credentials.select(target);
-      if (confirmation) {
+      targetOrganization = login.organizationId;
+      if (confirmation && !values.yes) {
         await confirm(`${confirmation}\nOrganization: ${login.organizationId}`);
+        confirmed = true;
       }
       token = await accessToken(credentials, login);
     } else {
+      if (name === WALLET_TOP_UP) throw new UsageError('Credit purchases require a user login.');
       if (organization !== undefined) {
         throw new UsageError('--organization selects a saved user login and cannot be combined with an API key');
       }
-      if (confirmation) {
-        await confirm(`${confirmation}\nOrganization: ${profile.organizationId ?? 'assigned to the API key'}`);
-      }
+      targetOrganization = profile.organizationId;
       token = await profiles.apiKey(name);
     }
+  }
+  if (confirmation && !values.yes && !confirmed) {
+    if (effect && targetOrganization === null) {
+      targetOrganization = (await verifyOrganization(api, token)).id;
+    }
+    await confirm(`${confirmation}\nOrganization: ${targetOrganization ?? 'assigned to the API key'}`);
   }
   let data: unknown;
   try {
@@ -881,18 +1158,29 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     }
   } catch (error) {
     // A write that got no answer may still have happened.
-    if (!(error instanceof ApiError) && !(error instanceof OperatorRefusal) && command.effect !== 'read') {
-      throw new Error(
-        `${error instanceof Error ? error.message : 'The request failed'} (the outcome is unknown; check before repeating it)`,
-        { cause: error }
+    if (command.effect !== 'read' && !(error instanceof OperatorRefusal)
+      && (!(error instanceof ApiError) || error.status >= 500 || apiFailure(error).code === 'OUTCOME_UNKNOWN')) {
+      const requestId = error instanceof ApiError ? apiFailure(error).requestId : undefined;
+      const argv = ['arbol', 'account', 'wallet-transactions', 'list'];
+      if (organization) argv.push('--organization', organization);
+      if (named) argv.push('--profile', named);
+      throw new CliError('unknown_outcome',
+        'The outcome is unknown. Check whether the operation succeeded before repeating it.',
+        { requestId, retryable: false, data: { operation: name },
+          ...(name === WALLET_TOP_UP && { next: [{ argv, command: argv.join(' ') }] }) }
       );
     }
     throw error;
   }
-  process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
+  if (process.env.GITHUB_ACTIONS === 'true' && (name === ROTATE_API_KEY || name === CREATE_API_KEY)) {
+    const key = (data as { key?: unknown } | undefined)?.key;
+    if (typeof key === 'string' && API_KEY.test(key)) process.stderr.write(`::add-mask::${key}\n`);
+  }
+  writeJson(data, json);
   // A write's answer may go to a file; say on the terminal that it happened, so it is not repeated.
-  if (command.effect === 'write') {
-    process.stderr.write(`Done: ${command.operation}.\n`);
+  if (!json && command.effect === 'write') {
+    const checkout = name === WALLET_TOP_UP && (data as { status?: unknown } | undefined)?.status === 'checkout';
+    process.stderr.write(checkout ? 'Payment pending. Complete the checkout returned on stdout.\n' : `Done: ${command.operation}.\n`);
   }
 }
 
@@ -900,7 +1188,6 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
 interface ConnectionFlags {
   arguments: string | undefined;
   dryRun: boolean | undefined;
-  help: boolean | undefined;
   input: string | undefined;
   json: boolean | undefined;
   noBrowser: boolean | undefined;
@@ -949,10 +1236,6 @@ async function connectionCommand(
   access: ProfileAccess
 ): Promise<void> {
   const [, resource, verb, connectionId, tool, ...extra] = positionals;
-  if (flags.help || resource === undefined) {
-    process.stdout.write(CONNECTIONS_HELP);
-    return;
-  }
   const list = verb === 'list' && tool === undefined;
   const run = verb === 'run' && tool !== undefined && extra.length === 0;
   if (resource !== 'tools' || connectionId === undefined || !(list || run)) {
@@ -960,9 +1243,6 @@ async function connectionCommand(
   }
   if (!validSegment(connectionId) || (tool !== undefined && !validSegment(tool))) {
     throw new UsageError('A connection id and a tool name are one path segment each: no spaces, /, \\, ? or #');
-  }
-  if (flags.json) {
-    throw new UsageError('--json applies to arbol auth status; these commands always print JSON');
   }
   if (flags.noBrowser) {
     throw new UsageError('--no-browser applies to arbol auth login and arbol org use');
@@ -984,7 +1264,7 @@ async function connectionCommand(
     const target = await previewOrganization(flags.organization, false, chosen, access.credentialsFor);
     const request =
       tool === undefined ? toolsListRequest(api, connectionId) : toolRunRequest(api, connectionId, tool, args);
-    process.stdout.write(`${JSON.stringify({ ...request, organization: target }, null, 2)}\n`);
+    writeJson({ ...request, organization: target }, flags.json);
     return;
   }
   const { name, profile } = await access.required();
@@ -1000,15 +1280,17 @@ async function connectionCommand(
   const token = await accessToken(credentials, login);
   if (tool === undefined) {
     const tools = await listConnectionTools(api, token, connectionId);
-    process.stdout.write(`${JSON.stringify(tools, null, 2)}\n`);
+    writeJson(tools, flags.json);
     return;
   }
   const { data, requestId } = await runConnectionTool(api, token, connectionId, tool, args);
-  process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
-  // The server's own refusal is its answer, printed above; a script still sees that it refused.
+  // Preserve the server's MCP answer on legacy invocations.
+  if (!flags.json) writeJson(data);
   if (data && typeof data === 'object' && (data as { isError?: unknown }).isError === true) {
-    throw new ConnectionRefusal('TOOL_REFUSED', 'The server refused this call; its answer is above', requestId);
+    const message = flags.json ? 'The server refused this call' : 'The server refused this call; its answer is above';
+    throw new ConnectionRefusal('TOOL_REFUSED', message, requestId);
   }
+  if (flags.json) writeJson(data, true);
 }
 
 type Client = ReturnType<typeof createClient>;
@@ -1088,14 +1370,36 @@ async function dryRun(api: string, name: string, input: Record<string, unknown>)
   throw new Error(`${name} sent no request`);
 }
 
-/** A deletion goes ahead only when the person types yes; a script passes --yes instead. */
+function sensitiveEffect(operation: string, input: Record<string, unknown>) {
+  if (operation === WALLET_TOP_UP) {
+    return {
+      summary: `Buy ${input.credits} credits for USD ${input.credits}. The saved card may be charged immediately; otherwise complete payment at checkout.`,
+      amount: input.credits,
+      currency: 'USD',
+    };
+  }
+  if (operation === ROTATE_API_KEY) {
+    return {
+      summary: `Rotate API key ${JSON.stringify(input.apiKeyId)}. The old key can no longer obtain tokens. Tokens it already obtained can remain valid for up to 10 minutes.`,
+      apiKeyId: input.apiKeyId,
+    };
+  }
+  return null;
+}
+
+/** Consequential operations require explicit consent with no affirmative default. */
 async function confirm(sentence: string): Promise<void> {
   const prompt = createInterface({ input: process.stdin, output: process.stderr });
+  const abort = new AbortController();
+  prompt.once('SIGINT', () => abort.abort());
+  prompt.once('close', () => abort.abort());
   try {
-    const answer = await prompt.question(`${sentence}\nType yes to continue: `);
-    if (answer.trim().toLowerCase() !== 'yes') {
-      throw new UsageError('Cancelled; nothing was sent.');
-    }
+    const answer = await prompt.question(`${sentence}\nConfirm? (y/N) `, { signal: abort.signal })
+      .catch((error: unknown) => {
+        if (abort.signal.aborted) return '';
+        throw error;
+      });
+    if (!/^y(?:es)?$/i.test(answer.trim())) throw new CliError('canceled', 'Canceled. Nothing was sent.', { exitCode: 130 });
   } finally {
     prompt.close();
   }
@@ -1135,13 +1439,14 @@ async function placement(
   profile: string,
   current: { subject: string; organizationId: string; organizationName: string | null },
   signed: SignedIn,
-  profiles: Profiles
+  profiles: Profiles,
+  interactive: boolean
 ): Promise<Placement> {
   const describe = (subject: string, organizationId: string, name: string | null) =>
     `${name ? `${name} (${organizationId})` : organizationId} as ${subject}`;
   const now = describe(signed.session.subject, signed.session.organizationId, signed.organizationName);
   const before = describe(current.subject, current.organizationId, current.organizationName);
-  if (!(process.stdin.isTTY && process.stderr.isTTY)) {
+  if (!interactive) {
     throw new UsageError(
       `You signed in to ${now}, but profile ${profile} is ${before}. Nothing was saved: run arbol auth login --profile <name> to keep both, or arbol auth logout first to replace it.`
     );
@@ -1297,8 +1602,8 @@ function matchOrganization(organizations: Membership[], query: string): Membersh
 async function switchOrganization(
   credentials: Credentials,
   query: string | undefined,
-  noBrowser: boolean | undefined
-): Promise<void> {
+  { noBrowser, json }: { noBrowser: boolean; json: boolean }
+) {
   const active = await credentials.active();
   if (!query && (await credentials.session(active)).organizationGrant) {
     const approved = (await approvedMemberships(credentials)) ?? [];
@@ -1333,13 +1638,21 @@ async function switchOrganization(
       }
       try {
         await credentials.use(saved);
-        const label = saved.organizationName ? `${saved.organizationName} (${organizationId})` : organizationId;
-        process.stderr.write(`Using ${label}.\n`);
-        return;
+        if (!json) {
+          const label = saved.organizationName ? `${saved.organizationName} (${organizationId})` : organizationId;
+          process.stderr.write(`Using ${label}.\n`);
+        }
+        return { organizationId, organizationName: saved.organizationName, outcome: 'selected' };
       } catch {
         // An expired or missing session needs a new grant from the issuer.
       }
     }
+  }
+  if (json) {
+    const argv = ['arbol', 'org', 'use', organizationId ?? '<ORG_ID>'];
+    throw new CliError('login_required', 'Approve this organization in a browser before switching.', {
+      status: 'action_required', userActionRequired: true, next: [{ argv, command: argv.join(' ') }],
+    });
   }
   await login(credentials, { noBrowser, organizationId, expectedSubject: active.subject });
 }
@@ -1353,28 +1666,64 @@ async function readInput(source: string): Promise<string> {
   return bytes.toString('utf-8');
 }
 
-/** A failure as the person reads it: the code, whether a write's outcome is unknown, the request. */
-function describeFailure(error: unknown): string {
-  if (error instanceof ApiError) {
-    // The API's failure envelope: `{ success: false, error: { code, message }, metadata: { requestId } }`.
-    const body = (error.details ?? {}) as {
+function apiFailure(error: ApiError) {
+  // The SDK preserves the platform's failure envelope.
+  const body = (error.details ?? {}) as {
       error?: { code?: unknown; message?: unknown };
       metadata?: { requestId?: unknown };
-    };
-    const code = typeof body.error?.code === 'string' ? body.error.code : `HTTP_${error.status}`;
-    const message = typeof body.error?.message === 'string' ? body.error.message : error.message;
-    const request =
-      typeof body.metadata?.requestId === 'string' ? ` [request ${body.metadata.requestId}]` : '';
-    return `${code}: ${message}${request}`;
+  };
+  return {
+    code: typeof body.error?.code === 'string' ? body.error.code : `HTTP_${error.status}`,
+    message: typeof body.error?.message === 'string' ? body.error.message : error.message,
+    requestId: typeof body.metadata?.requestId === 'string' ? body.metadata.requestId : undefined,
+  };
+}
+
+function describeFailure(error: unknown): string {
+  if (error instanceof ApiError) {
+    const { code, message, requestId } = apiFailure(error);
+    return `${code}: ${message}${requestId ? ` [request ${requestId}]` : ''}`;
+  }
+  if (error instanceof CliError && error.details.requestId) {
+    return `${error.message} [request ${error.details.requestId}]`;
   }
   return error instanceof Error ? error.message : 'Arbol command failed';
 }
 
+function errorReason(code: string): string {
+  return /^[a-z][a-z0-9_]*$/i.test(code) ? code.toLowerCase() : 'api_error';
+}
+
+function describeMachineFailure(error: unknown) {
+  if (error instanceof CliError) {
+    const { exitCode: _exitCode, status = 'error', ...details } = error.details;
+    const [message] = error.message.split('\n');
+    return { status, reason: error.reason, message, ...details };
+  }
+  if (error instanceof ApiError) {
+    const { code, requestId } = apiFailure(error);
+    return { status: 'error', reason: errorReason(code), message: 'The Arbol API rejected the request.', requestId };
+  }
+  if (error instanceof ConnectionRefusal || error instanceof OperatorRefusal) {
+    const unknown = error.code === 'OUTCOME_UNKNOWN' || (error instanceof ConnectionRefusal && error.outcomeUnknown);
+    return {
+      status: 'error',
+      reason: unknown ? 'unknown_outcome' : errorReason(error.code),
+      message: unknown ? 'The outcome is unknown. Check before repeating the operation.' : 'The server refused the operation.',
+      requestId: error.requestId ?? undefined,
+      ...(unknown && { retryable: false }),
+    };
+  }
+  return { status: 'error', reason: 'command_failed', message: error instanceof Error ? error.message : 'Arbol command failed' };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  const argv = process.argv.slice(2);
   try {
-    await main(process.argv.slice(2));
+    await main(argv);
   } catch (error) {
-    process.stderr.write(`arbol: ${describeFailure(error)}\n`);
-    process.exitCode = error instanceof UsageError ? 2 : 1;
+    if (routingArgs(argv).values.json === true) process.stderr.write(`${JSON.stringify(describeMachineFailure(error))}\n`);
+    else process.stderr.write(`arbol: ${describeFailure(error)}\n`);
+    process.exitCode = error instanceof CliError ? error.details.exitCode ?? 1 : 1;
   }
 }

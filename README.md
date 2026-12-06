@@ -134,16 +134,27 @@ word: its published id without hyphens, so `salud-total.affiliations.lookup` is
 `arbol saludtotal affiliations lookup` (and `policia-colombia` is `policiacolombia`). The published id
 still works where you typed it before (`arbol salud-total …`). `arbol <service>`
 lists a service's commands; `--help` after one prints its fields, the values each accepts, their
-defaults and an example. `--dry-run` prints the request and its organization when local metadata
-identifies it. The preview leaves credentials unopened and sends no request. A deletion prompt shows
-the organization or says that the API key determines it. A script passes `--yes` to confirm.
+defaults and an example. Help also works for authentication and organization commands before any
+login, prompt, or change. `arbol help search "list agents"` searches local help, and
+`arbol help search "list agents" --json` prints up to ten command paths and summaries. Use
+`arbol raiz agents list --help --json` for one command's metadata, or `arbol help --all --json`
+for the public catalog and its generated result schemas.
+
+`--dry-run` previews the request and its organization when local metadata identifies it, without
+sending the request. Deletions, credit purchases, and API key rotations require consent. A credit
+purchase previews the USD amount and the possible immediate card charge. A rotation names the key
+and explains what happens to its existing secret and tokens. Pass `--yes` after approval to run
+without a prompt. A credit purchase with `--yes` also requires `--organization org_…` to pin the
+organization being charged.
 
 Each input field is a flag (`--integration-id sura`), or the whole input comes from
 `--input file.json` (`--input -` reads stdin; flags override its fields; with `--api-key-stdin`, use a
 file). The CLI validates the input against the operation's exact schema before sending it. The
-response's data is printed as JSON; a failure prints its code and the request id and, for a write
-that got no answer, that its outcome is unknown, and exits nonzero. Nothing is retried, even after 401
-or 403; reconcile an uncertain write before repeating it.
+response's data is printed as JSON. Pass `--json` for automation to get one result document on
+stdout and structured failures on stderr, with a stable `reason`, a request ID when available, and
+recovery details when applicable. `--json` disables prompts and leaves consent to `--yes`.
+Without `--json`, operation results retain their existing shape and formatting. Writes with an
+uncertain outcome are reported as such. Reconcile them before repeating the command.
 
 `ARBOL_API_URL` selects the HTTPS API for a new profile or for a key supplied through stdin or
 `ARBOL_API_KEY`. The CLI sends that key as a bearer credential to the selected API. For production

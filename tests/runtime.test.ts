@@ -176,7 +176,51 @@ describe('commands Forge generated', () => {
   test('auth commands refuse --dry-run and --yes instead of acting anyway', async () => {
     await expect(run(['auth', 'logout', '--dry-run'])).rejects.toThrow('apply to operations, not to auth');
     await expect(run(['auth', 'switch', '--yes'])).rejects.toThrow('apply to operations, not to auth');
-    await expect(run(['auth', 'logout', '--json'])).rejects.toThrow('--json applies to arbol auth status');
+  });
+
+  test('help wins over execution and validation, including for auth commands', async () => {
+    const on = await machine();
+    await keyProfile(on, 'ci');
+    const output = await run(['auth', 'logout', '--help', '--profile', 'ci', '--unused'], on);
+    expect(output).toContain('arbol auth logout');
+    expect(await on.profiles.get('ci')).not.toBeNull();
+    expect(await run(['auth', 'login', '--help', '--profile', 'missing'], on)).toContain('arbol auth login');
+  });
+
+  test('a purchase and a key rotation both require consent before credentials are loaded', async () => {
+    const purchase = ['account', 'wallet-top-ups', 'create', '--credits', '25', '--json'];
+    const rotation = ['account', 'api-keys', 'rotate', 'key_example', '--json'];
+    await expect(run(purchase)).rejects.toMatchObject({
+      reason: 'confirmation_required',
+      details: { data: { effects: { amount: 25, currency: 'USD' } } },
+    });
+    await expect(run(rotation)).rejects.toMatchObject({
+      reason: 'confirmation_required',
+      details: { data: { effects: { apiKeyId: 'key_example' } } },
+    });
+    await expect(run([...purchase, '--yes'])).rejects.toMatchObject({ reason: 'missing_scope' });
+  });
+
+  test('JSON help and search use canonical commands and exclude hidden staff operations', async () => {
+    const path = ['raiz', 'agents', 'list'];
+    const help = JSON.parse(await run([...path, '--help', '--json']));
+    expect(help.path).toEqual(path);
+    expect(help.resultSchema.$ref).toContain('#/components/schemas/');
+    const result = JSON.parse(await run(['help', 'search', 'list agents', '--json']));
+    expect(result.commands).toContainEqual({ path, summary: 'List Agents' });
+    expect(result.commands.length).toBeLessThanOrEqual(10);
+    const hidden = JSON.parse(await run(['help', 'search', 'grant arbol ai superadministrator access', '--json']));
+    expect(hidden.commands).toEqual([]);
+  });
+
+  test('JSON operation previews and profile logout return a result document', async () => {
+    const preview = JSON.parse(await run(['raiz', 'agents', 'list', '--dry-run', '--json']));
+    expect(preview.operation).toBe('raiz.agents.list');
+    const on = await machine();
+    await keyProfile(on, 'ci');
+    const result = JSON.parse(await run(['auth', 'logout', '--profile', 'ci', '--json'], on));
+    expect(result).toEqual({ profile: 'ci', outcome: 'forgotten', remoteRevocation: 'not_requested' });
+    expect(await on.profiles.get('ci')).toBeNull();
   });
 
   test('a command lists its flags, their values and an example', async () => {

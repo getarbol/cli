@@ -10,12 +10,16 @@
     "version": "0.1.0"
   },
   "plugins": {
-    "cli": "0ccb6831d6d984daf2f2d5e0570f0db5e4d1d634749281158c7ff124a16139f0"
+    "cli": "be7742181b2d674e262d01f3b9fd65ab93b98fba50c7ac7ea97269af6d87e338"
   },
   "outputs": [
     {
       "path": "src/generated/commands.ts",
       "sha256": "82b8924861c6d9fa6039446f10b37b22f6442f0d306d6a11ae6ed17e8bb53a2d"
+    },
+    {
+      "path": "src/generated/result-schemas.ts",
+      "sha256": "b9646d7a31ed77095e76a9191774119a0b8dc7f3bb93fadf7f9490b011707531"
     }
   ]
 }

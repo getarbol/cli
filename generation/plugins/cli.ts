@@ -81,6 +81,10 @@ export const humanScopes = ${JSON.stringify(document.personScopes)} as const;
 
 export const { generate, generateGroup } = definePlugin({
   generate(forge) {
-    return [file('commands.ts', commands(forge))];
+    const { document } = surfaces(forge);
+    return [
+      file('commands.ts', commands(forge)),
+      file('result-schemas.ts', `${banner}export const resultSchemas: Record<string, object> = ${json(document.resultSchemas)};\n`),
+    ];
   },
 });
