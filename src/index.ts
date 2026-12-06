@@ -71,6 +71,9 @@ const SERVICE_IDS = new Map<string, string>(
   ])
 );
 
+// Existing scripts can still use the former command prefix.
+SERVICE_IDS.set('staff', 'meristemo');
+
 /** The words as the commands spell them: a service typed by its published id becomes its command word. */
 function commandWords(words: string[]): string[] {
   const [first, ...rest] = words;
@@ -1099,7 +1102,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   let api: string;
   let targetOrganization: string | null = null;
   let confirmed = false;
-  if (operator && machine) throw new UsageError('This operation requires a staff user login');
+  if (operator && machine) throw new UsageError('This operation requires a user signed in through Arbol ID');
   if (name === WALLET_TOP_UP && machine) throw new UsageError('Credit purchases require a user login.');
   if (machine) {
     if (values['api-key-stdin'] && process.env.ARBOL_API_KEY) {
@@ -1115,7 +1118,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   } else {
     const { name, profile } = await required();
     if (operator && profile.kind !== 'login')
-      throw new UsageError('This operation requires a staff user login');
+      throw new UsageError('This operation requires a user signed in through Arbol ID');
     api = apiOf(profile);
     if (process.env.ARBOL_API_URL && chosenApi() !== api) {
       throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);

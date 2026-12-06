@@ -73,9 +73,9 @@ async function keyProfile(on: Awaited<ReturnType<typeof machine>>, name: string,
 test('retirement refuses a mismatched selection and requires a human profile', async () => {
   const on = await machine();
   await keyProfile(on, 'ci');
-  const input = ['staff','organizations','retire','org_Fixture','--slug','fixture','--reason','Fixture cleanup','--yes'];
+  const input = ['meristemo','organizations','retire','org_Fixture','--slug','fixture','--reason','Fixture cleanup','--yes'];
   await expect(run([...input, '--organization','org_Other'], on)).rejects.toThrow('must match');
-  await expect(run([...input, '--profile','ci'], on)).rejects.toThrow('requires a staff user login');
+  await expect(run([...input, '--profile','ci'], on)).rejects.toThrow('requires a user signed in through Arbol ID');
 });
 
 describe('commands Forge generated', () => {

@@ -1,10 +1,10 @@
 import { DEFAULT_API } from '../config';
 import { OperatorRefusal } from './account-connections';
 
-export const RETIRE_ORGANIZATION = 'staff.organizations.retire';
+export const RETIRE_ORGANIZATION = 'meristemo.organizations.retire';
 
 export const staffCommands = {
-  'staff organizations retire': {
+  'meristemo organizations retire': {
     operation: RETIRE_ORGANIZATION,
     sdkPath: [] as string[],
     pathField: 'organizationId',
