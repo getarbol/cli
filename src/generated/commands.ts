@@ -28,7 +28,7 @@ export const commands = {
         "flag": "expires-at",
         "kind": "string",
         "required": false,
-        "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
+        "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
       }
     ],
     "inputSchema": {
@@ -70,10 +70,18 @@ export const commands = {
                   },
                   {
                     "type": "string",
+                    "const": "folium"
+                  },
+                  {
+                    "type": "string",
+                    "const": "manglar"
+                  },
+                  {
+                    "type": "string",
                     "const": "account"
                   }
                 ],
-                "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+                "description": "A product whose team Account administers."
               },
               "role": {
                 "type": "string",
@@ -84,7 +92,7 @@ export const commands = {
             },
             "additionalProperties": false
           },
-          "maxItems": 4,
+          "maxItems": 6,
           "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
         },
         "integrations": {
@@ -110,7 +118,7 @@ export const commands = {
         "expiresAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
+          "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
         }
       },
       "additionalProperties": false
@@ -618,11 +626,13 @@ export const commands = {
         "flag": "product",
         "kind": "string",
         "required": true,
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.",
+        "description": "A product whose team Account administers.",
         "choices": [
           "raiz",
           "agenda",
           "ambar",
+          "folium",
+          "manglar",
           "account"
         ]
       },
@@ -664,10 +674,18 @@ export const commands = {
             },
             {
               "type": "string",
+              "const": "folium"
+            },
+            {
+              "type": "string",
+              "const": "manglar"
+            },
+            {
+              "type": "string",
               "const": "account"
             }
           ],
-          "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+          "description": "A product whose team Account administers."
         },
         "role": {
           "type": "string",
@@ -679,7 +697,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Invite someone to a product",
-    "description": "Invites someone without an Arbol account by email with a role in Raíz, Agenda, Ámbar or Account. The invitation email comes from the product's own application. Existing accounts receive access with `members.create` and sign in with their current password. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
+    "description": "Invites someone without an Arbol account by email with a role in Raíz, Agenda, Ámbar, Folium or Account. The invitation email comes from the product's own application. Existing accounts receive access with `members.create` and sign in with their current password. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -885,11 +903,13 @@ export const commands = {
         "flag": "product",
         "kind": "string",
         "required": true,
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.",
+        "description": "A product whose team Account administers.",
         "choices": [
           "raiz",
           "agenda",
           "ambar",
+          "folium",
+          "manglar",
           "account"
         ]
       },
@@ -931,10 +951,18 @@ export const commands = {
             },
             {
               "type": "string",
+              "const": "folium"
+            },
+            {
+              "type": "string",
+              "const": "manglar"
+            },
+            {
+              "type": "string",
               "const": "account"
             }
           ],
-          "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+          "description": "A product whose team Account administers."
         },
         "role": {
           "type": "string",
@@ -946,7 +974,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Give a member a role in a product",
-    "description": "Gives someone with an existing Arbol account a role in Raíz, Agenda, Ámbar or Account, joining them to this organization when needed. They sign in with their current password. Someone without an account is invited with `invitations.create`. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
+    "description": "Gives someone with an existing Arbol account a role in Raíz, Agenda, Ámbar, Folium or Account, joining them to this organization when needed. They sign in with their current password. Someone without an account is invited with `invitations.create`. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1051,7 +1079,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List the members",
-    "description": "The organization's members with their roles in Raíz, Agenda, Ámbar and Account, by name.",
+    "description": "The organization's members with their roles in Raíz, Agenda, Ámbar, Folium and Account, by name.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -1070,11 +1098,13 @@ export const commands = {
         "flag": "product",
         "kind": "string",
         "required": true,
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself.",
+        "description": "A product whose team Account administers.",
         "choices": [
           "raiz",
           "agenda",
           "ambar",
+          "folium",
+          "manglar",
           "account"
         ]
       },
@@ -1116,10 +1146,18 @@ export const commands = {
             },
             {
               "type": "string",
+              "const": "folium"
+            },
+            {
+              "type": "string",
+              "const": "manglar"
+            },
+            {
+              "type": "string",
               "const": "account"
             }
           ],
-          "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+          "description": "A product whose team Account administers."
         },
         "role": {
           "anyOf": [
@@ -1139,7 +1177,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Change someone's role in a product",
-    "description": "Sets a member's role in Raíz, Agenda, Ámbar or Account, or removes their access to that product with null. Their other roles stay. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
+    "description": "Sets a member's role in Raíz, Agenda, Ámbar, Folium or Account, or removes their access to that product with null. Their other roles stay. A new Agenda seat the organization's wallet cannot pay is refused with INSUFFICIENT_CREDITS once billing stops service at zero.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1544,7 +1582,7 @@ export const commands = {
         "flag": "product-id",
         "kind": "string",
         "required": true,
-        "description": "The product: raiz, agenda, ambar or account."
+        "description": "A product whose team Account administers."
       }
     ],
     "inputSchema": {
@@ -1580,8 +1618,8 @@ export const commands = {
         },
         "productId": {
           "type": "string",
-          "pattern": "^(raiz|agenda|ambar|account)$",
-          "description": "The product: raiz, agenda, ambar or account."
+          "pattern": "^(raiz|agenda|ambar|folium|manglar|account)$",
+          "description": "A product whose team Account administers."
         }
       },
       "additionalProperties": false
@@ -1693,8 +1731,8 @@ export const commands = {
       "properties": {
         "productId": {
           "type": "string",
-          "pattern": "^(raiz|agenda|ambar|account)$",
-          "description": "The product: raiz, agenda, ambar or account."
+          "pattern": "^(raiz|agenda|ambar|folium|manglar|account)$",
+          "description": "A product whose team Account administers."
         },
         "arbiRole": {
           "anyOf": [
@@ -24125,7 +24163,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a conversation",
-    "description": "Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), `expand=recording` for a short-lived link to the call recording, and `expand=history` for the case's history: the handoff to the team, who took it or was given it, the return to the AI and the closing. `waitingOn` says who an open conversation waits for (the AI, the team or the contact) and `assigneeId` who has its case. Staff may also request `expand=diagnostics` for bounded live call-termination evidence; this additionally requires raiz:staff:operate and never changes the conversation. The `review-conversation` skill explains how to read and summarize one.",
+    "description": "Read one conversation with its contact, Agent and channel, who works it (`workers`: each Agent and the team, and who answers now), title, summary, outcome, sentiment and current facts. Add `expand=messages` for the transcript, oldest first, each message with its author, the Agent's tool calls and quoted replies (continue with `messagesCursor`), `expand=recording` for a short-lived link to the call recording, and `expand=history` for the case's history: the handoff to the team, who took it or was given it, the return to the AI and the closing. `waitingOn` says who an open conversation waits for (the AI, the team or the contact) and `assigneeId` who has its case. The `review-conversation` skill explains how to read and summarize one.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -36412,7 +36450,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/AccountApiKeyRole"
         },
-        "maxItems": 4,
+        "maxItems": 6,
         "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
       },
       "integrations": {
@@ -36607,10 +36645,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "type": "string",
@@ -38607,7 +38653,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/AccountApiKeyRole"
         },
-        "maxItems": 4,
+        "maxItems": 6,
         "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
       },
       "integrations": {
@@ -38633,7 +38679,7 @@ export const schemaComponents = {
       "expiresAt": {
         "type": "string",
         "format": "date-time",
-        "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
+        "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
       }
     },
     "additionalProperties": false
@@ -38807,10 +38853,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "type": "string",
@@ -38998,10 +39052,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "type": "string",
@@ -39433,10 +39495,18 @@ export const schemaComponents = {
                 },
                 {
                   "type": "string",
+                  "const": "folium"
+                },
+                {
+                  "type": "string",
+                  "const": "manglar"
+                },
+                {
+                  "type": "string",
                   "const": "account"
                 }
               ],
-              "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+              "description": "A product whose team Account administers."
             },
             "enabled": {
               "type": "boolean",
@@ -41751,10 +41821,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "roles": {
         "type": "array",
@@ -42054,10 +42132,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "roles": {
         "type": "array",
@@ -42374,10 +42460,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "type": "string",
@@ -42412,10 +42506,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "assignable": {
         "type": "boolean",
@@ -43604,10 +43706,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "anyOf": [
@@ -43818,10 +43928,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "arbiRole": {
         "anyOf": [
@@ -252717,10 +252835,18 @@ export const schemaComponents = {
                 },
                 {
                   "type": "string",
+                  "const": "folium"
+                },
+                {
+                  "type": "string",
+                  "const": "manglar"
+                },
+                {
+                  "type": "string",
                   "const": "account"
                 }
               ],
-              "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+              "description": "A product whose team Account administers."
             },
             "role": {
               "type": "string",
@@ -252731,7 +252857,7 @@ export const schemaComponents = {
           },
           "additionalProperties": false
         },
-        "maxItems": 4,
+        "maxItems": 6,
         "description": "At most one role per product, as a person holds them, such as raiz:viewer. None: no product's."
       },
       "integrations": {
@@ -252757,7 +252883,7 @@ export const schemaComponents = {
       "expiresAt": {
         "type": "string",
         "format": "date-time",
-        "description": "Exclusive expiration instant, with timezone. Defaults to seven days from creation."
+        "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
       }
     },
     "additionalProperties": false
@@ -253029,10 +253155,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "type": "string",
@@ -253152,10 +253286,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "type": "string",
@@ -253196,10 +253338,18 @@ export const schemaComponents = {
           },
           {
             "type": "string",
+            "const": "folium"
+          },
+          {
+            "type": "string",
+            "const": "manglar"
+          },
+          {
+            "type": "string",
             "const": "account"
           }
         ],
-        "description": "A product whose team Account administers: Raíz, Agenda, Ámbar or Account itself."
+        "description": "A product whose team Account administers."
       },
       "role": {
         "anyOf": [
@@ -253422,8 +253572,8 @@ export const schemaComponents = {
       },
       "productId": {
         "type": "string",
-        "pattern": "^(raiz|agenda|ambar|account)$",
-        "description": "The product: raiz, agenda, ambar or account."
+        "pattern": "^(raiz|agenda|ambar|folium|manglar|account)$",
+        "description": "A product whose team Account administers."
       }
     },
     "additionalProperties": false
@@ -253469,8 +253619,8 @@ export const schemaComponents = {
     "properties": {
       "productId": {
         "type": "string",
-        "pattern": "^(raiz|agenda|ambar|account)$",
-        "description": "The product: raiz, agenda, ambar or account."
+        "pattern": "^(raiz|agenda|ambar|folium|manglar|account)$",
+        "description": "A product whose team Account administers."
       },
       "arbiRole": {
         "anyOf": [
@@ -273023,4 +273173,4 @@ export const schemaComponents = {
     "additionalProperties": false
   }
 } as const;
-export const humanScopes = ["account:billing:operate","account:connections:operate","account:connections:reconcile","arbol:account:read","arbol:account:write","arbol:agenda:read","arbol:agenda:write","arbol:integrations:read","arbol:integrations:write","arbol:raiz:read","arbol:raiz:write","raiz:staff:operate"] as const;
+export const humanScopes = ["account:billing:operate","account:connections:operate","account:connections:reconcile","arbol:account:read","arbol:account:write","arbol:agenda:read","arbol:agenda:write","arbol:integrations:read","arbol:integrations:write","arbol:raiz:read","arbol:raiz:write"] as const;
