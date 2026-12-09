@@ -28,7 +28,7 @@ export const commands = {
         "flag": "expires-at",
         "kind": "string",
         "required": false,
-        "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
+        "description": "Exclusive expiration instant with timezone. Omit it for ninety days, or explicitly pass null as an organization owner to create a key without expiration."
       }
     ],
     "inputSchema": {
@@ -116,9 +116,16 @@ export const commands = {
           "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
         },
         "expiresAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exclusive expiration instant with timezone. Omit it for ninety days, or explicitly pass null as an organization owner to create a key without expiration."
         }
       },
       "additionalProperties": false
@@ -36487,9 +36494,16 @@ export const schemaComponents = {
         "format": "date-time"
       },
       "expiresAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "The UTC instant at which the key stops working."
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The UTC instant at which the key stops working, or null if it has no expiration."
       },
       "createdBy": {
         "anyOf": [
@@ -38677,9 +38691,16 @@ export const schemaComponents = {
         "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
       },
       "expiresAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exclusive expiration instant with timezone. Omit it for ninety days, or explicitly pass null as an organization owner to create a key without expiration."
       }
     },
     "additionalProperties": false
@@ -252881,9 +252902,16 @@ export const schemaComponents = {
         "description": "The integrations it may use: `all`, which includes those connected later, or the ones named, such as sura. An empty list: none."
       },
       "expiresAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "Exclusive expiration instant, with timezone. Defaults to ninety days from creation."
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exclusive expiration instant with timezone. Omit it for ninety days, or explicitly pass null as an organization owner to create a key without expiration."
       }
     },
     "additionalProperties": false
