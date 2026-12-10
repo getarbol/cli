@@ -5,7 +5,7 @@
     "": {
       "name": "@arbol-ai/cli",
       "dependencies": {
-        "@arbol-ai/sdk": "5.84.0",
+        "@arbol-ai/sdk": "5.85.0",
         "ajv": "8.20.0",
         "ajv-formats": "3.0.1",
         "oauth4webapi": "3.8.9",
@@ -37,7 +37,7 @@
 
     "@andreiltd/componentize-qjs-binding-win32-x64-msvc": ["@andreiltd/componentize-qjs-binding-win32-x64-msvc@0.5.0", "", { "os": "win32", "cpu": "x64" }, "sha512-xKxyDjKKpopKoEwY5lFjODqICv/LiPXtLsrSFB3TuXnF7XjcnzD2xhDCa2DnhjqNl7FOhOji19k6EO8H5nDB9A=="],
 
-    "@arbol-ai/sdk": ["@arbol-ai/sdk@5.84.0", "", {}, "sha512-3uijehrAKiaTnrtoqS+/rwq+Cg4pnxea/G/6F2Qk80lnLuMnMbxpGAfgAzj92eZtWdmDI1/yfy5PddvOZuZ54Q=="],
+    "@arbol-ai/sdk": ["@arbol-ai/sdk@5.85.0", "", {}, "sha512-rAYCsYZqcRJFdmTK7Z8beQSBuJVqKY7ZJDtthXQ/kt5QpNQVP6HIa1AjImZHf5bhdON6JmDDOI8Hm3U+NBm4cw=="],
 
     "@bytecodealliance/componentize-js": ["@bytecodealliance/componentize-js@0.23.0", "", { "dependencies": { "@bytecodealliance/jco": "^1.15.1", "@bytecodealliance/weval": "^0.5.0", "@bytecodealliance/wizer": "^10.0.0", "es-module-lexer": "^1.6.0", "oxc-parser": "^0.76.0" }, "bin": { "componentize-js": "src/cli.js" } }, "sha512-Qc2+lrwJHU7lq4CBMyVVYE8ASyUFeegMYdRnMVG0wNpNiATzGDF/mWpjDNTeVZeT8L9chhK3vuLaQE9FVANvfw=="],
 

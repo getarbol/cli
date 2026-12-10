@@ -14347,6 +14347,111 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "oficlinic appointment-contacts list": {
+    "operation": "oficlinic.appointmentContacts.list",
+    "sdkPath": [
+      "oficlinic",
+      "appointmentContacts",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The appointment date in Colombia, as YYYY-MM-DD."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+          "default": 50
+        }
+      },
+      "required": [
+        "date"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List appointment contacts",
+    "description": "List the assigned appointments of one date in the clinic's reception agenda export (Detalle Agendas Excel), by start time, for appointment reminders: the appointment number (CAS), when it starts, the office, service and professional, how to greet the patient (first given name and first surname) and the patient's first Colombian mobile number (the main phone before the others), or null when the export holds none. Document numbers, addresses, birth dates, notes and clinical data are never returned. For machine credentials holding this scope only. A login the provider does not grant the export answers REPORT_NOT_GRANTED, never an empty day. Page with pageInfo.nextCursor.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "oficlinic appointment-report get": {
     "operation": "oficlinic.appointmentReport.get",
     "sdkPath": [
@@ -14448,10 +14553,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
-        "choices": [
-          "CC"
-        ]
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -14503,8 +14605,8 @@ export const commands = {
         },
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
         },
         "documentNumber": {
           "type": "string",
@@ -14560,7 +14662,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Cancel an appointment",
-    "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by citizenship card. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again. agentMode true answers concise Spanish text instead.",
+    "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by document type and number, as lookup_patient resolves them. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -14617,10 +14719,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
-        "choices": [
-          "CC"
-        ]
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -14716,8 +14815,8 @@ export const commands = {
         },
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
         },
         "documentNumber": {
           "type": "string",
@@ -15014,7 +15113,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Create an appointment",
-    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that search_booking_slots or list_booking_slots offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's flowId and slotId; the patient's documentType and documentNumber; the payer's planId and subplanId (list_payer_plans, list_payer_subplans); and in classification the patient's regime and affiliateType (list_regimes, list_affiliate_types) and, for copayments, salaryRange (list_salary_ranges). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: contractId when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.listStatus when the payer uses an attention list; a classification.salaryRange the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by citizenship card; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that search_booking_slots or list_booking_slots offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's flowId and slotId; the patient's documentType and documentNumber; the payer's planId and subplanId (list_payer_plans, list_payer_subplans); and in classification the patient's regime and affiliateType (list_regimes, list_affiliate_types) and, for copayments, salaryRange (list_salary_ranges). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: contractId when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.listStatus when the payer uses an attention list; a classification.salaryRange the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by document type and number, as lookup_patient resolves them; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookup_appointments with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -15040,10 +15139,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
-        "choices": [
-          "CC"
-        ]
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -15116,8 +15212,8 @@ export const commands = {
         },
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
         },
         "documentNumber": {
           "type": "string",
@@ -15182,7 +15278,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Lookup appointments",
-    "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by citizenship card number first, sent in the body; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. serviceNumber is the appointment's CAS, which reschedule_appointment takes for an assigned appointment. Read-only. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
+    "description": "Look up one patient's e-Oficlinic appointment history by status: assigned, cancelled, absence (no-show) or legalized (attendance registered). The patient is resolved by document type and number first, sent in the body, as lookup_patient resolves them; PATIENT_NOT_FOUND answers only the provider explicit negative, and every row must name the resolved patient. Staff usernames and free-text observations are never returned. serviceNumber is the appointment's CAS, which reschedule_appointment takes for an assigned appointment. Read-only. Pass pageInfo.nextCursor as cursor for more. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -15239,10 +15335,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
-        "choices": [
-          "CC"
-        ]
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -15340,8 +15433,8 @@ export const commands = {
         },
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
         },
         "documentNumber": {
           "type": "string",
@@ -15666,7 +15759,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Reschedule an appointment",
-    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by citizenship card (its CAS, serviceNumber in lookup_appointments); the cancellation reason must be exactly one list_cancellation_reasons answers; the new slot is booked first exactly as create_appointment books it, from the same input: the new slot's flowId and slotId, the patient's document, the payer's planId and subplanId, and in classification the patient's regime, affiliateType and, for copayments, salaryRange. The service resolves the payer, program, attention type, purpose, contract and billing with its tariff from the flow and the provider's own data, as create_appointment describes; BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved, nothing was written and the original is untouched: send it and repeat. Only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the identical request is repeated, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent. agentMode true answers concise Spanish text instead.",
+    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by document type and number (its CAS, serviceNumber in lookup_appointments); the cancellation reason must be exactly one list_cancellation_reasons answers; the new slot is booked first exactly as create_appointment books it, from the same input: the new slot's flowId and slotId, the patient's document, the payer's planId and subplanId, and in classification the patient's regime, affiliateType and, for copayments, salaryRange. The service resolves the payer, program, attention type, purpose, contract and billing with its tariff from the flow and the provider's own data, as create_appointment describes; BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved, nothing was written and the original is untouched: send it and repeat. Only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the identical request is repeated, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -16797,6 +16890,7 @@ export const commands = {
         "required": true,
         "description": "The kind.",
         "choices": [
+          "documentType",
           "gender",
           "zone",
           "municipality"
@@ -16855,6 +16949,10 @@ export const commands = {
         },
         "kind": {
           "anyOf": [
+            {
+              "type": "string",
+              "const": "documentType"
+            },
             {
               "type": "string",
               "const": "gender"
@@ -16916,7 +17014,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List patient registration options",
-    "description": "Find the source codes for a patient's confirmed gender, residence zone or municipality before creating their clinic record. q filters the current provider catalog by name without accents, or exact code; use it for municipalities to keep the result short. A choice is not a fact about the patient: ask for missing profile details and never invent them. For regime, affiliate type and salary range use their dedicated lists. Pass pageInfo.nextCursor with the same kind and q for more. Read-only. agentMode true answers concise Spanish text instead.",
+    "description": "Find the source codes for a patient's confirmed document type, gender, residence zone or municipality before creating their clinic record. kind documentType lists the document types exactly as the clinic's e-Oficlinic stores them (each id is the code lookup_patient and every operation that names a patient by document take). q filters the current provider catalog by name without accents, or exact code; use it for municipalities to keep the result short. A choice is not a fact about the patient: ask for missing profile details and never invent them. For regime, affiliate type and salary range use their dedicated lists. Pass pageInfo.nextCursor with the same kind and q for more. Read-only. agentMode true answers concise Spanish text instead.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -16942,10 +17040,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
-        "choices": [
-          "CC"
-        ]
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -17118,8 +17213,8 @@ export const commands = {
         },
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
         },
         "documentNumber": {
           "type": "string",
@@ -17238,7 +17333,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Create a patient",
-    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with lookup_patient and must not be sent again. The result contains no patient data. Verify the saved patient with lookup_patient before attempting a booking. The submission follows the live-verified Cardiología scheduling form. agentMode true answers concise Spanish text instead.",
+    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. documentType is a code the clinic's catalog lists (list_patient_registration_options with kind documentType); before registering a child or a young adult, look the number up with the other usual types too, since the same person may already be registered under RC, TI or CC. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with lookup_patient and must not be sent again. The result contains no patient data. Verify the saved patient with lookup_patient before attempting a booking. The submission follows the live-verified Cardiología scheduling form. agentMode true answers concise Spanish text instead.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -17264,10 +17359,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet.",
-        "choices": [
-          "CC"
-        ]
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -17299,8 +17391,8 @@ export const commands = {
         },
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
         },
         "documentNumber": {
           "type": "string",
@@ -17316,8 +17408,251 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Look up a patient by document",
-    "description": "Look up one patient in e-Oficlinic by citizenship card (CC) number, sent in the body and never in a URL. found answers a deliberately projected record (provider id, names, birth date, sex, address, phones, email, municipality) only when the provider returned a record with the requested document; not_found answers only the provider explicit negative. Any failure is not evidence that the patient is absent. This does not verify payer rights or the identity of the person presenting the document. agentMode true answers concise Spanish text instead.",
+    "description": "Look up one patient in e-Oficlinic by document type and number, sent in the body and never in a URL. documentType is a code the clinic's catalog lists (list_patient_registration_options with kind documentType), such as CC, TI or RC. found answers a deliberately projected record (provider id, names, birth date, sex, address, phones, email, municipality) only when the provider returned a record with the requested document; not_found answers only the provider explicit negative for that type and number, and the same person may be registered under another type, such as a child's RC or TI or an adult's earlier TI. DOCUMENT_TYPE_NOT_LISTED means the catalog does not list the type, so nothing was read. Any failure is not evidence that the patient is absent. This does not verify payer rights or the identity of the person presenting the document. agentMode true answers concise Spanish text instead.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "oficlinic patients update": {
+    "operation": "oficlinic.patients.update",
+    "sdkPath": [
+      "oficlinic",
+      "patients",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "An Account connection id of the caller's organization."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+      },
+      {
+        "name": "address",
+        "flag": "address",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed residence address, when it changes."
+      },
+      {
+        "name": "municipalityId",
+        "flag": "municipality-id",
+        "kind": "string",
+        "required": false,
+        "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+      },
+      {
+        "name": "zoneId",
+        "flag": "zone-id",
+        "kind": "string",
+        "required": false,
+        "description": "The residence zone code from the provider's catalog, when it changes."
+      },
+      {
+        "name": "phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed contact phone, when it changes."
+      },
+      {
+        "name": "secondaryPhone",
+        "flag": "secondary-phone",
+        "kind": "string",
+        "required": false,
+        "description": "Another confirmed contact phone, when it changes or the record has none."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+      },
+      {
+        "name": "regimeId",
+        "flag": "regime-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed regime code."
+      },
+      {
+        "name": "affiliateTypeId",
+        "flag": "affiliate-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      {
+        "name": "relationshipId",
+        "flag": "relationship-id",
+        "kind": "string",
+        "required": false,
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      {
+        "name": "salaryRangeId",
+        "flag": "salary-range-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "The authorized person confirmed the patient's identity and asked to save these details.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "regimeId",
+        "affiliateTypeId",
+        "salaryRangeId",
+        "confirm"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "An Account connection id of the caller's organization."
+        },
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only."
+        },
+        "birthDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "The confirmed residence address, when it changes."
+        },
+        "municipalityId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+        },
+        "zoneId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The residence zone code from the provider's catalog, when it changes."
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "The confirmed contact phone, when it changes."
+        },
+        "secondaryPhone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "Another confirmed contact phone, when it changes or the record has none."
+        },
+        "email": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "maxLength": 120,
+          "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+        },
+        "regimeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed regime code."
+        },
+        "affiliateTypeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed affiliate type code for this regime."
+        },
+        "relationshipId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+        },
+        "salaryRangeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed salary range code for this regime."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "The authorized person confirmed the patient's identity and asked to save these details."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a patient's contact details",
+    "description": "Update the contact details or birth date of one patient already registered in e-Oficlinic, found by document type and number as lookup_patient finds them: phone, other phone, e-mail, address with its municipality and zone, and birth date. Use only with the patient's or an authorized representative's explicit confirmation of the new details. Send only what changes, plus the patient's regime, affiliate type, salary range and, when required, relationship, which the provider's form re-saves on every edit: the same clinic-confirmed classification a booking uses. Names and the document are never changed. updated means a fresh read of the record shows every requested value; unchanged means the record already held them and nothing was sent. Repeating the identical request the same day is safe and never sends again: after OUTCOME_UNKNOWN it reads the record and answers updated only when the values are there; another day the record is read afresh and only an edit it does not show yet is sent. PATIENT_RECORD_INCOMPLETE means the saved record lacks a value the form requires: give a missing birth date, address or phone, or hand the change to staff. The edit branch is mapped from the provider's own screen and still needs its first live receipt. agentMode true answers concise Spanish text instead.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -178205,6 +178540,161 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "OficlinicAppointmentContact": {
+    "type": "object",
+    "required": [
+      "appointmentId",
+      "startsAt",
+      "site",
+      "service",
+      "professional",
+      "patientName",
+      "phone"
+    ],
+    "properties": {
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "description": "The appointment's number (CAS) in e-Oficlinic."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the appointment starts, in America/Bogota."
+      },
+      "site": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ibague"
+          },
+          {
+            "type": "string",
+            "const": "espinal"
+          },
+          {
+            "type": "string",
+            "const": "honda"
+          },
+          {
+            "type": "string",
+            "const": "girardot"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The clinic's office the export's location columns name; null when they name none, or more than one."
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The booked service as the export labels it; null when it has none."
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The professional as the export names them; null when it names none."
+      },
+      "patientName": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How to greet the patient: the first given name and the first surname when the export has them apart, else its patient name as written. Null when it has neither."
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\+573[0-9]{9}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The first Colombian mobile number of the export's phone columns, in their order (the main phone before the others), as E.164. Null when they hold none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentContactPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicAppointmentContact"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentContactPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicAppointmentContactPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "OficlinicAppointmentNotCancellableFailure": {
     "type": "object",
     "description": "The appointment's day has passed or is unknown, so it is not cancelled here.",
@@ -179295,8 +179785,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -179634,6 +180124,9 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     ],
     "discriminator": {
@@ -179641,7 +180134,8 @@ export const schemaComponents = {
       "mapping": {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
-        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "DOCUMENT_TYPE_NOT_LISTED": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     }
   },
@@ -180270,8 +180764,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -180865,6 +181359,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
       },
       {
+        "$ref": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
+      },
+      {
         "$ref": "#/components/schemas/OficlinicBookingValueUnresolvedFailure"
       },
       {
@@ -180877,6 +181374,7 @@ export const schemaComponents = {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
         "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "DOCUMENT_TYPE_NOT_LISTED": "#/components/schemas/OficlinicDocumentTypeNotListedFailure",
         "BOOKING_VALUE_UNRESOLVED": "#/components/schemas/OficlinicBookingValueUnresolvedFailure",
         "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
       }
@@ -180961,8 +181459,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -181318,6 +181816,9 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/OficlinicRegistrationOptionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     ],
     "discriminator": {
@@ -181326,7 +181827,8 @@ export const schemaComponents = {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
         "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
-        "REGISTRATION_OPTION_NOT_FOUND": "#/components/schemas/OficlinicRegistrationOptionNotFoundFailure"
+        "REGISTRATION_OPTION_NOT_FOUND": "#/components/schemas/OficlinicRegistrationOptionNotFoundFailure",
+        "DOCUMENT_TYPE_NOT_LISTED": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     }
   },
@@ -181431,6 +181933,40 @@ export const schemaComponents = {
       },
       "metadata": {
         "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicDocumentTypeNotListedFailure": {
+    "type": "object",
+    "description": "The document type is not one the provider's patient form lists, so no patient was read and nothing was written. It is not evidence that the patient is absent.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "DOCUMENT_TYPE_NOT_LISTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
       }
     }
   },
@@ -182909,6 +183445,296 @@ export const schemaComponents = {
     }
   },
   "OficlinicListAffiliateTypesUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAppointmentContactsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAppointmentContactsBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/OficlinicInvalidCursorFailure"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAppointmentContactsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReportNotGrantedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "REPORT_NOT_GRANTED": "#/components/schemas/OficlinicReportNotGrantedFailure"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAppointmentContactsServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAppointmentContactsTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicListAppointmentContactsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicListAppointmentContactsUnprocessableContentFailure": {
     "oneOf": [
       {
         "$ref": "#/components/schemas/CredentialsRejectedFailure"
@@ -188934,8 +189760,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -189263,6 +190089,9 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     ],
     "discriminator": {
@@ -189270,7 +190099,8 @@ export const schemaComponents = {
       "mapping": {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
-        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "DOCUMENT_TYPE_NOT_LISTED": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     }
   },
@@ -189341,8 +190171,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -189579,6 +190409,9 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     ],
     "discriminator": {
@@ -189586,7 +190419,8 @@ export const schemaComponents = {
       "mapping": {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
-        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "DOCUMENT_TYPE_NOT_LISTED": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     }
   },
@@ -189845,6 +190679,40 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicPatientRecordIncompleteFailure": {
+    "type": "object",
+    "description": "The saved patient record lacks a value the provider's patient form requires, or holds one the form cannot carry. A missing birth date, address or phone can be given in the request; anything else needs staff in the provider's own screen. Nothing was written.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_RECORD_INCOMPLETE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicPatientRecordMismatchFailure": {
     "type": "object",
     "description": "The provider answered a record that does not match the request.",
@@ -189893,6 +190761,34 @@ export const schemaComponents = {
       "verification": {
         "type": "string",
         "const": "provider_acknowledgement"
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPatientUpdate": {
+    "type": "object",
+    "required": [
+      "status",
+      "verification"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "updated"
+          },
+          {
+            "type": "string",
+            "const": "unchanged"
+          }
+        ],
+        "description": "updated: the provider acknowledged the edit and a fresh read of the record shows every requested value. unchanged: the record already held them, so nothing was sent."
+      },
+      "verification": {
+        "type": "string",
+        "const": "read_back",
+        "description": "The outcome comes from reading the saved record, not from the answer alone."
       }
     },
     "additionalProperties": false
@@ -190935,6 +191831,40 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicReportNotGrantedFailure": {
+    "type": "object",
+    "description": "The provider login of the connection is not granted the reception agenda export, so nothing was read. It is not an empty agenda.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "REPORT_NOT_GRANTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "OficlinicRescheduleAppointmentBadGatewayError": {
     "type": "object",
     "description": "A failed answer.",
@@ -191031,8 +191961,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -191657,6 +192587,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
       },
       {
+        "$ref": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
+      },
+      {
         "$ref": "#/components/schemas/OficlinicBookingValueUnresolvedFailure"
       },
       {
@@ -191669,6 +192602,7 @@ export const schemaComponents = {
         "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
         "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
         "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "DOCUMENT_TYPE_NOT_LISTED": "#/components/schemas/OficlinicDocumentTypeNotListedFailure",
         "BOOKING_VALUE_UNRESOLVED": "#/components/schemas/OficlinicBookingValueUnresolvedFailure",
         "PROGRAM_UNITS_NOT_SUPPORTED": "#/components/schemas/OficlinicProgramUnitsNotSupportedFailure"
       }
@@ -193418,6 +194352,462 @@ export const schemaComponents = {
         "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
         "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
         "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      }
+    }
+  },
+  "OficlinicUpdatePatientBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicUpdatePatientBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicUpdatePatientBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderProtocolChangedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "SIGN_IN_OUTCOME_UNKNOWN": "#/components/schemas/OficlinicSignInOutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/ProviderProtocolChangedFailure",
+        "PATIENT_RECORD_MISMATCH": "#/components/schemas/OficlinicPatientRecordMismatchFailure"
+      }
+    }
+  },
+  "OficlinicUpdatePatientBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization."
+      },
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "birthDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address, when it changes."
+      },
+      "municipalityId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+      },
+      "zoneId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The residence zone code from the provider's catalog, when it changes."
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone, when it changes."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when it changes or the record has none."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+      },
+      "regimeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code."
+      },
+      "affiliateTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      "relationshipId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      "salaryRangeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The authorized person confirmed the patient's identity and asked to save these details."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicUpdatePatientConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicUpdatePatientConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicUpdatePatientConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionBusyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicReauthenticationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientRecordIncompleteFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/OficlinicConnectionRequiredFailure",
+        "CONNECTION_NOT_ACTIVE": "#/components/schemas/OficlinicConnectionNotActiveFailure",
+        "CONNECTION_BUSY": "#/components/schemas/OficlinicConnectionBusyFailure",
+        "REAUTHENTICATION_REQUIRED": "#/components/schemas/OficlinicReauthenticationRequiredFailure",
+        "PATIENT_RECORD_INCOMPLETE": "#/components/schemas/OficlinicPatientRecordIncompleteFailure",
+        "IDEMPOTENCY_KEY_REUSED": "#/components/schemas/OficlinicIdempotencyKeyReusedFailure",
+        "WRITE_TARGET_UNRESOLVED": "#/components/schemas/OficlinicWriteTargetUnresolvedFailure"
+      }
+    }
+  },
+  "OficlinicUpdatePatientNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicUpdatePatientNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicUpdatePatientNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/OficlinicConnectionNotFoundFailure",
+        "PATIENT_NOT_FOUND": "#/components/schemas/OficlinicPatientNotFoundFailure"
+      }
+    }
+  },
+  "OficlinicUpdatePatientResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPatientUpdate"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicAgentText"
+      }
+    ]
+  },
+  "OficlinicUpdatePatientResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/OficlinicUpdatePatientResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicUpdatePatientServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicUpdatePatientServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicUpdatePatientServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/ProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/ProviderUnavailableFailure",
+        "WRITE_LEDGER_FULL": "#/components/schemas/OficlinicWriteLedgerFullFailure"
+      }
+    }
+  },
+  "OficlinicUpdatePatientTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicUpdatePatientTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicUpdatePatientTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/OficlinicLoginCoolingDownFailure"
+      }
+    }
+  },
+  "OficlinicUpdatePatientUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/OficlinicUpdatePatientUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "OficlinicUpdatePatientUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/CredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicContextNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicProviderIdentityMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicRegistrationOptionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/CredentialsRejectedFailure",
+        "CONTEXT_NOT_AVAILABLE": "#/components/schemas/OficlinicContextNotAvailableFailure",
+        "PROVIDER_IDENTITY_MISMATCH": "#/components/schemas/OficlinicProviderIdentityMismatchFailure",
+        "REGISTRATION_OPTION_NOT_FOUND": "#/components/schemas/OficlinicRegistrationOptionNotFoundFailure",
+        "DOCUMENT_TYPE_NOT_LISTED": "#/components/schemas/OficlinicDocumentTypeNotListedFailure"
       }
     }
   },
@@ -260513,6 +261903,54 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
+  "OficlinicAppointmentContactsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      }
+    },
+    "required": [
+      "date"
+    ],
+    "additionalProperties": false
+  },
   "OficlinicAppointmentReportGetInput": {
     "type": "object",
     "properties": {
@@ -260593,8 +262031,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -260907,8 +262345,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -261007,8 +262445,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -261347,8 +262785,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -261919,6 +263357,10 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
+            "const": "documentType"
+          },
+          {
+            "type": "string",
             "const": "gender"
           },
           {
@@ -262003,8 +263445,8 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
@@ -262136,13 +263578,117 @@ export const schemaComponents = {
       },
       "documentType": {
         "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship card. Other document types are not verified against the provider yet."
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       "documentNumber": {
         "type": "string",
         "pattern": "^[0-9]{3,15}$",
         "description": "The document number, digits only."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "description": "true answers { text }: concise Spanish facts for a messaging or voice agent, with the short ids and the cursor needed to continue. false, the default, answers the structured object.",
+        "default": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPatientsUpdateInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "An Account connection id of the caller's organization."
+      },
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (list_patient_registration_options with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "birthDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address, when it changes."
+      },
+      "municipalityId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+      },
+      "zoneId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The residence zone code from the provider's catalog, when it changes."
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone, when it changes."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when it changes or the record has none."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+      },
+      "regimeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code."
+      },
+      "affiliateTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      "relationshipId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      "salaryRangeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The authorized person confirmed the patient's identity and asked to save these details."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
       },
       "agentMode": {
         "type": "boolean",

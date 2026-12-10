@@ -374,6 +374,9 @@ export const resultSchemas: Record<string, object> = {
   "oficlinic.affiliateTypes.list": {
     "$ref": "#/components/schemas/OficlinicListAffiliateTypesResult"
   },
+  "oficlinic.appointmentContacts.list": {
+    "$ref": "#/components/schemas/OficlinicAppointmentContactPage"
+  },
   "oficlinic.appointmentReport.get": {
     "$ref": "#/components/schemas/OficlinicAppointmentReport"
   },
@@ -427,6 +430,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "oficlinic.patients.lookup": {
     "$ref": "#/components/schemas/OficlinicLookupPatientResult"
+  },
+  "oficlinic.patients.update": {
+    "$ref": "#/components/schemas/OficlinicUpdatePatientResult"
   },
   "oficlinic.payerContracts.list": {
     "$ref": "#/components/schemas/OficlinicListPayerContractsResult"
