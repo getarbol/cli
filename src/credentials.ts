@@ -36,20 +36,21 @@ export interface Session {
 
 /**
  * Identity answers a renewal sent again within thirty seconds with the very same tokens, and issues
- * nothing new (REFRESH_TOKEN_REUSE_SECONDS in Arbol ID). The CLI repeats one whose answer was lost only
- * well inside that window; after it, the old token would end the sign-in.
+ * nothing new (REFRESH_TOKEN_REUSE_SECONDS in Arbol ID). The CLI counts on that answer only well inside
+ * the window; after it, the same token is answered as a new renewal (src/oauth.ts).
  */
 export const REFRESH_REPEAT_MS = 20_000;
 
-/** Whether a renewal whose answer was lost may still be sent again with the same refresh token. */
+/** Whether a renewal whose answer was lost is inside Identity's window, where it gets the same tokens. */
 export function refreshCanRepeat(session: Session, now = Date.now()): boolean {
   return session.refreshStartedAt !== undefined && now - session.refreshStartedAt < REFRESH_REPEAT_MS;
 }
 
+/**
+ * Whether only a new sign-in can use the session. One whose renewal's answer was lost still holds its
+ * refresh token, which the next command sends again.
+ */
 export function sessionRequiresLogin(session: Session): boolean {
-  if (session.refreshing) {
-    return !refreshCanRepeat(session);
-  }
   return !session.refreshToken && session.expiresAt <= Date.now();
 }
 
