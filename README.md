@@ -107,10 +107,12 @@ as it does for `gh`, so the CLI never asks. Like `gh`, any program running as yo
 through it; another user, a backup or a stolen disk cannot. The key never appears in a command line.
 
 Each refresh is locked across processes. Before a rotating exchange the keyring records an
-in-progress marker. Arbol ID answers a renewal sent again within thirty seconds with the same tokens
-and issues nothing new, so a lost response is sent again once at once, and the next command may send
-it again within twenty seconds of the first try. After that, or when Arbol ID refused the renewal, sign
-in again. A session lasts thirty days after its last renewal. A stale `.lock` after a crashed process is removed only after confirming that
+in-progress marker. When a response is lost, the CLI sends the same renewal again at once, and the next
+command sends it again however much later it runs. Within thirty seconds Arbol ID answers it with the
+same tokens. After that, Arbol ID renews a token it never received and refuses one it already rotated;
+that refusal ends only this sign-in, never your other profiles. So a dropped connection never leaves a
+profile stuck: sign in again only when Arbol ID refused the renewal. A session lasts thirty days after
+its last renewal, like an MCP client's. A stale `.lock` after a crashed process is removed only after confirming that
 process stopped; then log in again. Logout removes local credentials even if remote revocation fails
 and reports that uncertainty. It does not pretend already-issued tokens vanish immediately.
 

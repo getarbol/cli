@@ -234,34 +234,38 @@ export async function forgetAll(credentials: Credentials): Promise<boolean> {
 class RefreshRefused extends Error {}
 
 /**
- * Whether a failed renewal may have reached Identity without its answer reaching the CLI: the network
- * dropped, it timed out, or Identity failed. Identity's own refusal and a renewal that changed the
- * signed-in person are answers, and are not repeated.
+ * Whether a failed renewal leaves its refresh token worth sending again: the answer may have been lost
+ * (the network dropped, it timed out, Identity failed) or Identity turned it away unread (429). Identity's
+ * refusal and a renewal that changed the signed-in person are final answers.
  */
-function refreshOutcomeUnknown(error: unknown): boolean {
+function refreshCanBeSentAgain(error: unknown): boolean {
   if (error instanceof RefreshRefused) {
     return false;
   }
   if (error instanceof oauth.ResponseBodyError) {
-    return error.status >= 500;
+    return error.status >= 500 || error.status === 429;
   }
   return true;
 }
 
 /**
  * Refresh under a cross-process lock. The rotating response can be lost after Identity rotated the
- * token, so the session is marked first; a renewal whose answer was lost is sent again with the same
- * refresh token while Identity still answers it with the same tokens (REFRESH_REPEAT_MS), from this
- * command or the next one. Past that window, or when Identity refused it, the person signs in again.
+ * token, so the session is marked first, and a marked renewal is sent again with the same refresh token
+ * by this command or any later one, however long ago it started:
+ *
+ * - inside Identity's window (REFRESH_REPEAT_MS) Identity answers it with the very same tokens;
+ * - after it, Identity renews a token it never received, and refuses one it already rotated. For the CLI
+ *   that refusal ends only this sign-in's grant, which the lost answer had already made unusable, never
+ *   the person's other profiles (`onTokenRevoked` in Arbol ID).
+ *
+ * So a lost answer never leaves a profile stuck: the next command renews it, or Identity's refusal says to
+ * sign in again. A session lasts as long as Identity's refresh token: thirty days after its last renewal.
  */
 async function currentSession(credentials: Credentials, login: Login): Promise<Session> {
   const again = `run arbol auth login --profile ${credentials.profile}`;
   return credentials.locked(login.key, async () => {
     const session = await credentials.session(login);
     const repeating = session.refreshing === true;
-    if (repeating && !refreshCanRepeat(session)) {
-      throw new Error(`A previous refresh has an unknown outcome; ${again}`);
-    }
     // Only a renewable session needs the early refresh window.
     const refreshWindow = session.refreshToken ? 60_000 : 0;
     if (!repeating && session.expiresAt > Date.now() + refreshWindow) {
@@ -271,8 +275,12 @@ async function currentSession(credentials: Credentials, login: Login): Promise<S
       throw new Error(`The session expired; ${again}`);
     }
     const as = await authority(credentials.config.issuer);
-    const marked = { ...session, refreshing: true, refreshStartedAt: session.refreshStartedAt ?? Date.now() };
-    if (!repeating) {
+    // A renewal sent again inside Identity's window keeps its first time; one sent after it may rotate the
+    // token anew, so its window starts now.
+    const insideWindow = repeating && refreshCanRepeat(session);
+    const refreshStartedAt = insideWindow ? session.refreshStartedAt : Date.now();
+    const marked: Session = { ...session, refreshing: true, refreshStartedAt };
+    if (refreshStartedAt !== session.refreshStartedAt) {
       await credentials.store.set(login.key, JSON.stringify(marked));
     }
     const refreshToken = session.refreshToken;
@@ -312,11 +320,22 @@ async function currentSession(credentials: Credentials, login: Login): Promise<S
       await credentials.store.set(login.key, JSON.stringify(renewed));
       return renewed;
     };
+    // Identity's refusal is final: the session keeps no refresh token, so it reads as ended.
+    const refused = async (): Promise<Error> => {
+      const ended: Session = {
+        ...session,
+        refreshToken: undefined,
+        refreshing: false,
+        refreshStartedAt: undefined,
+      };
+      await credentials.store.set(login.key, JSON.stringify(ended));
+      return new Error(`Arbol ID refused the refresh; ${again}`);
+    };
     try {
       return await renew();
     } catch (error) {
-      if (!refreshOutcomeUnknown(error)) {
-        throw new Error(`Arbol ID refused the refresh; ${again}`);
+      if (!refreshCanBeSentAgain(error)) {
+        throw await refused();
       }
     }
     // Sent once more, at once, while Identity still answers it with the same tokens.
@@ -324,15 +343,15 @@ async function currentSession(credentials: Credentials, login: Login): Promise<S
       try {
         return await renew();
       } catch (error) {
-        if (!refreshOutcomeUnknown(error)) {
-          throw new Error(`Arbol ID refused the refresh; ${again}`);
+        if (!refreshCanBeSentAgain(error)) {
+          throw await refused();
         }
       }
     }
-    if (refreshCanRepeat(marked)) {
-      throw new Error(`Refresh did not reach Arbol ID. Run the command again in a few seconds, or ${again}`);
-    }
-    throw new Error(`Refresh failed or its outcome is unknown; ${again}`);
+    // The session stays marked with its refresh token, and the next command sends it again.
+    throw new Error(
+      'Could not renew the session with Arbol ID right now; run the command again. The session is kept.'
+    );
   });
 }
 

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { Credentials } from '../src/credentials';
+import { Credentials, sessionRequiresLogin } from '../src/credentials';
 import type { SecretStore } from '../src/credentials';
 import { login, accessToken, logout } from '../src/oauth';
 
@@ -50,6 +50,7 @@ test('device authorization takes the organization the sign-in chooses, serialize
   let refreshes = 0;
   let revocations = 0;
   let loseRefresh = 0;
+  let refuseRefresh = false;
   let wrongOrganization = false;
   let multiple = false;
   async function token(): Promise<string> {
@@ -135,6 +136,9 @@ test('device authorization takes the organization the sign-in chooses, serialize
           });
         }
         refreshes++;
+        if (refuseRefresh) {
+          return Response.json({ error: 'invalid_grant' }, { status: 400 });
+        }
         if (loseRefresh > 0) {
           loseRefresh--;
           throw new TypeError('Synthetic lost rotating response');
@@ -178,23 +182,38 @@ test('device authorization takes the organization the sign-in chooses, serialize
     expect(refreshes).toBe(3);
     session = await credentials.session(profile);
     expect(session.refreshing).toBe(false);
-    // Lost every time: the next command may still repeat it inside Identity's window, and not after.
+    // Lost every time: the session keeps its refresh token and its marker, and still needs no sign-in.
     loseRefresh = Number.POSITIVE_INFINITY;
     await store.set(profile.key, JSON.stringify({ ...session, expiresAt: 0 }));
-    await expect(accessToken(credentials)).rejects.toThrow('in a few seconds');
+    await expect(accessToken(credentials)).rejects.toThrow('run the command again');
     expect(refreshes).toBe(5);
     session = await credentials.session(profile);
     expect(session.refreshing).toBe(true);
+    expect(sessionRequiresLogin(session)).toBe(false);
+    // Long past Identity's window the next command still sends it, and a token Identity never received renews.
+    loseRefresh = 0;
     await store.set(profile.key, JSON.stringify({ ...session, refreshStartedAt: Date.now() - 60_000 }));
-    await expect(accessToken(credentials)).rejects.toThrow('previous refresh');
-    expect(refreshes).toBe(5);
+    expect(await accessToken(credentials)).toBe('synthetic-renewed');
+    expect(refreshes).toBe(6);
+    session = await credentials.session(profile);
+    expect(session.refreshing).toBe(false);
+    // Identity's refusal is final: the session ends, and only a new sign-in renews it.
+    refuseRefresh = true;
+    await store.set(profile.key, JSON.stringify({ ...session, expiresAt: 0 }));
+    await expect(accessToken(credentials)).rejects.toThrow('refused the refresh');
+    expect(refreshes).toBe(7);
+    session = await credentials.session(profile);
+    expect(session.refreshToken).toBeUndefined();
+    expect(sessionRequiresLogin(session)).toBe(true);
+    refuseRefresh = false;
+    await store.set(profile.key, JSON.stringify({ ...session, refreshToken: 'synthetic-rotated' }));
     wrongOrganization = true;
     // arbol auth switch names the organization the person chose; another one signed in is refused.
     await expect(login(credentials, { noBrowser: true, organizationId: 'org_fixture' })).rejects.toThrow(
       'another organization than the one chosen'
     );
     expect(output).toContain('Select organization org_fixture');
-    expect((await credentials.session(profile)).refreshing).toBe(true);
+    expect((await credentials.session(profile)).refreshToken).toBe('synthetic-rotated');
     await logout(credentials);
     expect(revocations).toBe(1);
     expect(await store.get(profile.key)).toBeNull();
