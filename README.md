@@ -12,7 +12,9 @@ npm install --global @arbol-ai/cli
 arbol --version
 ```
 
-It needs Node.js 26 or newer, whose `fetch` and `Temporal` the SDK uses. The same command updates it.
+It needs Node.js 26 or newer, whose `fetch` and `Temporal` the SDK uses. `arbol update` installs the
+latest release the way this one was installed: npm's, Bun's or pnpm's global packages, or a folder of
+its own. `arbol update --check` only says whether a newer one is out.
 
 ## Profiles
 
@@ -23,12 +25,16 @@ the default.
 ```sh
 arbol auth login                                  # a login, saved as the default profile
 arbol auth login --profile clinic                 # another login, for another account or organization
+arbol auth api-key --profile ci                   # paste the key at the hidden prompt
 arbol auth api-key --profile ci < /secure/path/arbol-key
 arbol auth profiles                               # * marks the default
 arbol auth use ci
 arbol visoft connections list --profile clinic
 ARBOL_PROFILE=ci arbol sura appointments lookup
 ```
+
+A login stays signed in for thirty days after its last use, as an MCP client's does; an API key works
+until it is revoked in Arbol Account.
 
 An API key given to one command, through `--api-key-stdin` or `ARBOL_API_KEY`, wins over every
 profile, as `GH_TOKEN` does for `gh`: scripts, servers and CI can run without saving anything.
