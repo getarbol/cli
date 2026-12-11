@@ -39,6 +39,7 @@ import {
 import { Profiles, validProfileName } from './profiles';
 import type { Profile } from './profiles';
 import type { KeyStore } from './storage';
+import { installerFor, isNewer, latestVersion, runInstaller } from './update';
 
 /** The package's version, set by the build (`scripts/build.ts`); a run from source is `dev`. */
 declare const ARBOL_CLI_VERSION: string | undefined;
@@ -79,7 +80,7 @@ Usage
 
 Auth
   auth login [--no-browser]       Sign in with a device code on any browser
-  auth api-key                    Save an API key (arb_live_…), read from stdin, as a profile
+  auth api-key                    Save an API key (arb_live_…), typed at the terminal or from stdin
   auth profiles [--json]          Your profiles; * marks the default
   auth use <profile>              Make a profile the default
   auth status [--check] [--json]  Show the selected credential and verify it with --check
@@ -92,6 +93,9 @@ Organizations
 
 Operations
   <service> <resource> <verb>     Run one; arbol <service> lists its commands
+
+This CLI
+  update [--check]                Install the latest arbol the way this one was installed
 
 Your organization's own servers (a person's login, never an API key; arbol connections --help)
   connections tools list <connectionId>          The tools a connection offers
@@ -114,6 +118,7 @@ Flags
 
 Examples
   arbol auth login
+  arbol update
   arbol help search "list agents"
   arbol raiz agents list --help --json
   arbol org list
@@ -125,6 +130,7 @@ Examples
 
 Machine commands take an API key from --api-key-stdin or ARBOL_API_KEY. Without a key,
 commands use the profile --profile or ARBOL_PROFILE names, then the default profile.
+A login stays signed in for 30 days after its last use; an API key works until it is revoked.
 A login's session and a saved API key are sealed on this machine. Sign-in is discovered from
 the API (ARBOL_API_URL, else https://api.getarbol.com). Requests are never retried.
 More at https://github.com/getarbol/project-arbol-cli
@@ -171,7 +177,8 @@ const SENSITIVE_OPERATIONS = {
 
 const BUILTIN_HELP: Readonly<Record<string, readonly [summary: string, argumentsAndOptions: string]>> = {
   'auth login': ['Sign in with an OAuth device code', '[--profile <NAME>] [--no-browser]'],
-  'auth api-key': ['Read and save an API key from stdin', '[--profile <NAME>] [--json]'],
+  'auth api-key': ['Save an API key, typed at the terminal or read from stdin', '[--profile <NAME>] [--json]'],
+  update: ['Install the latest release of arbol the way this one was installed', '[--check] [--json]'],
   'auth profiles': ['List saved profiles and mark the default', '[--json]'],
   'auth use': ['Make a profile the default', '<PROFILE> [--json]'],
   'auth status': ['Show the selected credential and verify it with --check', '[--profile <NAME>] [--organization <ID>] [--check] [--json]'],
@@ -190,6 +197,7 @@ const builtinResults: Record<string, object> = {
   'auth api-key': objectResult({
     profile: textResult, keyId: textResult, organizationId: nullableTextResult, outcome: { const: 'saved' },
   }),
+  update: objectResult({ current: textResult, latest: textResult, outcome: { enum: ['current', 'available', 'updated'] } }),
   'auth use': objectResult({ profile: textResult, outcome: { const: 'selected' } }),
   'auth logout': objectResult({
     profile: textResult, outcome: { enum: ['forgotten', 'signed_out'] }, remoteRevocation: { const: 'not_requested' },
@@ -516,7 +524,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     else process.stdout.write(`arbol ${VERSION} (Arbol API ${RELEASE})\n`);
     return;
   }
-  const found = words[0] === 'auth' || words[0] === 'org' ? null : findCommand(words);
+  const builtin = ['auth', 'org', 'update'].includes(words[0] ?? '');
+  const found = builtin ? null : findCommand(words);
   // `arbol connections …`: an organization's own servers (./connections), which take one more flag.
   const servers = words[0] === CONNECTIONS;
   const fieldOptions = Object.fromEntries(
@@ -549,6 +558,15 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     ((positionals[0] === 'auth' || positionals[0] === 'org') && positionals.length === 1)
   ) {
     showHelp(positionals, json);
+    return;
+  }
+  if (positionals[0] === 'update') {
+    const extra =
+      values.input || values['api-key-stdin'] || values['dry-run'] || values.yes || values['no-browser'];
+    if (positionals.length !== 1 || extra || values.profile || values.organization) {
+      throw new UsageError('Usage: arbol update [--check] [--json]');
+    }
+    await update({ check: values.check === true, json });
     return;
   }
   const profiles = new Profiles({ root, keys });
@@ -1368,6 +1386,40 @@ function sensitiveEffect(operation: string, input: Record<string, unknown>) {
     };
   }
   return null;
+}
+
+/**
+ * `arbol update`: npm's latest release, installed the way this copy was (src/update.ts). With --check it
+ * only says whether one is newer. A copy run from source, or through npx, says how to update instead.
+ */
+async function update({ check, json }: { check: boolean; json: boolean }): Promise<void> {
+  if (VERSION === 'dev') {
+    throw new UsageError('This arbol runs from source; update it with git pull.');
+  }
+  const latest = await latestVersion();
+  const newer = isNewer(latest, VERSION);
+  if (!newer || check) {
+    const outcome = newer ? 'available' : 'current';
+    if (json) {
+      writeJson({ current: VERSION, latest, outcome }, true);
+    } else if (newer) {
+      process.stdout.write(`arbol ${latest} is available; this is ${VERSION}. Run arbol update.\n`);
+    } else {
+      process.stdout.write(`arbol ${VERSION} is the latest release.\n`);
+    }
+    return;
+  }
+  const installer = await installerFor(process.argv[1] ?? '', latest);
+  if (installer.kind === 'manual') {
+    throw new CliError('update_unavailable', `arbol ${latest} is available, but this copy cannot update itself. ${installer.reason}`);
+  }
+  process.stderr.write(`Updating arbol ${VERSION} to ${latest} with ${installer.command}…\n`);
+  await runInstaller(installer);
+  if (json) {
+    writeJson({ current: VERSION, latest, outcome: 'updated' }, true);
+    return;
+  }
+  process.stderr.write(`Updated arbol to ${latest}.\n`);
 }
 
 /** Consequential operations require explicit consent with no affirmative default. */
