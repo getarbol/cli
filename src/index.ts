@@ -68,6 +68,7 @@ Services
 Flags
   --profile <name>                The profile to use or save (default: ARBOL_PROFILE, then the default)
   --organization <org_…>          Use a saved organization for just this command
+  --api-key-stdin                 Read one WorkOS user or organization API key from a pipe
   --input <file|->                JSON input (- reads stdin); flags override its fields
   --json                          Print one JSON result or a structured error
   --non-interactive               Disable terminal prompts
@@ -86,7 +87,8 @@ Examples
   arbol agenda appointments list --limit 25
   arbol integrations sanitas affiliations lookup --help
 
-Commands use --profile, then ARBOL_PROFILE, then the default profile.
+Use ARBOL_WORKOS_API_KEY or --api-key-stdin for one organization. Keys are never saved.
+OAuth commands use --profile, then ARBOL_PROFILE, then the default profile.
 The CLI discovers its WorkOS application at ARBOL_API_URL (default https://api.getarbol.com).
 A person approves each new session in a browser. Sessions are sealed on this machine.
 More at https://github.com/getarbol/project-arbol-cli
@@ -149,6 +151,7 @@ const GLOBAL = {
   'non-interactive': { type: 'boolean' },
   yes: { type: 'boolean', short: 'y' },
   'dry-run': { type: 'boolean' },
+  'api-key-stdin': { type: 'boolean' },
   'no-browser': { type: 'boolean' },
   input: { type: 'string' },
   organization: { type: 'string' },
@@ -290,7 +293,7 @@ function helpOptions(command?: Command, syntax = '') {
   const globals = Object.entries(GLOBAL).filter(([name]) =>
     ['help', 'version', 'json', 'non-interactive'].includes(name) ||
     syntax.includes(`--${name}`) ||
-    (command && ['profile', 'organization', 'input', 'dry-run'].includes(name)) ||
+    (command && ['profile', 'organization', 'input', 'dry-run', 'api-key-stdin'].includes(name)) ||
     (name === 'yes' && command && command.confirmation)
   );
   return [
@@ -421,6 +424,9 @@ export interface Environment {
 }
 
 export async function main(argv: string[], { root, keys }: Environment = {}): Promise<void> {
+  if (argv.some((arg) => /^--(?:api-key(?:=|$)|api-key-stdin=)/.test(arg))) {
+    throw new UsageError('Read a WorkOS API key from the environment or --api-key-stdin. Never pass a key as an argument.');
+  }
   // A first, lenient pass finds the command wherever its flags are; the strict pass then knows its fields.
   const first = routingArgs(argv);
   const words = first.positionals;
@@ -466,7 +472,16 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   const { values } = parsed;
   const positionals = parsed.positionals;
-  const interactive = mayPrompt(values);
+  const pipedKey = values['api-key-stdin'] === true;
+  const environmentKey = process.env.ARBOL_WORKOS_API_KEY;
+  const useKey = Boolean(found) && (pipedKey || environmentKey !== undefined);
+  if (pipedKey && !found) throw new UsageError('--api-key-stdin applies to API operations only');
+  if (pipedKey && environmentKey !== undefined) throw new UsageError('Supply one WorkOS API key source');
+  if (pipedKey && values.input === '-') throw new UsageError('Use --input <file> when reading a key from stdin');
+  if (useKey && (values.organization !== undefined || values.profile !== undefined || process.env.ARBOL_PROFILE !== undefined)) {
+    throw new UsageError('A WorkOS API key already selects its organization. Remove the profile and organization options.');
+  }
+  const interactive = !pipedKey && mayPrompt(values);
   const listing = found ? null : group(positionals);
   if (listing) {
     if (json) showHelp(positionals, true);
@@ -801,11 +816,11 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   }
   const operation = command.operation;
   if (values['dry-run']) {
-    const chosen = await selected();
+    const chosen = useKey ? null : await selected();
     const api = chosen?.profile.auth.api ?? chosenApi();
     let target: { id: string | null; source: string } = {
       id: organization ?? null,
-      source: organization ? 'argument' : 'unavailable',
+      source: useKey ? 'workos-api-key' : organization ? 'argument' : 'unavailable',
     };
     if (!organization && chosen) {
       const credentials = credentialsFor(chosen.name, chosen.profile.auth);
@@ -824,20 +839,32 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       data: { effects: { summary: confirmation }, organizationId: organization ?? null },
     });
   }
-  const { name, profile } = await required();
-  const { api } = profile.auth;
-  if (process.env.ARBOL_API_URL && chosenApi() !== api) {
-    throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
+  let client: ReturnType<typeof createClient>;
+  if (useKey) {
+    if (pipedKey && process.stdin.isTTY) throw new UsageError('Pipe the WorkOS API key without echoing it');
+    const apiKey = pipedKey ? (await stdin(16386)).replace(/\r?\n$/, '') : environmentKey;
+    if (!apiKey || !/^[A-Za-z0-9_~-]{1,16384}$/.test(apiKey) || /^arb_(live|test)_/i.test(apiKey)) {
+      throw new UsageError('Supply a new WorkOS API key', 'invalid_api_key');
+    }
+    if (confirmation && !values.yes) await confirm(`${confirmation}\nOrganization selected by the WorkOS key.`);
+    client = createClient({ baseUrl: chosenApi(), apiKey });
+  } else {
+    const { name, profile } = await required();
+    const { api } = profile.auth;
+    if (process.env.ARBOL_API_URL && chosenApi() !== api) {
+      throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
+    }
+    const credentials = credentialsFor(name, profile.auth);
+    const selectedLogin = await credentials.select(organization);
+    if (confirmation && !values.yes) {
+      await confirm(`${confirmation}\nOrganization: ${selectedLogin.organizationId}`);
+    }
+    const token = await accessToken(credentials, selectedLogin);
+    client = createClient({ baseUrl: api, token });
   }
-  const credentials = credentialsFor(name, profile.auth);
-  const selectedLogin = await credentials.select(organization);
-  if (confirmation && !values.yes) {
-    await confirm(`${confirmation}\nOrganization: ${selectedLogin.organizationId}`);
-  }
-  const token = await accessToken(credentials, selectedLogin);
   let data: unknown;
   try {
-    data = await call(createClient({ baseUrl: api, token }), operation, input);
+    data = await call(client, operation, input);
   } catch (error) {
     // A write that got no answer may still have happened.
     if (command.effect !== 'read'

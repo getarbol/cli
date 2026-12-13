@@ -18,7 +18,7 @@ its own. `arbol update --check` only says whether a newer one is out.
 
 ## Sign in with WorkOS
 
-The CLI uses personal WorkOS sessions for Raíz, Agenda and authorized integrations. Start with a fresh sign-in. API keys and machine credentials are unsupported.
+The CLI uses personal WorkOS sessions for Raíz, Agenda and authorized integrations. Start with a fresh sign-in. For unattended requests use a fresh WorkOS key as described below.
 The CLI leaves credentials from earlier versions untouched.
 
 ```sh
@@ -45,6 +45,25 @@ against WorkOS. Before saving a session the CLI verifies its signature, issuer, 
 timestamps and direct user identity. The signed `sub` and `org_id` identify the person and
 organization. The SDK sends the WorkOS access token directly to the selected API.
 Gateway and the service decide whether the person can perform each operation.
+
+## Native WorkOS keys
+
+For an API operation, inject `ARBOL_WORKOS_API_KEY` with a secret manager, or pipe a fresh
+key to `--api-key-stdin`. Use one source. Both user and organization keys are scoped to
+one WorkOS organization. User keys also require an active membership and current role
+permissions. Organization keys are limited to operations that allow a service principal.
+The key is never saved. A rejected key cannot fall back to an OAuth profile. Clear
+`ARBOL_PROFILE` and omit `--profile` and `--organization` while using a key. OAuth
+profile and login commands remain separate.
+
+```sh
+arbol integrations visoft clinics list --api-key-stdin --json < /secure/workos-key
+```
+
+Use `--input file.json` when the key occupies stdin. With the environment option, JSON
+can still come from `--input -`. Never use a WorkOS server secret, a previous Arbol key
+or a key in a command argument. The CLI ignores the retired `ARBOL_API_KEY` variable.
+Keep `ARBOL_API_URL` set only to a trusted HTTPS deployment.
 
 ## Profiles and organizations
 

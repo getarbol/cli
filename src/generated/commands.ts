@@ -11683,6 +11683,80 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz connections list": {
+    "operation": "raiz.connections.list",
+    "sdkPath": [
+      "raiz",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List integration connections",
+    "description": "List the organization's integration connections and the tools available for agent assignment. Each connection shows its `status` (only an `active` one runs), the tools an Agent can be given (name, description, `effect` read or write, and the digest of its current definition) and the procedures a custom server publishes. Give an Agent tools with the complete `integrationTools` list of `{ connectionId, tool }` in `update_agent`, and published procedures with `integrationProcedures` of `{ connectionId, procedure }`; compare a tool's digest with the one `get_agent` shows to see that it changed. The integration owner manages connection credentials. Never ask for credentials.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz contacts count": {
     "operation": "raiz.contacts.count",
     "sdkPath": [
@@ -125863,7 +125937,7 @@ export const schemaComponents = {
           "properties": {
             "connectionId": {
               "type": "string",
-              "description": "A connection's id in Account (`con_…`).",
+              "description": "A connection's id (`con_…`).",
               "maxLength": 255,
               "minLength": 1,
               "pattern": "^[A-Za-z0-9_-]+$"
@@ -125901,7 +125975,7 @@ export const schemaComponents = {
           "properties": {
             "connectionId": {
               "type": "string",
-              "description": "A connection's id in Account (`con_…`).",
+              "description": "A connection's id (`con_…`).",
               "maxLength": 255,
               "minLength": 1,
               "pattern": "^[A-Za-z0-9_-]+$"
@@ -126955,7 +127029,7 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "description": "A connection's id in Account (`con_…`).",
+        "description": "A connection's id (`con_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -126979,7 +127053,7 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "description": "A connection's id in Account (`con_…`).",
+        "description": "A connection's id (`con_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -131001,7 +131075,7 @@ export const schemaComponents = {
               "properties": {
                 "connectionId": {
                   "type": "string",
-                  "description": "A connection's id in Account (`con_…`).",
+                  "description": "A connection's id (`con_…`).",
                   "maxLength": 255,
                   "minLength": 1,
                   "pattern": "^[A-Za-z0-9_-]+$"
@@ -131039,7 +131113,7 @@ export const schemaComponents = {
               "properties": {
                 "connectionId": {
                   "type": "string",
-                  "description": "A connection's id in Account (`con_…`).",
+                  "description": "A connection's id (`con_…`).",
                   "maxLength": 255,
                   "minLength": 1,
                   "pattern": "^[A-Za-z0-9_-]+$"
@@ -135320,7 +135394,7 @@ export const schemaComponents = {
     "properties": {
       "id": {
         "type": "string",
-        "description": "A connection's id in Account (`con_…`).",
+        "description": "A connection's id (`con_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -179928,6 +180002,37 @@ export const schemaComponents = {
           "chn_01m45h8q2rf3t9w6y7z0b1c2d3"
         ],
         "pattern": "^(?:chn_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:agc)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizConnectionsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
       }
     },
     "additionalProperties": false

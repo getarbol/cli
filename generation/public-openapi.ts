@@ -243,15 +243,17 @@ export function preparePublicOpenApi(source: unknown): {
       }
       if (
         !Array.isArray(actorKinds) ||
-        actorKinds.length !== 1 ||
         actorKinds[0] !== 'user' ||
+        !(actorKinds.length === 1 || (actorKinds.length === 2 && actorKinds[1] === 'service')) ||
         !Array.isArray(raw.security) ||
-        !raw.security.length ||
-        !raw.security.every((grant) =>
-          object(grant) && Object.keys(grant).length === 1 && Array.isArray(grant.arbolHuman)
-        )
+        !raw.security.some((grant) => object(grant) && Array.isArray(grant.arbolHuman)) ||
+        !raw.security.some((grant) => object(grant) && Array.isArray(grant.workosApiKey)) ||
+        !raw.security.every((grant) => object(grant) && Object.keys(grant).length === 1 &&
+          ((Array.isArray(grant.arbolHuman) && grant.arbolHuman.length > 0 &&
+            grant.arbolHuman.every((permission) => scopes.includes(permission))) ||
+          (Array.isArray(grant.workosApiKey) && grant.workosApiKey.length === 0)))
       ) {
-        throw new Error(`${id}: expected a user-only operation with arbolHuman security`);
+        throw new Error(`${id}: expected explicit actors and arbolHuman and workosApiKey security`);
       }
       if (method === 'get' && effect !== 'read') {
         throw new Error(`${id}: GET cannot publish a mutation`);
@@ -314,6 +316,9 @@ export function preparePublicOpenApi(source: unknown): {
               ? String((properties[field] as JsonObject).description)
               : '',
         }));
+      if (fields.some(({flag}) => flag === 'api-key-stdin')) {
+        throw new Error(`${id}: an input flag would consume the WorkOS credential`);
+      }
       const inputType = `${pascal(id)}Input`;
       if (inputType in schemas) {
         throw new Error(`${id}: generated input schema name collides with owner schema`);

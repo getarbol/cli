@@ -222,6 +222,9 @@ export const resultSchemas: Record<string, object> = {
   "raiz.channels.verify": {
     "$ref": "#/components/schemas/RaizChannel"
   },
+  "raiz.connections.list": {
+    "$ref": "#/components/schemas/RaizConnectionPage"
+  },
   "raiz.contacts.count": {
     "$ref": "#/components/schemas/RaizCount"
   },

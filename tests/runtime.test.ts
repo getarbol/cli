@@ -19,6 +19,7 @@ const originalFetch = globalThis.fetch;
 const temporary: string[] = [];
 
 beforeEach(() => {
+  delete process.env.ARBOL_WORKOS_API_KEY;
   delete process.env.ARBOL_PROFILE;
   delete process.env.ARBOL_API_URL;
   globalThis.fetch = Object.assign(async () => {
@@ -77,7 +78,7 @@ test('only products and the selected nested integrations are reachable', async (
   expect(names).toContain('integrations sanitas affiliations lookup');
   expect(names).toContain('integrations visoft service-catalog get');
   expect(names).not.toContain('auth api-key');
-  expect(JSON.stringify(catalog)).not.toContain('--api-key-stdin');
+  expect(JSON.stringify(catalog)).toContain('--api-key-stdin');
   for (const command of [
     'visoft patients lookup', 'sanitas affiliations lookup', 'account organization get', 'account connections list', 'connections tools list con_fixture',
     'meristemo organizations retire org_fixture', 'staff organizations retire org_fixture',
@@ -85,11 +86,35 @@ test('only products and the selected nested integrations are reachable', async (
     await expect(run([...command.split(' '), '--dry-run'])).rejects.toThrow('Unknown command');
   }
   await expect(run(['auth', 'api-key'])).rejects.toThrow('Unknown auth command');
-  await expect(run(['raiz', 'agents', 'list', '--api-key-stdin'])).rejects.toMatchObject({ reason: 'unknown_option' });
+  await expect(run(['raiz', 'agents', 'list', '--api-key-stdin', '--input', '-'])).rejects.toThrow('Use --input');
   process.env.ARBOL_API_KEY = 'synthetic';
   process.env.ARBOL_M2M_CLIENT_ID = 'synthetic';
   process.env.ARBOL_M2M_CLIENT_SECRET = 'synthetic';
   await expect(run(['raiz', 'agents', 'list'])).rejects.toMatchObject({ reason: 'login_required' });
+});
+
+test('uses a WorkOS key without OAuth, output disclosure or a tenant override', async () => {
+  const key = 'workos_synthetic_key';
+  process.env.ARBOL_WORKOS_API_KEY = key;
+  const command = ['integrations','visoft','clinic','get','--json'];
+  let calls = 0;
+  globalThis.fetch = Object.assign(async (input: string | URL | Request, init?: RequestInit) => {
+    calls++;
+    const request = input instanceof Request ? input : new Request(String(input), init);
+    expect(request.url).toBe('https://api.getarbol.com/v1/integrations/visoft/clinic');
+    expect(request.headers.get('authorization')).toBe(`Bearer ${key}`);
+    return Response.json({success:true,data:{id:'demo'},error:null,metadata:{requestId:'demo'}});
+  }, { preconnect: originalFetch.preconnect });
+  await expect(run([...command,'--organization','org_other'])).rejects.toThrow('organization');
+  await expect(run([...command,'--profile','other'])).rejects.toThrow('profile');
+  await expect(run([...command,'--api-key-stdin'])).rejects.toThrow('one WorkOS');
+  const preview = await run([...command,'--dry-run']);
+  expect(preview).not.toContain(key);
+  expect(JSON.parse(preview).organization.source).toBe('workos-api-key');
+  expect(JSON.parse(await run(command))).toEqual({id:'demo'});
+  process.env.ARBOL_WORKOS_API_KEY = 'arb_live_synthetic';
+  await expect(run(command)).rejects.toMatchObject({reason:'invalid_api_key'});
+  expect(calls).toBe(1);
 });
 
 test('previews an integration write with only its idempotency header', async () => {
@@ -211,7 +236,8 @@ describe('profiles', () => {
     expect(await url()).toStartWith(api);
     expect(await url('--profile', 'work')).toStartWith(auth.api);
     await run(['auth', 'use', 'staging', '--json'], on);
-    delete process.env.ARBOL_PROFILE;
+    delete process.env.ARBOL_WORKOS_API_KEY;
+  delete process.env.ARBOL_PROFILE;
     expect(await url()).toStartWith(api);
   });
 

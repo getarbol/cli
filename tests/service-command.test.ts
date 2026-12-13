@@ -28,7 +28,7 @@ function list(namespace: string) {
       "x-scope-match": "any",
       "x-effect": "read",
       "x-arbol-actor-kinds": ["user"],
-      security: [{ arbolHuman: [`${namespace}:things:read`] }],
+      security: [{ arbolHuman: [`${namespace}:things:read`] }, { workosApiKey: [] }],
       responses: {
         200: {
           description: "The things.",
@@ -78,10 +78,12 @@ describe("integration commands", () => {
     );
   });
 });
-test("generation refuses a release that would restore machine access", () => {
+test("generation accepts explicit organization key access and rejects unknown actors or missing credentials", () => {
   const mixed = release("agenda");
   mixed.paths["/v1/agenda/things"].get["x-arbol-actor-kinds"].push("service");
-  expect(() => preparePublicOpenApi(mixed)).toThrow("user-only");
+  expect(preparePublicOpenApi(mixed).operations).toHaveLength(1);
+  mixed.paths["/v1/agenda/things"].get["x-arbol-actor-kinds"].push("unknown");
+  expect(() => preparePublicOpenApi(mixed)).toThrow("explicit actors");
   const unprotected = release("raiz");
   unprotected.paths["/v1/raiz/things"].get.security = [];
   expect(() => preparePublicOpenApi(unprotected)).toThrow("arbolHuman");
