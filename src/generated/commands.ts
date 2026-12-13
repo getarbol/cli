@@ -10997,51 +10997,11 @@ export const commands = {
           },
           "description": "A voice number, connected at once.",
           "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "channelType",
-            "widget"
-          ],
-          "properties": {
-            "agentId": {
-              "type": "string",
-              "description": "Agent id.",
-              "examples": [
-                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-              ],
-              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
-            },
-            "inboundEnabled": {
-              "type": "boolean",
-              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent."
-            },
-            "name": {
-              "type": "string",
-              "maxLength": 120,
-              "minLength": 1
-            },
-            "outboundEnabled": {
-              "type": "boolean",
-              "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent."
-            },
-            "channelType": {
-              "type": "string",
-              "const": "web"
-            },
-            "widget": {
-              "$ref": "#/components/schemas/RaizWidgetSettingsInput",
-              "description": "The web chat widget's configuration."
-            }
-          },
-          "description": "The chat widget, with its configuration.",
-          "additionalProperties": false
         }
       ]
     },
     "title": "Add a channel",
-    "description": "Add a channel. `web` creates a website chat or form (the widget) from its complete configuration (`widget`: mode, texts, fields, colors and fonts, allowed origins, `publicLink` for its own hosted page); it is the one kind an AI tool creates. Create it with `inboundEnabled: false` to review it before publishing, then publish or pause it with `update_channel`; `publication` says whether visitors can reach it and where. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `verify_channel` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). A person adds WhatsApp and voice channels in Settings → Channels or with the REST API: over MCP they fail with CHANNEL_CREATION_IN_APP. With an Agent, traffic is on by default. Not idempotent: after an unknown outcome, `list_channels` before trying again.",
+    "description": "Add a channel. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `verify_channel` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). With an Agent, traffic is on by default. Not idempotent: after an unknown outcome, `list_channels` before trying again. Not an AI tool: a person adds channels in Settings → Channels or with the REST API.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -11121,7 +11081,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get a channel",
-    "description": "Read one channel: its optional Agent, `inboundEnabled` and `outboundEnabled`, status and setup state; a web channel includes its widget configuration, and `expand=profile` adds the WhatsApp business profile, read live from WhatsApp. Inbound automation requires an Agent; WhatsApp outbound notifications do not. Traffic must be enabled and the channel active. `aiCoveragePercent` assigns 0–100% of new inbound WhatsApp conversations to AI; zero records human-managed conversations. Existing episodes keep their assignment.",
+    "description": "Read one channel: its optional Agent, `inboundEnabled` and `outboundEnabled`, status and setup state; `expand=profile` adds the WhatsApp business profile, read live from WhatsApp. Inbound automation requires an Agent; WhatsApp outbound notifications do not. Traffic must be enabled and the channel active. `aiCoveragePercent` assigns 0–100% of new inbound WhatsApp conversations to AI; zero records human-managed conversations. Existing episodes keep their assignment.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -11174,7 +11134,7 @@ export const commands = {
         "flag": "channel-type",
         "kind": "string",
         "required": false,
-        "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: the chat widget on the organization's sites.",
+        "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: a website chat created before they were retired; it can only be read and deleted.",
         "choices": [
           "voice",
           "whatsapp",
@@ -11245,7 +11205,7 @@ export const commands = {
               "const": "web"
             }
           ],
-          "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: the chat widget on the organization's sites."
+          "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: a website chat created before they were retired; it can only be read and deleted."
         },
         "status": {
           "anyOf": [
@@ -11268,7 +11228,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List channels",
-    "description": "List the organization's WhatsApp numbers, phone numbers and web chat widgets, newest first. Filter by `agentId` (an Agent's channels), `channelType` (`whatsapp`, `voice`, `web`) or `status` (`pending`, `active`, `degraded`). Each shows its optional Agent, traffic switches and whether it is `ready`. WhatsApp notifications can send without an Agent. Next: `get_channel` for details, or `update_channel` to configure traffic and assignment.",
+    "description": "List the organization's WhatsApp numbers and phone numbers, newest first. Filter by `agentId` (an Agent's channels), `channelType` (`whatsapp`, `voice`) or `status` (`pending`, `active`, `degraded`). Each shows its optional Agent, traffic switches and whether it is `ready`. WhatsApp notifications can send without an Agent. Next: `get_channel` for details, or `update_channel` to configure traffic and assignment.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -11565,51 +11525,6 @@ export const commands = {
           "description": "WhatsApp channels only: changes to the business profile, applied at WhatsApp.",
           "additionalProperties": false
         },
-        "widget": {
-          "$ref": "#/components/schemas/RaizWidgetSettingsInput",
-          "description": "The web chat widget's configuration."
-        },
-        "widgetLogo": {
-          "anyOf": [
-            {
-              "type": "object",
-              "required": [
-                "data",
-                "mediaType"
-              ],
-              "properties": {
-                "data": {
-                  "type": "string",
-                  "contentEncoding": "base64",
-                  "description": "The image, base64-encoded (at most 256 KiB decoded).",
-                  "maxLength": 349528,
-                  "minLength": 4
-                },
-                "mediaType": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "const": "image/png"
-                    },
-                    {
-                      "type": "string",
-                      "const": "image/jpeg"
-                    },
-                    {
-                      "type": "string",
-                      "const": "image/webp"
-                    }
-                  ]
-                }
-              },
-              "description": "A new logo for the web widget, stored by Raíz; its key becomes `widget.logoObjectKey`. Null removes the logo.",
-              "additionalProperties": false
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "channelId": {
           "type": "string",
           "description": "Channel id.",
@@ -11622,7 +11537,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Update a channel",
-    "description": "Assign the Agent that answers on a channel, switch its traffic, or change what people see. `agentId` assigns an Agent whose modality fits the channel (`null` stops inbound automation and preserves WhatsApp outbound traffic). Inbound traffic and outbound traffic on voice or web channels require an Agent; WhatsApp outbound notifications do not. WhatsApp channels accept `profile` (the business profile people see in WhatsApp); web channels accept `widget` (the complete new widget configuration) and `widgetLogo` (PNG, JPEG or WebP up to 256 KiB; `null` removes it). Staff only: `branchId` makes every call on a voice line run the Agent's active candidate, to try it by phone before it gets traffic (`null` returns the line to main). Omitted fields stay.",
+    "description": "Assign the Agent that answers on a channel, switch its traffic, or change what people see. `agentId` assigns an Agent whose modality fits the channel (`null` stops inbound automation and preserves WhatsApp outbound traffic). Inbound traffic and outbound voice traffic require an Agent; WhatsApp outbound notifications do not. WhatsApp channels accept `profile` (the business profile people see in WhatsApp). Staff only: `branchId` makes every call on a voice line run the Agent's active candidate, to try it by phone before it gets traffic (`null` returns the line to main). Omitted fields stay.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -11752,7 +11667,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List integration connections",
-    "description": "List the organization's integration connections and the tools available for agent assignment. Each connection shows its `status` (only an `active` one runs), the tools an Agent can be given (name, description, `effect` read or write, and the digest of its current definition) and the procedures a custom server publishes. Give an Agent tools with the complete `integrationTools` list of `{ connectionId, tool }` in `update_agent`, and published procedures with `integrationProcedures` of `{ connectionId, procedure }`; compare a tool's digest with the one `get_agent` shows to see that it changed. The integration owner manages connection credentials. Never ask for credentials.",
+    "description": "List the organization's integration connections and the tools available for agent assignment. Each connection shows its `status` (only an `active` one runs), the tools an Agent can be given (name, description, `effect` read or write, and the digest of its current definition) and the procedures a custom server publishes. Give an Agent tools with the complete `integrationTools` list of `{ connectionId, tool }` in `update_agent` (include the observed `toolsVersion` for a registered MCP server), and published procedures with `integrationProcedures` of `{ connectionId, procedure }`; compare a tool's digest with the one `get_agent` shows to see that it changed. The integration owner manages connection credentials. Never ask for credentials.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -17201,7 +17116,7 @@ export const commands = {
                   "anyOf": [
                     {
                       "type": "integer",
-                      "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                      "description": "Tokens one web conversation may use (default 10000000). No effect: the website chat was retired.",
                       "maximum": 1000000000000,
                       "minimum": 10000
                     },
@@ -17214,7 +17129,7 @@ export const commands = {
                   "anyOf": [
                     {
                       "type": "boolean",
-                      "description": "Whether web chat visitors can fall into spam (default true)."
+                      "description": "Whether web chat visitors can fall into spam (default true). No effect: the website chat was retired."
                     },
                     {
                       "type": "null"
@@ -17225,7 +17140,7 @@ export const commands = {
                   "anyOf": [
                     {
                       "type": "integer",
-                      "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                      "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. No effect: the website chat was retired.",
                       "maximum": 100000,
                       "minimum": 1
                     },
@@ -18151,7 +18066,7 @@ export const commands = {
               "minLength": 1
             }
           },
-          "description": "Forbid web visitors from an IP network (the Widget).",
+          "description": "Forbid web visitors from an IP network. Nothing checks it since the website chat was retired.",
           "additionalProperties": false
         },
         {
@@ -18184,7 +18099,7 @@ export const commands = {
       ]
     },
     "title": "Block contact",
-    "description": "Forbid contacting a phone number, every number with a prefix, an IP network (web chat) or a country. Calls, WhatsApp messages and the web widget check these rules before contacting anyone. Give a `reason` people will understand later. Fails with SUPPRESSION_EXISTS when the same rule already exists.",
+    "description": "Forbid contacting a phone number, every number with a prefix, an IP network (web chat) or a country. Calls and WhatsApp messages check these rules before contacting anyone. Give a `reason` people will understand later. Fails with SUPPRESSION_EXISTS when the same rule already exists.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -88416,19 +88331,16 @@ export const schemaComponents = {
   },
   "AgendaRegisterSelfBody": {
     "type": "object",
-    "required": [
-      "idToken"
-    ],
     "properties": {
       "idToken": {
         "type": "string",
         "minLength": 20,
         "maxLength": 16384,
-        "description": "Caller's signed ID token for this SPA audience; its person and organization must match the verified access token."
+        "description": "Required only for the previous calendar application. Omit for a native session."
       },
       "weeklyAgenda": {
         "type": "boolean",
-        "description": "The caller's own choice of a Sunday email with their agenda's coming week, sent only to the address this ID token verifies and only while that agenda is an active professional's. Sign-in leaves it out, which never subscribes anyone; false unsubscribes."
+        "description": "The caller's own choice of a Sunday email with their agenda's coming week, sent only to the address the identity provider verifies and only while that agenda is an active professional's. Sign-in leaves it out, which never subscribes anyone; false unsubscribes."
       }
     },
     "additionalProperties": false
@@ -125937,7 +125849,7 @@ export const schemaComponents = {
           "properties": {
             "connectionId": {
               "type": "string",
-              "description": "A connection's id (`con_…`).",
+              "description": "A connection's id (`con_…` or `mcp_…`).",
               "maxLength": 255,
               "minLength": 1,
               "pattern": "^[A-Za-z0-9_-]+$"
@@ -125975,7 +125887,7 @@ export const schemaComponents = {
           "properties": {
             "connectionId": {
               "type": "string",
-              "description": "A connection's id (`con_…`).",
+              "description": "A connection's id (`con_…` or `mcp_…`).",
               "maxLength": 255,
               "minLength": 1,
               "pattern": "^[A-Za-z0-9_-]+$"
@@ -127029,7 +126941,7 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "description": "A connection's id (`con_…`).",
+        "description": "A connection's id (`con_…` or `mcp_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -127053,7 +126965,7 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "description": "A connection's id (`con_…`).",
+        "description": "A connection's id (`con_…` or `mcp_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -127064,6 +126976,12 @@ export const schemaComponents = {
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_.-]+$"
+      },
+      "toolsVersion": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1,
+        "description": "The observed catalog revision. Required when granting access to a registered MCP tool."
       }
     },
     "additionalProperties": false
@@ -130015,17 +129933,17 @@ export const schemaComponents = {
               },
               "webConversationTokens": {
                 "type": "integer",
-                "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                "description": "Tokens one web conversation may use (default 10000000). No effect: the website chat was retired.",
                 "maximum": 1000000000000,
                 "minimum": 10000
               },
               "webEnabled": {
                 "type": "boolean",
-                "description": "Whether web chat visitors can fall into spam (default true)."
+                "description": "Whether web chat visitors can fall into spam (default true). No effect: the website chat was retired."
               },
               "webMessagesPerDay": {
                 "type": "integer",
-                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. No effect: the website chat was retired.",
                 "maximum": 100000,
                 "minimum": 1
               },
@@ -130632,17 +130550,17 @@ export const schemaComponents = {
               },
               "webConversationTokens": {
                 "type": "integer",
-                "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                "description": "Tokens one web conversation may use (default 10000000). No effect: the website chat was retired.",
                 "maximum": 1000000000000,
                 "minimum": 10000
               },
               "webEnabled": {
                 "type": "boolean",
-                "description": "Whether web chat visitors can fall into spam (default true)."
+                "description": "Whether web chat visitors can fall into spam (default true). No effect: the website chat was retired."
               },
               "webMessagesPerDay": {
                 "type": "integer",
-                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. No effect: the website chat was retired.",
                 "maximum": 100000,
                 "minimum": 1
               },
@@ -131075,7 +130993,7 @@ export const schemaComponents = {
               "properties": {
                 "connectionId": {
                   "type": "string",
-                  "description": "A connection's id (`con_…`).",
+                  "description": "A connection's id (`con_…` or `mcp_…`).",
                   "maxLength": 255,
                   "minLength": 1,
                   "pattern": "^[A-Za-z0-9_-]+$"
@@ -131113,7 +131031,7 @@ export const schemaComponents = {
               "properties": {
                 "connectionId": {
                   "type": "string",
-                  "description": "A connection's id (`con_…`).",
+                  "description": "A connection's id (`con_…` or `mcp_…`).",
                   "maxLength": 255,
                   "minLength": 1,
                   "pattern": "^[A-Za-z0-9_-]+$"
@@ -134729,16 +134647,14 @@ export const schemaComponents = {
       "setupExpiresAt",
       "status",
       "updatedAt",
-      "version",
-      "publication",
-      "widget"
+      "version"
     ],
     "properties": {
       "address": {
         "anyOf": [
           {
             "type": "string",
-            "description": "E.164 number for voice and WhatsApp; for web, the first https origin the widget may be embedded in. Null while a WhatsApp setup is pending."
+            "description": "E.164 number for voice and WhatsApp. Null while a WhatsApp setup is pending."
           },
           {
             "type": "null"
@@ -134771,7 +134687,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: the chat widget on the organization's sites."
+        "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: a website chat created before they were retired; it can only be read and deleted."
       },
       "aiCoveragePercent": {
         "type": "integer",
@@ -134805,7 +134721,7 @@ export const schemaComponents = {
       },
       "inboundEnabled": {
         "type": "boolean",
-        "description": "Calls and messages from people are answered. Off: inbound traffic is ignored (a web widget is switched off)."
+        "description": "Calls and messages from people are answered. Off: inbound traffic is ignored."
       },
       "name": {
         "anyOf": [
@@ -134840,7 +134756,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "What the endpoint is: `phone` (a phone number: the platform's, or one on the organization's own telephony account when `providerAccountId` is set), `sip` (the organization's own number and carrier, over SIP), `whatsapp` (a WhatsApp number) or `web` (the chat widget, served by Raíz)."
+        "description": "What the endpoint is: `phone` (a phone number: the platform's, or one on the organization's own telephony account when `providerAccountId` is set), `sip` (the organization's own number and carrier, over SIP), `whatsapp` (a WhatsApp number) or `web` (a retired website chat)."
       },
       "providerAccountId": {
         "anyOf": [
@@ -134991,17 +134907,6 @@ export const schemaComponents = {
           }
         ]
       },
-      "publication": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizWidgetPublication",
-            "description": "Web channels only; null for every other channel."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
       "setup": {
         "type": "object",
         "required": [
@@ -135028,16 +134933,6 @@ export const schemaComponents = {
         },
         "description": "Present only in the response of the action that issued the link: `createChannel`, `renewChannelSetup`, or a `verifyChannel` that replaced an expired one.",
         "additionalProperties": false
-      },
-      "widget": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizWidgetSettings"
-          },
-          {
-            "type": "null"
-          }
-        ]
       }
     },
     "additionalProperties": false
@@ -135140,40 +135035,6 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "CHANNEL_AGENT_REQUIRED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "RaizChannelCreationInAppFailure": {
-    "type": "object",
-    "description": "An AI tool creates website chats and forms only. A person adds WhatsApp numbers and phone numbers in Settings → Channels, or through the REST API.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CHANNEL_CREATION_IN_APP"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -135394,7 +135255,7 @@ export const schemaComponents = {
     "properties": {
       "id": {
         "type": "string",
-        "description": "A connection's id (`con_…`).",
+        "description": "A connection's id (`con_…` or `mcp_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -135415,6 +135276,10 @@ export const schemaComponents = {
           }
         ],
         "description": "`arbol`: an Arbol integration, run through the platform. `custom`: the organization's own server."
+      },
+      "managedMcp": {
+        "type": "boolean",
+        "const": true
       },
       "name": {
         "type": "string",
@@ -140747,46 +140612,6 @@ export const schemaComponents = {
         },
         "description": "A voice number, connected at once.",
         "additionalProperties": false
-      },
-      {
-        "type": "object",
-        "required": [
-          "channelType",
-          "widget"
-        ],
-        "properties": {
-          "agentId": {
-            "type": "string",
-            "description": "Agent id.",
-            "examples": [
-              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
-          },
-          "inboundEnabled": {
-            "type": "boolean",
-            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent."
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1
-          },
-          "outboundEnabled": {
-            "type": "boolean",
-            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent."
-          },
-          "channelType": {
-            "type": "string",
-            "const": "web"
-          },
-          "widget": {
-            "$ref": "#/components/schemas/RaizWidgetSettingsInput",
-            "description": "The web chat widget's configuration."
-          }
-        },
-        "description": "The chat widget, with its configuration.",
-        "additionalProperties": false
       }
     ]
   },
@@ -140968,7 +140793,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetConflictFailure"
+        "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
@@ -141041,7 +140866,7 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
-        "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
+        "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -141130,9 +140955,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ForbiddenFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizChannelCreationInAppFailure"
-      },
-      {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
@@ -141140,20 +140962,15 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetRefusedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
-        "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
         "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
-        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
-        "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
+        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       }
     }
   },
@@ -141243,9 +141060,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappNotSentFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetInternalFailure"
       }
     ],
     "discriminator": {
@@ -141254,8 +141068,7 @@ export const schemaComponents = {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
         "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
-        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
-        "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
+        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure"
       }
     }
   },
@@ -141403,9 +141216,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappRateLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetLimitReachedFailure"
       }
     ],
     "discriminator": {
@@ -141413,8 +141223,7 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "WHATSAPP_ENGAGEMENT_LIMITED": "#/components/schemas/RaizWhatsappEngagementLimitedFailure",
-        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure",
-        "WIDGET_LIMIT_REACHED": "#/components/schemas/RaizWidgetLimitReachedFailure"
+        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
       }
     }
   },
@@ -141560,7 +141369,10 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetVoiceUnheardFailure"
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
@@ -141606,7 +141418,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
-        "WIDGET_VOICE_UNHEARD": "#/components/schemas/RaizWidgetVoiceUnheardFailure",
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
+        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -142502,7 +142315,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetConflictFailure"
+        "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
@@ -142575,7 +142388,7 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
-        "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
+        "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -142664,9 +142477,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ForbiddenFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizChannelCreationInAppFailure"
-      },
-      {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
@@ -142674,20 +142484,15 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetRefusedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
-        "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
         "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
-        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
-        "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
+        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       }
     }
   },
@@ -142777,9 +142582,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappNotSentFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetInternalFailure"
       }
     ],
     "discriminator": {
@@ -142788,8 +142590,7 @@ export const schemaComponents = {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
         "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
-        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
-        "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
+        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure"
       }
     }
   },
@@ -142937,9 +142738,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappRateLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetLimitReachedFailure"
       }
     ],
     "discriminator": {
@@ -142947,8 +142745,7 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "WHATSAPP_ENGAGEMENT_LIMITED": "#/components/schemas/RaizWhatsappEngagementLimitedFailure",
-        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure",
-        "WIDGET_LIMIT_REACHED": "#/components/schemas/RaizWidgetLimitReachedFailure"
+        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
       }
     }
   },
@@ -143094,7 +142891,10 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetVoiceUnheardFailure"
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
@@ -143140,7 +142940,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
-        "WIDGET_VOICE_UNHEARD": "#/components/schemas/RaizWidgetVoiceUnheardFailure",
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
+        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -144379,6 +144180,168 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizCreateMcpServerBody": {
+    "type": "object",
+    "required": [
+      "name",
+      "url"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+      },
+      "bearerToken": {
+        "type": "string",
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizCreateMcpServerConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCreateMcpServerConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCreateMcpServerConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizKeyInUseFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
+        "KEY_IN_USE": "#/components/schemas/RaizKeyInUseFailure"
+      }
+    }
+  },
+  "RaizCreateMcpServerServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCreateMcpServerServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCreateMcpServerServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizCreateMcpServerUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCreateMcpServerUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCreateMcpServerUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
+        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure"
+      }
+    }
+  },
   "RaizCreateProfileBody": {
     "anyOf": [
       {
@@ -144799,7 +144762,7 @@ export const schemaComponents = {
             "minLength": 1
           }
         },
-        "description": "Forbid web visitors from an IP network (the Widget).",
+        "description": "Forbid web visitors from an IP network. Nothing checks it since the website chat was retired.",
         "additionalProperties": false
       },
       {
@@ -146603,7 +146566,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetConflictFailure"
+        "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
@@ -146676,7 +146639,7 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
-        "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
+        "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -146720,9 +146683,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ForbiddenFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizChannelCreationInAppFailure"
-      },
-      {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
@@ -146730,20 +146690,15 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetRefusedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
-        "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
         "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
-        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
-        "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
+        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       }
     }
   },
@@ -146833,9 +146788,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappNotSentFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetInternalFailure"
       }
     ],
     "discriminator": {
@@ -146844,8 +146796,7 @@ export const schemaComponents = {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
         "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
-        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
-        "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
+        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure"
       }
     }
   },
@@ -146993,9 +146944,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappRateLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetLimitReachedFailure"
       }
     ],
     "discriminator": {
@@ -147003,8 +146951,7 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "WHATSAPP_ENGAGEMENT_LIMITED": "#/components/schemas/RaizWhatsappEngagementLimitedFailure",
-        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure",
-        "WIDGET_LIMIT_REACHED": "#/components/schemas/RaizWidgetLimitReachedFailure"
+        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
       }
     }
   },
@@ -147150,7 +147097,10 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetVoiceUnheardFailure"
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
@@ -147196,7 +147146,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
-        "WIDGET_VOICE_UNHEARD": "#/components/schemas/RaizWidgetVoiceUnheardFailure",
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
+        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -147483,6 +147434,19 @@ export const schemaComponents = {
         "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
       }
     }
+  },
+  "RaizDeleteMcpServerBody": {
+    "type": "object",
+    "required": [
+      "expectedVersion"
+    ],
+    "properties": {
+      "expectedVersion": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "additionalProperties": false
   },
   "RaizDeleteProfileConflictError": {
     "type": "object",
@@ -152396,6 +152360,960 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizListMcpServersBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappDeliveryFailedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "WHATSAPP_DELIVERY_FAILED": "#/components/schemas/RaizWhatsappDeliveryFailedFailure"
+      }
+    }
+  },
+  "RaizListMcpServersBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizReportFilterUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizReportRangeInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "REPORT_FILTER_UNSUPPORTED": "#/components/schemas/RaizReportFilterUnsupportedFailure",
+        "REPORT_RANGE_INVALID": "#/components/schemas/RaizReportRangeInvalidFailure",
+        "INVALID_CURSOR": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    }
+  },
+  "RaizListMcpServersConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAgentNotTextFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizCallInProgressFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizConversationClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizConversationNotHandedOffFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizConversationOpenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizDailyReportInProgressFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizDefinitionNotActiveFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizDefinitionRetiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizDefinitionTypeLockedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizHandoffAlreadyContinuedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizReplyInProgressFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizOutsideContactHoursFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProviderAccountExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProviderAccountInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizSourceConversationOpenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizSuppressionExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTaskNotRetryableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizCampaignAgentNotReadyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizCampaignNoRecipientsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizChannelAgentRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizChannelEndpointInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizChannelNotReadyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizChannelTypeMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizConversationViewLimitReachedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizConversationViewNameTakenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateNotApprovedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappAccountRestrictedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappAiPausedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappMarketingStoppedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappWindowClosedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProviderAccountMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProviderSecretUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceAgentNotReadyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceLineUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceNumberInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchBehindFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentCandidateExistsFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSplitInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentModalityLockedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizBulletinLimitReachedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalCasesUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenarioNameInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalScenariosUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAddressInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIdentifierInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidStateFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizKeyInUseFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizContactSuppressedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "AGENT_NOT_TEXT": "#/components/schemas/RaizAgentNotTextFailure",
+        "CALL_IN_PROGRESS": "#/components/schemas/RaizCallInProgressFailure",
+        "CONVERSATION_CLOSED": "#/components/schemas/RaizConversationClosedFailure",
+        "CONVERSATION_NOT_HANDED_OFF": "#/components/schemas/RaizConversationNotHandedOffFailure",
+        "CONVERSATION_OPEN": "#/components/schemas/RaizConversationOpenFailure",
+        "DAILY_REPORT_IN_PROGRESS": "#/components/schemas/RaizDailyReportInProgressFailure",
+        "DEFINITION_NOT_ACTIVE": "#/components/schemas/RaizDefinitionNotActiveFailure",
+        "DEFINITION_RETIRED": "#/components/schemas/RaizDefinitionRetiredFailure",
+        "DEFINITION_TYPE_LOCKED": "#/components/schemas/RaizDefinitionTypeLockedFailure",
+        "HANDOFF_ALREADY_CONTINUED": "#/components/schemas/RaizHandoffAlreadyContinuedFailure",
+        "REPLY_IN_PROGRESS": "#/components/schemas/RaizReplyInProgressFailure",
+        "OUTSIDE_CONTACT_HOURS": "#/components/schemas/RaizOutsideContactHoursFailure",
+        "PROVIDER_ACCOUNT_EXISTS": "#/components/schemas/RaizProviderAccountExistsFailure",
+        "PROVIDER_ACCOUNT_IN_USE": "#/components/schemas/RaizProviderAccountInUseFailure",
+        "SOURCE_CONVERSATION_OPEN": "#/components/schemas/RaizSourceConversationOpenFailure",
+        "SUPPRESSION_EXISTS": "#/components/schemas/RaizSuppressionExistsFailure",
+        "TASK_NOT_RETRYABLE": "#/components/schemas/RaizTaskNotRetryableFailure",
+        "CAMPAIGN_AGENT_NOT_READY": "#/components/schemas/RaizCampaignAgentNotReadyFailure",
+        "CAMPAIGN_NO_RECIPIENTS": "#/components/schemas/RaizCampaignNoRecipientsFailure",
+        "CHANNEL_AGENT_REQUIRED": "#/components/schemas/RaizChannelAgentRequiredFailure",
+        "CHANNEL_ENDPOINT_IN_USE": "#/components/schemas/RaizChannelEndpointInUseFailure",
+        "CHANNEL_NOT_READY": "#/components/schemas/RaizChannelNotReadyFailure",
+        "CHANNEL_TYPE_MISMATCH": "#/components/schemas/RaizChannelTypeMismatchFailure",
+        "CONVERSATION_VIEW_LIMIT_REACHED": "#/components/schemas/RaizConversationViewLimitReachedFailure",
+        "CONVERSATION_VIEW_NAME_TAKEN": "#/components/schemas/RaizConversationViewNameTakenFailure",
+        "TEMPLATE_NOT_APPROVED": "#/components/schemas/RaizTemplateNotApprovedFailure",
+        "WHATSAPP_ACCOUNT_RESTRICTED": "#/components/schemas/RaizWhatsappAccountRestrictedFailure",
+        "WHATSAPP_AI_PAUSED": "#/components/schemas/RaizWhatsappAiPausedFailure",
+        "WHATSAPP_MARKETING_STOPPED": "#/components/schemas/RaizWhatsappMarketingStoppedFailure",
+        "WHATSAPP_WINDOW_CLOSED": "#/components/schemas/RaizWhatsappWindowClosedFailure",
+        "PROVIDER_ACCOUNT_MISMATCH": "#/components/schemas/RaizProviderAccountMismatchFailure",
+        "PROVIDER_SECRET_UNAVAILABLE": "#/components/schemas/RaizProviderSecretUnavailableFailure",
+        "VOICE_AGENT_NOT_READY": "#/components/schemas/RaizVoiceAgentNotReadyFailure",
+        "VOICE_LINE_UNAVAILABLE": "#/components/schemas/RaizVoiceLineUnavailableFailure",
+        "VOICE_NUMBER_IN_USE": "#/components/schemas/RaizVoiceNumberInUseFailure",
+        "AGENT_BRANCH_BEHIND": "#/components/schemas/RaizAgentBranchBehindFailure",
+        "AGENT_BRANCH_CONFLICT": "#/components/schemas/RaizAgentBranchConflictFailure",
+        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
+        "AGENT_CANDIDATE_EXISTS": "#/components/schemas/RaizAgentCandidateExistsFailure",
+        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
+        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
+        "AGENT_SPLIT_INVALID": "#/components/schemas/RaizAgentSplitInvalidFailure",
+        "AGENT_IN_USE": "#/components/schemas/RaizAgentInUseFailure",
+        "AGENT_MODALITY_LOCKED": "#/components/schemas/RaizAgentModalityLockedFailure",
+        "BULLETIN_LIMIT_REACHED": "#/components/schemas/RaizBulletinLimitReachedFailure",
+        "EVAL_CASES_UNAVAILABLE": "#/components/schemas/RaizEvalCasesUnavailableFailure",
+        "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
+        "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
+        "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
+        "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
+        "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
+        "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
+        "KEY_IN_USE": "#/components/schemas/RaizKeyInUseFailure",
+        "CONTACT_SUPPRESSED": "#/components/schemas/RaizContactSuppressedFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
+  "RaizListMcpServersForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersForbiddenFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizOutboundChannelRefusedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
+        "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
+        "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
+        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
+      }
+    }
+  },
+  "RaizListMcpServersGatewayTimeoutError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersGatewayTimeoutFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersGatewayTimeoutFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamTimeoutFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappDeliveryUnconfirmedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_TIMEOUT": "#/components/schemas/UpstreamTimeoutFailure",
+        "WHATSAPP_DELIVERY_UNCONFIRMED": "#/components/schemas/RaizWhatsappDeliveryUnconfirmedFailure"
+      }
+    }
+  },
+  "RaizListMcpServersInternalServerErrorError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersInternalServerErrorFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersInternalServerErrorFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InternalFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizOutboundChannelInternalFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappChannelInternalFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappNotSentFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
+        "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
+        "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
+        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure"
+      }
+    }
+  },
+  "RaizListMcpServersNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizTemplateNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizResourceNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "TEMPLATE_NOT_FOUND": "#/components/schemas/RaizTemplateNotFoundFailure",
+        "RESOURCE_NOT_FOUND": "#/components/schemas/RaizResourceNotFoundFailure"
+      }
+    }
+  },
+  "RaizListMcpServersResult": {
+    "type": "object",
+    "required": [
+      "data",
+      "registrationAvailable"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "createdAt",
+            "id",
+            "name",
+            "toolCount",
+            "updatedAt",
+            "url",
+            "version"
+          ],
+          "properties": {
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "toolCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 2048,
+              "minLength": 1
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 32
+      },
+      "registrationAvailable": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizListMcpServersResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizListMcpServersResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizCampaignHeaderNotStoredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizFeedbackProposalUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
+        "CAMPAIGN_HEADER_NOT_STORED": "#/components/schemas/RaizCampaignHeaderNotStoredFailure",
+        "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
+        "FEEDBACK_PROPOSAL_UNAVAILABLE": "#/components/schemas/RaizFeedbackProposalUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizListMcpServersTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappEngagementLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappRateLimitedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "WHATSAPP_ENGAGEMENT_LIMITED": "#/components/schemas/RaizWhatsappEngagementLimitedFailure",
+        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
+      }
+    }
+  },
+  "RaizListMcpServersUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListMcpServersUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListMcpServersUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizAssigneeUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizContactUnreachableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizDailyReportRecipientsMissingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizDefinitionOptionsInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizFactSubjectMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizFactValueInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizImportFileInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIpNetworkInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProfileVariableMissingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTimeZoneUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizCampaignHeaderMissingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizCampaignVariableMissingFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizChannelAgentMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateHeaderMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateHeaderRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateParametersMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizTemplateUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappMediaRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappMessageUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWhatsappRecipientUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizCallRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProviderAccountUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProviderCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceNotAvailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVoiceNumberNotOwnedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizBulletinPeriodInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizEvalSimulationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationToolUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizKnowledgeFileInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizKnowledgeKindMismatchFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizProviderRejectedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "ASSIGNEE_UNAVAILABLE": "#/components/schemas/RaizAssigneeUnavailableFailure",
+        "CONTACT_UNREACHABLE": "#/components/schemas/RaizContactUnreachableFailure",
+        "DAILY_REPORT_RECIPIENTS_MISSING": "#/components/schemas/RaizDailyReportRecipientsMissingFailure",
+        "DEFINITION_OPTIONS_INVALID": "#/components/schemas/RaizDefinitionOptionsInvalidFailure",
+        "FACT_SUBJECT_MISMATCH": "#/components/schemas/RaizFactSubjectMismatchFailure",
+        "FACT_VALUE_INVALID": "#/components/schemas/RaizFactValueInvalidFailure",
+        "IMPORT_FILE_INVALID": "#/components/schemas/RaizImportFileInvalidFailure",
+        "IP_NETWORK_INVALID": "#/components/schemas/RaizIpNetworkInvalidFailure",
+        "PROFILE_VARIABLE_MISSING": "#/components/schemas/RaizProfileVariableMissingFailure",
+        "TIME_ZONE_UNKNOWN": "#/components/schemas/RaizTimeZoneUnknownFailure",
+        "CAMPAIGN_HEADER_MISSING": "#/components/schemas/RaizCampaignHeaderMissingFailure",
+        "CAMPAIGN_VARIABLE_MISSING": "#/components/schemas/RaizCampaignVariableMissingFailure",
+        "CHANNEL_AGENT_MISMATCH": "#/components/schemas/RaizChannelAgentMismatchFailure",
+        "TEMPLATE_HEADER_MISMATCH": "#/components/schemas/RaizTemplateHeaderMismatchFailure",
+        "TEMPLATE_HEADER_REQUIRED": "#/components/schemas/RaizTemplateHeaderRequiredFailure",
+        "TEMPLATE_PARAMETERS_MISMATCH": "#/components/schemas/RaizTemplateParametersMismatchFailure",
+        "TEMPLATE_UNSUPPORTED": "#/components/schemas/RaizTemplateUnsupportedFailure",
+        "WHATSAPP_MEDIA_REJECTED": "#/components/schemas/RaizWhatsappMediaRejectedFailure",
+        "WHATSAPP_MESSAGE_UNSUPPORTED": "#/components/schemas/RaizWhatsappMessageUnsupportedFailure",
+        "WHATSAPP_RECIPIENT_UNAVAILABLE": "#/components/schemas/RaizWhatsappRecipientUnavailableFailure",
+        "CALL_REJECTED": "#/components/schemas/RaizCallRejectedFailure",
+        "PROVIDER_ACCOUNT_UNSUPPORTED": "#/components/schemas/RaizProviderAccountUnsupportedFailure",
+        "PROVIDER_CREDENTIALS_REJECTED": "#/components/schemas/RaizProviderCredentialsRejectedFailure",
+        "VOICE_NOT_AVAILABLE": "#/components/schemas/RaizVoiceNotAvailableFailure",
+        "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
+        "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
+        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
+        "AGENT_BRANCH_FIELD": "#/components/schemas/RaizAgentBranchFieldFailure",
+        "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
+        "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
+        "EVAL_SIMULATION_UNSUPPORTED": "#/components/schemas/RaizEvalSimulationUnsupportedFailure",
+        "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
+        "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
+        "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure",
+        "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
+        "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
+        "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
+        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
+        "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
+      }
+    }
+  },
   "RaizListModelsBadRequestError": {
     "type": "object",
     "description": "A failed answer.",
@@ -153027,6 +153945,208 @@ export const schemaComponents = {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
         "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
         "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizMcpDiscoveryFailedFailure": {
+    "type": "object",
+    "description": "The MCP tool catalog could not be read. Check the endpoint and its authorization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_DISCOVERY_FAILED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizMcpEndpointInvalidFailure": {
+    "type": "object",
+    "description": "The MCP endpoint must be a public HTTPS URL without credentials, a query or a fragment.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_ENDPOINT_INVALID"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizMcpServer": {
+    "type": "object",
+    "required": [
+      "createdAt",
+      "id",
+      "name",
+      "toolCount",
+      "updatedAt",
+      "url",
+      "version",
+      "registrationAvailable",
+      "tools"
+    ],
+    "properties": {
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "toolCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "registrationAvailable": {
+        "type": "boolean"
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "description",
+            "name"
+          ],
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizMcpServerLimitFailure": {
+    "type": "object",
+    "description": "This organization has reached its MCP server limit.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_SERVER_LIMIT"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizMcpServerResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizMcpServer"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -154577,17 +155697,17 @@ export const schemaComponents = {
               },
               "webConversationTokens": {
                 "type": "integer",
-                "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                "description": "Tokens one web conversation may use (default 10000000). No effect: the website chat was retired.",
                 "maximum": 1000000000000,
                 "minimum": 10000
               },
               "webEnabled": {
                 "type": "boolean",
-                "description": "Whether web chat visitors can fall into spam (default true)."
+                "description": "Whether web chat visitors can fall into spam (default true). No effect: the website chat was retired."
               },
               "webMessagesPerDay": {
                 "type": "integer",
-                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. No effect: the website chat was retired.",
                 "maximum": 100000,
                 "minimum": 1
               },
@@ -161660,51 +162780,6 @@ export const schemaComponents = {
         },
         "description": "WhatsApp channels only: changes to the business profile, applied at WhatsApp.",
         "additionalProperties": false
-      },
-      "widget": {
-        "$ref": "#/components/schemas/RaizWidgetSettingsInput",
-        "description": "The web chat widget's configuration."
-      },
-      "widgetLogo": {
-        "anyOf": [
-          {
-            "type": "object",
-            "required": [
-              "data",
-              "mediaType"
-            ],
-            "properties": {
-              "data": {
-                "type": "string",
-                "contentEncoding": "base64",
-                "description": "The image, base64-encoded (at most 256 KiB decoded).",
-                "maxLength": 349528,
-                "minLength": 4
-              },
-              "mediaType": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "const": "image/png"
-                  },
-                  {
-                    "type": "string",
-                    "const": "image/jpeg"
-                  },
-                  {
-                    "type": "string",
-                    "const": "image/webp"
-                  }
-                ]
-              }
-            },
-            "description": "A new logo for the web widget, stored by Raíz; its key becomes `widget.logoObjectKey`. Null removes the logo.",
-            "additionalProperties": false
-          },
-          {
-            "type": "null"
-          }
-        ]
       }
     },
     "additionalProperties": false
@@ -161887,7 +162962,7 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetConflictFailure"
+        "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
@@ -161960,7 +163035,7 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
-        "WIDGET_CONFLICT": "#/components/schemas/RaizWidgetConflictFailure",
+        "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -162049,9 +163124,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ForbiddenFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizChannelCreationInAppFailure"
-      },
-      {
         "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
       },
       {
@@ -162059,20 +163131,15 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetRefusedFailure"
       }
     ],
     "discriminator": {
       "propertyName": "code",
       "mapping": {
         "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
-        "CHANNEL_CREATION_IN_APP": "#/components/schemas/RaizChannelCreationInAppFailure",
         "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
         "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
-        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure",
-        "WIDGET_REFUSED": "#/components/schemas/RaizWidgetRefusedFailure"
+        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
       }
     }
   },
@@ -162162,9 +163229,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappNotSentFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetInternalFailure"
       }
     ],
     "discriminator": {
@@ -162173,8 +163237,7 @@ export const schemaComponents = {
         "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
         "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
         "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
-        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure",
-        "WIDGET_INTERNAL": "#/components/schemas/RaizWidgetInternalFailure"
+        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure"
       }
     }
   },
@@ -162322,9 +163385,6 @@ export const schemaComponents = {
       },
       {
         "$ref": "#/components/schemas/RaizWhatsappRateLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWidgetLimitReachedFailure"
       }
     ],
     "discriminator": {
@@ -162332,8 +163392,7 @@ export const schemaComponents = {
       "mapping": {
         "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
         "WHATSAPP_ENGAGEMENT_LIMITED": "#/components/schemas/RaizWhatsappEngagementLimitedFailure",
-        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure",
-        "WIDGET_LIMIT_REACHED": "#/components/schemas/RaizWidgetLimitReachedFailure"
+        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
       }
     }
   },
@@ -162479,7 +163538,10 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizWidgetVoiceUnheardFailure"
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
@@ -162525,7 +163587,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
-        "WIDGET_VOICE_UNHEARD": "#/components/schemas/RaizWidgetVoiceUnheardFailure",
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
+        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -163733,6 +164796,128 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizUpdateMcpServerBody": {
+    "type": "object",
+    "required": [
+      "expectedVersion"
+    ],
+    "properties": {
+      "expectedVersion": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "bearerToken": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizUpdateMcpServerServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizUpdateMcpServerServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizUpdateMcpServerServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizUpdateMcpServerUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizUpdateMcpServerUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizUpdateMcpServerUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
+        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure"
+      }
+    }
+  },
   "RaizUpdateOrganizationBody": {
     "type": "object",
     "properties": {
@@ -164159,7 +165344,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                    "description": "Tokens one web conversation may use (default 10000000). No effect: the website chat was retired.",
                     "maximum": 1000000000000,
                     "minimum": 10000
                   },
@@ -164172,7 +165357,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "description": "Whether web chat visitors can fall into spam (default true)."
+                    "description": "Whether web chat visitors can fall into spam (default true). No effect: the website chat was retired."
                   },
                   {
                     "type": "null"
@@ -164183,7 +165368,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                    "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. No effect: the website chat was retired.",
                     "maximum": 100000,
                     "minimum": 1
                   },
@@ -165795,1859 +166980,6 @@ export const schemaComponents = {
         "type": "string",
         "enum": [
           "WHATSAPP_WINDOW_CLOSED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "RaizWidgetAgentChoice": {
-    "type": "object",
-    "required": [
-      "agentId",
-      "label"
-    ],
-    "properties": {
-      "agentId": {
-        "type": "string",
-        "description": "A text Agent of the same organization.",
-        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
-      },
-      "description": {
-        "type": "string",
-        "default": "",
-        "maxLength": 120
-      },
-      "label": {
-        "type": "string",
-        "maxLength": 60,
-        "minLength": 1
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetClientTool": {
-    "type": "object",
-    "required": [
-      "description",
-      "name",
-      "parameters"
-    ],
-    "properties": {
-      "description": {
-        "type": "string",
-        "maxLength": 400,
-        "minLength": 1
-      },
-      "name": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9_]{0,39}$"
-      },
-      "parameters": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "name",
-            "required",
-            "type"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$"
-            },
-            "required": {
-              "type": "boolean"
-            },
-            "type": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "const": "string"
-                },
-                {
-                  "type": "string",
-                  "const": "number"
-                },
-                {
-                  "type": "string",
-                  "const": "boolean"
-                }
-              ]
-            }
-          },
-          "additionalProperties": false
-        },
-        "maxItems": 8
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetConflictFailure": {
-    "type": "object",
-    "description": "The request cannot be repeated or another turn is active.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "WIDGET_CONFLICT"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "RaizWidgetCopy": {
-    "type": "object",
-    "properties": {
-      "consentText": {
-        "type": "string",
-        "maxLength": 500,
-        "minLength": 1
-      },
-      "firstMessageLabel": {
-        "type": "string",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "formTitle": {
-        "type": "string",
-        "maxLength": 120
-      },
-      "greeting": {
-        "type": "string",
-        "maxLength": 500
-      },
-      "launcherLabel": {
-        "type": "string",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "submitLabel": {
-        "type": "string",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "subtitle": {
-        "type": "string",
-        "maxLength": 180
-      },
-      "thankYou": {
-        "type": "string",
-        "maxLength": 500
-      },
-      "title": {
-        "type": "string",
-        "maxLength": 80,
-        "minLength": 1
-      },
-      "welcomeText": {
-        "type": "string",
-        "maxLength": 300
-      },
-      "welcomeTitle": {
-        "type": "string",
-        "maxLength": 80
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetField": {
-    "type": "object",
-    "required": [
-      "label",
-      "name",
-      "required",
-      "type"
-    ],
-    "properties": {
-      "description": {
-        "type": "string",
-        "default": "",
-        "description": "Help shown under the label.",
-        "maxLength": 300
-      },
-      "label": {
-        "type": "string",
-        "maxLength": 80,
-        "minLength": 1
-      },
-      "name": {
-        "type": "string",
-        "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$"
-      },
-      "options": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "maxLength": 80,
-          "minLength": 1
-        },
-        "default": [],
-        "maxItems": 30
-      },
-      "placeholder": {
-        "type": "string",
-        "default": "",
-        "maxLength": 120
-      },
-      "required": {
-        "type": "boolean"
-      },
-      "type": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "text"
-          },
-          {
-            "type": "string",
-            "const": "textarea"
-          },
-          {
-            "type": "string",
-            "const": "email"
-          },
-          {
-            "type": "string",
-            "const": "tel"
-          },
-          {
-            "type": "string",
-            "const": "number"
-          },
-          {
-            "type": "string",
-            "const": "date"
-          },
-          {
-            "type": "string",
-            "const": "select"
-          },
-          {
-            "type": "string",
-            "const": "radio"
-          },
-          {
-            "type": "string",
-            "const": "checkbox"
-          },
-          {
-            "type": "string",
-            "const": "url"
-          }
-        ]
-      },
-      "width": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "full"
-          },
-          {
-            "type": "string",
-            "const": "half"
-          }
-        ],
-        "default": "full",
-        "description": "`half` sets two consecutive half fields side by side on wide screens."
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetInternalFailure": {
-    "type": "object",
-    "description": "The request outcome could not be confirmed. Do not repeat it with a new identifier.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "WIDGET_INTERNAL"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "RaizWidgetLimitReachedFailure": {
-    "type": "object",
-    "description": "This widget reached its conversations or messages for today. It takes visitors again after 00:00 UTC.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "WIDGET_LIMIT_REACHED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          true
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "RaizWidgetPublication": {
-    "type": "object",
-    "required": [
-      "live",
-      "problems",
-      "url"
-    ],
-    "properties": {
-      "live": {
-        "type": "boolean",
-        "description": "Visitors can start now: no `problems`. The hosted page answers at `url`, and the widget runs on its `allowedOrigins`."
-      },
-      "problems": {
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "CHANNEL_INACTIVE"
-            },
-            {
-              "type": "string",
-              "const": "PAUSED"
-            },
-            {
-              "type": "string",
-              "const": "AGENT_REQUIRED"
-            },
-            {
-              "type": "string",
-              "const": "AGENT_PAUSED"
-            },
-            {
-              "type": "string",
-              "const": "NOT_PLACED"
-            }
-          ]
-        },
-        "description": "Why it is not live: `CHANNEL_INACTIVE` (the channel is not active), `PAUSED` (`inboundEnabled` is off), `AGENT_REQUIRED` (no Agent assigned), `AGENT_PAUSED` (its Agent is paused), `NOT_PLACED` (no hosted page and no https site may embed it)."
-      },
-      "url": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "The widget's own hosted page (`publicLink` on), live or not; null when it runs only on the allowed sites."
-          },
-          {
-            "type": "null"
-          }
-        ]
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetRefusedFailure": {
-    "type": "object",
-    "description": "This widget session is unavailable.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "WIDGET_REFUSED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "RaizWidgetSettings": {
-    "type": "object",
-    "required": [
-      "allowedOrigins",
-      "title",
-      "policyRevision"
-    ],
-    "properties": {
-      "agents": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizWidgetAgentChoice"
-        },
-        "default": [],
-        "description": "Up to 6 more Agents the visitor may pick; each Agent at most once.",
-        "maxItems": 6
-      },
-      "allowBusinessTools": {
-        "type": "boolean",
-        "default": false,
-        "description": "Let the Agent use its business tools (its integration tools) with anonymous visitors."
-      },
-      "allowedOrigins": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "description": "An exact origin where the widget may be embedded, for example `https://www.example.com`. `http://localhost` and `http://127.0.0.1` are accepted for development.",
-          "maxLength": 256,
-          "pattern": "^(https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*|http://(localhost|127\\.0\\.0\\.1))(:[0-9]{1,5})?$"
-        },
-        "description": "Exact origins allowed to embed the widget. The Dashboard may always preview it.",
-        "maxItems": 20,
-        "uniqueItems": true
-      },
-      "animation": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "slide"
-          },
-          {
-            "type": "string",
-            "const": "fade"
-          },
-          {
-            "type": "string",
-            "const": "scale"
-          },
-          {
-            "type": "string",
-            "const": "none"
-          }
-        ],
-        "default": "slide"
-      },
-      "askFirstMessage": {
-        "type": "boolean",
-        "default": true,
-        "description": "The pre-chat form asks for the first message, which opens the conversation."
-      },
-      "assistantColor": {
-        "type": "string",
-        "default": "#FFFFFF",
-        "description": "Background behind the Agent's messages; the background color shows them as plain text. A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "assistantTextColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Text of the Agent's messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "attachmentsEnabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "attachmentTypes": {
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "image/png"
-            },
-            {
-              "type": "string",
-              "const": "image/jpeg"
-            },
-            {
-              "type": "string",
-              "const": "application/pdf"
-            },
-            {
-              "type": "string",
-              "const": "text/plain"
-            }
-          ]
-        },
-        "default": [
-          "image/png",
-          "image/jpeg",
-          "application/pdf",
-          "text/plain"
-        ],
-        "maxItems": 4,
-        "minItems": 1,
-        "uniqueItems": true
-      },
-      "avatarUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "backgroundColor": {
-        "type": "string",
-        "default": "#F6F8F5",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "borderColor": {
-        "type": "string",
-        "default": "#CAD4CD",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "borderWidth": {
-        "type": "integer",
-        "default": 1,
-        "maximum": 4,
-        "minimum": 0
-      },
-      "clientTools": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizWidgetClientTool"
-        },
-        "default": [],
-        "description": "Up to 8 browser tools with unique names.",
-        "maxItems": 8
-      },
-      "controlRadius": {
-        "anyOf": [
-          {
-            "type": "integer",
-            "maximum": 24,
-            "minimum": 0
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Corner radius of fields and buttons, in pixels; 24 makes pill-shaped buttons. Null: derived from `radius`."
-      },
-      "consentText": {
-        "type": "string",
-        "default": "Acepto compartir estos datos y esta conversación con esta organización.",
-        "maxLength": 500,
-        "minLength": 1
-      },
-      "customCss": {
-        "type": "string",
-        "default": "",
-        "description": "A stylesheet applied inside the panel only; the launcher uses the style fields.",
-        "maxLength": 8000
-      },
-      "errorColor": {
-        "type": "string",
-        "default": "#B42318",
-        "description": "Field errors and failures the visitor must see. A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "fields": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizWidgetField"
-        },
-        "default": [],
-        "description": "Up to 40 form fields with unique names, asked before the conversation (or alone, in `form` mode).",
-        "maxItems": 40
-      },
-      "firstMessageLabel": {
-        "type": "string",
-        "default": "Mensaje",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "font": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "arbol"
-          },
-          {
-            "type": "string",
-            "const": "system"
-          },
-          {
-            "type": "string",
-            "const": "serif"
-          },
-          {
-            "type": "string",
-            "const": "rounded"
-          },
-          {
-            "type": "string",
-            "const": "page"
-          },
-          {
-            "type": "string",
-            "const": "custom"
-          }
-        ],
-        "default": "arbol",
-        "description": "The text typeface: `arbol` (bundled), `system` (the device's), `serif`, `rounded`, `page` (the embedding page's) or `custom` (`fontFamily`, with an optional `fontUrl`)."
-      },
-      "fontFamily": {
-        "type": "string",
-        "default": "",
-        "description": "The CSS font-family of `font: custom`.",
-        "maxLength": 200,
-        "pattern": "^[a-zA-Z0-9 ,\"'_-]*$"
-      },
-      "fontSize": {
-        "type": "integer",
-        "default": 15,
-        "maximum": 20,
-        "minimum": 12
-      },
-      "fontUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "formTitle": {
-        "type": "string",
-        "default": "Antes de empezar",
-        "maxLength": 120
-      },
-      "greeting": {
-        "type": "string",
-        "default": "¡Hola! ¿En qué te podemos ayudar?",
-        "maxLength": 500
-      },
-      "headerColor": {
-        "type": "string",
-        "default": "#F6F8F5",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "headerTextColor": {
-        "type": "string",
-        "default": "#182D24",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "headingFont": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "text"
-          },
-          {
-            "type": "string",
-            "const": "arbol"
-          },
-          {
-            "type": "string",
-            "const": "system"
-          },
-          {
-            "type": "string",
-            "const": "serif"
-          },
-          {
-            "type": "string",
-            "const": "rounded"
-          },
-          {
-            "type": "string",
-            "const": "page"
-          },
-          {
-            "type": "string",
-            "const": "custom"
-          }
-        ],
-        "default": "text",
-        "description": "The headings' typeface: `text` (the same as `font`) or one of `font`'s choices, with `headingFontFamily` and `headingFontUrl` for `custom`."
-      },
-      "headingFontFamily": {
-        "type": "string",
-        "default": "",
-        "description": "The CSS font-family of `headingFont: custom`.",
-        "maxLength": 200,
-        "pattern": "^[a-zA-Z0-9 ,\"'_-]*$"
-      },
-      "headingFontUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "headingWeight": {
-        "type": "integer",
-        "default": 500,
-        "description": "The headings' weight, from 300 (light) to 800 (heavy).",
-        "maximum": 800,
-        "minimum": 300,
-        "multipleOf": 100
-      },
-      "inputBorderColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "The border of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "inputColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "The background of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "language": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "es"
-          },
-          {
-            "type": "string",
-            "const": "en"
-          }
-        ],
-        "default": "es",
-        "description": "The visitor interface language when the browser asks for none of the translated ones."
-      },
-      "launcherIcon": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "chat"
-          },
-          {
-            "type": "string",
-            "const": "sparkle"
-          },
-          {
-            "type": "string",
-            "const": "question"
-          },
-          {
-            "type": "string",
-            "const": "logo"
-          }
-        ],
-        "default": "chat"
-      },
-      "launcherLabel": {
-        "type": "string",
-        "default": "Escríbenos",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "launcherStyle": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "icon"
-          },
-          {
-            "type": "string",
-            "const": "label"
-          }
-        ],
-        "default": "icon",
-        "description": "`label` shows the launcher text next to the icon; `icon` keeps it as the accessible name."
-      },
-      "linkColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Links; null: `primaryColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "logoObjectKey": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "The stored logo, managed by Raíz: `updateChannel`'s `widgetLogo` sets it. Send back the value you read, or null to remove the logo; any other key is refused.",
-            "maxLength": 512,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9/_.-]{0,511}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "maxTurns": {
-        "type": "integer",
-        "default": 30,
-        "description": "Visitor messages per session.",
-        "maximum": 100,
-        "minimum": 1
-      },
-      "mutedTextColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Secondary text: descriptions, hints and times. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "mobileMode": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "sheet"
-          },
-          {
-            "type": "string",
-            "const": "fullscreen"
-          }
-        ],
-        "default": "fullscreen"
-      },
-      "mode": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "chat"
-          },
-          {
-            "type": "string",
-            "const": "form"
-          },
-          {
-            "type": "string",
-            "const": "form-chat"
-          }
-        ],
-        "default": "chat",
-        "description": "`chat`: conversation only. `form`: the form only, no conversation. `form-chat`: the form, then the conversation."
-      },
-      "position": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "left"
-          },
-          {
-            "type": "string",
-            "const": "right"
-          }
-        ],
-        "default": "right"
-      },
-      "primaryColor": {
-        "type": "string",
-        "default": "#24664C",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "privacyUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "publicLink": {
-        "type": "boolean",
-        "default": false,
-        "description": "Also serve the widget on its own hosted page, outside any embedding site."
-      },
-      "radius": {
-        "type": "integer",
-        "default": 20,
-        "maximum": 28,
-        "minimum": 0
-      },
-      "sessionMinutes": {
-        "type": "integer",
-        "default": 30,
-        "maximum": 60,
-        "minimum": 5
-      },
-      "sessionsPerDay": {
-        "type": "integer",
-        "default": 100,
-        "maximum": 10000,
-        "minimum": 1
-      },
-      "sharePageContext": {
-        "type": "boolean",
-        "default": false,
-        "description": "Send the embedding page's title, URL and visible text with each message."
-      },
-      "showBranding": {
-        "type": "boolean",
-        "default": true
-      },
-      "speakReplies": {
-        "type": "boolean",
-        "default": false
-      },
-      "speechInput": {
-        "type": "boolean",
-        "default": false
-      },
-      "streaming": {
-        "type": "boolean",
-        "default": true
-      },
-      "style": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "soft"
-          },
-          {
-            "type": "string",
-            "const": "flat"
-          }
-        ],
-        "default": "soft",
-        "description": "`flat` removes shadows and tightens corners for minimal sites."
-      },
-      "submitLabel": {
-        "type": "string",
-        "default": "Continuar",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "subtitle": {
-        "type": "string",
-        "default": "¿Cómo te podemos ayudar?",
-        "maxLength": 180
-      },
-      "suggestions": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "maxLength": 80,
-          "minLength": 1
-        },
-        "default": [],
-        "description": "Starter questions offered before the first message.",
-        "maxItems": 6
-      },
-      "textColor": {
-        "type": "string",
-        "default": "#182D24",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "thankYou": {
-        "type": "string",
-        "default": "Gracias. Recibimos tu información.",
-        "maxLength": 500
-      },
-      "title": {
-        "type": "string",
-        "maxLength": 80,
-        "minLength": 1
-      },
-      "translations": {
-        "$ref": "#/components/schemas/RaizWidgetTranslations",
-        "default": {},
-        "description": "Copy overrides per language."
-      },
-      "turnsPerDay": {
-        "type": "integer",
-        "default": 1000,
-        "maximum": 100000,
-        "minimum": 1
-      },
-      "userTextColor": {
-        "type": "string",
-        "default": "#FFFFFF",
-        "description": "Text on `primaryColor`: buttons and the launcher. A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "visitorColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Background of the visitor's own messages; null: a light tint of `textColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "visitorTextColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Text of the visitor's own messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "voiceMessages": {
-        "type": "boolean",
-        "default": false,
-        "description": "Let visitors record a voice message; Raíz transcribes it and the Agent answers the transcript."
-      },
-      "welcomeText": {
-        "type": "string",
-        "default": "Pregúntanos lo que necesites. Solemos responder en minutos.",
-        "maxLength": 300
-      },
-      "welcomeTitle": {
-        "type": "string",
-        "default": "¡Hola! 👋",
-        "maxLength": 80
-      },
-      "policyRevision": {
-        "type": "integer",
-        "description": "Increases when a policy field, the channel's Agent or its inbound switch changes; sessions opened under an older revision end.",
-        "minimum": 1
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetSettingsInput": {
-    "type": "object",
-    "required": [
-      "allowedOrigins",
-      "title"
-    ],
-    "properties": {
-      "agents": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizWidgetAgentChoice"
-        },
-        "default": [],
-        "description": "Up to 6 more Agents the visitor may pick; each Agent at most once.",
-        "maxItems": 6
-      },
-      "allowBusinessTools": {
-        "type": "boolean",
-        "default": false,
-        "description": "Let the Agent use its business tools (its integration tools) with anonymous visitors."
-      },
-      "allowedOrigins": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "description": "An exact origin where the widget may be embedded, for example `https://www.example.com`. `http://localhost` and `http://127.0.0.1` are accepted for development.",
-          "maxLength": 256,
-          "pattern": "^(https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*|http://(localhost|127\\.0\\.0\\.1))(:[0-9]{1,5})?$"
-        },
-        "description": "Exact origins allowed to embed the widget. The Dashboard may always preview it.",
-        "maxItems": 20,
-        "uniqueItems": true
-      },
-      "animation": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "slide"
-          },
-          {
-            "type": "string",
-            "const": "fade"
-          },
-          {
-            "type": "string",
-            "const": "scale"
-          },
-          {
-            "type": "string",
-            "const": "none"
-          }
-        ],
-        "default": "slide"
-      },
-      "askFirstMessage": {
-        "type": "boolean",
-        "default": true,
-        "description": "The pre-chat form asks for the first message, which opens the conversation."
-      },
-      "assistantColor": {
-        "type": "string",
-        "default": "#FFFFFF",
-        "description": "Background behind the Agent's messages; the background color shows them as plain text. A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "assistantTextColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Text of the Agent's messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "attachmentsEnabled": {
-        "type": "boolean",
-        "default": false
-      },
-      "attachmentTypes": {
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "image/png"
-            },
-            {
-              "type": "string",
-              "const": "image/jpeg"
-            },
-            {
-              "type": "string",
-              "const": "application/pdf"
-            },
-            {
-              "type": "string",
-              "const": "text/plain"
-            }
-          ]
-        },
-        "default": [
-          "image/png",
-          "image/jpeg",
-          "application/pdf",
-          "text/plain"
-        ],
-        "maxItems": 4,
-        "minItems": 1,
-        "uniqueItems": true
-      },
-      "avatarUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "backgroundColor": {
-        "type": "string",
-        "default": "#F6F8F5",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "borderColor": {
-        "type": "string",
-        "default": "#CAD4CD",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "borderWidth": {
-        "type": "integer",
-        "default": 1,
-        "maximum": 4,
-        "minimum": 0
-      },
-      "clientTools": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizWidgetClientTool"
-        },
-        "default": [],
-        "description": "Up to 8 browser tools with unique names.",
-        "maxItems": 8
-      },
-      "controlRadius": {
-        "anyOf": [
-          {
-            "type": "integer",
-            "maximum": 24,
-            "minimum": 0
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Corner radius of fields and buttons, in pixels; 24 makes pill-shaped buttons. Null: derived from `radius`."
-      },
-      "consentText": {
-        "type": "string",
-        "default": "Acepto compartir estos datos y esta conversación con esta organización.",
-        "maxLength": 500,
-        "minLength": 1
-      },
-      "customCss": {
-        "type": "string",
-        "default": "",
-        "description": "A stylesheet applied inside the panel only; the launcher uses the style fields.",
-        "maxLength": 8000
-      },
-      "errorColor": {
-        "type": "string",
-        "default": "#B42318",
-        "description": "Field errors and failures the visitor must see. A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "fields": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/RaizWidgetField"
-        },
-        "default": [],
-        "description": "Up to 40 form fields with unique names, asked before the conversation (or alone, in `form` mode).",
-        "maxItems": 40
-      },
-      "firstMessageLabel": {
-        "type": "string",
-        "default": "Mensaje",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "font": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "arbol"
-          },
-          {
-            "type": "string",
-            "const": "system"
-          },
-          {
-            "type": "string",
-            "const": "serif"
-          },
-          {
-            "type": "string",
-            "const": "rounded"
-          },
-          {
-            "type": "string",
-            "const": "page"
-          },
-          {
-            "type": "string",
-            "const": "custom"
-          }
-        ],
-        "default": "arbol",
-        "description": "The text typeface: `arbol` (bundled), `system` (the device's), `serif`, `rounded`, `page` (the embedding page's) or `custom` (`fontFamily`, with an optional `fontUrl`)."
-      },
-      "fontFamily": {
-        "type": "string",
-        "default": "",
-        "description": "The CSS font-family of `font: custom`.",
-        "maxLength": 200,
-        "pattern": "^[a-zA-Z0-9 ,\"'_-]*$"
-      },
-      "fontSize": {
-        "type": "integer",
-        "default": 15,
-        "maximum": 20,
-        "minimum": 12
-      },
-      "fontUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "formTitle": {
-        "type": "string",
-        "default": "Antes de empezar",
-        "maxLength": 120
-      },
-      "greeting": {
-        "type": "string",
-        "default": "¡Hola! ¿En qué te podemos ayudar?",
-        "maxLength": 500
-      },
-      "headerColor": {
-        "type": "string",
-        "default": "#F6F8F5",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "headerTextColor": {
-        "type": "string",
-        "default": "#182D24",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "headingFont": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "text"
-          },
-          {
-            "type": "string",
-            "const": "arbol"
-          },
-          {
-            "type": "string",
-            "const": "system"
-          },
-          {
-            "type": "string",
-            "const": "serif"
-          },
-          {
-            "type": "string",
-            "const": "rounded"
-          },
-          {
-            "type": "string",
-            "const": "page"
-          },
-          {
-            "type": "string",
-            "const": "custom"
-          }
-        ],
-        "default": "text",
-        "description": "The headings' typeface: `text` (the same as `font`) or one of `font`'s choices, with `headingFontFamily` and `headingFontUrl` for `custom`."
-      },
-      "headingFontFamily": {
-        "type": "string",
-        "default": "",
-        "description": "The CSS font-family of `headingFont: custom`.",
-        "maxLength": 200,
-        "pattern": "^[a-zA-Z0-9 ,\"'_-]*$"
-      },
-      "headingFontUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "headingWeight": {
-        "type": "integer",
-        "default": 500,
-        "description": "The headings' weight, from 300 (light) to 800 (heavy).",
-        "maximum": 800,
-        "minimum": 300,
-        "multipleOf": 100
-      },
-      "inputBorderColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "The border of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "inputColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "The background of form fields and of the message box. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "language": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "es"
-          },
-          {
-            "type": "string",
-            "const": "en"
-          }
-        ],
-        "default": "es",
-        "description": "The visitor interface language when the browser asks for none of the translated ones."
-      },
-      "launcherIcon": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "chat"
-          },
-          {
-            "type": "string",
-            "const": "sparkle"
-          },
-          {
-            "type": "string",
-            "const": "question"
-          },
-          {
-            "type": "string",
-            "const": "logo"
-          }
-        ],
-        "default": "chat"
-      },
-      "launcherLabel": {
-        "type": "string",
-        "default": "Escríbenos",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "launcherStyle": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "icon"
-          },
-          {
-            "type": "string",
-            "const": "label"
-          }
-        ],
-        "default": "icon",
-        "description": "`label` shows the launcher text next to the icon; `icon` keeps it as the accessible name."
-      },
-      "linkColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Links; null: `primaryColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "logoObjectKey": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "The stored logo, managed by Raíz: `updateChannel`'s `widgetLogo` sets it. Send back the value you read, or null to remove the logo; any other key is refused.",
-            "maxLength": 512,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9/_.-]{0,511}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "maxTurns": {
-        "type": "integer",
-        "default": 30,
-        "description": "Visitor messages per session.",
-        "maximum": 100,
-        "minimum": 1
-      },
-      "mutedTextColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Secondary text: descriptions, hints and times. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "mobileMode": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "sheet"
-          },
-          {
-            "type": "string",
-            "const": "fullscreen"
-          }
-        ],
-        "default": "fullscreen"
-      },
-      "mode": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "chat"
-          },
-          {
-            "type": "string",
-            "const": "form"
-          },
-          {
-            "type": "string",
-            "const": "form-chat"
-          }
-        ],
-        "default": "chat",
-        "description": "`chat`: conversation only. `form`: the form only, no conversation. `form-chat`: the form, then the conversation."
-      },
-      "position": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "left"
-          },
-          {
-            "type": "string",
-            "const": "right"
-          }
-        ],
-        "default": "right"
-      },
-      "primaryColor": {
-        "type": "string",
-        "default": "#24664C",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "privacyUrl": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RaizHttpsUrl",
-            "description": "An HTTPS URL."
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
-      },
-      "publicLink": {
-        "type": "boolean",
-        "default": false,
-        "description": "Also serve the widget on its own hosted page, outside any embedding site."
-      },
-      "radius": {
-        "type": "integer",
-        "default": 20,
-        "maximum": 28,
-        "minimum": 0
-      },
-      "sessionMinutes": {
-        "type": "integer",
-        "default": 30,
-        "maximum": 60,
-        "minimum": 5
-      },
-      "sessionsPerDay": {
-        "type": "integer",
-        "default": 100,
-        "maximum": 10000,
-        "minimum": 1
-      },
-      "sharePageContext": {
-        "type": "boolean",
-        "default": false,
-        "description": "Send the embedding page's title, URL and visible text with each message."
-      },
-      "showBranding": {
-        "type": "boolean",
-        "default": true
-      },
-      "speakReplies": {
-        "type": "boolean",
-        "default": false
-      },
-      "speechInput": {
-        "type": "boolean",
-        "default": false
-      },
-      "streaming": {
-        "type": "boolean",
-        "default": true
-      },
-      "style": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "soft"
-          },
-          {
-            "type": "string",
-            "const": "flat"
-          }
-        ],
-        "default": "soft",
-        "description": "`flat` removes shadows and tightens corners for minimal sites."
-      },
-      "submitLabel": {
-        "type": "string",
-        "default": "Continuar",
-        "maxLength": 60,
-        "minLength": 1
-      },
-      "subtitle": {
-        "type": "string",
-        "default": "¿Cómo te podemos ayudar?",
-        "maxLength": 180
-      },
-      "suggestions": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "maxLength": 80,
-          "minLength": 1
-        },
-        "default": [],
-        "description": "Starter questions offered before the first message.",
-        "maxItems": 6
-      },
-      "textColor": {
-        "type": "string",
-        "default": "#182D24",
-        "description": "A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "thankYou": {
-        "type": "string",
-        "default": "Gracias. Recibimos tu información.",
-        "maxLength": 500
-      },
-      "title": {
-        "type": "string",
-        "maxLength": 80,
-        "minLength": 1
-      },
-      "translations": {
-        "$ref": "#/components/schemas/RaizWidgetTranslations",
-        "default": {},
-        "description": "Copy overrides per language."
-      },
-      "turnsPerDay": {
-        "type": "integer",
-        "default": 1000,
-        "maximum": 100000,
-        "minimum": 1
-      },
-      "userTextColor": {
-        "type": "string",
-        "default": "#FFFFFF",
-        "description": "Text on `primaryColor`: buttons and the launcher. A color in `#RRGGBB` form.",
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "visitorColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Background of the visitor's own messages; null: a light tint of `textColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "visitorTextColor": {
-        "anyOf": [
-          {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Text of the visitor's own messages; null: `textColor`. A color in `#RRGGBB` form, or null to derive it."
-      },
-      "voiceMessages": {
-        "type": "boolean",
-        "default": false,
-        "description": "Let visitors record a voice message; Raíz transcribes it and the Agent answers the transcript."
-      },
-      "welcomeText": {
-        "type": "string",
-        "default": "Pregúntanos lo que necesites. Solemos responder en minutos.",
-        "maxLength": 300
-      },
-      "welcomeTitle": {
-        "type": "string",
-        "default": "¡Hola! 👋",
-        "maxLength": 80
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetTranslations": {
-    "type": "object",
-    "properties": {
-      "en": {
-        "$ref": "#/components/schemas/RaizWidgetCopy"
-      },
-      "es": {
-        "$ref": "#/components/schemas/RaizWidgetCopy"
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizWidgetVoiceUnheardFailure": {
-    "type": "object",
-    "description": "The voice message could not be understood. Record it again or write the message.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "WIDGET_VOICE_UNHEARD"
         ],
         "description": "The failure code, stable across releases."
       },
@@ -179420,7 +178752,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: the chat widget on the organization's sites."
+        "description": "`voice`: a phone number or the organization's own carrier, for calls. `whatsapp`: a WhatsApp number. `web`: a website chat created before they were retired; it can only be read and deleted."
       },
       "status": {
         "anyOf": [
@@ -179624,46 +178956,6 @@ export const schemaComponents = {
           }
         },
         "description": "A voice number, connected at once.",
-        "additionalProperties": false
-      },
-      {
-        "type": "object",
-        "required": [
-          "channelType",
-          "widget"
-        ],
-        "properties": {
-          "agentId": {
-            "type": "string",
-            "description": "Agent id.",
-            "examples": [
-              "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-            ],
-            "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
-          },
-          "inboundEnabled": {
-            "type": "boolean",
-            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent."
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1
-          },
-          "outboundEnabled": {
-            "type": "boolean",
-            "description": "Inbound traffic needs an assigned Agent. WhatsApp outbound traffic can send notifications without one; other channel types require an Agent. Defaults to on when created with an Agent."
-          },
-          "channelType": {
-            "type": "string",
-            "const": "web"
-          },
-          "widget": {
-            "$ref": "#/components/schemas/RaizWidgetSettingsInput",
-            "description": "The web chat widget's configuration."
-          }
-        },
-        "description": "The chat widget, with its configuration.",
         "additionalProperties": false
       }
     ]
@@ -179892,51 +179184,6 @@ export const schemaComponents = {
         },
         "description": "WhatsApp channels only: changes to the business profile, applied at WhatsApp.",
         "additionalProperties": false
-      },
-      "widget": {
-        "$ref": "#/components/schemas/RaizWidgetSettingsInput",
-        "description": "The web chat widget's configuration."
-      },
-      "widgetLogo": {
-        "anyOf": [
-          {
-            "type": "object",
-            "required": [
-              "data",
-              "mediaType"
-            ],
-            "properties": {
-              "data": {
-                "type": "string",
-                "contentEncoding": "base64",
-                "description": "The image, base64-encoded (at most 256 KiB decoded).",
-                "maxLength": 349528,
-                "minLength": 4
-              },
-              "mediaType": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "const": "image/png"
-                  },
-                  {
-                    "type": "string",
-                    "const": "image/jpeg"
-                  },
-                  {
-                    "type": "string",
-                    "const": "image/webp"
-                  }
-                ]
-              }
-            },
-            "description": "A new logo for the web widget, stored by Raíz; its key becomes `widget.logoObjectKey`. Null removes the logo.",
-            "additionalProperties": false
-          },
-          {
-            "type": "null"
-          }
-        ]
       },
       "channelId": {
         "type": "string",
@@ -183219,7 +182466,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Tokens one web conversation may use (default 10000000). A conversation that reaches it takes no more messages.",
+                    "description": "Tokens one web conversation may use (default 10000000). No effect: the website chat was retired.",
                     "maximum": 1000000000000,
                     "minimum": 10000
                   },
@@ -183232,7 +182479,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "description": "Whether web chat visitors can fall into spam (default true)."
+                    "description": "Whether web chat visitors can fall into spam (default true). No effect: the website chat was retired."
                   },
                   {
                     "type": "null"
@@ -183243,7 +182490,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts they cannot open a chat. Visitors are told apart by network address, so people who share one count together.",
+                    "description": "Messages one web visitor may send in 24 hours, across their chats (default 100). A visitor who reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. No effect: the website chat was retired.",
                     "maximum": 100000,
                     "minimum": 1
                   },
@@ -183965,7 +183212,7 @@ export const schemaComponents = {
             "minLength": 1
           }
         },
-        "description": "Forbid web visitors from an IP network (the Widget).",
+        "description": "Forbid web visitors from an IP network. Nothing checks it since the website chat was retired.",
         "additionalProperties": false
       },
       {
