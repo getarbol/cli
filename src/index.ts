@@ -35,23 +35,8 @@ const SDK_PATHS = new Map<string, readonly string[]>(
 /** The services this release serves, as their commands spell them: one word each. */
 const publicCommands = Object.entries(commands).filter(([, command]) => !command.hidden);
 const SERVICES = [...new Set(publicCommands.map(([name]) => name.split(' ')[0]))].toSorted();
-/**
- * A service's published id, as the API, MCP and older releases of this CLI spell it,
- * and the word its commands use now. Either one runs the command; help shows the word.
- */
-const SERVICE_IDS = new Map<string, string>(
-  Object.entries(commands).map(([name, command]) => [
-    command.operation.split('.')[0] ?? '',
-    name.split(' ')[0] ?? '',
-  ])
-);
-
-/** The words as the commands spell them: a service typed by its published id becomes its command word. */
-function commandWords(words: string[]): string[] {
-  const [first, ...rest] = words;
-  const service = first === undefined ? undefined : SERVICE_IDS.get(first);
-  return service === undefined ? words : [service, ...rest];
-}
+const commandLengths = [...new Set(Object.keys(commands).map((name) => name.split(' ').length))]
+  .toSorted((left, right) => right - left);
 
 const HELP = `Arbol CLI ${VERSION} (Arbol API ${RELEASE}): the Arbol platform from your terminal.
 
@@ -71,7 +56,8 @@ Organizations
   auth switch [<org_…>]           Alias for org use
 
 Operations
-  <service> <resource> <verb>     Run one; arbol <service> lists its commands
+  <product> <resource> <verb>                     Run a product command
+  integrations <provider> <resource> <verb>       Run a provider command
 
 This CLI
   update [--check]                Install the latest arbol the way this one was installed
@@ -98,6 +84,7 @@ Examples
   arbol org list
   arbol org use org_example
   arbol agenda appointments list --limit 25
+  arbol integrations sanitas affiliations lookup --help
 
 Commands use --profile, then ARBOL_PROFILE, then the default profile.
 The CLI discovers its WorkOS application at ARBOL_API_URL (default https://api.getarbol.com).
@@ -209,7 +196,7 @@ async function boundedFile(path: string, limit = 16 * 1024 * 1024): Promise<Buff
 }
 /** The command named by the leading words; its id, if any, follows it. */
 function findCommand(words: string[]): { name: string; command: Command } | null {
-  for (const length of [3, 2]) {
+  for (const length of commandLengths) {
     const name = words.slice(0, length).join(' ');
     const command = words.length >= length ? commandsByName.get(name) : undefined;
     if (command) return { name, command };
@@ -436,7 +423,7 @@ export interface Environment {
 export async function main(argv: string[], { root, keys }: Environment = {}): Promise<void> {
   // A first, lenient pass finds the command wherever its flags are; the strict pass then knows its fields.
   const first = routingArgs(argv);
-  const words = commandWords(first.positionals);
+  const words = first.positionals;
   const json = first.values.json === true;
   if (words[0] === 'help') {
     if (first.values.all === true && words.length === 1) {
@@ -446,7 +433,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       if (first.values.help === true) showHelp(['help', 'search'], json);
       else searchHelp(words.slice(2).join(' '), json);
     } else {
-      showHelp(commandWords(words.slice(1)), json, true);
+      showHelp(words.slice(1), json, true);
     }
     return;
   }
@@ -478,7 +465,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       unknown ? 'unknown_option' : 'invalid_arguments');
   }
   const { values } = parsed;
-  const positionals = commandWords(parsed.positionals);
+  const positionals = parsed.positionals;
   const interactive = mayPrompt(values);
   const listing = found ? null : group(positionals);
   if (listing) {
@@ -889,7 +876,7 @@ async function call(client: Client, name: string, input: Record<string, unknown>
 
 /** The request the SDK would send, caught before it leaves this machine. */
 class Unsent extends Error {
-  constructor(readonly request: { method: string; url: string; body?: unknown }) {
+  constructor(readonly request: { method: string; url: string; body?: unknown; headers?: Record<string, string> }) {
     super('dry run');
   }
 }
@@ -898,7 +885,10 @@ class Unsent extends Error {
 async function dryRun(api: string, name: string, input: Record<string, unknown>) {
   const capture = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    // Only expose the write key. The SDK also attaches authorization to this request.
+    const key = new Headers(init?.headers).get('Idempotency-Key');
     throw new Unsent({
+      ...(key ? { headers: { 'Idempotency-Key': key } } : {}),
       method: init?.method ?? 'GET',
       url: String(url),
       ...(body === undefined ? {} : { body }),

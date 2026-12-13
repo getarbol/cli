@@ -108,6 +108,51 @@ export const resultSchemas: Record<string, object> = {
   "agenda.waitlist.update": {
     "$ref": "#/components/schemas/AgendaWaitlistEntry"
   },
+  "integrations.sanitas.affiliations.lookup": {
+    "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
+  },
+  "integrations.visoft.appointmentReceipts.lookup": {
+    "$ref": "#/components/schemas/VisoftAppointmentReceipt"
+  },
+  "integrations.visoft.appointments.cancel": {
+    "$ref": "#/components/schemas/VisoftCancellation"
+  },
+  "integrations.visoft.appointments.create": {
+    "$ref": "#/components/schemas/VisoftBooking"
+  },
+  "integrations.visoft.appointments.list": {
+    "$ref": "#/components/schemas/VisoftAssignedAppointmentPage"
+  },
+  "integrations.visoft.availability.lookup": {
+    "$ref": "#/components/schemas/VisoftAvailability"
+  },
+  "integrations.visoft.clinic.get": {
+    "$ref": "#/components/schemas/VisoftClinic"
+  },
+  "integrations.visoft.clinics.list": {
+    "$ref": "#/components/schemas/VisoftClinicPage"
+  },
+  "integrations.visoft.contracts.list": {
+    "$ref": "#/components/schemas/VisoftContractPage"
+  },
+  "integrations.visoft.patients.correct": {
+    "$ref": "#/components/schemas/VisoftPatient"
+  },
+  "integrations.visoft.patients.create": {
+    "$ref": "#/components/schemas/VisoftPatientRegistration"
+  },
+  "integrations.visoft.patients.lookup": {
+    "$ref": "#/components/schemas/VisoftPatientLookup"
+  },
+  "integrations.visoft.professionals.list": {
+    "$ref": "#/components/schemas/VisoftProfessionalPage"
+  },
+  "integrations.visoft.serviceCatalog.get": {
+    "$ref": "#/components/schemas/VisoftServiceCatalog"
+  },
+  "integrations.visoft.services.list": {
+    "$ref": "#/components/schemas/VisoftContractServicePage"
+  },
   "raiz.agents.create": {
     "$ref": "#/components/schemas/RaizAgent"
   },

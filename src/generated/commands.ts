@@ -6187,6 +6187,2303 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations sanitas affiliations lookup": {
+    "operation": "integrations.sanitas.affiliations.lookup",
+    "sdkPath": [
+      "integrations",
+      "sanitas",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "providerId",
+        "flag": "provider-id",
+        "kind": "string",
+        "required": false,
+        "description": "An exact provider context id from the new authorization, required when the source has no selected default."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "company",
+        "flag": "company",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "sanitas",
+          "colsanitas",
+          "medisanitas"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        },
+        "providerId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$",
+          "description": "An exact provider context id from the new authorization, required when the source has no selected default."
+        },
+        "documentType": {
+          "enum": [
+            "AS",
+            "CC",
+            "CD",
+            "CE",
+            "CN",
+            "MS",
+            "NI",
+            "NU",
+            "PA",
+            "PD",
+            "PE",
+            "PT",
+            "RC",
+            "SC",
+            "TI"
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,25}$"
+        },
+        "company": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "sanitas"
+            },
+            {
+              "type": "string",
+              "const": "colsanitas"
+            },
+            {
+              "type": "string",
+              "const": "medisanitas"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up affiliation",
+    "description": "Read one matching member contract from an authorized Sanitas connection. Confirmed affiliation results are reused for seven days. When the provider lists no contract for the document in the company, the answer is outcome noContract with active null: an answer, not a failure and not inactive, so confirm the document number and the company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft appointment-receipts lookup": {
+    "operation": "integrations.visoft.appointmentReceipts.lookup",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "appointmentReceipts",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "reference",
+        "flag": "reference",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "reference"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
+          "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up an appointment receipt",
+    "description": "SIIPS's own printed receipt (ticket) of one assigned appointment, by the reference integrations.visoft.appointments.list answered: the PDF SIIPS's print action serves, unchanged, base64. It is answered only when its text names the appointment's day, hour and patient; otherwise APPOINTMENT_RECEIPT_UNAVAILABLE. Never cached. Printing changes no appointment and sends nothing to the patient.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft appointments cancel": {
+    "operation": "integrations.visoft.appointments.cancel",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "appointments",
+      "cancel"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). The patient's own by default.",
+        "choices": [
+          "CC",
+          "TI",
+          "RC",
+          "AS",
+          "CD",
+          "CE",
+          "DE",
+          "CN",
+          "MS",
+          "SC",
+          "PE",
+          "PT",
+          "SI",
+          "PA"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      {
+        "name": "reference",
+        "flag": "reference",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
+      },
+      {
+        "name": "minimumNoticeMinutes",
+        "flag": "minimum-notice-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Refuse (CANCEL_NOTICE_REQUIRED) when the appointment starts sooner than this: checked against SIIPS's own day and hour, before reading and again right before the write."
+      },
+      {
+        "name": "reasonCode",
+        "flag": "reason-code",
+        "kind": "string",
+        "required": false,
+        "description": "SIIPS's cancellation cause; 06 (Petición cliente) by default."
+      },
+      {
+        "name": "observation",
+        "flag": "observation",
+        "kind": "string",
+        "required": false,
+        "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "reference",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "AS"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "SI"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            }
+          ],
+          "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). The patient's own by default."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400,
+          "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
+        },
+        "minimumNoticeMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10080,
+          "description": "Refuse (CANCEL_NOTICE_REQUIRED) when the appointment starts sooner than this: checked against SIIPS's own day and hour, before reading and again right before the write."
+        },
+        "reasonCode": {
+          "type": "string",
+          "pattern": "^\\d{2}$",
+          "description": "SIIPS's cancellation cause; 06 (Petición cliente) by default."
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,128}$",
+          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Cancel an appointment",
+    "description": "Cancel one of the patient's appointments, by the reference a fresh integrations.visoft.patients.lookup answered in history.appointments. The patient's agenda is read again right before the write, and an appointment no longer in it is APPOINTMENT_NOT_CANCELLABLE. minimumNoticeMinutes refuses one that starts sooner (CANCEL_NOTICE_REQUIRED). CANCELLATION_REFUSED: SIIPS did not confirm it (data.message says why). A cancellation whose outcome is unknown answers OUTCOME_UNKNOWN: read the patient's agenda before anything else, never repeat it blindly.",
+    "effect": "delete",
+    "confirmation": "Cancel an appointment. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations visoft appointments create": {
+    "operation": "integrations.visoft.appointments.create",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "appointments",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). CC by default.",
+        "choices": [
+          "CC",
+          "TI",
+          "RC",
+          "AS",
+          "CD",
+          "CE",
+          "DE",
+          "CN",
+          "MS",
+          "SC",
+          "PE",
+          "PT",
+          "SI",
+          "PA"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      {
+        "name": "visitType",
+        "flag": "visit-type",
+        "kind": "string",
+        "required": false,
+        "description": "How SIIPS classifies the visit: 1 (1ra Vez), C (Control), G (General), R (Remision), S (Sesion), V (Valoracion). 1 by default.",
+        "choices": [
+          "1",
+          "C",
+          "G",
+          "R",
+          "S",
+          "V"
+        ]
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "slot",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "AS"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "SI"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            }
+          ],
+          "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). CC by default."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "slot": {
+          "type": "object",
+          "required": [
+            "reference",
+            "contractCode",
+            "serviceCode"
+          ],
+          "properties": {
+            "reference": {
+              "type": "string",
+              "minLength": 7,
+              "maxLength": 200,
+              "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
+            },
+            "contractCode": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "description": "The contract, by the code integrations.visoft.contracts.list answers."
+            },
+            "serviceCode": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 60,
+              "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+              "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The free slot, by its reference, and the contract and service the search that found it named."
+        },
+        "visitType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "1"
+            },
+            {
+              "type": "string",
+              "const": "C"
+            },
+            {
+              "type": "string",
+              "const": "G"
+            },
+            {
+              "type": "string",
+              "const": "R"
+            },
+            {
+              "type": "string",
+              "const": "S"
+            },
+            {
+              "type": "string",
+              "const": "V"
+            }
+          ],
+          "description": "How SIIPS classifies the visit: 1 (1ra Vez), C (Control), G (General), R (Remision), S (Sesion), V (Valoracion). 1 by default."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,128}$",
+          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Book an appointment",
+    "description": "Book one free slot integrations.visoft.availability.lookup answered, by its reference and the contract and service of that search, for the patient with that document. APPOINTMENT_REQUEST_EXISTS: the patient already has a requested appointment for the service. BOOKING_REFUSED: SIIPS refused it (data.message says why). Nothing is booked in either case. A booking whose outcome is unknown answers OUTCOME_UNKNOWN: read the patient's agenda before anything else, never book it again blindly.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft appointments list": {
+    "operation": "integrations.visoft.appointments.list",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "appointments",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment day in the clinic's time zone."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "date"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The appointment day in the clinic's time zone."
+        },
+        "professionalId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List assigned appointments",
+    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the patient's document number, the contact phone and the state (`status`) SIIPS records. The centre-wide list covers the professionals in its live directory. Each agenda is checked against the daily assigned report; an incomplete read is PROVIDER_UNAVAILABLE. Never cached. This operation changes no appointment and sends no message.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft availability lookup": {
+    "operation": "integrations.visoft.availability.lookup",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "availability",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "contractCode",
+        "flag": "contract-code",
+        "kind": "string",
+        "required": true,
+        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+      },
+      {
+        "name": "serviceCode",
+        "flag": "service-code",
+        "kind": "string",
+        "required": true,
+        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": true,
+        "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": false,
+        "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
+      },
+      {
+        "name": "refreshProfessionals",
+        "flag": "refresh-professionals",
+        "kind": "boolean",
+        "required": false,
+        "description": "Read the professional directory again instead of its one-hour cache."
+      },
+      {
+        "name": "concurrency",
+        "flag": "concurrency",
+        "kind": "integer",
+        "required": false,
+        "description": "How many agendas are read from SIIPS at once (5 by default)."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "contractCode",
+        "serviceCode",
+        "from"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "contractCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The contract, by the code integrations.visoft.contracts.list answers."
+        },
+        "serviceCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+          "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
+        },
+        "professionalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
+        },
+        "refreshProfessionals": {
+          "type": "boolean",
+          "description": "Read the professional directory again instead of its one-hour cache."
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "How many agendas are read from SIIPS at once (5 by default)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Find free slots",
+    "description": "The free slots of one service under one contract at a cost centre, from a day on, read from every professional's agenda (or the one named), each with the reference integrations.visoft.appointments.create takes. A professional whose agenda SIIPS did not answer is failed:true: their slots are unknown, never none. Never cached. This read never books anything.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft clinic get": {
+    "operation": "integrations.visoft.clinic.get",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "clinic",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection whose clinic to read. Optional when the organization has one Visoft connection; required when it has several."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection whose clinic to read. Optional when the organization has one Visoft connection; required when it has several."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get the clinic",
+    "description": "The clinic a connection signs in to: its name, its SIIPS address, its timezone (every startsAt the clinical operations answer carries its offset) and its cost centres, with the one a call that names none runs at. Another organization's connection answers CONNECTION_NOT_FOUND. Contains no patient data and performs no clinical login.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft clinics list": {
+    "operation": "integrations.visoft.clinics.list",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "clinics",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List the Visoft clinics",
+    "description": "The clinics the caller's organization has authorized, with the SIIPS address each one signs in to, in ascending id order. Another organization's clinic is never listed; an organization Arbol has not enabled yet gets none.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft contracts list": {
+    "operation": "integrations.visoft.contracts.list",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "contracts",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "refresh",
+        "flag": "refresh",
+        "kind": "boolean",
+        "required": false,
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List the clinic's contracts",
+    "description": "The clinic's current contracts (convenios) at one of its cost centres, in ascending code order, as SIIPS lists them. Cached for 12 hours; refresh reads SIIPS again.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft patients correct": {
+    "operation": "integrations.visoft.patients.correct",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "patients",
+      "correct"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      {
+        "name": "firstName1",
+        "flag": "first-name1",
+        "kind": "string",
+        "required": false,
+        "description": "First given name."
+      },
+      {
+        "name": "firstName2",
+        "flag": "first-name2",
+        "kind": "string",
+        "required": false,
+        "description": "Second given name."
+      },
+      {
+        "name": "lastName1",
+        "flag": "last-name1",
+        "kind": "string",
+        "required": false,
+        "description": "First surname."
+      },
+      {
+        "name": "lastName2",
+        "flag": "last-name2",
+        "kind": "string",
+        "required": false,
+        "description": "Second surname."
+      },
+      {
+        "name": "phoneMobile",
+        "flag": "phone-mobile",
+        "kind": "string",
+        "required": false,
+        "description": "Mobile phone."
+      },
+      {
+        "name": "phoneOffice",
+        "flag": "phone-office",
+        "kind": "string",
+        "required": false,
+        "description": "Office phone."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "Email address."
+      },
+      {
+        "name": "address",
+        "flag": "address",
+        "kind": "string",
+        "required": false,
+        "description": "Home address."
+      },
+      {
+        "name": "birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": false,
+        "description": "Birth date, YYYY-MM-DD."
+      },
+      {
+        "name": "sex",
+        "flag": "sex",
+        "kind": "string",
+        "required": false,
+        "description": "Sex at birth: M or F.",
+        "choices": [
+          "M",
+          "F"
+        ]
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "firstName1": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "First given name."
+        },
+        "firstName2": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Second given name."
+        },
+        "lastName1": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "First surname."
+        },
+        "lastName2": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Second surname."
+        },
+        "phoneMobile": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Mobile phone."
+        },
+        "phoneOffice": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Office phone."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Email address."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Home address."
+        },
+        "birthDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Birth date, YYYY-MM-DD."
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "M"
+            },
+            {
+              "type": "string",
+              "const": "F"
+            }
+          ],
+          "description": "Sex at birth: M or F."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,128}$",
+          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Correct a patient's details",
+    "description": "Change only the fields named in the call; every other field keeps its stored value (gender identity and sexual orientation included). The change is verified by a fresh read before it is answered. PATIENT_NOT_FOUND: SIIPS has no such patient. PATIENT_NOT_SAVED: SIIPS answered but the fresh read did not show the change. A correction whose outcome is unknown answers OUTCOME_UNKNOWN and is never repeated automatically.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft patients create": {
+    "operation": "integrations.visoft.patients.create",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "patients",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte).",
+        "choices": [
+          "CC",
+          "TI",
+          "RC",
+          "AS",
+          "CD",
+          "CE",
+          "DE",
+          "CN",
+          "MS",
+          "SC",
+          "PE",
+          "PT",
+          "SI",
+          "PA"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      {
+        "name": "firstName1",
+        "flag": "first-name1",
+        "kind": "string",
+        "required": true,
+        "description": "First given name."
+      },
+      {
+        "name": "firstName2",
+        "flag": "first-name2",
+        "kind": "string",
+        "required": false,
+        "description": "Second given name."
+      },
+      {
+        "name": "lastName1",
+        "flag": "last-name1",
+        "kind": "string",
+        "required": true,
+        "description": "First surname."
+      },
+      {
+        "name": "lastName2",
+        "flag": "last-name2",
+        "kind": "string",
+        "required": false,
+        "description": "Second surname."
+      },
+      {
+        "name": "birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": true,
+        "description": "Birth date, YYYY-MM-DD."
+      },
+      {
+        "name": "sex",
+        "flag": "sex",
+        "kind": "string",
+        "required": true,
+        "description": "Sex at birth: M or F.",
+        "choices": [
+          "M",
+          "F"
+        ]
+      },
+      {
+        "name": "address",
+        "flag": "address",
+        "kind": "string",
+        "required": true,
+        "description": "Home address."
+      },
+      {
+        "name": "country",
+        "flag": "country",
+        "kind": "string",
+        "required": true,
+        "description": "Country of residence, ISO 3166 alpha-3 (COL)."
+      },
+      {
+        "name": "departmentCode",
+        "flag": "department-code",
+        "kind": "string",
+        "required": true,
+        "description": "DANE department code of residence."
+      },
+      {
+        "name": "municipalityCode",
+        "flag": "municipality-code",
+        "kind": "string",
+        "required": true,
+        "description": "DANE municipality code of residence."
+      },
+      {
+        "name": "phoneMobile",
+        "flag": "phone-mobile",
+        "kind": "string",
+        "required": false,
+        "description": "Mobile phone."
+      },
+      {
+        "name": "phoneOffice",
+        "flag": "phone-office",
+        "kind": "string",
+        "required": false,
+        "description": "Office phone."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "Email address."
+      },
+      {
+        "name": "affiliateType",
+        "flag": "affiliate-type",
+        "kind": "string",
+        "required": false,
+        "description": "Affiliation type; C (cotizante) by default."
+      },
+      {
+        "name": "maritalStatus",
+        "flag": "marital-status",
+        "kind": "string",
+        "required": false,
+        "description": "Marital status; Soltero by default."
+      },
+      {
+        "name": "zone",
+        "flag": "zone",
+        "kind": "string",
+        "required": false,
+        "description": "U (urban, the default) or R.",
+        "choices": [
+          "U",
+          "R"
+        ]
+      },
+      {
+        "name": "stratum",
+        "flag": "stratum",
+        "kind": "string",
+        "required": false,
+        "description": "Socioeconomic stratum; 1 by default."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Vital status; Vivo by default."
+      },
+      {
+        "name": "educationCode",
+        "flag": "education-code",
+        "kind": "string",
+        "required": false,
+        "description": "Education code; 01 by default."
+      },
+      {
+        "name": "populationCode",
+        "flag": "population-code",
+        "kind": "string",
+        "required": false,
+        "description": "Population code; 06 by default."
+      },
+      {
+        "name": "populationGroupCode",
+        "flag": "population-group-code",
+        "kind": "string",
+        "required": false,
+        "description": "Population group code; 99 by default."
+      },
+      {
+        "name": "professionCode",
+        "flag": "profession-code",
+        "kind": "string",
+        "required": false,
+        "description": "Profession code."
+      },
+      {
+        "name": "occupation",
+        "flag": "occupation",
+        "kind": "string",
+        "required": false,
+        "description": "Occupation."
+      },
+      {
+        "name": "neighborhoodCode",
+        "flag": "neighborhood-code",
+        "kind": "string",
+        "required": false,
+        "description": "Neighborhood code; 0 by default."
+      },
+      {
+        "name": "genderIdentity",
+        "flag": "gender-identity",
+        "kind": "string",
+        "required": false,
+        "description": "Gender identity; SinDatos by default."
+      },
+      {
+        "name": "sexualOrientation",
+        "flag": "sexual-orientation",
+        "kind": "string",
+        "required": false,
+        "description": "Sexual orientation; SinDatos by default."
+      },
+      {
+        "name": "chronicDiabetes",
+        "flag": "chronic-diabetes",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the patient has diabetes."
+      },
+      {
+        "name": "chronicHypertension",
+        "flag": "chronic-hypertension",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the patient has hypertension."
+      },
+      {
+        "name": "chronicRenal",
+        "flag": "chronic-renal",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the patient has chronic kidney disease."
+      },
+      {
+        "name": "disabilityMental",
+        "flag": "disability-mental",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the patient has a mental disability."
+      },
+      {
+        "name": "disabilityPhysical",
+        "flag": "disability-physical",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the patient has a physical disability."
+      },
+      {
+        "name": "disabilityPsychiatric",
+        "flag": "disability-psychiatric",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the patient has a psychiatric disability."
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "firstName1",
+        "lastName1",
+        "birthDate",
+        "sex",
+        "address",
+        "country",
+        "departmentCode",
+        "municipalityCode",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "AS"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "SI"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            }
+          ],
+          "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte)."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "firstName1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "First given name."
+        },
+        "firstName2": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Second given name."
+        },
+        "lastName1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "First surname."
+        },
+        "lastName2": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Second surname."
+        },
+        "birthDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Birth date, YYYY-MM-DD."
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "M"
+            },
+            {
+              "type": "string",
+              "const": "F"
+            }
+          ],
+          "description": "Sex at birth: M or F."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S",
+          "description": "Home address."
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "Country of residence, ISO 3166 alpha-3 (COL)."
+        },
+        "departmentCode": {
+          "type": "string",
+          "pattern": "^\\d{1,2}$",
+          "description": "DANE department code of residence."
+        },
+        "municipalityCode": {
+          "type": "string",
+          "pattern": "^\\d{3,5}$",
+          "description": "DANE municipality code of residence."
+        },
+        "phoneMobile": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Mobile phone."
+        },
+        "phoneOffice": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Office phone."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Email address."
+        },
+        "affiliateType": {
+          "type": "string",
+          "maxLength": 2,
+          "description": "Affiliation type; C (cotizante) by default."
+        },
+        "maritalStatus": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Marital status; Soltero by default."
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "U"
+            },
+            {
+              "type": "string",
+              "const": "R"
+            }
+          ],
+          "description": "U (urban, the default) or R."
+        },
+        "stratum": {
+          "type": "string",
+          "maxLength": 2,
+          "description": "Socioeconomic stratum; 1 by default."
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Vital status; Vivo by default."
+        },
+        "educationCode": {
+          "type": "string",
+          "maxLength": 4,
+          "description": "Education code; 01 by default."
+        },
+        "populationCode": {
+          "type": "string",
+          "maxLength": 4,
+          "description": "Population code; 06 by default."
+        },
+        "populationGroupCode": {
+          "type": "string",
+          "maxLength": 4,
+          "description": "Population group code; 99 by default."
+        },
+        "professionCode": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Profession code."
+        },
+        "occupation": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Occupation."
+        },
+        "neighborhoodCode": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Neighborhood code; 0 by default."
+        },
+        "genderIdentity": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Gender identity; SinDatos by default."
+        },
+        "sexualOrientation": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Sexual orientation; SinDatos by default."
+        },
+        "chronicDiabetes": {
+          "type": "boolean",
+          "description": "Whether the patient has diabetes."
+        },
+        "chronicHypertension": {
+          "type": "boolean",
+          "description": "Whether the patient has hypertension."
+        },
+        "chronicRenal": {
+          "type": "boolean",
+          "description": "Whether the patient has chronic kidney disease."
+        },
+        "disabilityMental": {
+          "type": "boolean",
+          "description": "Whether the patient has a mental disability."
+        },
+        "disabilityPhysical": {
+          "type": "boolean",
+          "description": "Whether the patient has a physical disability."
+        },
+        "disabilityPsychiatric": {
+          "type": "boolean",
+          "description": "Whether the patient has a psychiatric disability."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,128}$",
+          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Register a patient",
+    "description": "Register a patient in the clinic's SIIPS at one of its cost centres, then read the record back to prove it saved. A patient SIIPS already has is answered with alreadyExisted:true and nothing written. PATIENT_NOT_SAVED: SIIPS answered but a fresh read did not show the record; read before trying again. A registration whose outcome is unknown answers OUTCOME_UNKNOWN and is never repeated automatically.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft patients lookup": {
+    "operation": "integrations.visoft.patients.lookup",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "patients",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      {
+        "name": "history",
+        "flag": "history",
+        "kind": "string",
+        "required": false,
+        "description": "none (the default): the record alone. current: also the patient's current agenda and admissions. all: past appointments too.",
+        "choices": [
+          "none",
+          "current",
+          "all"
+        ]
+      },
+      {
+        "name": "refresh",
+        "flag": "refresh",
+        "kind": "boolean",
+        "required": false,
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "history": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "type": "string",
+              "const": "current"
+            },
+            {
+              "type": "string",
+              "const": "all"
+            }
+          ],
+          "description": "none (the default): the record alone. current: also the patient's current agenda and admissions. all: past appointments too."
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up a patient",
+    "description": "SIIPS's record of the patient with that document number, and, when history asks for it, the patient's agenda (each appointment with the reference integrations.visoft.appointments.cancel takes) and admissions. found:false is an answer, not a failure. The record is cached for up to five minutes (refresh reads SIIPS again); the agenda is read for every call.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft professionals list": {
+    "operation": "integrations.visoft.professionals.list",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "professionals",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "serviceCode",
+        "flag": "service-code",
+        "kind": "string",
+        "required": true,
+        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+      },
+      {
+        "name": "refresh",
+        "flag": "refresh",
+        "kind": "boolean",
+        "required": false,
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "serviceCode"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "serviceCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+          "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List the professionals of a service",
+    "description": "The professionals who attend one service at one of the clinic's cost centres, in ascending id order, as SIIPS's directory lists them. Cached for one hour; refresh reads SIIPS again.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft service-catalog get": {
+    "operation": "integrations.visoft.serviceCatalog.get",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "serviceCatalog",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "contractCode",
+        "flag": "contract-code",
+        "kind": "string",
+        "required": true,
+        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+      },
+      {
+        "name": "refresh",
+        "flag": "refresh",
+        "kind": "boolean",
+        "required": false,
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "contractCode"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "contractCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The contract, by the code integrations.visoft.contracts.list answers."
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get a contract's service catalog",
+    "description": "Every service of one of the clinic's contracts at a cost centre, in one answer, as SIIPS lists them: for a backend that searches the whole catalog itself. A contract may list hundreds of services; people and agents page with integrations.visoft.services.list instead. Cached for 6 hours; refresh reads SIIPS again.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft services list": {
+    "operation": "integrations.visoft.services.list",
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "services",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "contractCode",
+        "flag": "contract-code",
+        "kind": "string",
+        "required": true,
+        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Words the service's code or name must contain, each of them, ignoring case and accents (\"logoaudiometria\", \"890208\")."
+      },
+      {
+        "name": "refresh",
+        "flag": "refresh",
+        "kind": "boolean",
+        "required": false,
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "contractCode"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        },
+        "contractCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The contract, by the code integrations.visoft.contracts.list answers."
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Words the service's code or name must contain, each of them, ignoring case and accents (\"logoaudiometria\", \"890208\")."
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List a contract's services",
+    "description": "The services one of the clinic's contracts covers at a cost centre, in ascending code order; q keeps those whose code or name contains each of its words, ignoring case and accents. Cached for 6 hours; refresh reads SIIPS again. A service in the catalog is not a bookable slot: integrations.visoft.availability.lookup says when one is free.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz agents create": {
     "operation": "raiz.agents.create",
     "sdkPath": [
@@ -122904,6 +125201,34 @@ export const schemaComponents = {
     "additionalProperties": false,
     "properties": {}
   },
+  "ForbiddenError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ForbiddenFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "ForbiddenFailure": {
     "type": "object",
     "description": "The token does not authorize this operation.",
@@ -122997,6 +125322,34 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "InvalidInputError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -146878,34 +149231,6 @@ export const schemaComponents = {
       }
     }
   },
-  "RaizForbiddenError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/ForbiddenFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "RaizGetAgentServiceUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -148235,34 +150560,6 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "RaizInvalidInputError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/InvalidInputFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -158125,34 +160422,6 @@ export const schemaComponents = {
       }
     }
   },
-  "RaizUnsupportedMediaTypeError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/UnsupportedMediaTypeFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "RaizUpdateAgentBody": {
     "type": "object",
     "required": [],
@@ -162208,34 +164477,6 @@ export const schemaComponents = {
       }
     }
   },
-  "RaizUpstreamUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "RaizVerifyChannelBody": {
     "type": "object",
     "required": [],
@@ -165486,6 +167727,913 @@ export const schemaComponents = {
       }
     }
   },
+  "SanitasConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "The connection is unavailable in this organization.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasConnectionRequiredFailure": {
+    "type": "object",
+    "description": "Select an active Sanitas connection.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasCredentialsRejectedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasCredentialsRejectedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The provider refused these credentials.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasLoginCoolingDownFailure": {
+    "type": "object",
+    "description": "Provider authentication is temporarily paused.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "LOGIN_COOLING_DOWN"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasLookupAffiliationBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderProtocolChangedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/SanitasProviderProtocolChangedFailure"
+      }
+    }
+  },
+  "SanitasLookupAffiliationBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "providerId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,8}$",
+        "description": "An exact provider context id from the new authorization, required when the source has no selected default."
+      },
+      "documentType": {
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "sanitas"
+          },
+          {
+            "type": "string",
+            "const": "colsanitas"
+          },
+          {
+            "type": "string",
+            "const": "medisanitas"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "SanitasLookupAffiliationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SanitasConnectionRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderContextRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderSessionExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasPatientUnresolvedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_REQUIRED": "#/components/schemas/SanitasConnectionRequiredFailure",
+        "PROVIDER_CONTEXT_REQUIRED": "#/components/schemas/SanitasProviderContextRequiredFailure",
+        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/SanitasProviderSessionExpiredFailure",
+        "PATIENT_UNRESOLVED": "#/components/schemas/SanitasPatientUnresolvedFailure"
+      }
+    }
+  },
+  "SanitasLookupAffiliationResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SanitasSanitasAffiliation"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasSanitasNoContract",
+        "description": "Sanitas listed no contract for the document in the company. It does not mean inactive: confirm the document number and the company with the person."
+      }
+    ]
+  },
+  "SanitasLookupAffiliationResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderAccessDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/SanitasProviderUnavailableFailure",
+        "PROVIDER_ACCESS_DENIED": "#/components/schemas/SanitasProviderAccessDeniedFailure",
+        "PROVIDER_CHALLENGE_REQUIRED": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
+      }
+    }
+  },
+  "SanitasLookupAffiliationTooManyRequestsError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SanitasLookupAffiliationTooManyRequestsFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SanitasLookupAffiliationTooManyRequestsFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RateLimitedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SanitasLoginCoolingDownFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
+        "LOGIN_COOLING_DOWN": "#/components/schemas/SanitasLoginCoolingDownFailure"
+      }
+    }
+  },
+  "SanitasPatientUnresolvedFailure": {
+    "type": "object",
+    "description": "The provider listed several contracts for this document in this company and none was chosen. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_UNRESOLVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderAccessDeniedFailure": {
+    "type": "object",
+    "description": "Sanitas denied the validator request. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_ACCESS_DENIED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderChallengeRequiredFailure": {
+    "type": "object",
+    "description": "The provider requires an interactive challenge. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_CHALLENGE_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderContextRequiredFailure": {
+    "type": "object",
+    "description": "Select one of this connection’s provider contexts before querying affiliation.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_CONTEXT_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderProtocolChangedFailure": {
+    "type": "object",
+    "description": "The provider response could not be verified.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_PROTOCOL_CHANGED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderSessionExpiredFailure": {
+    "type": "object",
+    "description": "The provider session requires verification.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_SESSION_EXPIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The provider is temporarily unavailable. Coverage is unknown.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SanitasSanitasAffiliation": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "company",
+      "checkedAt",
+      "active",
+      "status",
+      "plan",
+      "contractNumber",
+      "category",
+      "affiliateType"
+    ],
+    "properties": {
+      "documentType": {
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "sanitas"
+          },
+          {
+            "type": "string",
+            "const": "colsanitas"
+          },
+          {
+            "type": "string",
+            "const": "medisanitas"
+          }
+        ]
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "contractNumber": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "category": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "affiliateType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "SanitasSanitasNoContract": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "company",
+      "checkedAt",
+      "active",
+      "outcome"
+    ],
+    "properties": {
+      "documentType": {
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "sanitas"
+          },
+          {
+            "type": "string",
+            "const": "colsanitas"
+          },
+          {
+            "type": "string",
+            "const": "medisanitas"
+          }
+        ]
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "active": {
+        "type": "null"
+      },
+      "outcome": {
+        "type": "string",
+        "const": "noContract"
+      }
+    },
+    "additionalProperties": false
+  },
   "UnauthorizedError": {
     "type": "object",
     "description": "A failed answer.",
@@ -165545,6 +168693,34 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "UnsupportedMediaTypeError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/UnsupportedMediaTypeFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -165644,6 +168820,34 @@ export const schemaComponents = {
       }
     }
   },
+  "UpstreamUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "UpstreamUnavailableFailure": {
     "type": "object",
     "description": "The upstream service could not complete the request.",
@@ -165696,6 +168900,4395 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "VisoftAdmission": {
+    "type": "object",
+    "required": [
+      "admissionNumber",
+      "agencyCode",
+      "date",
+      "professionalId",
+      "specialty",
+      "status"
+    ],
+    "properties": {
+      "admissionNumber": {
+        "type": "string",
+        "description": "The admission's number."
+      },
+      "agencyCode": {
+        "type": "string",
+        "description": "The cost centre it was at."
+      },
+      "date": {
+        "type": "string",
+        "description": "The day it was recorded, as SIIPS writes it."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional's SIIPS id."
+      },
+      "specialty": {
+        "type": "string",
+        "description": "The specialty, as SIIPS names it."
+      },
+      "status": {
+        "type": "string",
+        "description": "SIIPS's status of the admission."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftAgencyNotServedFailure": {
+    "type": "object",
+    "description": "The cost centre is not one of the connection's clinic: use one integrations.visoft.clinic.get lists.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "AGENCY_NOT_SERVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftAppointment": {
+    "type": "object",
+    "required": [
+      "reference",
+      "scheduleId",
+      "agencyCode",
+      "contractCode",
+      "specialty",
+      "service",
+      "professionalId",
+      "professionalName",
+      "visitType",
+      "startsAt",
+      "admissionNumber",
+      "attended",
+      "status",
+      "purpose",
+      "resource",
+      "subCostCenter",
+      "tag",
+      "web",
+      "phone",
+      "patientSummary"
+    ],
+    "properties": {
+      "reference": {
+        "type": "string",
+        "description": "The appointment's SIIPS key, opaque: pass it unchanged to integrations.visoft.appointments.cancel. Empty when SIIPS offers no action on it."
+      },
+      "scheduleId": {
+        "type": "string",
+        "description": "The agenda block the appointment belongs to."
+      },
+      "agencyCode": {
+        "type": "string",
+        "description": "The cost centre it is at."
+      },
+      "contractCode": {
+        "type": "string",
+        "description": "The contract it was booked under."
+      },
+      "specialty": {
+        "type": "string",
+        "description": "The specialty, as SIIPS names it."
+      },
+      "service": {
+        "type": "string",
+        "description": "The service, as SIIPS lists it on the agenda."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional's SIIPS id; empty when SIIPS omits it."
+      },
+      "professionalName": {
+        "type": "string",
+        "description": "The professional, as SIIPS names them."
+      },
+      "visitType": {
+        "type": "string",
+        "description": "How SIIPS classified the visit (1ra Vez, Control…)."
+      },
+      "startsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it starts, in the clinic's offset; null when SIIPS's row carries no readable day and hour."
+      },
+      "admissionNumber": {
+        "type": "string",
+        "description": "The admission it was attended under; empty before one."
+      },
+      "attended": {
+        "type": "string",
+        "description": "SIIPS's attendance mark."
+      },
+      "status": {
+        "type": "string",
+        "description": "SIIPS's state of the appointment (its agenda's Estado), as stored: `S` for one requested."
+      },
+      "purpose": {
+        "type": "string",
+        "description": "The purpose SIIPS records."
+      },
+      "resource": {
+        "type": "string",
+        "description": "The resource it holds."
+      },
+      "subCostCenter": {
+        "type": "string",
+        "description": "The sub cost centre."
+      },
+      "tag": {
+        "type": "string",
+        "description": "SIIPS's tag on the row."
+      },
+      "web": {
+        "type": "string",
+        "description": "Whether it was booked from the web, as SIIPS marks it."
+      },
+      "phone": {
+        "type": "string",
+        "description": "The phone SIIPS shows on the row."
+      },
+      "patientSummary": {
+        "type": "string",
+        "description": "The patient summary SIIPS shows on the row."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftAppointmentNotCancellableFailure": {
+    "type": "object",
+    "description": "The appointment is no longer cancellable in the patient's current agenda; read the patient again. Nothing was cancelled.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT_NOT_CANCELLABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftAppointmentReceipt": {
+    "type": "object",
+    "required": [
+      "reference",
+      "fileName",
+      "mediaType",
+      "sizeBytes",
+      "sha256",
+      "data"
+    ],
+    "properties": {
+      "reference": {
+        "type": "string",
+        "description": "The reference the receipt was printed for."
+      },
+      "fileName": {
+        "type": "string",
+        "description": "A file name made of the appointment's day and hour; never the patient's."
+      },
+      "mediaType": {
+        "type": "string",
+        "const": "application/pdf"
+      },
+      "sizeBytes": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "The SHA-256 of the bytes, hexadecimal."
+      },
+      "data": {
+        "type": "string",
+        "contentEncoding": "base64",
+        "description": "The PDF, unchanged, base64."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftAppointmentReceiptResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftAppointmentReceipt"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftAppointmentReceiptUnavailableFailure": {
+    "type": "object",
+    "description": "SIIPS printed no receipt naming this appointment's day, hour and patient. Read the day's appointments again for a current reference.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT_RECEIPT_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftAppointmentReferenceInvalidFailure": {
+    "type": "object",
+    "description": "The reference is not one a patient's appointments answered. Nothing was cancelled.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT_REFERENCE_INVALID"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftAppointmentRequestExistsFailure": {
+    "type": "object",
+    "description": "The patient already has a requested appointment for that service. Nothing was booked.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT_REQUEST_EXISTS"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftAppointmentRequestExistsFailureData"
+      }
+    }
+  },
+  "VisoftAppointmentRequestExistsFailureData": {
+    "type": "object",
+    "required": [
+      "message"
+    ],
+    "properties": {
+      "message": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "SIIPS's own message, without markup, as its form answered it. Never a credential; read it, never show it to a patient as it is."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftAssignedAppointment": {
+    "type": "object",
+    "required": [
+      "reference",
+      "startsAt",
+      "agencyCode",
+      "professionalId",
+      "professionalName",
+      "specialty",
+      "patientName",
+      "documentNumber",
+      "phone",
+      "service",
+      "status",
+      "attended"
+    ],
+    "properties": {
+      "reference": {
+        "type": "string",
+        "description": "The assigned appointment's opaque SIIPS reference."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
+      },
+      "agencyCode": {
+        "type": "string"
+      },
+      "professionalId": {
+        "type": "string"
+      },
+      "professionalName": {
+        "type": "string"
+      },
+      "specialty": {
+        "type": "string"
+      },
+      "patientName": {
+        "type": "string"
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "The patient's document number, as SIIPS's agenda stores it: letters and digits only. Empty when the agenda shows none, or when its row and its reference name different documents."
+      },
+      "phone": {
+        "type": "string",
+        "description": "SIIPS's contact phone text; may be empty or contain several numbers."
+      },
+      "service": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "SIIPS's state of the appointment (its agenda's Estado), as stored: `S` for one requested and still to be attended."
+      },
+      "attended": {
+        "type": "string",
+        "description": "SIIPS's attendance flag, as stored."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftAssignedAppointmentPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftAssignedAppointment"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftAssignedAppointmentPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftAssignedAppointmentPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftAvailability": {
+    "type": "object",
+    "required": [
+      "from",
+      "professionals"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "The day the search started, in the clinic: YYYY-MM-DD."
+      },
+      "professionals": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftProfessionalAvailability"
+        },
+        "description": "Every professional of the service at the cost centre (or the one asked for), in the directory's order, each with their free slots. Never cached: read for this call."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftAvailabilityResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftAvailability"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftAvailableSlot": {
+    "type": "object",
+    "required": [
+      "reference",
+      "startsAt",
+      "professionalId",
+      "professionalName",
+      "specialty",
+      "agencyCode",
+      "scheduleId",
+      "slotNumber",
+      "subCostCenter",
+      "status",
+      "purpose"
+    ],
+    "properties": {
+      "reference": {
+        "type": "string",
+        "minLength": 7,
+        "maxLength": 200,
+        "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional's SIIPS id."
+      },
+      "professionalName": {
+        "type": "string",
+        "description": "The professional, as SIIPS names them."
+      },
+      "specialty": {
+        "type": "string",
+        "description": "The specialty SIIPS shows on the agenda."
+      },
+      "agencyCode": {
+        "type": "string",
+        "description": "The cost centre the slot is at."
+      },
+      "scheduleId": {
+        "type": "string",
+        "description": "The agenda block the slot belongs to."
+      },
+      "slotNumber": {
+        "type": "string",
+        "description": "The slot's position in its agenda block."
+      },
+      "subCostCenter": {
+        "type": "string",
+        "description": "The sub cost centre of the agenda."
+      },
+      "status": {
+        "type": "string",
+        "description": "SIIPS's status of the slot."
+      },
+      "purpose": {
+        "type": "string",
+        "description": "The purpose SIIPS shows on the agenda."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftBooking": {
+    "type": "object",
+    "required": [
+      "scheduleId",
+      "startsAt",
+      "professionalId",
+      "visitType",
+      "ticketUrl"
+    ],
+    "properties": {
+      "scheduleId": {
+        "type": "string",
+        "description": "The agenda block the appointment was booked in."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional's SIIPS id."
+      },
+      "visitType": {
+        "type": "string",
+        "description": "How SIIPS classified the visit."
+      },
+      "ticketUrl": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The appointment's ticket, a PDF SIIPS publishes, when SIIPS answered its number; null otherwise."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftBookingRefusedFailure": {
+    "type": "object",
+    "description": "SIIPS refused the booking (data.message says why). Nothing was booked.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "BOOKING_REFUSED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftBookingRefusedFailureData"
+      }
+    }
+  },
+  "VisoftBookingRefusedFailureData": {
+    "type": "object",
+    "required": [
+      "message"
+    ],
+    "properties": {
+      "message": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "SIIPS's own message, without markup, as its form answered it. Never a credential; read it, never show it to a patient as it is."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftBookingResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftBooking"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCancelAppointmentBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCancelAppointmentBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCancelAppointmentBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftCancelAppointmentBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "reference"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). The patient's own by default."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "reference": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400,
+        "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
+      },
+      "minimumNoticeMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10080,
+        "description": "Refuse (CANCEL_NOTICE_REQUIRED) when the appointment starts sooner than this: checked against SIIPS's own day and hour, before reading and again right before the write."
+      },
+      "reasonCode": {
+        "type": "string",
+        "pattern": "^\\d{2}$",
+        "description": "SIIPS's cancellation cause; 06 (Petición cliente) by default."
+      },
+      "observation": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftCancelAppointmentConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCancelAppointmentConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCancelAppointmentConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftWriteConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAppointmentNotCancellableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftCancelNoticeRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftCancelTimeUnverifiedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "WRITE_CONFLICT": "#/components/schemas/VisoftWriteConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/VisoftConnectionNotConfiguredFailure",
+        "APPOINTMENT_NOT_CANCELLABLE": "#/components/schemas/VisoftAppointmentNotCancellableFailure",
+        "CANCEL_NOTICE_REQUIRED": "#/components/schemas/VisoftCancelNoticeRequiredFailure",
+        "CANCEL_TIME_UNVERIFIED": "#/components/schemas/VisoftCancelTimeUnverifiedFailure"
+      }
+    }
+  },
+  "VisoftCancelAppointmentUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCancelAppointmentUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCancelAppointmentUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAppointmentReferenceInvalidFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftCancellationRefusedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure",
+        "APPOINTMENT_REFERENCE_INVALID": "#/components/schemas/VisoftAppointmentReferenceInvalidFailure",
+        "CANCELLATION_REFUSED": "#/components/schemas/VisoftCancellationRefusedFailure"
+      }
+    }
+  },
+  "VisoftCancellation": {
+    "type": "object",
+    "required": [
+      "scheduleId",
+      "startsAt",
+      "professionalId"
+    ],
+    "properties": {
+      "scheduleId": {
+        "type": "string",
+        "description": "The agenda block the appointment was in."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional's SIIPS id."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftCancellationRefusedFailure": {
+    "type": "object",
+    "description": "SIIPS did not confirm the cancellation (data.message says why). Nothing is retried.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CANCELLATION_REFUSED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftCancellationRefusedFailureData"
+      }
+    }
+  },
+  "VisoftCancellationRefusedFailureData": {
+    "type": "object",
+    "required": [
+      "message"
+    ],
+    "properties": {
+      "message": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "SIIPS's own message, without markup, as its form answered it. Never a credential; read it, never show it to a patient as it is."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftCancellationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftCancellation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCancelNoticeRequiredFailure": {
+    "type": "object",
+    "description": "The appointment starts sooner than the minimum notice the call asked for. Nothing was cancelled.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CANCEL_NOTICE_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftCancelTimeUnverifiedFailure": {
+    "type": "object",
+    "description": "The appointment's day and hour could not be verified against the minimum notice. Nothing was cancelled.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CANCEL_TIME_UNVERIFIED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftClinic": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "clinicalSystem",
+      "timezone",
+      "agencies",
+      "defaultAgencyCode"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The clinic, as a connection names it (`clinicId`)."
+      },
+      "name": {
+        "type": "string",
+        "description": "The clinic's name."
+      },
+      "clinicalSystem": {
+        "type": "string",
+        "format": "uri",
+        "description": "The clinic's SIIPS address."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "The clinic's IANA timezone: SIIPS writes every agenda in its wall time, and every startsAt the clinical operations answer carries its offset."
+      },
+      "agencies": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftClinicAgency"
+        },
+        "description": "The clinic's cost centres, in the order SIIPS lists them: contracts, services, agendas and cancellations belong to one of them."
+      },
+      "defaultAgencyCode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\d{3}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The cost centre a clinical call that names no agencyCode runs at; null when every call must name one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftClinicAgency": {
+    "type": "object",
+    "required": [
+      "code",
+      "label"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "The cost centre's SIIPS code."
+      },
+      "label": {
+        "type": "string",
+        "description": "The cost centre's name."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftClinicPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftClinic"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftClinicPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftClinicPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftClinicResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftClinic"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftConnectionNotConfiguredError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftConnectionNotConfiguredFailure": {
+    "type": "object",
+    "description": "The organization has no active Visoft connection for this call.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_CONFIGURED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "The organization has no such connection.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftContract": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "label"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The contract's SIIPS code."
+      },
+      "name": {
+        "type": "string",
+        "description": "The contract's name, without SIIPS's code and flags."
+      },
+      "label": {
+        "type": "string",
+        "description": "The contract as SIIPS labels it, code and flags included."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftContractNotFoundFailure": {
+    "type": "object",
+    "description": "The clinic's cost centre has no current contract with that code.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONTRACT_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftContractPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftContract"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftContractPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftContractPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftContractService": {
+    "type": "object",
+    "required": [
+      "code",
+      "codeSystem",
+      "codeValue",
+      "name",
+      "price"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The full service code: its code system, a hyphen and its value."
+      },
+      "codeSystem": {
+        "type": "string",
+        "description": "The code system: CUPS, PROPIO…"
+      },
+      "codeValue": {
+        "type": "string",
+        "description": "The code within its system."
+      },
+      "name": {
+        "type": "string",
+        "description": "The service's name, as SIIPS spells it."
+      },
+      "price": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The price SIIPS lists, when it lists one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftContractServicePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftContractService"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftContractServicePageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftContractServicePage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCorrectPatientBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCorrectPatientBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCorrectPatientBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftPatientNotSavedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure",
+        "PATIENT_NOT_SAVED": "#/components/schemas/VisoftPatientNotSavedFailure"
+      }
+    }
+  },
+  "VisoftCorrectPatientBody": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "firstName1": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "First given name."
+      },
+      "firstName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second given name."
+      },
+      "lastName1": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "First surname."
+      },
+      "lastName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second surname."
+      },
+      "phoneMobile": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Mobile phone."
+      },
+      "phoneOffice": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Office phone."
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Email address."
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Home address."
+      },
+      "birthDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Birth date, YYYY-MM-DD."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "M"
+          },
+          {
+            "type": "string",
+            "const": "F"
+          }
+        ],
+        "description": "Sex at birth: M or F."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftCorrectPatientConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCorrectPatientConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCorrectPatientConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftWriteConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "WRITE_CONFLICT": "#/components/schemas/VisoftWriteConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
+      }
+    }
+  },
+  "VisoftCorrectPatientNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCorrectPatientNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCorrectPatientNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftPatientNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "PATIENT_NOT_FOUND": "#/components/schemas/VisoftPatientNotFoundFailure"
+      }
+    }
+  },
+  "VisoftCorrectPatientUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCorrectPatientUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCorrectPatientUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftCreateAppointmentBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCreateAppointmentBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCreateAppointmentBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftCreateAppointmentBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "slot"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). CC by default."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "slot": {
+        "type": "object",
+        "required": [
+          "reference",
+          "contractCode",
+          "serviceCode"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 200,
+            "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
+          },
+          "contractCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "The contract, by the code integrations.visoft.contracts.list answers."
+          },
+          "serviceCode": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60,
+            "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+            "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The free slot, by its reference, and the contract and service the search that found it named."
+      },
+      "visitType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "1"
+          },
+          {
+            "type": "string",
+            "const": "C"
+          },
+          {
+            "type": "string",
+            "const": "G"
+          },
+          {
+            "type": "string",
+            "const": "R"
+          },
+          {
+            "type": "string",
+            "const": "S"
+          },
+          {
+            "type": "string",
+            "const": "V"
+          }
+        ],
+        "description": "How SIIPS classifies the visit: 1 (1ra Vez), C (Control), G (General), R (Remision), S (Sesion), V (Valoracion). 1 by default."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftCreateAppointmentConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCreateAppointmentConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCreateAppointmentConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftWriteConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAppointmentRequestExistsFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "WRITE_CONFLICT": "#/components/schemas/VisoftWriteConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/VisoftConnectionNotConfiguredFailure",
+        "APPOINTMENT_REQUEST_EXISTS": "#/components/schemas/VisoftAppointmentRequestExistsFailure"
+      }
+    }
+  },
+  "VisoftCreateAppointmentUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCreateAppointmentUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCreateAppointmentUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftBookingRefusedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure",
+        "BOOKING_REFUSED": "#/components/schemas/VisoftBookingRefusedFailure"
+      }
+    }
+  },
+  "VisoftCreatePatientBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCreatePatientBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCreatePatientBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftPatientNotSavedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure",
+        "PATIENT_NOT_SAVED": "#/components/schemas/VisoftPatientNotSavedFailure"
+      }
+    }
+  },
+  "VisoftCreatePatientBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstName1",
+      "lastName1",
+      "birthDate",
+      "sex",
+      "address",
+      "country",
+      "departmentCode",
+      "municipalityCode"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte)."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "firstName1": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "First given name."
+      },
+      "firstName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second given name."
+      },
+      "lastName1": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "First surname."
+      },
+      "lastName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second surname."
+      },
+      "birthDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Birth date, YYYY-MM-DD."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "M"
+          },
+          {
+            "type": "string",
+            "const": "F"
+          }
+        ],
+        "description": "Sex at birth: M or F."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "\\S",
+        "description": "Home address."
+      },
+      "country": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$",
+        "description": "Country of residence, ISO 3166 alpha-3 (COL)."
+      },
+      "departmentCode": {
+        "type": "string",
+        "pattern": "^\\d{1,2}$",
+        "description": "DANE department code of residence."
+      },
+      "municipalityCode": {
+        "type": "string",
+        "pattern": "^\\d{3,5}$",
+        "description": "DANE municipality code of residence."
+      },
+      "phoneMobile": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Mobile phone."
+      },
+      "phoneOffice": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Office phone."
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Email address."
+      },
+      "affiliateType": {
+        "type": "string",
+        "maxLength": 2,
+        "description": "Affiliation type; C (cotizante) by default."
+      },
+      "maritalStatus": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Marital status; Soltero by default."
+      },
+      "zone": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "U"
+          },
+          {
+            "type": "string",
+            "const": "R"
+          }
+        ],
+        "description": "U (urban, the default) or R."
+      },
+      "stratum": {
+        "type": "string",
+        "maxLength": 2,
+        "description": "Socioeconomic stratum; 1 by default."
+      },
+      "status": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Vital status; Vivo by default."
+      },
+      "educationCode": {
+        "type": "string",
+        "maxLength": 4,
+        "description": "Education code; 01 by default."
+      },
+      "populationCode": {
+        "type": "string",
+        "maxLength": 4,
+        "description": "Population code; 06 by default."
+      },
+      "populationGroupCode": {
+        "type": "string",
+        "maxLength": 4,
+        "description": "Population group code; 99 by default."
+      },
+      "professionCode": {
+        "type": "string",
+        "maxLength": 10,
+        "description": "Profession code."
+      },
+      "occupation": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "Occupation."
+      },
+      "neighborhoodCode": {
+        "type": "string",
+        "maxLength": 10,
+        "description": "Neighborhood code; 0 by default."
+      },
+      "genderIdentity": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Gender identity; SinDatos by default."
+      },
+      "sexualOrientation": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Sexual orientation; SinDatos by default."
+      },
+      "chronicDiabetes": {
+        "type": "boolean",
+        "description": "Whether the patient has diabetes."
+      },
+      "chronicHypertension": {
+        "type": "boolean",
+        "description": "Whether the patient has hypertension."
+      },
+      "chronicRenal": {
+        "type": "boolean",
+        "description": "Whether the patient has chronic kidney disease."
+      },
+      "disabilityMental": {
+        "type": "boolean",
+        "description": "Whether the patient has a mental disability."
+      },
+      "disabilityPhysical": {
+        "type": "boolean",
+        "description": "Whether the patient has a physical disability."
+      },
+      "disabilityPsychiatric": {
+        "type": "boolean",
+        "description": "Whether the patient has a psychiatric disability."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftCreatePatientConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCreatePatientConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCreatePatientConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftWriteConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "WRITE_CONFLICT": "#/components/schemas/VisoftWriteConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/VisoftConnectionNotConfiguredFailure"
+      }
+    }
+  },
+  "VisoftCreatePatientUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCreatePatientUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCreatePatientUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftCredentialsRejectedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "The clinical system rejected the username or password, or the user is blocked.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftGetServiceCatalogBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftGetServiceCatalogBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftGetServiceCatalogBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftGetServiceCatalogNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftGetServiceCatalogNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftGetServiceCatalogNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftContractNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "CONTRACT_NOT_FOUND": "#/components/schemas/VisoftContractNotFoundFailure"
+      }
+    }
+  },
+  "VisoftGetServiceCatalogUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftGetServiceCatalogUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftGetServiceCatalogUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftListAppointmentsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListAppointmentsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListAppointmentsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftListAppointmentsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListAppointmentsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListAppointmentsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftListContractsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListContractsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListContractsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftListContractsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListContractsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListContractsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftListProfessionalsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListProfessionalsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListProfessionalsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftListProfessionalsUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListProfessionalsUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListProfessionalsUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftListServicesBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListServicesBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListServicesBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftListServicesNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListServicesNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListServicesNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftContractNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "CONTRACT_NOT_FOUND": "#/components/schemas/VisoftContractNotFoundFailure"
+      }
+    }
+  },
+  "VisoftListServicesUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftListServicesUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftListServicesUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAppointmentReceiptBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptBody": {
+    "type": "object",
+    "required": [
+      "reference"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "reference": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
+        "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftLookupAppointmentReceiptNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAppointmentReceiptNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAppointmentReceiptUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "APPOINTMENT_RECEIPT_UNAVAILABLE": "#/components/schemas/VisoftAppointmentReceiptUnavailableFailure"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAppointmentReceiptUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAppointmentReceiptUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftLookupAvailabilityBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAvailabilityBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAvailabilityBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftLookupAvailabilityBody": {
+    "type": "object",
+    "required": [
+      "contractCode",
+      "serviceCode",
+      "from"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "contractCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+      },
+      "serviceCode": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 60,
+        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
+      },
+      "professionalId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
+      },
+      "refreshProfessionals": {
+        "type": "boolean",
+        "description": "Read the professional directory again instead of its one-hour cache."
+      },
+      "concurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "How many agendas are read from SIIPS at once (5 by default)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftLookupAvailabilityNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAvailabilityNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAvailabilityNotFoundFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProfessionalNotFoundFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "PROFESSIONAL_NOT_FOUND": "#/components/schemas/VisoftProfessionalNotFoundFailure"
+      }
+    }
+  },
+  "VisoftLookupAvailabilityUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupAvailabilityUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupAvailabilityUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/VisoftCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "CREDENTIALS_REJECTED": "#/components/schemas/VisoftCredentialsRejectedFailure",
+        "AGENCY_NOT_SERVED": "#/components/schemas/VisoftAgencyNotServedFailure"
+      }
+    }
+  },
+  "VisoftLookupPatientBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/VisoftLookupPatientBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftLookupPatientBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PROVIDER_UNAVAILABLE": "#/components/schemas/VisoftProviderUnavailableFailure"
+      }
+    }
+  },
+  "VisoftLookupPatientBody": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "history": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "none"
+          },
+          {
+            "type": "string",
+            "const": "current"
+          },
+          {
+            "type": "string",
+            "const": "all"
+          }
+        ],
+        "description": "none (the default): the record alone. current: also the patient's current agenda and admissions. all: past appointments too."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftPatient": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstName1",
+      "firstName2",
+      "lastName1",
+      "lastName2",
+      "fullName",
+      "birthDate",
+      "sex",
+      "genderIdentity",
+      "sexualOrientation",
+      "maritalStatus",
+      "phoneMobile",
+      "phoneOffice",
+      "email",
+      "address",
+      "zone",
+      "country",
+      "departmentCode",
+      "departmentName",
+      "municipalityCode",
+      "cityName",
+      "neighborhoodCode",
+      "affiliateType",
+      "stratum",
+      "status",
+      "populationCode",
+      "populationGroupCode",
+      "professionCode",
+      "educationCode",
+      "occupation",
+      "ethnicity",
+      "disabilityPhysical",
+      "disabilityMental",
+      "disabilityPsychiatric",
+      "chronicHypertension",
+      "chronicHypertensionSince",
+      "chronicDiabetes",
+      "chronicDiabetesSince",
+      "chronicRenal",
+      "chronicRenalSince",
+      "latitude",
+      "longitude",
+      "providerMessage"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "description": "The document's type, as SIIPS codes it (CC, TI, RC…). Empty when SIIPS holds none."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "The patient's document number."
+      },
+      "firstName1": {
+        "type": "string",
+        "description": "First given name. Empty when SIIPS holds none."
+      },
+      "firstName2": {
+        "type": "string",
+        "description": "Second given name. Empty when SIIPS holds none."
+      },
+      "lastName1": {
+        "type": "string",
+        "description": "First surname. Empty when SIIPS holds none."
+      },
+      "lastName2": {
+        "type": "string",
+        "description": "Second surname. Empty when SIIPS holds none."
+      },
+      "fullName": {
+        "type": "string",
+        "description": "Given names and surnames, in that order, as SIIPS spells them."
+      },
+      "birthDate": {
+        "type": "string",
+        "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+        "description": "Birth date. YYYY-MM-DD, or empty."
+      },
+      "sex": {
+        "type": "string",
+        "description": "Sex at birth: M or F. Empty when SIIPS holds none."
+      },
+      "genderIdentity": {
+        "type": "string",
+        "description": "Gender identity. Empty when SIIPS holds none."
+      },
+      "sexualOrientation": {
+        "type": "string",
+        "description": "Sexual orientation. Empty when SIIPS holds none."
+      },
+      "maritalStatus": {
+        "type": "string",
+        "description": "Marital status. Empty when SIIPS holds none."
+      },
+      "phoneMobile": {
+        "type": "string",
+        "description": "Mobile phone. Empty when SIIPS holds none."
+      },
+      "phoneOffice": {
+        "type": "string",
+        "description": "Office phone. Empty when SIIPS holds none."
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address. Empty when SIIPS holds none."
+      },
+      "address": {
+        "type": "string",
+        "description": "Home address. Empty when SIIPS holds none."
+      },
+      "zone": {
+        "type": "string",
+        "description": "U (urban) or R (rural). Empty when SIIPS holds none."
+      },
+      "country": {
+        "type": "string",
+        "description": "Country of residence (COL…). Empty when SIIPS holds none."
+      },
+      "departmentCode": {
+        "type": "string",
+        "description": "DANE department code of residence. Empty when SIIPS holds none."
+      },
+      "departmentName": {
+        "type": "string",
+        "description": "Department of residence. Empty when SIIPS holds none."
+      },
+      "municipalityCode": {
+        "type": "string",
+        "description": "DANE municipality code of residence. Empty when SIIPS holds none."
+      },
+      "cityName": {
+        "type": "string",
+        "description": "City of residence. Empty when SIIPS holds none."
+      },
+      "neighborhoodCode": {
+        "type": "string",
+        "description": "Neighborhood code. Empty when SIIPS holds none."
+      },
+      "affiliateType": {
+        "type": "string",
+        "description": "Affiliation type (C: cotizante…). Empty when SIIPS holds none."
+      },
+      "stratum": {
+        "type": "string",
+        "description": "Socioeconomic stratum, 1 to 6. Empty when SIIPS holds none."
+      },
+      "status": {
+        "type": "string",
+        "description": "Vital status (Vivo…). Empty when SIIPS holds none."
+      },
+      "populationCode": {
+        "type": "string",
+        "description": "Population code. Empty when SIIPS holds none."
+      },
+      "populationGroupCode": {
+        "type": "string",
+        "description": "Population group code. Empty when SIIPS holds none."
+      },
+      "professionCode": {
+        "type": "string",
+        "description": "Profession code. Empty when SIIPS holds none."
+      },
+      "educationCode": {
+        "type": "string",
+        "description": "Education code. Empty when SIIPS holds none."
+      },
+      "occupation": {
+        "type": "string",
+        "description": "Occupation. Empty when SIIPS holds none."
+      },
+      "ethnicity": {
+        "type": "string",
+        "description": "Ethnicity. Empty when SIIPS holds none."
+      },
+      "disabilityPhysical": {
+        "type": "string",
+        "description": "S when SIIPS records a physical disability. Empty when SIIPS holds none."
+      },
+      "disabilityMental": {
+        "type": "string",
+        "description": "S when SIIPS records a mental disability. Empty when SIIPS holds none."
+      },
+      "disabilityPsychiatric": {
+        "type": "string",
+        "description": "S when SIIPS records a psychiatric disability. Empty when SIIPS holds none."
+      },
+      "chronicHypertension": {
+        "type": "string",
+        "description": "S when SIIPS records hypertension. Empty when SIIPS holds none."
+      },
+      "chronicHypertensionSince": {
+        "type": "string",
+        "description": "Since when. Empty when SIIPS holds none."
+      },
+      "chronicDiabetes": {
+        "type": "string",
+        "description": "S when SIIPS records diabetes. Empty when SIIPS holds none."
+      },
+      "chronicDiabetesSince": {
+        "type": "string",
+        "description": "Since when. Empty when SIIPS holds none."
+      },
+      "chronicRenal": {
+        "type": "string",
+        "description": "S when SIIPS records chronic kidney disease. Empty when SIIPS holds none."
+      },
+      "chronicRenalSince": {
+        "type": "string",
+        "description": "Since when. Empty when SIIPS holds none."
+      },
+      "latitude": {
+        "type": "string",
+        "description": "Latitude of the address. Empty when SIIPS holds none."
+      },
+      "longitude": {
+        "type": "string",
+        "description": "Longitude of the address. Empty when SIIPS holds none."
+      },
+      "providerMessage": {
+        "type": "string",
+        "description": "SIIPS's own note on the record. Empty when SIIPS holds none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftPatientHistory": {
+    "type": "object",
+    "required": [
+      "appointments",
+      "admissions"
+    ],
+    "properties": {
+      "appointments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftAppointment"
+        },
+        "description": "The patient's agenda, as SIIPS lists it: never cached, read for this call."
+      },
+      "admissions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftAdmission"
+        },
+        "description": "The patient's admissions, as SIIPS lists them."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftPatientLookup": {
+    "type": "object",
+    "required": [
+      "found",
+      "patient",
+      "history"
+    ],
+    "properties": {
+      "found": {
+        "type": "boolean",
+        "description": "Whether SIIPS has a patient with that document."
+      },
+      "patient": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/VisoftPatient"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The record; null when not found."
+      },
+      "history": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/VisoftPatientHistory"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The agenda and admissions, when history asked for them and the patient was found."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftPatientLookupResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftPatientLookup"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftPatientNotFoundFailure": {
+    "type": "object",
+    "description": "SIIPS has no patient with that document.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftPatientNotSavedFailure": {
+    "type": "object",
+    "description": "SIIPS answered the registration or correction, but a fresh read did not show it saved. Nothing is retried; read the patient before trying again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PATIENT_NOT_SAVED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftPatientRegistration": {
+    "type": "object",
+    "required": [
+      "created",
+      "alreadyExisted",
+      "patient"
+    ],
+    "properties": {
+      "created": {
+        "type": "boolean",
+        "description": "Whether this call registered the patient."
+      },
+      "alreadyExisted": {
+        "type": "boolean",
+        "description": "Whether SIIPS already had the patient: nothing was written, and the stored record answers."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/VisoftPatient"
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftPatientRegistrationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftPatientRegistration"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftPatientResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftPatient"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftProfessional": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "label",
+      "specialty"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The professional's SIIPS id. Empty only in an availability answer of an agenda SIIPS lists without its professionals."
+      },
+      "name": {
+        "type": "string",
+        "description": "Their name, without the specialty SIIPS appends."
+      },
+      "label": {
+        "type": "string",
+        "description": "Their name as SIIPS labels it."
+      },
+      "specialty": {
+        "type": "string",
+        "description": "The specialty SIIPS appends to the label; empty when none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftProfessionalAvailability": {
+    "type": "object",
+    "required": [
+      "professional",
+      "failed",
+      "slots"
+    ],
+    "properties": {
+      "professional": {
+        "$ref": "#/components/schemas/VisoftProfessional"
+      },
+      "failed": {
+        "type": "boolean",
+        "description": "Whether SIIPS failed to answer this professional's agenda: their slots are unknown, never none."
+      },
+      "slots": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftAvailableSlot"
+        },
+        "description": "Their free slots, in the order SIIPS lists them."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftProfessionalNotFoundFailure": {
+    "type": "object",
+    "description": "No professional with that id attends the service at the clinic's cost centre.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROFESSIONAL_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftProfessionalPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftProfessional"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftProfessionalPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftProfessionalPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftProviderUnavailableFailure": {
+    "type": "object",
+    "description": "The clinical system did not answer or could not complete the request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PROVIDER_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "VisoftServiceCatalog": {
+    "type": "object",
+    "required": [
+      "agencyCode",
+      "contractCode",
+      "services"
+    ],
+    "properties": {
+      "agencyCode": {
+        "type": "string",
+        "description": "The cost centre the contract is listed under."
+      },
+      "contractCode": {
+        "type": "string",
+        "description": "The contract."
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftContractService"
+        },
+        "description": "Every service of the contract, in SIIPS's order. Possibly empty: some contracts list none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftServiceCatalogResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftServiceCatalog"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftWriteConflictFailure": {
+    "type": "object",
+    "description": "The idempotency key is already in use. Check the original outcome.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "WRITE_CONFLICT"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
   },
   "AgendaAppointmentsListInput": {
     "type": "object",
@@ -169184,6 +176777,1090 @@ export const schemaComponents = {
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSanitasAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "providerId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,8}$",
+        "description": "An exact provider context id from the new authorization, required when the source has no selected default."
+      },
+      "documentType": {
+        "enum": [
+          "AS",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "MS",
+          "NI",
+          "NU",
+          "PA",
+          "PD",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$"
+      },
+      "company": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "sanitas"
+          },
+          {
+            "type": "string",
+            "const": "colsanitas"
+          },
+          {
+            "type": "string",
+            "const": "medisanitas"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftAppointmentReceiptsLookupInput": {
+    "type": "object",
+    "required": [
+      "reference"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "reference": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
+        "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftAppointmentsCreateInput": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "slot",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). CC by default."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "slot": {
+        "type": "object",
+        "required": [
+          "reference",
+          "contractCode",
+          "serviceCode"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 200,
+            "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
+          },
+          "contractCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "The contract, by the code integrations.visoft.contracts.list answers."
+          },
+          "serviceCode": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60,
+            "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+            "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The free slot, by its reference, and the contract and service the search that found it named."
+      },
+      "visitType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "1"
+          },
+          {
+            "type": "string",
+            "const": "C"
+          },
+          {
+            "type": "string",
+            "const": "G"
+          },
+          {
+            "type": "string",
+            "const": "R"
+          },
+          {
+            "type": "string",
+            "const": "S"
+          },
+          {
+            "type": "string",
+            "const": "V"
+          }
+        ],
+        "description": "How SIIPS classifies the visit: 1 (1ra Vez), C (Control), G (General), R (Remision), S (Sesion), V (Valoracion). 1 by default."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{16,128}$",
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftAppointmentsListInput": {
+    "type": "object",
+    "required": [
+      "date"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The appointment day in the clinic's time zone."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,40}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftAppointmentsCancelInput": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "reference",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). The patient's own by default."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "reference": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400,
+        "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
+      },
+      "minimumNoticeMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10080,
+        "description": "Refuse (CANCEL_NOTICE_REQUIRED) when the appointment starts sooner than this: checked against SIIPS's own day and hour, before reading and again right before the write."
+      },
+      "reasonCode": {
+        "type": "string",
+        "pattern": "^\\d{2}$",
+        "description": "SIIPS's cancellation cause; 06 (Petición cliente) by default."
+      },
+      "observation": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{16,128}$",
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftAvailabilityLookupInput": {
+    "type": "object",
+    "required": [
+      "contractCode",
+      "serviceCode",
+      "from"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "contractCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+      },
+      "serviceCode": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 60,
+        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
+      },
+      "professionalId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
+      },
+      "refreshProfessionals": {
+        "type": "boolean",
+        "description": "Read the professional directory again instead of its one-hour cache."
+      },
+      "concurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "How many agendas are read from SIIPS at once (5 by default)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftClinicGetInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection whose clinic to read. Optional when the organization has one Visoft connection; required when it has several."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftClinicsListInput": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftContractsListInput": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftPatientsCreateInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstName1",
+      "lastName1",
+      "birthDate",
+      "sex",
+      "address",
+      "country",
+      "departmentCode",
+      "municipalityCode",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte)."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "firstName1": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "First given name."
+      },
+      "firstName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second given name."
+      },
+      "lastName1": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "First surname."
+      },
+      "lastName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second surname."
+      },
+      "birthDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Birth date, YYYY-MM-DD."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "M"
+          },
+          {
+            "type": "string",
+            "const": "F"
+          }
+        ],
+        "description": "Sex at birth: M or F."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "\\S",
+        "description": "Home address."
+      },
+      "country": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$",
+        "description": "Country of residence, ISO 3166 alpha-3 (COL)."
+      },
+      "departmentCode": {
+        "type": "string",
+        "pattern": "^\\d{1,2}$",
+        "description": "DANE department code of residence."
+      },
+      "municipalityCode": {
+        "type": "string",
+        "pattern": "^\\d{3,5}$",
+        "description": "DANE municipality code of residence."
+      },
+      "phoneMobile": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Mobile phone."
+      },
+      "phoneOffice": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Office phone."
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Email address."
+      },
+      "affiliateType": {
+        "type": "string",
+        "maxLength": 2,
+        "description": "Affiliation type; C (cotizante) by default."
+      },
+      "maritalStatus": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Marital status; Soltero by default."
+      },
+      "zone": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "U"
+          },
+          {
+            "type": "string",
+            "const": "R"
+          }
+        ],
+        "description": "U (urban, the default) or R."
+      },
+      "stratum": {
+        "type": "string",
+        "maxLength": 2,
+        "description": "Socioeconomic stratum; 1 by default."
+      },
+      "status": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Vital status; Vivo by default."
+      },
+      "educationCode": {
+        "type": "string",
+        "maxLength": 4,
+        "description": "Education code; 01 by default."
+      },
+      "populationCode": {
+        "type": "string",
+        "maxLength": 4,
+        "description": "Population code; 06 by default."
+      },
+      "populationGroupCode": {
+        "type": "string",
+        "maxLength": 4,
+        "description": "Population group code; 99 by default."
+      },
+      "professionCode": {
+        "type": "string",
+        "maxLength": 10,
+        "description": "Profession code."
+      },
+      "occupation": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "Occupation."
+      },
+      "neighborhoodCode": {
+        "type": "string",
+        "maxLength": 10,
+        "description": "Neighborhood code; 0 by default."
+      },
+      "genderIdentity": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Gender identity; SinDatos by default."
+      },
+      "sexualOrientation": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Sexual orientation; SinDatos by default."
+      },
+      "chronicDiabetes": {
+        "type": "boolean",
+        "description": "Whether the patient has diabetes."
+      },
+      "chronicHypertension": {
+        "type": "boolean",
+        "description": "Whether the patient has hypertension."
+      },
+      "chronicRenal": {
+        "type": "boolean",
+        "description": "Whether the patient has chronic kidney disease."
+      },
+      "disabilityMental": {
+        "type": "boolean",
+        "description": "Whether the patient has a mental disability."
+      },
+      "disabilityPhysical": {
+        "type": "boolean",
+        "description": "Whether the patient has a physical disability."
+      },
+      "disabilityPsychiatric": {
+        "type": "boolean",
+        "description": "Whether the patient has a psychiatric disability."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{16,128}$",
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftPatientsCorrectInput": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "firstName1": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "First given name."
+      },
+      "firstName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second given name."
+      },
+      "lastName1": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "First surname."
+      },
+      "lastName2": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "Second surname."
+      },
+      "phoneMobile": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Mobile phone."
+      },
+      "phoneOffice": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Office phone."
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Email address."
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Home address."
+      },
+      "birthDate": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Birth date, YYYY-MM-DD."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "M"
+          },
+          {
+            "type": "string",
+            "const": "F"
+          }
+        ],
+        "description": "Sex at birth: M or F."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{16,128}$",
+        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftPatientsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "history": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "none"
+          },
+          {
+            "type": "string",
+            "const": "current"
+          },
+          {
+            "type": "string",
+            "const": "all"
+          }
+        ],
+        "description": "none (the default): the record alone. current: also the patient's current agenda and admissions. all: past appointments too."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftProfessionalsListInput": {
+    "type": "object",
+    "required": [
+      "serviceCode"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "serviceCode": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 60,
+        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftServiceCatalogGetInput": {
+    "type": "object",
+    "required": [
+      "contractCode"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "contractCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftServicesListInput": {
+    "type": "object",
+    "required": [
+      "contractCode"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "contractCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+      },
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Words the service's code or name must contain, each of them, ignoring case and accents (\"logoaudiometria\", \"890208\")."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
       }
     },
     "additionalProperties": false

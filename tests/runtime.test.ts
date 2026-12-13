@@ -68,16 +68,18 @@ const auth = {
   api: 'https://api.getarbol.com',
 };
 
-test('only the public Agenda and Raíz operations are reachable', async () => {
+test('only products and the selected nested integrations are reachable', async () => {
   expect([...new Set(entries.map(([, command]) => command.operation.split('.')[0]))].sort()).toEqual([
-    'agenda', 'raiz',
+    'agenda', 'integrations', 'raiz',
   ]);
   const catalog = JSON.parse(await run(['help', '--all', '--json']));
   const names = catalog.commands.map((entry: { path: string[] }) => entry.path.join(' '));
+  expect(names).toContain('integrations sanitas affiliations lookup');
+  expect(names).toContain('integrations visoft service-catalog get');
   expect(names).not.toContain('auth api-key');
   expect(JSON.stringify(catalog)).not.toContain('--api-key-stdin');
   for (const command of [
-    'account organization get', 'account connections list', 'connections tools list con_fixture',
+    'visoft patients lookup', 'sanitas affiliations lookup', 'account organization get', 'account connections list', 'connections tools list con_fixture',
     'meristemo organizations retire org_fixture', 'staff organizations retire org_fixture',
   ]) {
     await expect(run([...command.split(' '), '--dry-run'])).rejects.toThrow('Unknown command');
@@ -88,6 +90,17 @@ test('only the public Agenda and Raíz operations are reachable', async () => {
   process.env.ARBOL_M2M_CLIENT_ID = 'synthetic';
   process.env.ARBOL_M2M_CLIENT_SECRET = 'synthetic';
   await expect(run(['raiz', 'agents', 'list'])).rejects.toMatchObject({ reason: 'login_required' });
+});
+
+test('previews an integration write with only its idempotency header', async () => {
+  const key = crypto.randomUUID();
+  const preview = JSON.parse(await run([
+    'integrations', 'visoft', 'appointments', 'cancel', '--document-number', 'DEMO01',
+    '--reference', 'synthetic', '--idempotency-key', key, '--dry-run', '--json',
+  ]));
+  expect(preview.operation).toBe('integrations.visoft.appointments.cancel');
+  expect(preview.headers).toEqual({ 'Idempotency-Key': key });
+  expect(preview.body).toEqual({ documentNumber: 'DEMO01', reference: 'synthetic' });
 });
 
 describe('commands Forge generated', () => {

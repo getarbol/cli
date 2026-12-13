@@ -54,15 +54,6 @@ export interface Operation {
   scopeMatch: 'any' | 'all';
   maxOutputBytes: number;
 }
-/**
- * A service is one word on the command line: its public id without hyphens, so `salud-total` is
- * `arbol saludtotal …`, as the SDK joins it into one property (`saludTotal`). HTTP paths, operation
- * names, MCP tools and scopes keep the id as published, and the CLI still accepts it as typed.
- */
-export function serviceCommand(namespace: string): string {
-  return namespace.replaceAll('-', '');
-}
-
 const METHODS = ['get', 'post', 'patch', 'delete'] as const;
 const SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
 const SERVICE = /^[a-z][a-z0-9-]*$/;
@@ -204,6 +195,9 @@ export function preparePublicOpenApi(source: unknown): {
       const id = raw.operationId;
       const api = raw['x-arbol-api'];
       const publication = raw['x-arbol-publish'];
+      const owner = object(api) && typeof api.namespace === 'string' ? api.namespace : '';
+      const product = owner === 'agenda' || owner === 'raiz';
+      const groups = product ? [owner] : ['integrations', owner];
       if (
         !object(api) ||
         typeof api.namespace !== 'string' ||
@@ -212,9 +206,11 @@ export function preparePublicOpenApi(source: unknown): {
         !SEGMENT.test(api.verb) ||
         typeof api.resource !== 'string' ||
         !SEGMENT.test(api.resource) ||
-        id !== [api.namespace, api.resource, api.verb].filter(Boolean).join('.') ||
+        api.kind !== (product ? 'product' : 'integration') ||
+        ['integrations','catalog','connections','constructor','prototype','then'].includes(api.namespace) ||
+        id !== [...groups, api.resource, api.verb].join('.') ||
         raw['x-arbol-service-id'] !== api.namespace ||
-        path.split('/')[2] !== api.namespace ||
+        !path.startsWith(`/v1/${groups.join('/')}/`) ||
         raw['x-arbol-publication'] !== 'selected' ||
         !object(publication) ||
         publication.rest !== true ||
@@ -279,15 +275,18 @@ export function preparePublicOpenApi(source: unknown): {
         throw new Error(`${id}: a GET needs a typed query map; body methods have none`);
       }
       // Forge models an operation only through these names: its command and groups, then its method.
-      raw['x-fern-sdk-group-name'] = [api.namespace, ...(api.resource ? [api.resource] : [])].join('.');
-      raw['x-fern-sdk-method-name'] = api.verb;
-      const service = serviceCommand(api.namespace);
-      const owner = services.get(service);
-      if (owner !== undefined && owner !== api.namespace) {
-        throw new Error(`${id}: the services ${owner} and ${api.namespace} would both be arbol ${service}`);
+      const declaredGroups = raw['x-fern-sdk-group-name'];
+      if (!Array.isArray(declaredGroups) || JSON.stringify(declaredGroups) !== JSON.stringify([...groups, api.resource]) ||
+          raw['x-fern-sdk-method-name'] !== api.verb) {
+        throw new Error(`${id}: SDK path differs from the published operation`);
+      }
+      const service = api.namespace.replaceAll('-', '');
+      const previous = services.get(service);
+      if (previous !== undefined && previous !== api.namespace) {
+        throw new Error(`${id}: ${previous} and ${api.namespace} have a normalized SDK collision`);
       }
       services.set(service, api.namespace);
-      const command = [service, ...(api.resource ? [kebab(api.resource)] : []), kebab(api.verb)];
+      const command = id.split('.').map(kebab);
       if (commands.has(command.join(' '))) {
         throw new Error(`${id}: command collision`);
       }

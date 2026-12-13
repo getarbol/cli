@@ -18,7 +18,7 @@ its own. `arbol update --check` only says whether a newer one is out.
 
 ## Sign in with WorkOS
 
-The CLI supports personal WorkOS sessions for Raíz and Agenda. Start with a fresh sign-in.
+The CLI uses personal WorkOS sessions for Raíz, Agenda and authorized integrations. Start with a fresh sign-in. API keys and machine credentials are unsupported.
 The CLI leaves credentials from earlier versions untouched.
 
 ```sh
@@ -100,14 +100,19 @@ again. Only remove a stale `.lock` file after confirming that the process that c
 
 ## Commands and input
 
-The command `arbol <service> <resource> <verb> [id]` names one public operation. Use `arbol agenda`
-or `arbol raiz` to list commands. Help, search and previews work before sign-in.
+Use `arbol <product> <resource> <verb> [id]` or `arbol integrations <provider> <resource> <verb>`.
+Help, search and previews use the public catalog before sign-in. Execution requires permission
+in the current WorkOS organization and a new provider authorization for integrations. Supply
+sensitive identifiers through standard input. Visoft writes require a fresh `--idempotency-key`
+for each intended write. Check any unknown outcome before submitting another write.
 
 ```sh
 arbol help search "list agents"
 arbol raiz agents list --help --json
 arbol help --all --json
 arbol agenda appointments list --limit 25 --dry-run
+arbol integrations visoft clinics list --help
+printf '%s\n' '{"documentType":"CC","documentNumber":"DEMO01"}' | arbol integrations sanitas affiliations lookup --input - --dry-run --json
 ```
 
 Use flags for individual fields or pass a JSON object through `--input file.json` or `--input -`
@@ -122,6 +127,10 @@ disables terminal prompts. If a write has an uncertain outcome, check the result
 repeating it. The CLI sends each operation once.
 
 ## Development
+
+For the integration candidate, build the matching SDK checkout first and link it locally in
+`node_modules/@arbol-ai/sdk` for development. The published dependency is updated by Generate
+after the SDK release. Both generated catalogs must use the same OpenAPI hash.
 
 ```sh
 bun install

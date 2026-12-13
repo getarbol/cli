@@ -98,7 +98,7 @@ export function surfaces(forge: Forge): Surfaces {
     }
     if (surface === 'rest') {
       const op = extension<Operation>(method, 'x-arbol-operation');
-      check(method, [op.namespace, ...(op.resource ? [op.resource] : []), op.verb], op.id);
+      check(method, [...op.id.split('.').slice(0,-1), op.verb], op.id);
       if (method.httpMethod !== op.method || method.path !== op.path) {
         throw new Error(
           `Forge sends ${op.id} as ${method.httpMethod} ${method.path}, not ${op.method} ${op.path}`
