@@ -147,9 +147,9 @@ repeating it. The CLI sends each operation once.
 
 ## Development
 
-For the integration candidate, build the matching SDK checkout first and link it locally in
-`node_modules/@arbol-ai/sdk` for development. The published dependency is updated by Generate
-after the SDK release. Both generated catalogs must use the same OpenAPI hash.
+The CLI pins the published SDK version for the same OpenAPI content hash. For local
+development of an unreleased contract, build the matching SDK and link it in
+`node_modules/@arbol-ai/sdk` before verifying the CLI.
 
 ```sh
 bun install

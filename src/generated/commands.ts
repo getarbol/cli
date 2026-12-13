@@ -14181,7 +14181,7 @@ export const commands = {
           "anyOf": [
             {
               "type": "string",
-              "description": "Give the case to a person of the organization, by their member id as Arbol Account lists it (`listAssignees` names the people who can take one); `me` takes it for the person calling; `null` leaves it with nobody. Its new owner is told by email. History keeps who had it and who passed it on.",
+              "description": "Give the case to a person of the organization, by their member id from `listAssignees`. Use `me` for the person calling or `null` to leave the case with nobody. History keeps who had it and who passed it on.",
               "maxLength": 255,
               "minLength": 1
             },
@@ -16739,7 +16739,7 @@ export const commands = {
       "properties": {}
     },
     "title": "Send the daily report now",
-    "description": "Email the daily report now to the workspace owners with product access and the additional recipients in `settings.dailyReport`, whether or not it goes out by itself each day: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review. It arrives within a minute. Fails with DAILY_REPORT_RECIPIENTS_MISSING when the report has no recipients, and DAILY_REPORT_IN_PROGRESS while a report asked for earlier is still on its way.",
+    "description": "Email the daily report now to the organization’s currently eligible recipients, whether or not it goes out by itself each day: the calls and conversations registered in the last 24 hours, the conversations waiting for the team and those that need a review. It arrives within a minute. Fails with DAILY_REPORT_RECIPIENTS_MISSING when the report has no recipients, and DAILY_REPORT_IN_PROGRESS while a report asked for earlier is still on its way.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -132342,7 +132342,7 @@ export const schemaComponents = {
       },
       "id": {
         "type": "string",
-        "description": "The person's member id, as Arbol Account lists it (`account.members.list`): the value `assigneeId` takes."
+        "description": "The person's member id for the `assigneeId` field."
       },
       "name": {
         "anyOf": [
@@ -158493,6 +158493,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/UpstreamUnavailableFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
       }
     ],
@@ -158500,6 +158503,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
         "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
       }
     }
@@ -162808,7 +162812,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "Give the case to a person of the organization, by their member id as Arbol Account lists it (`listAssignees` names the people who can take one); `me` takes it for the person calling; `null` leaves it with nobody. Its new owner is told by email. History keeps who had it and who passed it on.",
+            "description": "Give the case to a person of the organization, by their member id from `listAssignees`. Use `me` for the person calling or `null` to leave the case with nobody. History keeps who had it and who passed it on.",
             "maxLength": 255,
             "minLength": 1
           },
@@ -180805,7 +180809,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "Give the case to a person of the organization, by their member id as Arbol Account lists it (`listAssignees` names the people who can take one); `me` takes it for the person calling; `null` leaves it with nobody. Its new owner is told by email. History keeps who had it and who passed it on.",
+            "description": "Give the case to a person of the organization, by their member id from `listAssignees`. Use `me` for the person calling or `null` to leave the case with nobody. History keeps who had it and who passed it on.",
             "maxLength": 255,
             "minLength": 1
           },
