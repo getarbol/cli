@@ -16,7 +16,8 @@ function list(namespace: string) {
       'x-required-scopes': [`${namespace}:things:read`],
       'x-scope-match': 'any',
       'x-effect': 'read',
-      'x-arbol-actor-kinds': ['user', 'service'],
+      'x-arbol-actor-kinds': ['user'],
+      security: [{ arbolHuman: [`${namespace}:things:read`] }],
       responses: {
         200: {
           description: 'The things.',
@@ -63,4 +64,13 @@ describe('a service is one word on the command line', () => {
       'the services salud-total and saludtotal would both be arbol saludtotal'
     );
   });
+});
+
+test('generation refuses a release that would restore machine access', () => {
+  const mixed = release('agenda');
+  mixed.paths['/v1/agenda/things'].get['x-arbol-actor-kinds'].push('service');
+  expect(() => preparePublicOpenApi(mixed)).toThrow('user-only');
+  const unprotected = release('raiz');
+  unprotected.paths['/v1/raiz/things'].get.security = [];
+  expect(() => preparePublicOpenApi(unprotected)).toThrow('arbolHuman');
 });

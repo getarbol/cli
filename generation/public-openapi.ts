@@ -52,7 +52,6 @@ export interface Operation {
   effect: 'read' | 'write' | 'delete';
   scopes: string[];
   scopeMatch: 'any' | 'all';
-  actorKinds: ('user' | 'service')[];
   maxOutputBytes: number;
 }
 /**
@@ -248,10 +247,15 @@ export function preparePublicOpenApi(source: unknown): {
       }
       if (
         !Array.isArray(actorKinds) ||
-        !actorKinds.length ||
-        !actorKinds.every((kind) => kind === 'user' || kind === 'service')
+        actorKinds.length !== 1 ||
+        actorKinds[0] !== 'user' ||
+        !Array.isArray(raw.security) ||
+        !raw.security.length ||
+        !raw.security.every((grant) =>
+          object(grant) && Object.keys(grant).length === 1 && Array.isArray(grant.arbolHuman)
+        )
       ) {
-        throw new Error(`${id}: missing explicit actor eligibility`);
+        throw new Error(`${id}: expected a user-only operation with arbolHuman security`);
       }
       if (method === 'get' && effect !== 'read') {
         throw new Error(`${id}: GET cannot publish a mutation`);
@@ -364,7 +368,6 @@ export function preparePublicOpenApi(source: unknown): {
         effect,
         scopes,
         scopeMatch,
-        actorKinds,
         maxOutputBytes: outputLimit,
       });
     }

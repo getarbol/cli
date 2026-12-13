@@ -1,18 +1,16 @@
 /** The Arbol API, unless ARBOL_API_URL names another deployment's. */
 export const DEFAULT_API = 'https://api.getarbol.com';
+export const USER_ID = /^user_[A-Za-z0-9]+$/;
 export const ORGANIZATION_ID = /^org_[A-Za-z0-9]+$/;
 
 /** How to sign in to one Arbol API, as the API itself describes it (`./discovery`). */
 export interface AuthConfig {
-  /** The authorization server the API's resource metadata names. */
+  /** Who signs WorkOS's access tokens: `https://api.workos.com/user_management/client_…`. */
   issuer: string;
-  /** The CLI's public client at that server (device authorization, no secret). */
+  /** The CLI's AuthKit application (a public client, with no secret). */
   clientId: string;
-  /** The API's resource identifier, which tokens are issued for. */
-  audience: string;
   /** The API's origin, where commands are sent. */
   api: string;
-  scopes: string;
 }
 
 /** An HTTPS origin, with nothing after it. */
@@ -31,10 +29,7 @@ export function origin(raw: string): string {
   return value.origin;
 }
 
-/**
- * The API a new profile or an API key from the environment is for: ARBOL_API_URL, an operator's
- * choice of a trusted deployment, else the Arbol API.
- */
+/** The HTTPS deployment a person chooses when signing in. */
 export function chosenApi(env: NodeJS.ProcessEnv = process.env): string {
   return origin(env.ARBOL_API_URL ?? DEFAULT_API);
 }

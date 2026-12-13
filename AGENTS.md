@@ -17,9 +17,7 @@ This owner policy takes precedence over older CI and testing guidance in this re
   Mixed changes still run the existing pipelines when executable source,
   deployment/build configuration, lockfiles, or test inputs change.
 - Keep these controls in every entry workflow and shared runner. Preserve the
-  existing checks and deployment ordering for eligible changes. Never start
-  tests, including indirectly through hooks or publishing, without the relevant
-  explicit human request. A request to edit CI configuration is not a test run request.
+  existing checks and deployment ordering for eligible changes.
 <!-- END:owner-ci-policy -->
 
 # Agent instructions

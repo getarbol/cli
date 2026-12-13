@@ -1,11 +1,12 @@
-import type { AuthConfig } from './config';
+import { origin, type AuthConfig } from './config';
 
-/** The resource metadata of an OAuth-protected API (RFC 9728). */
-const RESOURCE_METADATA = '/.well-known/oauth-protected-resource';
-/** The CLI's client at the API's authorization server, in RFC 7591 client metadata. */
+/** The CLI's WorkOS application, which the API publishes as client metadata (RFC 7591) and its issuer. */
 const CLIENT_METADATA = '/.well-known/oauth-client/arbol-cli';
-/** Both documents are a few kilobytes; anything far larger is not one of them. */
+/** The document is a few hundred bytes; anything far larger is not it. */
 const MAX_BYTES = 256 * 1024;
+export const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
+export const CLIENT_ID = /^client_[A-Za-z0-9]{1,64}$/;
+const ISSUER_PATH = /^\/user_management\/(client_[A-Za-z0-9]{1,64})$/;
 
 type Json = Record<string, unknown>;
 
@@ -34,63 +35,54 @@ async function document(url: string, fetcher: typeof fetch): Promise<Json> {
   return value;
 }
 
-/** An HTTPS URL with no credentials, query or fragment: an issuer or a client id that is a URL. */
-function httpsUrl(value: unknown): value is string {
-  if (typeof value !== 'string') {
-    return false;
+/**
+ * Where an issuer's endpoints and signing keys are. WorkOS names the environment's default client in
+ * the issuer, which is not the CLI's own client, and signs every application's tokens with its keys.
+ * Null when the value is not a WorkOS issuer.
+ */
+export function workosEndpoints(issuer: unknown) {
+  if (typeof issuer !== 'string' || !URL.canParse(issuer)) {
+    return null;
   }
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash;
-  } catch {
-    return false;
+  const url = new URL(issuer);
+  const environmentClient = ISSUER_PATH.exec(url.pathname)?.[1];
+  if (url.origin !== 'https://api.workos.com' || !environmentClient || issuer !== `${url.origin}${url.pathname}`) {
+    return null;
   }
-}
-
-/** The issuer and audience the API names in its protected resource metadata. */
-export async function discoverResource(api: string, fetcher: typeof fetch = fetch) {
-  const resource = await document(`${api}${RESOURCE_METADATA}`, fetcher);
-  // The metadata must be about the API it was read from (RFC 9728, section 3.3).
-  if (resource.resource !== api) {
-    throw new Error(`${api}${RESOURCE_METADATA} describes another resource`);
-  }
-  const [issuer] = Array.isArray(resource.authorization_servers) ? resource.authorization_servers : [];
-  if (!httpsUrl(issuer)) {
-    throw new Error(`${api} names no HTTPS authorization server`);
-  }
-  return { issuer, audience: api };
+  return {
+    device: `${url.origin}/user_management/authorize/device`,
+    authenticate: `${url.origin}/user_management/authenticate`,
+    logout: `${url.origin}/user_management/sessions/logout`,
+    jwks: `${url.origin}/sso/jwks/${environmentClient}`,
+  };
 }
 
 /**
- * How to sign in to an Arbol API, discovered from the API itself the way an MCP client does: its
- * resource metadata names the resource tokens are issued for and the authorization server, and its
- * client document the CLI's public client and the scopes to
- * ask for. Only the API's origin is configured; the authorization server's own metadata is read when
- * signing in (`./oauth`).
+ * The Gateway publishes one public native client. Never follow a redirect or derive endpoints
+ * from a token. Only WorkOS may receive the device and refresh codes.
  */
-export async function discover(
-  api: string,
-  env: NodeJS.ProcessEnv = process.env,
-  fetcher: typeof fetch = fetch
-): Promise<AuthConfig> {
-  const [resource, client] = await Promise.all([
-    discoverResource(api, fetcher),
-    document(`${api}${CLIENT_METADATA}`, fetcher),
-  ]);
-  // An opaque id, or a URL once the authorization server reads client metadata documents.
-  const clientId = client.client_id;
-  if (typeof clientId !== 'string' || !(/^[\w.-]{1,128}$/.test(clientId) || httpsUrl(clientId))) {
-    throw new Error(`${api}${CLIENT_METADATA} names no client`);
+export async function discover(api: string, fetcher: typeof fetch = fetch): Promise<AuthConfig> {
+  const base = origin(api);
+  const url = `${base}${CLIENT_METADATA}`;
+  const client = await document(url, fetcher);
+  const { client_id: clientId, issuer, grant_types: grants } = client;
+  if (typeof issuer !== 'string' || !workosEndpoints(issuer)) {
+    throw new Error(`${api} does not offer the CLI a WorkOS sign-in`);
   }
-  if (client.token_endpoint_auth_method !== 'none') {
-    throw new Error('The Arbol CLI signs in as a public client, with no secret');
+  if (typeof clientId !== 'string' || !CLIENT_ID.test(clientId)) {
+    throw new Error(`${url} names no WorkOS client`);
   }
-  const scopes = env.ARBOL_SCOPES ?? client.scope;
-  if (typeof scopes !== 'string' || !scopes.split(' ').includes('openid')) {
-    throw new Error('The scopes to ask for must include openid');
+  if (client.token_endpoint_auth_method !== 'none' || 'client_secret' in client) {
+    throw new Error('The Arbol CLI requires a public client without a secret');
   }
-  const choice = client.arbol_organization_scope;
-  const enabled = choice === 'arbol:organizations:choose' && !env.ARBOL_SCOPES;
-  const requested = enabled ? [...new Set([...scopes.split(' '), choice])].join(' ') : scopes;
-  return { ...resource, clientId, scopes: requested, api };
+  if (
+    (client.application_type !== undefined && client.application_type !== 'native') ||
+    !Array.isArray(grants) ||
+    grants.length !== 2 ||
+    !grants.includes(DEVICE_GRANT) ||
+    !grants.includes('refresh_token')
+  ) {
+    throw new Error('The Arbol CLI requires native device and refresh grants');
+  }
+  return { issuer, clientId, api: base };
 }

@@ -1,9 +1,8 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { SecretStore } from '../src/credentials';
 import { Profiles } from '../src/profiles';
 import type { Profile } from '../src/profiles';
 
@@ -12,85 +11,64 @@ afterAll(async () => {
   await Promise.all(temporary.map((path) => rm(path, { recursive: true, force: true })));
 });
 
-/** Profiles under a root of their own, with keys kept in memory instead of sealed. */
+/** Each test owns a private home directory. */
 async function profiles() {
   const root = await mkdtemp(join(tmpdir(), 'arbol-profiles-'));
   temporary.push(root);
-  const secrets = new Map<string, string>();
-  const store: SecretStore = {
-    get: async (key) => secrets.get(key) ?? null,
-    set: async (key, value) => {
-      secrets.set(key, value);
-    },
-    delete: async (key) => {
-      secrets.delete(key);
-    },
-  };
-  return { root, secrets, registry: new Profiles({ root, store }) };
+  return { root, registry: new Profiles({ root }) };
 }
 
 const LOGIN: Profile = {
   kind: 'login',
   auth: {
-    issuer: 'https://auth.getarbol.com/',
-    clientId: 'cliClient01',
-    audience: 'https://api.getarbol.com',
+    issuer: 'https://api.workos.com/user_management/client_01ENVIRONMENT',
+    clientId: 'client_01ARBOLCLI',
     api: 'https://api.getarbol.com',
-    scopes: 'openid offline_access',
-
   },
 };
-const KEY = `arb_live_${'a'.repeat(20)}_${'b'.repeat(40)}`;
-
 describe('profiles', () => {
   test('the first profile saved is the default, until another is chosen', async () => {
     const { registry } = await profiles();
     expect(await registry.list()).toEqual([]);
     await registry.save('work', LOGIN);
-    await registry.save('ci', {
-      kind: 'api-key',
-      api: 'https://api.getarbol.com',
-      keyId: 'a'.repeat(20),
-      organizationId: 'org_A1b2C3d4',
-      organizationName: 'Clinic',
-    });
+    await registry.save('second', LOGIN);
     expect(await registry.defaultName()).toBe('work');
-    await registry.setDefault('ci');
+    await registry.setDefault('second');
     expect((await registry.list()).map(({ name, isDefault }) => [name, isDefault])).toEqual([
-      ['ci', true],
+      ['second', true],
       ['work', false],
     ]);
     await expect(registry.setDefault('nobody')).rejects.toThrow('There is no profile nobody');
   });
 
-  test('an API key is sealed apart from the configuration, which holds no secret', async () => {
-    const { root, secrets, registry } = await profiles();
-    await registry.saveApiKey('ci', KEY);
-    await registry.save('ci', {
-      kind: 'api-key',
-      api: 'https://api.getarbol.com',
-      keyId: 'a'.repeat(20),
-      organizationId: null,
-      organizationName: null,
-    });
-    expect(await registry.apiKey('ci')).toBe(KEY);
-    const config = await readFile(join(root, 'config.json'), 'utf-8');
-    expect(config).not.toContain(KEY);
+  test('keeps a private WorkOS registry and leaves previous credentials untouched', async () => {
+    const { root, registry } = await profiles();
+    const previous = join(root, 'config.json');
+    const fixture = JSON.stringify({ formatVersion: 1, default: 'work', profiles: {
+      work: { kind: 'api-key', keyId: 'fixture' },
+      old: { kind: 'login', auth: { ...LOGIN.auth, issuer: 'https://old.invalid' } },
+    } });
+    await writeFile(previous, fixture);
+    expect(await registry.list()).toEqual([]);
+    expect(await registry.get('work')).toBeNull();
+    await registry.save('work', LOGIN);
+    const file = join(root, 'workos.json');
+    expect(JSON.parse(await readFile(file, 'utf-8')).profiles).toEqual({ work: LOGIN });
     if (process.platform !== 'win32') {
-      expect((await stat(join(root, 'config.json'))).mode & 0o777).toBe(0o600);
+      expect((await stat(file)).mode & 0o777).toBe(0o600);
     }
-    // Forgetting the profile forgets its key, and the default it was.
-    await registry.remove('ci');
-    expect(secrets.size).toBe(0);
+    await registry.remove('work');
     expect(await registry.defaultName()).toBeNull();
-    await expect(registry.apiKey('ci')).rejects.toThrow('has no saved API key');
+    expect(await readFile(previous, 'utf-8')).toBe(fixture);
+    await writeFile(file, fixture);
+    await expect(registry.list()).rejects.toThrow('not an Arbol CLI configuration');
   });
 
   test('a profile name is lowercase letters, digits, - and _', async () => {
     const { registry } = await profiles();
     await expect(registry.save('Work Laptop', LOGIN)).rejects.toThrow('is not a profile name');
     await expect(registry.get('../escape')).rejects.toThrow('is not a profile name');
-    await registry.save('staging-bot_2', LOGIN);
-    expect(await registry.get('staging-bot_2')).toEqual(LOGIN);
+    await registry.save('staging-team_2', LOGIN);
+    expect(await registry.get('staging-team_2')).toEqual(LOGIN);
   });
 });

@@ -22,23 +22,6 @@ function schemaReference(name: string) {
   return { $ref: `#/components/schemas/${name}` };
 }
 
-/**
- * The release's human permissions, as its OpenAPI's person flow lists them. A person's token is
- * authorized by its scopes intersected with their roles' permissions, so the CLI requests all of them
- * and the roles decide; requesting fewer would refuse what the person may do.
- */
-export function humanScopes(components: JsonObject): string[] {
-  const schemes = (components.securitySchemes ?? {}) as JsonObject;
-  const human = (schemes.arbolHuman ?? {}) as {
-    flows?: { authorizationCode?: { scopes?: Record<string, string> } };
-  };
-  const scopes = Object.keys(human.flows?.authorizationCode?.scopes ?? {}).toSorted();
-  if (!scopes.length) {
-    throw new Error('The contract names no person permission (arbolHuman authorizationCode scopes).');
-  }
-  return scopes;
-}
-
 /** The document's schemas and the operations' outputs; one name never means two schemas. */
 function mergeSchemas(parts: readonly JsonObject[]): JsonObject {
   const merged: JsonObject = {};
@@ -92,8 +75,7 @@ export function typingSchema(schema: unknown): unknown {
 export function generationDocument(
   document: JsonObject,
   operations: readonly Operation[],
-  schemas: JsonObject,
-  personScopes: readonly string[]
+  schemas: JsonObject
 ): JsonObject {
   const byId = new Map(operations.map((op) => [op.id, op]));
   const paths: JsonObject = {};
@@ -121,7 +103,6 @@ export function generationDocument(
       'x-forge-hidden': true,
       'x-arbol-surface': 'document',
       'x-arbol-document': {
-        personScopes,
         schemas: ((document.components as JsonObject).schemas ?? {}) as JsonObject,
         resultSchemas: Object.fromEntries(operations.map((op) => [op.id, schemas[op.outputType]])),
       },
@@ -179,7 +160,7 @@ export async function generate(openapiPath: string, repository: string): Promise
   const lock = await forgeLock();
   const components = document.components as JsonObject;
   const schemas = mergeSchemas([components.schemas as JsonObject, outputs]);
-  const generation = generationDocument(document, operations, schemas, humanScopes(components));
+  const generation = generationDocument(document, operations, schemas);
   const binary = await forgeBinary(lock);
   const work = await mkdtemp(join(tmpdir(), 'arbol-generation-'));
   try {
