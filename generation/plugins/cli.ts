@@ -54,6 +54,14 @@ function commands(forge: Forge): string {
     const typed = inputFields(models, op);
     result[op.command.join(' ')] = {
       operation: op.id,
+      bareResponse: op.bareResponse,
+      authorization: {
+        allowUserSession: op.allowUserSession,
+        allowApiKey: op.allowApiKey,
+        actorKinds: op.actorKinds,
+        scopes: op.scopes,
+        scopeMatch: op.scopeMatch,
+      },
       sdkPath: [...method.group.path, method.name].map((part) => part.camel()),
       pathField: op.pathField,
       fields: op.fields.map((field) => {

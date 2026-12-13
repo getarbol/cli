@@ -65,6 +65,23 @@ can still come from `--input -`. Never use a WorkOS server secret, a previous Ar
 or a key in a command argument. The CLI ignores the retired `ARBOL_API_KEY` variable.
 Keep `ARBOL_API_URL` set only to a trusted HTTPS deployment.
 
+## Provider connections and ingestion
+
+```sh
+arbol integrations sura connections list --json
+arbol integrations visoft connections list --json
+arbol integrations sura affiliations lookup --input request.json --json
+arbol manglar inbox create --input batch.json --api-key-stdin --json < /secure/workos-key
+```
+
+When more than one connection is available, put the selected `connectionId` in the provider
+request. Creating and revoking connections require an active user session. JSON help lists
+actor types, permissions and accepted credential types for each command.
+
+The Manglar inbox accepts only an organization key with `manglar:inbox:write` and a source grant.
+Send the batch key as `idempotencyKey` in the JSON body. Save the returned 202 receipt before
+advancing the sender's cursor. Never redirect a retry to another origin.
+
 ## Profiles and organizations
 
 A profile groups one person's approved sessions for a deployment. The first profile becomes

@@ -27,6 +27,10 @@ export interface InputField {
 export interface Operation {
   id: string;
   namespace: string;
+  allowUserSession: boolean;
+  allowApiKey: boolean;
+  bareResponse: boolean;
+  actorKinds: ('user' | 'service')[];
   resource: string | null;
   verb: string;
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';

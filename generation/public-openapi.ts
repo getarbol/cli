@@ -31,6 +31,10 @@ export interface Operation {
   /** The public name the service declares: `agenda.appointments.list`. */
   id: string;
   namespace: string;
+  allowUserSession: boolean;
+  allowApiKey: boolean;
+  bareResponse: boolean;
+  actorKinds: ('user' | 'service')[];
   resource: string | null;
   verb: string;
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -196,7 +200,7 @@ export function preparePublicOpenApi(source: unknown): {
       const api = raw['x-arbol-api'];
       const publication = raw['x-arbol-publish'];
       const owner = object(api) && typeof api.namespace === 'string' ? api.namespace : '';
-      const product = owner === 'agenda' || owner === 'raiz';
+      const product = owner === 'agenda' || owner === 'raiz' || owner === 'manglar';
       const groups = product ? [owner] : ['integrations', owner];
       if (
         !object(api) ||
@@ -243,17 +247,18 @@ export function preparePublicOpenApi(source: unknown): {
       }
       if (
         !Array.isArray(actorKinds) ||
-        actorKinds[0] !== 'user' ||
-        !(actorKinds.length === 1 || (actorKinds.length === 2 && actorKinds[1] === 'service')) ||
+        !((actorKinds.length === 1 && (actorKinds[0] === 'user' || actorKinds[0] === 'service')) ||
+          (actorKinds.length === 2 && actorKinds[0] === 'user' && actorKinds[1] === 'service')) ||
+        (!actorKinds.includes('user') && publication.mcp) ||
         !Array.isArray(raw.security) ||
-        !raw.security.some((grant) => object(grant) && Array.isArray(grant.arbolHuman)) ||
-        !raw.security.some((grant) => object(grant) && Array.isArray(grant.workosApiKey)) ||
+        raw.security.some((grant) => object(grant) && Array.isArray(grant.arbolHuman)) !== actorKinds.includes('user') ||
+        (actorKinds.includes('service') && !raw.security.some((grant) => object(grant) && Array.isArray(grant.workosApiKey))) ||
         !raw.security.every((grant) => object(grant) && Object.keys(grant).length === 1 &&
           ((Array.isArray(grant.arbolHuman) && grant.arbolHuman.length > 0 &&
             grant.arbolHuman.every((permission) => scopes.includes(permission))) ||
           (Array.isArray(grant.workosApiKey) && grant.workosApiKey.length === 0)))
       ) {
-        throw new Error(`${id}: expected explicit actors and arbolHuman and workosApiKey security`);
+        throw new Error(`${id}: security schemes must match the eligible actors`);
       }
       if (method === 'get' && effect !== 'read') {
         throw new Error(`${id}: GET cannot publish a mutation`);
@@ -330,7 +335,9 @@ export function preparePublicOpenApi(source: unknown): {
       )?.[1];
       const content =
         object(success) && object(success.content) ? success.content['application/json'] : undefined;
-      const data = successData(object(content) ? content.schema : undefined, schemas);
+      const responseSchema = object(content) ? content.schema : undefined;
+      const data = raw['x-arbol-bare-response'] === true && object(responseSchema)
+        ? responseSchema : successData(responseSchema, schemas);
       if (!data) {
         throw new Error(`${id}: the success response names no data schema`);
       }
@@ -351,6 +358,10 @@ export function preparePublicOpenApi(source: unknown): {
       operations.push({
         id,
         namespace: api.namespace,
+        allowUserSession: actorKinds.includes('user'),
+        bareResponse: raw['x-arbol-bare-response'] === true,
+        allowApiKey: raw.security.some((grant) => object(grant) && Array.isArray(grant.workosApiKey)),
+        actorKinds,
         resource: api.resource as string | null,
         verb: api.verb,
         method: method.toUpperCase() as Operation['method'],

@@ -2,6 +2,18 @@
 export const commands = {
   "agenda appointments change-status": {
     "operation": "agenda.appointments.changeStatus",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "appointments",
@@ -111,6 +123,18 @@ export const commands = {
   },
   "agenda appointments create": {
     "operation": "agenda.appointments.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "appointments",
@@ -312,6 +336,20 @@ export const commands = {
   },
   "agenda appointments get": {
     "operation": "agenda.appointments.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "appointments",
@@ -341,6 +379,20 @@ export const commands = {
   },
   "agenda appointments list": {
     "operation": "agenda.appointments.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "appointments",
@@ -748,6 +800,18 @@ export const commands = {
   },
   "agenda appointments reschedule": {
     "operation": "agenda.appointments.reschedule",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "appointments",
@@ -848,6 +912,20 @@ export const commands = {
   },
   "agenda appointments search": {
     "operation": "agenda.appointments.search",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "appointments",
@@ -1313,6 +1391,19 @@ export const commands = {
   },
   "agenda availability list": {
     "operation": "agenda.availability.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "availability",
@@ -1497,6 +1588,20 @@ export const commands = {
   },
   "agenda booking-locations list": {
     "operation": "agenda.bookingLocations.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookingLocations",
@@ -1615,6 +1720,20 @@ export const commands = {
   },
   "agenda booking-offerings list": {
     "operation": "agenda.bookingOfferings.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookingOfferings",
@@ -1780,6 +1899,20 @@ export const commands = {
   },
   "agenda booking-requirements get": {
     "operation": "agenda.bookingRequirements.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookingRequirements",
@@ -1856,6 +1989,20 @@ export const commands = {
   },
   "agenda booking-slots list": {
     "operation": "agenda.bookingSlots.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookingSlots",
@@ -2057,6 +2204,19 @@ export const commands = {
   },
   "agenda bookings cancel": {
     "operation": "agenda.bookings.cancel",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookings",
@@ -2142,6 +2302,19 @@ export const commands = {
   },
   "agenda bookings create": {
     "operation": "agenda.bookings.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookings",
@@ -2340,6 +2513,20 @@ export const commands = {
   },
   "agenda bookings get": {
     "operation": "agenda.bookings.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookings",
@@ -2413,6 +2600,20 @@ export const commands = {
   },
   "agenda bookings lookup": {
     "operation": "agenda.bookings.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookings",
@@ -2512,6 +2713,19 @@ export const commands = {
   },
   "agenda bookings reschedule": {
     "operation": "agenda.bookings.reschedule",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "bookings",
@@ -2598,6 +2812,19 @@ export const commands = {
   },
   "agenda first-availability get": {
     "operation": "agenda.firstAvailability.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "firstAvailability",
@@ -2751,6 +2978,19 @@ export const commands = {
   },
   "agenda locations list": {
     "operation": "agenda.locations.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "locations",
@@ -2826,6 +3066,20 @@ export const commands = {
   },
   "agenda nearest-booking-slots list": {
     "operation": "agenda.nearestBookingSlots.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "nearestBookingSlots",
@@ -3047,6 +3301,18 @@ export const commands = {
   },
   "agenda offerings create": {
     "operation": "agenda.offerings.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "offerings",
@@ -3313,6 +3579,19 @@ export const commands = {
   },
   "agenda offerings list": {
     "operation": "agenda.offerings.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "offerings",
@@ -3424,6 +3703,18 @@ export const commands = {
   },
   "agenda offerings update": {
     "operation": "agenda.offerings.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "offerings",
@@ -3678,6 +3969,18 @@ export const commands = {
   },
   "agenda resource-schedules update": {
     "operation": "agenda.resourceSchedules.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "resourceSchedules",
@@ -3841,6 +4144,18 @@ export const commands = {
   },
   "agenda resources create": {
     "operation": "agenda.resources.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "resources",
@@ -4019,6 +4334,19 @@ export const commands = {
   },
   "agenda resources list": {
     "operation": "agenda.resources.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "resources",
@@ -4172,6 +4500,18 @@ export const commands = {
   },
   "agenda resources update": {
     "operation": "agenda.resources.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "resources",
@@ -4359,6 +4699,18 @@ export const commands = {
   },
   "agenda schedule-rules create": {
     "operation": "agenda.scheduleRules.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "scheduleRules",
@@ -4567,6 +4919,19 @@ export const commands = {
   },
   "agenda schedule-rules list": {
     "operation": "agenda.scheduleRules.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "scheduleRules",
@@ -4654,6 +5019,18 @@ export const commands = {
   },
   "agenda schedule-rules update": {
     "operation": "agenda.scheduleRules.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "scheduleRules",
@@ -4879,6 +5256,18 @@ export const commands = {
   },
   "agenda services create": {
     "operation": "agenda.services.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "services",
@@ -4967,6 +5356,19 @@ export const commands = {
   },
   "agenda services list": {
     "operation": "agenda.services.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "services",
@@ -5066,6 +5468,18 @@ export const commands = {
   },
   "agenda services update": {
     "operation": "agenda.services.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "services",
@@ -5168,6 +5582,18 @@ export const commands = {
   },
   "agenda waitlist create": {
     "operation": "agenda.waitlist.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "waitlist",
@@ -5512,6 +5938,19 @@ export const commands = {
   },
   "agenda waitlist join": {
     "operation": "agenda.waitlist.join",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "waitlist",
@@ -5844,6 +6283,20 @@ export const commands = {
   },
   "agenda waitlist list": {
     "operation": "agenda.waitlist.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "agenda:viewer:read",
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "waitlist",
@@ -5955,6 +6408,18 @@ export const commands = {
   },
   "agenda waitlist update": {
     "operation": "agenda.waitlist.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "agenda:member:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "agenda",
       "waitlist",
@@ -6189,6 +6654,19 @@ export const commands = {
   },
   "integrations sanitas affiliations lookup": {
     "operation": "integrations.sanitas.affiliations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "sanitas:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "sanitas",
@@ -6319,8 +6797,758 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations sura affiliations lookup": {
+    "operation": "integrations.sura.affiliations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "sura:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact document number."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
+        "choices": [
+          "CC",
+          "CE",
+          "RC",
+          "TI"
+        ]
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "documentType"
+      ],
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "description": "Exact document number."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up eligibility",
+    "description": "Look up affiliate rights by exact document. Verified results for the same document and connection are reused for seven days. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura authorizations lookup": {
+    "operation": "integrations.sura.authorizations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "sura:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "authorizations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "authorizationNumber",
+        "flag": "authorization-number",
+        "kind": "string",
+        "required": true,
+        "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact patient document number."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
+        "choices": [
+          "CC",
+          "CE",
+          "RC",
+          "TI"
+        ]
+      },
+      {
+        "name": "issuerCode",
+        "flag": "issuer-code",
+        "kind": "string",
+        "required": true,
+        "description": "Issuer code before the first hyphen in the authorization identifier."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "authorizationNumber",
+        "documentNumber",
+        "documentType",
+        "issuerCode"
+      ],
+      "properties": {
+        "authorizationNumber": {
+          "type": "string",
+          "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Exact patient document number."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+        },
+        "issuerCode": {
+          "type": "string",
+          "description": "Issuer code before the first hyphen in the authorization identifier."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up an authorization",
+    "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization. It cannot search or list a patient’s authorizations: to check one, ask the person for its issuer code and number, and never say SURA is checking whether they have one. A pending or missing answer never means the patient has no authorization.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura connections create": {
+    "operation": "integrations.sura.connections.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "connections",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\s].*$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Start connection enrollment",
+    "description": "Open one short-lived enrollment link in the provider application. Supply the existing connection to replace a login.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura connections delete": {
+    "operation": "integrations.sura.connections.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "connectionId"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Revoke a provider connection",
+    "description": "Prevent this connection from executing any additional operation.",
+    "effect": "delete",
+    "confirmation": "Revoke a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations sura connections list": {
+    "operation": "integrations.sura.connections.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:read",
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": true,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": true,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "direction",
+        "limit"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List provider connections",
+    "description": "List connections visible to this member with their available actions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura copays lookup": {
+    "operation": "integrations.sura.copays.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "sura:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "copays",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact patient document number."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "Document type. Defaults to CC.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "year",
+        "flag": "year",
+        "kind": "string",
+        "required": true,
+        "description": "Explicit four-digit year for copay history, from 2000 to 2099."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "year"
+      ],
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "description": "Exact patient document number."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Document type. Defaults to CC."
+        },
+        "year": {
+          "type": "string",
+          "description": "Explicit four-digit year for copay history, from 2000 to 2099."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List copay history",
+    "description": "Read the exact CC patient's annual copay utilization history. Accumulated copays are historical amounts, not an outstanding balance or a current voucher quote. No history does not imply exemption. Incomplete or unknown provider responses fail closed. Never updates accumulated copays.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura operations get": {
+    "operation": "integrations.sura.operations.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "sura:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "operations",
+      "get"
+    ],
+    "pathField": "operationId",
+    "fields": [
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "operationId"
+      ],
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "description": "The operationId of the pending answer, exactly as it was returned."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get an operation",
+    "description": "Get the result of an earlier call that answered status \"pending\", by its operationId. SURA's portal does one thing at a time per account, so a call may wait its turn; it keeps running even if you stop waiting. Call this after retryAfterSeconds. It waits briefly and answers pending again while the operation is still running. Repeating the original call with the same arguments also returns the same operation.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations visoft appointment-receipts lookup": {
     "operation": "integrations.visoft.appointmentReceipts.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:appointments:read",
+        "visoft:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -6373,6 +7601,19 @@ export const commands = {
   },
   "integrations visoft appointments cancel": {
     "operation": "integrations.visoft.appointments.cancel",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -6572,6 +7813,19 @@ export const commands = {
   },
   "integrations visoft appointments create": {
     "operation": "integrations.visoft.appointments.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -6796,6 +8050,20 @@ export const commands = {
   },
   "integrations visoft appointments list": {
     "operation": "integrations.visoft.appointments.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:appointments:read",
+        "visoft:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -6921,6 +8189,20 @@ export const commands = {
   },
   "integrations visoft availability lookup": {
     "operation": "integrations.visoft.availability.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:appointments:read",
+        "visoft:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -7051,6 +8333,19 @@ export const commands = {
   },
   "integrations visoft clinic get": {
     "operation": "integrations.visoft.clinic.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:catalog:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -7086,6 +8381,19 @@ export const commands = {
   },
   "integrations visoft clinics list": {
     "operation": "integrations.visoft.clinics.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:catalog:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -7160,8 +8468,216 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations visoft connections create": {
+    "operation": "integrations.visoft.connections.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "connections",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\s].*$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Start connection enrollment",
+    "description": "Open one short-lived enrollment link in the provider application. Supply the existing connection to replace a login.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft connections delete": {
+    "operation": "integrations.visoft.connections.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "connectionId"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Revoke a provider connection",
+    "description": "Prevent this connection from executing any additional operation.",
+    "effect": "delete",
+    "confirmation": "Revoke a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations visoft connections list": {
+    "operation": "integrations.visoft.connections.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:read",
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": true,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": true,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "direction",
+        "limit"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List provider connections",
+    "description": "List connections visible to this member with their available actions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations visoft contracts list": {
     "operation": "integrations.visoft.contracts.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:catalog:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -7273,6 +8789,19 @@ export const commands = {
   },
   "integrations visoft patients correct": {
     "operation": "integrations.visoft.patients.correct",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:patients:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -7480,6 +9009,19 @@ export const commands = {
   },
   "integrations visoft patients create": {
     "operation": "integrations.visoft.patients.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:patients:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -8054,6 +9596,20 @@ export const commands = {
   },
   "integrations visoft patients lookup": {
     "operation": "integrations.visoft.patients.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:patients:read",
+        "visoft:patients:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -8144,6 +9700,19 @@ export const commands = {
   },
   "integrations visoft professionals list": {
     "operation": "integrations.visoft.professionals.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:catalog:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -8271,6 +9840,19 @@ export const commands = {
   },
   "integrations visoft service-catalog get": {
     "operation": "integrations.visoft.serviceCatalog.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:catalog:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -8346,6 +9928,19 @@ export const commands = {
   },
   "integrations visoft services list": {
     "operation": "integrations.visoft.services.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "visoft:catalog:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "integrations",
       "visoft",
@@ -8484,8 +10079,100 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar inbox create": {
+    "operation": "manglar.inbox.create",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "manglar:inbox:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "inbox",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "source",
+        "flag": "source",
+        "kind": "string",
+        "required": true,
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "source",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "extraction": {
+          "$ref": "#/components/schemas/ManglarExtraction"
+        },
+        "originals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ManglarOriginal"
+          },
+          "maxItems": 20000
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ManglarObjectRecord"
+          },
+          "maxItems": 20000
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Submit one source batch",
+    "description": "Send what one of the organization's systems holds, in one batch: the originals (every record whole, under the source's own names, names, documents, phones and text included), the FHIR objects read from them (a Patient, a Practitioner, a Coverage, an Encounter, a note as a Composition, an order, a result: any type, each pointing to its original), and the extraction (the run, the window it covered, and what it could not read). Any of the three may come alone. The batch is stored once per idempotency key and loaded in the order it was accepted. Keep resending the same batch with the same key until a receipt comes back, and only then send the next one. The receipt counts, by type and field, what no definition names and what an object was expected to carry and did not; nothing is refused for a gap.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz agents create": {
     "operation": "raiz.agents.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "agents",
@@ -8728,6 +10415,19 @@ export const commands = {
   },
   "raiz agents delete": {
     "operation": "raiz.agents.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "agents",
@@ -8760,6 +10460,20 @@ export const commands = {
   },
   "raiz agents get": {
     "operation": "raiz.agents.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "agents",
@@ -8808,6 +10522,20 @@ export const commands = {
   },
   "raiz agents list": {
     "operation": "raiz.agents.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "agents",
@@ -8943,6 +10671,19 @@ export const commands = {
   },
   "raiz agents update": {
     "operation": "raiz.agents.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "agents",
@@ -9245,6 +10986,19 @@ export const commands = {
   },
   "raiz bulletins create": {
     "operation": "raiz.bulletins.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "bulletins",
@@ -9341,6 +11095,19 @@ export const commands = {
   },
   "raiz bulletins delete": {
     "operation": "raiz.bulletins.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "bulletins",
@@ -9373,6 +11140,20 @@ export const commands = {
   },
   "raiz bulletins get": {
     "operation": "raiz.bulletins.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "bulletins",
@@ -9405,6 +11186,20 @@ export const commands = {
   },
   "raiz bulletins list": {
     "operation": "raiz.bulletins.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "bulletins",
@@ -9521,6 +11316,19 @@ export const commands = {
   },
   "raiz bulletins update": {
     "operation": "raiz.bulletins.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "bulletins",
@@ -9625,6 +11433,19 @@ export const commands = {
   },
   "raiz campaigns create": {
     "operation": "raiz.campaigns.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "campaigns",
@@ -9959,6 +11780,20 @@ export const commands = {
   },
   "raiz campaigns get": {
     "operation": "raiz.campaigns.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "campaigns",
@@ -10166,6 +12001,20 @@ export const commands = {
   },
   "raiz campaigns list": {
     "operation": "raiz.campaigns.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "campaigns",
@@ -10323,6 +12172,19 @@ export const commands = {
   },
   "raiz campaigns start": {
     "operation": "raiz.campaigns.start",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "campaigns",
@@ -10356,6 +12218,19 @@ export const commands = {
   },
   "raiz campaigns update": {
     "operation": "raiz.campaigns.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "campaigns",
@@ -10657,6 +12532,19 @@ export const commands = {
   },
   "raiz changes list": {
     "operation": "raiz.changes.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "changes",
@@ -10807,6 +12695,19 @@ export const commands = {
   },
   "raiz channels create": {
     "operation": "raiz.channels.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "channels",
@@ -11008,6 +12909,19 @@ export const commands = {
   },
   "raiz channels delete": {
     "operation": "raiz.channels.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "channels",
@@ -11040,6 +12954,20 @@ export const commands = {
   },
   "raiz channels get": {
     "operation": "raiz.channels.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "channels",
@@ -11088,6 +13016,20 @@ export const commands = {
   },
   "raiz channels list": {
     "operation": "raiz.channels.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "channels",
@@ -11235,6 +13177,19 @@ export const commands = {
   },
   "raiz channels renew-setup": {
     "operation": "raiz.channels.renewSetup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "channels",
@@ -11268,6 +13223,19 @@ export const commands = {
   },
   "raiz channels update": {
     "operation": "raiz.channels.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "channels",
@@ -11544,6 +13512,19 @@ export const commands = {
   },
   "raiz channels verify": {
     "operation": "raiz.channels.verify",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "channels",
@@ -11600,6 +13581,19 @@ export const commands = {
   },
   "raiz connections list": {
     "operation": "raiz.connections.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "connections",
@@ -11674,6 +13668,20 @@ export const commands = {
   },
   "raiz contacts count": {
     "operation": "raiz.contacts.count",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "contacts",
@@ -11772,6 +13780,19 @@ export const commands = {
   },
   "raiz contacts create": {
     "operation": "raiz.contacts.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "contacts",
@@ -11885,6 +13906,20 @@ export const commands = {
   },
   "raiz contacts get": {
     "operation": "raiz.contacts.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "contacts",
@@ -11986,6 +14021,19 @@ export const commands = {
   },
   "raiz contacts import": {
     "operation": "raiz.contacts.import",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "contacts",
@@ -12052,6 +14100,20 @@ export const commands = {
   },
   "raiz contacts list": {
     "operation": "raiz.contacts.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "contacts",
@@ -12233,6 +14295,19 @@ export const commands = {
   },
   "raiz contacts update": {
     "operation": "raiz.contacts.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "contacts",
@@ -12369,6 +14444,19 @@ export const commands = {
   },
   "raiz conversations continue": {
     "operation": "raiz.conversations.continue",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "conversations",
@@ -12475,6 +14563,20 @@ export const commands = {
   },
   "raiz conversations count": {
     "operation": "raiz.conversations.count",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:read",
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "conversations",
@@ -13038,6 +15140,19 @@ export const commands = {
   },
   "raiz conversations delete": {
     "operation": "raiz.conversations.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "conversations",
@@ -13070,6 +15185,20 @@ export const commands = {
   },
   "raiz conversations get": {
     "operation": "raiz.conversations.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:read",
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "conversations",
@@ -13171,6 +15300,20 @@ export const commands = {
   },
   "raiz conversations list": {
     "operation": "raiz.conversations.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:read",
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "conversations",
@@ -13805,6 +15948,19 @@ export const commands = {
   },
   "raiz conversations send": {
     "operation": "raiz.conversations.send",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "conversations",
@@ -14004,6 +16160,19 @@ export const commands = {
   },
   "raiz conversations update": {
     "operation": "raiz.conversations.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "conversations",
@@ -14200,6 +16369,19 @@ export const commands = {
   },
   "raiz definitions create": {
     "operation": "raiz.definitions.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "definitions",
@@ -14472,6 +16654,20 @@ export const commands = {
   },
   "raiz definitions get": {
     "operation": "raiz.definitions.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "definitions",
@@ -14504,6 +16700,20 @@ export const commands = {
   },
   "raiz definitions list": {
     "operation": "raiz.definitions.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "definitions",
@@ -14650,6 +16860,19 @@ export const commands = {
   },
   "raiz definitions update": {
     "operation": "raiz.definitions.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "definitions",
@@ -14938,6 +17161,19 @@ export const commands = {
   },
   "raiz eval-cases create": {
     "operation": "raiz.evalCases.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "evalCases",
@@ -15053,6 +17289,20 @@ export const commands = {
   },
   "raiz eval-cases list": {
     "operation": "raiz.evalCases.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "evalCases",
@@ -15215,6 +17465,19 @@ export const commands = {
   },
   "raiz eval-cases update": {
     "operation": "raiz.evalCases.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "evalCases",
@@ -15359,6 +17622,19 @@ export const commands = {
   },
   "raiz eval-runs create": {
     "operation": "raiz.evalRuns.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "evalRuns",
@@ -15580,6 +17856,20 @@ export const commands = {
   },
   "raiz eval-runs get": {
     "operation": "raiz.evalRuns.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "evalRuns",
@@ -15681,6 +17971,19 @@ export const commands = {
   },
   "raiz facts create": {
     "operation": "raiz.facts.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "facts",
@@ -15855,6 +18158,19 @@ export const commands = {
   },
   "raiz facts update": {
     "operation": "raiz.facts.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "facts",
@@ -15913,6 +18229,19 @@ export const commands = {
   },
   "raiz knowledge create": {
     "operation": "raiz.knowledge.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "knowledge",
@@ -16054,6 +18383,20 @@ export const commands = {
   },
   "raiz knowledge get": {
     "operation": "raiz.knowledge.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "knowledge",
@@ -16102,6 +18445,20 @@ export const commands = {
   },
   "raiz knowledge list": {
     "operation": "raiz.knowledge.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "knowledge",
@@ -16276,6 +18633,20 @@ export const commands = {
   },
   "raiz knowledge search": {
     "operation": "raiz.knowledge.search",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "knowledge",
@@ -16415,6 +18786,19 @@ export const commands = {
   },
   "raiz knowledge update": {
     "operation": "raiz.knowledge.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "knowledge",
@@ -16546,6 +18930,20 @@ export const commands = {
   },
   "raiz models list": {
     "operation": "raiz.models.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "models",
@@ -16620,6 +19018,20 @@ export const commands = {
   },
   "raiz organization get": {
     "operation": "raiz.organization.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "organization",
@@ -16640,6 +19052,19 @@ export const commands = {
   },
   "raiz organization send-daily-report": {
     "operation": "raiz.organization.sendDailyReport",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "organization",
@@ -16661,6 +19086,19 @@ export const commands = {
   },
   "raiz organization update": {
     "operation": "raiz.organization.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "organization",
@@ -17232,6 +19670,19 @@ export const commands = {
   },
   "raiz profiles create": {
     "operation": "raiz.profiles.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "profiles",
@@ -17446,6 +19897,20 @@ export const commands = {
   },
   "raiz profiles get": {
     "operation": "raiz.profiles.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "profiles",
@@ -17478,6 +19943,20 @@ export const commands = {
   },
   "raiz profiles list": {
     "operation": "raiz.profiles.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "profiles",
@@ -17591,6 +20070,19 @@ export const commands = {
   },
   "raiz profiles update": {
     "operation": "raiz.profiles.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "profiles",
@@ -17774,6 +20266,19 @@ export const commands = {
   },
   "raiz reports get": {
     "operation": "raiz.reports.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "reports",
@@ -17973,6 +20478,19 @@ export const commands = {
   },
   "raiz suppressions create": {
     "operation": "raiz.suppressions.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "suppressions",
@@ -18106,6 +20624,20 @@ export const commands = {
   },
   "raiz suppressions list": {
     "operation": "raiz.suppressions.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "suppressions",
@@ -18220,6 +20752,19 @@ export const commands = {
   },
   "raiz tasks cancel": {
     "operation": "raiz.tasks.cancel",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "tasks",
@@ -18253,6 +20798,20 @@ export const commands = {
   },
   "raiz tasks get": {
     "operation": "raiz.tasks.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "tasks",
@@ -18285,6 +20844,20 @@ export const commands = {
   },
   "raiz tasks list": {
     "operation": "raiz.tasks.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "tasks",
@@ -18427,6 +21000,19 @@ export const commands = {
   },
   "raiz tasks retry": {
     "operation": "raiz.tasks.retry",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "tasks",
@@ -18460,6 +21046,19 @@ export const commands = {
   },
   "raiz templates create": {
     "operation": "raiz.templates.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "templates",
@@ -18823,6 +21422,20 @@ export const commands = {
   },
   "raiz templates list": {
     "operation": "raiz.templates.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "templates",
@@ -18944,6 +21557,19 @@ export const commands = {
   },
   "raiz voices list": {
     "operation": "raiz.voices.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
     "sdkPath": [
       "raiz",
       "voices",
@@ -125181,6 +127807,185 @@ export const schemaComponents = {
       }
     }
   },
+  "ConnectionInvitation": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "enrollmentUrl",
+      "expiresAt"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "enrollmentUrl": {
+        "type": "string",
+        "format": "uri",
+        "description": "One-time interactive enrollment URL. Never log or forward."
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ConnectionInvitationResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/ConnectionInvitation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ConnectionNotFoundError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ConnectionNotFoundFailure": {
+    "type": "object",
+    "description": "The organization has no such connection.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_FOUND"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "CreateConnectionBody": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "DeletedObject": {
+    "type": "object",
+    "required": [
+      "id",
+      "deleted"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The id of the deleted resource."
+      },
+      "deleted": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "DeletedObjectResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/DeletedObject"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "Empty": {
     "type": "object",
     "description": "No fields.",
@@ -125385,6 +128190,1181 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "ManglarBatchCheck": {
+    "type": "object",
+    "required": [
+      "definitions",
+      "unknownTypes",
+      "unknownFields",
+      "unknownLinks",
+      "missing"
+    ],
+    "properties": {
+      "definitions": {
+        "type": "string",
+        "description": "The release of the definitions it was measured against."
+      },
+      "unknownTypes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "name",
+            "objects"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "The object type."
+            },
+            "name": {
+              "type": "string",
+              "description": "The property, the link, or '' for the type itself."
+            },
+            "objects": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many objects of the batch it concerns."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Object types no definition names: stored as sent."
+      },
+      "unknownFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "name",
+            "objects"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "The object type."
+            },
+            "name": {
+              "type": "string",
+              "description": "The property, the link, or '' for the type itself."
+            },
+            "objects": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many objects of the batch it concerns."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Properties in props no definition of the object's type names: stored as sent."
+      },
+      "unknownLinks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "name",
+            "objects"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "The object type."
+            },
+            "name": {
+              "type": "string",
+              "description": "The property, the link, or '' for the type itself."
+            },
+            "objects": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many objects of the batch it concerns."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Links no definition of the object's type names: stored as sent."
+      },
+      "missing": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "name",
+            "objects"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "The object type."
+            },
+            "name": {
+              "type": "string",
+              "description": "The property, the link, or '' for the type itself."
+            },
+            "objects": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many objects of the batch it concerns."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Fields an object of the type is expected to carry and did not, unless the extraction said the source cannot give them (notRead \"<Type>.<field>\")."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarBatchEmptyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/batch-empty"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "BATCH_EMPTY"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarBatchKeyReusedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/batch-key-reused"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "BATCH_KEY_REUSED"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarBatchTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/batch-too-large"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "BATCH_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarDocumentInvalidProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/document-invalid"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "DOCUMENT_INVALID"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarExtraction": {
+    "type": "object",
+    "required": [
+      "id",
+      "complete"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+        "description": "The sender's id of the run. Every batch of the run carries it; the last one says it is complete."
+      },
+      "startedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "An instant with its offset, such as 2026-12-05T08:30:00-05:00."
+      },
+      "finishedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the run ended, on its last batch."
+      },
+      "window": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "An instant with its offset, such as 2026-12-05T08:30:00-05:00."
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "An instant with its offset, such as 2026-12-05T08:30:00-05:00."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The changes of the source the run covers."
+      },
+      "everyMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 43200,
+        "description": "How often the sender runs, so a late run can be told from a quiet source."
+      },
+      "complete": {
+        "type": "boolean",
+        "description": "true on the batch that ends the run: everything it read was sent."
+      },
+      "records": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "How many records of each record type the run read, to compare with what arrived."
+      },
+      "notRead": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "what",
+            "why"
+          ],
+          "properties": {
+            "what": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A record type, a file, or a field as <Type>.<field> (such as Encounter.practitioner) the source cannot give: that field then stops counting as missing for this source."
+            },
+            "why": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "The reason, in the sender's words."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 500
+      },
+      "scope": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "description": "What else the sender wants to say about the run."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarInboxBatch": {
+    "type": "object",
+    "required": [
+      "source",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "extraction": {
+        "$ref": "#/components/schemas/ManglarExtraction"
+      },
+      "originals": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarOriginal"
+        },
+        "maxItems": 20000
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarObjectRecord"
+        },
+        "maxItems": 20000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarInboxReceipt": {
+    "type": "object",
+    "required": [
+      "batchId",
+      "sequence",
+      "lines",
+      "receivedAt",
+      "duplicate",
+      "check"
+    ],
+    "properties": {
+      "batchId": {
+        "type": "string",
+        "description": "The id Manglar gave the batch; resending it keeps the same id."
+      },
+      "sequence": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The order the warehouse loads the batch in."
+      },
+      "lines": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many records the batch holds."
+      },
+      "receivedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When Manglar first stored the batch."
+      },
+      "duplicate": {
+        "type": "boolean",
+        "description": "Whether this batch was already stored under the same key."
+      },
+      "check": {
+        "$ref": "#/components/schemas/ManglarBatchCheck"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarInternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarInvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ManglarLineTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/line-too-large"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "LINE_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarObjectRecord": {
+    "type": "object",
+    "required": [
+      "type",
+      "id"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,63}$",
+        "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The source's own stable id for this object. With its type and source it is the object's identity: sending it again replaces the object."
+      },
+      "original": {
+        "type": "object",
+        "required": [
+          "recordType",
+          "id"
+        ],
+        "properties": {
+          "recordType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The source's own name for the kind of record, as the original says it."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001F]+$",
+            "description": "The original's own id in the source."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The original this object was read from."
+      },
+      "identifier": {
+        "type": "object",
+        "required": [
+          "system",
+          "value"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A national register that identifies this kind of thing across sources: a site by its REPS code, a payer by its EAPB code, a professional by their document."
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false,
+        "description": "The identifier that makes two sources name the same site, payer or professional. Objects that share one are one entity."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/ManglarPatientDocument",
+        "description": "The person the object is about, by document. Leave it out for an object about no one person, such as a site or a payer."
+      },
+      "effectiveAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it happened clinically, with its offset."
+      },
+      "endsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When a period it spans ends, such as a coverage or an admission."
+      },
+      "recordedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the source recorded it, if it says."
+      },
+      "status": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "Its status, in FHIR terms when the sender knows them."
+      },
+      "code": {
+        "type": "object",
+        "required": [
+          "system",
+          "code"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\s]+$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or its URI, or the source's own catalog by a bare lowercase name such as exam or service."
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^\\u0000-\\u001F]+$",
+            "description": "The code as the system writes it. CIE codes may keep their dot; Manglar removes it."
+          }
+        },
+        "additionalProperties": false
+      },
+      "encounter": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The Encounter it belongs to."
+      },
+      "practitioner": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The Practitioner who ordered, wrote or performed it."
+      },
+      "site": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The Location where it happened."
+      },
+      "payer": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The Organization that pays for it."
+      },
+      "props": {
+        "type": "object",
+        "patternProperties": {
+          "^[a-zA-Z][A-Za-z0-9_]{0,63}$": {}
+        },
+        "additionalProperties": false,
+        "description": "Every other property of the object, by its FHIR name or a declared extension's: a value, its unit, a quantity, a class, a professional's name and document, a note's sections. A value may be nested. A property no definition names is stored and counted in the receipt."
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][A-Za-z0-9]{0,63}$",
+              "description": "The link's FHIR name: basedOn, reason, partOf, result, replaces, ..."
+            },
+            "to": {
+              "type": "object",
+              "required": [
+                "type",
+                "id"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z]{1,63}$",
+                  "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[^\\u0000-\\u001F]+$",
+                  "description": "Another object's own id in the source; it names an object of the matching type."
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,31}$",
+                  "description": "The target's source, when it is another system of the same organization."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 256,
+        "description": "The other objects it points to, besides its encounter, professional, site and payer."
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "true only when the source deleted the object. A cancelled or revoked object is a status, not a deletion."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarOriginal": {
+    "type": "object",
+    "required": [
+      "recordType",
+      "id",
+      "body"
+    ],
+    "properties": {
+      "recordType": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "The source's own name for this kind of record: its table, file or message type."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The source's own id of the record. Sending the same id again with another body is a new version."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/ManglarPatientDocument",
+        "description": "The person the record is about, by document, when there is one."
+      },
+      "recordedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the source recorded it, if it says."
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "true only when the source deleted the record."
+      },
+      "body": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "description": "Every field of the record, under the names the source gives them and nested as the source nests them: names, documents, phones and free text included. Nothing is dropped."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarPatientDocument": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "PPT"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "RUT"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          }
+        ],
+        "description": "The national document type of the RDA, such as CC, TI or PPT."
+      },
+      "documentNumber": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 32,
+        "pattern": "^[0-9A-Za-z .-]+$",
+        "description": "The document number. Spaces, dots and dashes are ignored; letters are read as uppercase."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarProblem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
+  },
+  "ManglarRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarRequestTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "REQUEST_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarSourceReservedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/source-reserved"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "SOURCE_RESERVED"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarUnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarUnsupportedMediaTypeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_MEDIA_TYPE"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarUpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "NativeConnection": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "name",
+      "revision",
+      "status",
+      "actions",
+      "verifiedAt",
+      "expiresAt"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "revision": {
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "expired"
+          },
+          {
+            "type": "string",
+            "const": "revoked"
+          }
+        ]
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "use"
+            },
+            {
+              "type": "string",
+              "const": "manage"
+            },
+            {
+              "type": "string",
+              "const": "delegate"
+            }
+          ]
+        }
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expiresAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "NativeConnectionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/NativeConnection"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "NativeConnectionPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/NativeConnectionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
   },
   "OrganizationId": {
     "type": "string",
@@ -147327,52 +151307,6 @@ export const schemaComponents = {
       }
     }
   },
-  "RaizDeletedObject": {
-    "type": "object",
-    "required": [
-      "id",
-      "deleted"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "description": "The id of the deleted resource."
-      },
-      "deleted": {
-        "type": "boolean",
-        "const": true
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizDeletedObjectResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/RaizDeletedObject"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "RaizDeleteInboxSessionBody": {
     "type": "object",
     "required": [
@@ -168044,6 +171978,3031 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "SuraAffiliation": {
+    "type": "object",
+    "required": [
+      "active",
+      "affiliateType",
+      "ai_hint",
+      "documentNumber",
+      "documentType",
+      "incomeGroup",
+      "ok",
+      "outcome",
+      "plans",
+      "providerCode",
+      "providerStatus"
+    ],
+    "properties": {
+      "active": {
+        "type": "boolean",
+        "const": true
+      },
+      "affiliateType": {
+        "type": "string"
+      },
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ]
+      },
+      "incomeGroup": {
+        "type": "string"
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "outcome": {
+        "type": "string",
+        "const": "eligible"
+      },
+      "plans": {
+        "type": "string"
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "providerStatus": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraAppointment": {
+    "type": "object",
+    "required": [
+      "cancellable",
+      "date",
+      "place",
+      "professional",
+      "service",
+      "serviceId",
+      "startsAt",
+      "time"
+    ],
+    "properties": {
+      "cancellable": {
+        "type": "boolean",
+        "description": "False for an appointment at another clinic: read it out, but it cannot be cancelled here."
+      },
+      "date": {
+        "type": "string",
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28.",
+        "deprecated": true
+      },
+      "place": {
+        "type": "string",
+        "description": "The clinic it is at. Say it only when the caller asks where."
+      },
+      "professional": {
+        "type": "string",
+        "description": "Say it only when the caller asks who."
+      },
+      "service": {
+        "type": "string",
+        "description": "What it is for: read it out with the date and the time."
+      },
+      "serviceId": {
+        "type": "string",
+        "description": "Internal; never read it out."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The appointment's moment, with the clinic's offset: cancel it with this value."
+      },
+      "time": {
+        "type": "string",
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28.",
+        "deprecated": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraAppointmentPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAppointment"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraAuthorization": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "authorizationNumber",
+      "documentNumber",
+      "documentType",
+      "expiresOn",
+      "fees",
+      "incomeGroup",
+      "issuedOn",
+      "issuerCode",
+      "ok",
+      "outcome",
+      "procedures",
+      "providerCode",
+      "providerStatus",
+      "receivingProvider"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "authorizationNumber": {
+        "type": "string"
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ]
+      },
+      "expiresOn": {
+        "type": "string",
+        "description": "YYYY/MM/DD, as SURA writes it."
+      },
+      "fees": {
+        "type": "object",
+        "required": [
+          "affiliateReportedPaidAmount",
+          "chargeType",
+          "copayMaximumAmount",
+          "copayPercentage",
+          "currency",
+          "fixedFeeAmount",
+          "institutionReportedAmount",
+          "outstandingBalance"
+        ],
+        "properties": {
+          "affiliateReportedPaidAmount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chargeType": {
+            "type": "string",
+            "description": "COPAGO, CUOTA MODERADORA, COTIZANTE EXENTO or NO VERIFICADO."
+          },
+          "copayMaximumAmount": {
+            "type": "null"
+          },
+          "copayPercentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "const": "COP"
+          },
+          "fixedFeeAmount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "institutionReportedAmount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outstandingBalance": {
+            "type": "null"
+          }
+        },
+        "additionalProperties": true
+      },
+      "incomeGroup": {
+        "type": "string"
+      },
+      "issuedOn": {
+        "type": "string",
+        "description": "YYYY/MM/DD, as SURA writes it."
+      },
+      "issuerCode": {
+        "type": "string"
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "outcome": {
+        "type": "string",
+        "const": "found"
+      },
+      "procedures": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "description",
+                "quantity"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "The Suracups code SURA authorized."
+                },
+                "description": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What it covers. Null means the portal did not establish it, never that it covers nothing."
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "GENERADA, ENTREGADA, POR CONVENIO, ANULADA or PAGADA. A GENERADA authorization is issued and not yet delivered; an ANULADA one no longer serves."
+      },
+      "receivingProvider": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "branchCode",
+              "branchName",
+              "documentNumber",
+              "name"
+            ],
+            "properties": {
+              "branchCode": {
+                "type": "string"
+              },
+              "branchName": {
+                "type": "string"
+              },
+              "documentNumber": {
+                "type": "string",
+                "description": "The provider's identification number, without its type."
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraAvailability": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "date",
+      "ok",
+      "otherDates",
+      "otherProfessionals",
+      "patient",
+      "plan",
+      "professional",
+      "service",
+      "times"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The day shown, YYYY-MM-DD."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "otherDates": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Other days that month with room."
+      },
+      "otherProfessionals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Other doctors who see this service."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/SuraAvailabilityPatient"
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The coverage the portal itself applied."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "times": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The hours that may be booked that day, HH:MM."
+      },
+      "days": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraCalendarDay"
+        },
+        "description": "Every day of that month for this professional, so a day with no hours says why. Empty only when SURA's calendar could not be read. Absent on older saved results; absence does not establish a day state."
+      },
+      "reserved": {
+        "type": "boolean",
+        "description": "True when the day's only free slot is held for the primary-care IPS until 24 hours before it; times leaves it out. Absent on older saved results; absence does not mean false."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraAvailabilityPatient": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "fullName",
+      "primaryIps"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "type": "string"
+      },
+      "fullName": {
+        "type": "string"
+      },
+      "primaryIps": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The primary-care IPS SURA has assigned to the patient."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraAvailableDay": {
+    "type": "object",
+    "required": [
+      "date",
+      "professional"
+    ],
+    "properties": {
+      "date": {
+        "type": "string"
+      },
+      "professional": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraBookedAppointment": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "booked",
+      "date",
+      "ok",
+      "patient",
+      "plan",
+      "professional",
+      "service",
+      "startsAt",
+      "time"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "booked": {
+        "type": "boolean",
+        "const": true
+      },
+      "date": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "patient": {
+        "type": "string",
+        "description": "The patient's full name."
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The appointment's moment, with the clinic's offset."
+      },
+      "time": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraCalendarDay": {
+    "type": "object",
+    "required": [
+      "date",
+      "status"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "available"
+          },
+          {
+            "type": "string",
+            "const": "full"
+          },
+          {
+            "type": "string",
+            "const": "no_agenda"
+          }
+        ],
+        "description": "available: it has free slots. full: it has an agenda with none free. no_agenda: the professional has no agenda that day."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraCancelledAppointment": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "cancelled",
+      "date",
+      "ok",
+      "service",
+      "startsAt",
+      "time"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "cancelled": {
+        "type": "boolean",
+        "const": true
+      },
+      "date": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "service": {
+        "type": "string"
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The appointment's moment, with the clinic's offset."
+      },
+      "time": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraConnectionNotConfiguredFailure": {
+    "type": "object",
+    "description": "The organization has no SURA connection that can run this operation.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "CONNECTION_NOT_CONFIGURED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SuraCopayEntry": {
+    "type": "object",
+    "required": [
+      "authorizationNumber",
+      "copayAmount",
+      "feeCopayAmount",
+      "issuedOn",
+      "planComplementaryAmount",
+      "providerStatus"
+    ],
+    "properties": {
+      "authorizationNumber": {
+        "type": "string"
+      },
+      "copayAmount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "feeCopayAmount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "issuedOn": {
+        "type": "string",
+        "description": "YYYY/MM/DD, as SURA writes it."
+      },
+      "planComplementaryAmount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "providerStatus": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  },
+  "SuraCopayHistory": {
+    "type": "object",
+    "required": [
+      "accumulatedCopayAmount",
+      "ai_hint",
+      "currency",
+      "documentNumber",
+      "documentType",
+      "entries",
+      "ok",
+      "outcome",
+      "year"
+    ],
+    "properties": {
+      "accumulatedCopayAmount": {
+        "type": "number",
+        "description": "Historical total for the year, not a balance to pay."
+      },
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "currency": {
+        "type": "string",
+        "const": "COP"
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "type": "string",
+        "const": "CC"
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraCopayEntry"
+        }
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "outcome": {
+        "type": "string",
+        "const": "found"
+      },
+      "year": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraGetOperationBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraGetOperationBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraGetOperationBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CREDENTIALS_REJECTED": "#/components/schemas/SuraPortalCredentialsRejectedFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    }
+  },
+  "SuraGetOperationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraGetOperationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraGetOperationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SuraPortalSessionConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_SESSION_CONFLICT": "#/components/schemas/SuraPortalSessionConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    }
+  },
+  "SuraGetOperationResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPatientNotFound",
+        "description": "No patient with that exact document type and number."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationPatientNotFound",
+        "description": "No patient with that document; this does not prove the person has no appointment."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPatientFound",
+        "description": "The patient the portal holds for that exact document."
+      },
+      {
+        "$ref": "#/components/schemas/SuraServicePage"
+      },
+      {
+        "$ref": "#/components/schemas/SuraAvailability",
+        "description": "The free times for one patient and one service on one day."
+      },
+      {
+        "$ref": "#/components/schemas/SuraSchedule",
+        "description": "The professional’s administrative schedule and current capacity, without patient data. Not a patient-specific booking offer."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationExistingAppointment",
+        "description": "An appointment of the requested service already exists; nothing new was searched."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationAvailable",
+        "description": "Free times were found. Nothing has been booked."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationNoSlots",
+        "description": "No free time in what was searched; this does not prove the whole agenda is full."
+      },
+      {
+        "$ref": "#/components/schemas/SuraBookedAppointment",
+        "description": "The appointment exists in the portal."
+      },
+      {
+        "$ref": "#/components/schemas/SuraAppointmentPage"
+      },
+      {
+        "$ref": "#/components/schemas/SuraCancelledAppointment",
+        "description": "The appointment is cancelled in the portal."
+      },
+      {
+        "$ref": "#/components/schemas/SuraAffiliation",
+        "description": "SURA confirms full coverage rights. This authorizes no procedure and sets no charge."
+      },
+      {
+        "$ref": "#/components/schemas/SuraNoContract",
+        "description": "SURA reports no contract for the document; it does not mean inactive."
+      },
+      {
+        "$ref": "#/components/schemas/SuraAuthorization",
+        "description": "An existing authorization: the charge it states, what it covers and who must attend it."
+      },
+      {
+        "$ref": "#/components/schemas/SuraCopayHistory",
+        "description": "The patient's copay use in the year asked for."
+      },
+      {
+        "$ref": "#/components/schemas/SuraNoCopayHistory",
+        "description": "SURA reports no copay use that year; this proves no exemption."
+      }
+    ]
+  },
+  "SuraGetOperationResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SuraGetOperationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupAuthorizationBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraLookupAuthorizationBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupAuthorizationBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CREDENTIALS_REJECTED": "#/components/schemas/SuraPortalCredentialsRejectedFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    }
+  },
+  "SuraLookupAuthorizationBody": {
+    "type": "object",
+    "required": [
+      "authorizationNumber",
+      "documentNumber",
+      "documentType",
+      "issuerCode"
+    ],
+    "properties": {
+      "authorizationNumber": {
+        "type": "string",
+        "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact patient document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+      },
+      "issuerCode": {
+        "type": "string",
+        "description": "Issuer code before the first hyphen in the authorization identifier."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraLookupAuthorizationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraLookupAuthorizationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupAuthorizationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SuraPortalSessionConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_SESSION_CONFLICT": "#/components/schemas/SuraPortalSessionConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    }
+  },
+  "SuraLookupAuthorizationResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraAuthorization",
+        "description": "An existing authorization: the charge it states, what it covers and who must attend it."
+      }
+    ]
+  },
+  "SuraLookupAuthorizationResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SuraLookupAuthorizationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupCopayHistoryBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraLookupCopayHistoryBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupCopayHistoryBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CREDENTIALS_REJECTED": "#/components/schemas/SuraPortalCredentialsRejectedFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    }
+  },
+  "SuraLookupCopayHistoryBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "year"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact patient document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Document type. Defaults to CC."
+      },
+      "year": {
+        "type": "string",
+        "description": "Explicit four-digit year for copay history, from 2000 to 2099."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraLookupCopayHistoryConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraLookupCopayHistoryConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupCopayHistoryConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SuraPortalSessionConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_SESSION_CONFLICT": "#/components/schemas/SuraPortalSessionConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    }
+  },
+  "SuraLookupCopayHistoryResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraCopayHistory",
+        "description": "The patient's copay use in the year asked for."
+      },
+      {
+        "$ref": "#/components/schemas/SuraNoCopayHistory",
+        "description": "SURA reports no copay use that year; this proves no exemption."
+      }
+    ]
+  },
+  "SuraLookupCopayHistoryResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SuraLookupCopayHistoryResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupEligibilityBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraLookupEligibilityBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupEligibilityBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CREDENTIALS_REJECTED": "#/components/schemas/SuraPortalCredentialsRejectedFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    }
+  },
+  "SuraLookupEligibilityBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraLookupEligibilityConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraLookupEligibilityConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraLookupEligibilityConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SuraPortalSessionConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_SESSION_CONFLICT": "#/components/schemas/SuraPortalSessionConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    }
+  },
+  "SuraLookupEligibilityResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraAffiliation",
+        "description": "SURA confirms full coverage rights. This authorizes no procedure and sets no charge."
+      },
+      {
+        "$ref": "#/components/schemas/SuraNoContract",
+        "description": "SURA reports no contract for the document; it does not mean inactive."
+      }
+    ]
+  },
+  "SuraLookupEligibilityResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SuraLookupEligibilityResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraNoContract": {
+    "type": "object",
+    "required": [
+      "active",
+      "ai_hint",
+      "documentNumber",
+      "documentType",
+      "ok",
+      "outcome",
+      "providerCode",
+      "providerStatus"
+    ],
+    "properties": {
+      "active": {
+        "type": "null"
+      },
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ]
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "outcome": {
+        "type": "string",
+        "const": "noContract"
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "providerStatus": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraNoCopayHistory": {
+    "type": "object",
+    "required": [
+      "accumulatedCopayAmount",
+      "ai_hint",
+      "currency",
+      "documentNumber",
+      "documentType",
+      "entries",
+      "ok",
+      "outcome",
+      "providerCode",
+      "year"
+    ],
+    "properties": {
+      "accumulatedCopayAmount": {
+        "type": "null"
+      },
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "currency": {
+        "type": "string",
+        "const": "COP"
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "type": "string",
+        "const": "CC"
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraCopayEntry"
+        },
+        "maxItems": 0
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "outcome": {
+        "type": "string",
+        "const": "noCopayHistory"
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "year": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraOpening": {
+    "type": "object",
+    "required": [
+      "date",
+      "time",
+      "startsAt",
+      "professional"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "time": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The opening's moment, with the clinic's offset: book it with appointments.create."
+      },
+      "professional": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPatient": {
+    "type": "object",
+    "required": [
+      "age",
+      "birthDate",
+      "city",
+      "documentNumber",
+      "documentType",
+      "entitlementStatus",
+      "firstSurname",
+      "fullName",
+      "givenNames",
+      "plan",
+      "primaryIps",
+      "secondSurname",
+      "sex"
+    ],
+    "properties": {
+      "age": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "city": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "entitlementStatus": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "firstSurname": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fullName": {
+        "type": "string"
+      },
+      "givenNames": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The coverage the portal assigns itself."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "primaryIps": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The primary-care IPS SURA has assigned to the patient."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "secondSurname": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": true
+  },
+  "SuraPatientFound": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "found",
+      "ok",
+      "patient"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "found": {
+        "type": "boolean",
+        "const": true
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "patient": {
+        "$ref": "#/components/schemas/SuraPatient"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPatientNotFound": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "documentNumber",
+      "documentType",
+      "found",
+      "ok"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "type": "string"
+      },
+      "found": {
+        "type": "boolean",
+        "const": false
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPendingResult": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "ok",
+      "operationId",
+      "position",
+      "retryAfterSeconds",
+      "status"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "operationId": {
+        "type": "string",
+        "description": "Pass it to operations.get, or repeat the identical call, to receive the result."
+      },
+      "position": {
+        "type": "integer",
+        "description": "Place in the connection's queue; 0 while it runs.",
+        "minimum": 0
+      },
+      "retryAfterSeconds": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "status": {
+        "type": "string",
+        "const": "pending"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPortalCredentialsRejectedFailure": {
+    "type": "object",
+    "description": "SURA rejected this connection's portal credentials or authenticator code.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PORTAL_CREDENTIALS_REJECTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SuraPortalSessionConflictFailure": {
+    "type": "object",
+    "description": "SURA already has an active session for this account. Close that session before retrying.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PORTAL_SESSION_CONFLICT"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SuraPortalUnavailableFailure": {
+    "type": "object",
+    "description": "The SURA portal did not answer this request.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "PORTAL_UNAVAILABLE"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "SuraPreparationAvailable": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "date",
+      "ok",
+      "otherDates",
+      "otherProfessionals",
+      "patient",
+      "plan",
+      "professional",
+      "service",
+      "times",
+      "appointments",
+      "booking",
+      "searched",
+      "status"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The day shown, YYYY-MM-DD."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "otherDates": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Other days that month with room."
+      },
+      "otherProfessionals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Other doctors who see this service."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/SuraAvailabilityPatient"
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The coverage the portal itself applied."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "times": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The hours that may be booked that day, HH:MM."
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraOpening"
+        },
+        "maxItems": 3
+      },
+      "nextDates": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAvailableDay"
+        },
+        "description": "Known available calendar days, not verified hours and not reservations."
+      },
+      "searchComplete": {
+        "type": "boolean",
+        "description": "False when the bounded search stopped before establishing the requested nearest options."
+      },
+      "requestedProfessionalAvailable": {
+        "type": "boolean",
+        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service."
+      },
+      "requestedDateAvailable": {
+        "type": "boolean",
+        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it."
+      },
+      "appointments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAppointment"
+        },
+        "description": "The patient's pending appointments of the requested service."
+      },
+      "booking": {
+        "type": "object",
+        "required": [
+          "date",
+          "documentNumber",
+          "documentType",
+          "professional",
+          "serviceId"
+        ],
+        "properties": {
+          "areaId": {
+            "type": "string"
+          },
+          "coveragePlan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "POS"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "deprecated": true,
+            "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+          },
+          "documentNumber": {
+            "type": "string"
+          },
+          "documentType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "ASI"
+              },
+              {
+                "type": "string",
+                "const": "CC"
+              },
+              {
+                "type": "string",
+                "const": "CD"
+              },
+              {
+                "type": "string",
+                "const": "CE"
+              },
+              {
+                "type": "string",
+                "const": "CN"
+              },
+              {
+                "type": "string",
+                "const": "DE"
+              },
+              {
+                "type": "string",
+                "const": "IFE"
+              },
+              {
+                "type": "string",
+                "const": "MS"
+              },
+              {
+                "type": "string",
+                "const": "NIT"
+              },
+              {
+                "type": "string",
+                "const": "NUIP"
+              },
+              {
+                "type": "string",
+                "const": "PA"
+              },
+              {
+                "type": "string",
+                "const": "PC"
+              },
+              {
+                "type": "string",
+                "const": "PD"
+              },
+              {
+                "type": "string",
+                "const": "PE"
+              },
+              {
+                "type": "string",
+                "const": "PF"
+              },
+              {
+                "type": "string",
+                "const": "PT"
+              },
+              {
+                "type": "string",
+                "const": "RC"
+              },
+              {
+                "type": "string",
+                "const": "RCP"
+              },
+              {
+                "type": "string",
+                "const": "RES"
+              },
+              {
+                "type": "string",
+                "const": "SC"
+              },
+              {
+                "type": "string",
+                "const": "TE"
+              },
+              {
+                "type": "string",
+                "const": "TI"
+              }
+            ],
+            "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+          },
+          "professional": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serviceId": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The first opening's moment, with the clinic's offset."
+          },
+          "time": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+          }
+        },
+        "additionalProperties": false
+      },
+      "searched": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraSearchedDay"
+        }
+      },
+      "status": {
+        "type": "string",
+        "const": "available"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPreparationExistingAppointment": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "appointments",
+      "ok",
+      "status"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "appointments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAppointment"
+        },
+        "description": "The patient's pending appointments of the requested service."
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "status": {
+        "type": "string",
+        "const": "existing_appointment"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPreparationNoSlots": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "date",
+      "ok",
+      "otherDates",
+      "otherProfessionals",
+      "patient",
+      "plan",
+      "professional",
+      "service",
+      "times",
+      "appointments",
+      "searched",
+      "status"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The day shown, YYYY-MM-DD."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "otherDates": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Other days that month with room."
+      },
+      "otherProfessionals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Other doctors who see this service."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/SuraAvailabilityPatient"
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "The coverage the portal itself applied."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "times": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The hours that may be booked that day, HH:MM."
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraOpening"
+        },
+        "maxItems": 3
+      },
+      "nextDates": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAvailableDay"
+        },
+        "description": "Known available calendar days, not verified hours and not reservations."
+      },
+      "searchComplete": {
+        "type": "boolean",
+        "description": "False when the bounded search stopped before establishing the requested nearest options."
+      },
+      "requestedProfessionalAvailable": {
+        "type": "boolean",
+        "description": "Present when a professional was named: true when the options are that doctor's, false when that doctor had no opening in the searched window and any options are other doctors' of the same service."
+      },
+      "requestedDateAvailable": {
+        "type": "boolean",
+        "description": "Present when a date was given: true when an option falls on that day, false when it had none and any options are the nearest days to it."
+      },
+      "appointments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAppointment"
+        },
+        "description": "The patient's pending appointments of the requested service."
+      },
+      "searched": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraSearchedDay"
+        }
+      },
+      "status": {
+        "type": "string",
+        "const": "no_slots_in_checked_scope"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPreparationPatientNotFound": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "documentNumber",
+      "documentType",
+      "found",
+      "ok",
+      "status"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documentType": {
+        "type": "string"
+      },
+      "found": {
+        "type": "boolean",
+        "const": false
+      },
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "status": {
+        "type": "string",
+        "const": "patient_not_found"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraRefusal": {
+    "type": "object",
+    "required": [
+      "ai_hint",
+      "errorCode",
+      "ok"
+    ],
+    "properties": {
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "appointments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAppointment"
+        }
+      },
+      "areaId": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string"
+      },
+      "error": {
+        "type": "string",
+        "description": "One English sentence for a developer."
+      },
+      "errorCode": {
+        "type": "string",
+        "description": "Stable code, such as SLOT_TAKEN, PORTAL_BUSY or OPERATION_UNCONFIRMED."
+      },
+      "month": {
+        "type": "string"
+      },
+      "ok": {
+        "type": "boolean",
+        "const": false
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraAppointment"
+        }
+      },
+      "place": {
+        "type": "string"
+      },
+      "plan": {
+        "type": "string",
+        "description": "The plan a refusal about coverage was judged on."
+      },
+      "professionals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "serviceId": {
+        "type": "string"
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "times": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "today": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraSchedule": {
+    "type": "object",
+    "required": [
+      "ok",
+      "ai_hint",
+      "date",
+      "observedAt",
+      "institutionId",
+      "professional",
+      "status",
+      "capacity",
+      "services"
+    ],
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "const": true
+      },
+      "ai_hint": {
+        "type": "string",
+        "description": "Spanish guidance for the model: what to do next."
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "observedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "institutionId": {
+        "type": "string"
+      },
+      "professional": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/components/schemas/SuraScheduleStatus"
+      },
+      "capacity": {
+        "$ref": "#/components/schemas/SuraScheduleCapacity"
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraServiceSchedule"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraScheduleCapacity": {
+    "type": "object",
+    "required": [
+      "createdCount",
+      "offeredCount",
+      "assignedCount",
+      "availableCount",
+      "blockedCount"
+    ],
+    "properties": {
+      "createdCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+      },
+      "offeredCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+      },
+      "assignedCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+      },
+      "availableCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+      },
+      "blockedCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraScheduleHours": {
+    "type": "object",
+    "required": [
+      "dayOfWeek",
+      "timeFrom",
+      "timeUntil",
+      "durationMinutes",
+      "patientsPerSlot",
+      "generated"
+    ],
+    "properties": {
+      "dayOfWeek": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "timeFrom": {
+        "type": "string"
+      },
+      "timeUntil": {
+        "type": "string"
+      },
+      "durationMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1440
+      },
+      "patientsPerSlot": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+      },
+      "generated": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraScheduleStatus": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "available"
+      },
+      {
+        "type": "string",
+        "const": "full"
+      },
+      {
+        "type": "string",
+        "const": "blocked"
+      },
+      {
+        "type": "string",
+        "const": "not_scheduled"
+      },
+      {
+        "type": "string",
+        "const": "not_generated"
+      },
+      {
+        "type": "string",
+        "const": "not_offered"
+      }
+    ]
+  },
+  "SuraSearchedDay": {
+    "type": "object",
+    "required": [
+      "date",
+      "professional"
+    ],
+    "properties": {
+      "date": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraService": {
+    "type": "object",
+    "required": [
+      "areaId",
+      "areaName",
+      "id",
+      "name"
+    ],
+    "properties": {
+      "areaId": {
+        "type": "string"
+      },
+      "areaName": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraServicePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraService"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraServiceSchedule": {
+    "type": "object",
+    "required": [
+      "serviceId",
+      "serviceName",
+      "status",
+      "capacity",
+      "periods"
+    ],
+    "properties": {
+      "serviceId": {
+        "type": "string"
+      },
+      "serviceName": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/components/schemas/SuraScheduleStatus"
+      },
+      "capacity": {
+        "$ref": "#/components/schemas/SuraScheduleCapacity"
+      },
+      "periods": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "fromDate",
+            "untilDate",
+            "generated",
+            "generationStatus",
+            "hours"
+          ],
+          "properties": {
+            "fromDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "untilDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "generated": {
+              "type": "boolean"
+            },
+            "generationStatus": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "generated"
+                },
+                {
+                  "type": "string",
+                  "const": "not_generated"
+                },
+                {
+                  "type": "string",
+                  "const": "partially_generated"
+                }
+              ]
+            },
+            "hours": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SuraScheduleHours"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  },
   "UnauthorizedError": {
     "type": "object",
     "description": "A failed answer.",
@@ -169710,68 +176669,6 @@ export const schemaComponents = {
       }
     }
   },
-  "VisoftConnectionNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "VisoftConnectionNotFoundFailure": {
-    "type": "object",
-    "description": "The organization has no such connection.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CONNECTION_NOT_FOUND"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
   "VisoftContract": {
     "type": "object",
     "required": [
@@ -170186,7 +177083,7 @@ export const schemaComponents = {
   "VisoftCorrectPatientNotFoundFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftPatientNotFoundFailure"
@@ -170195,7 +177092,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
         "PATIENT_NOT_FOUND": "#/components/schemas/VisoftPatientNotFoundFailure"
       }
     }
@@ -171075,7 +177972,7 @@ export const schemaComponents = {
   "VisoftGetServiceCatalogNotFoundFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftContractNotFoundFailure"
@@ -171084,7 +177981,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
         "CONTRACT_NOT_FOUND": "#/components/schemas/VisoftContractNotFoundFailure"
       }
     }
@@ -171480,7 +178377,7 @@ export const schemaComponents = {
   "VisoftListServicesNotFoundFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftContractNotFoundFailure"
@@ -171489,7 +178386,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
         "CONTRACT_NOT_FOUND": "#/components/schemas/VisoftContractNotFoundFailure"
       }
     }
@@ -171636,7 +178533,7 @@ export const schemaComponents = {
   "VisoftLookupAppointmentReceiptNotFoundFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftAppointmentReceiptUnavailableFailure"
@@ -171645,7 +178542,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
         "APPOINTMENT_RECEIPT_UNAVAILABLE": "#/components/schemas/VisoftAppointmentReceiptUnavailableFailure"
       }
     }
@@ -171828,7 +178725,7 @@ export const schemaComponents = {
   "VisoftLookupAvailabilityNotFoundFailure": {
     "oneOf": [
       {
-        "$ref": "#/components/schemas/VisoftConnectionNotFoundFailure"
+        "$ref": "#/components/schemas/ConnectionNotFoundFailure"
       },
       {
         "$ref": "#/components/schemas/VisoftProfessionalNotFoundFailure"
@@ -171837,7 +178734,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
-        "CONNECTION_NOT_FOUND": "#/components/schemas/VisoftConnectionNotFoundFailure",
+        "CONNECTION_NOT_FOUND": "#/components/schemas/ConnectionNotFoundFailure",
         "PROFESSIONAL_NOT_FOUND": "#/components/schemas/VisoftProfessionalNotFoundFailure"
       }
     }
@@ -176249,6 +183146,308 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "IntegrationsSuraAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraAuthorizationsLookupInput": {
+    "type": "object",
+    "required": [
+      "authorizationNumber",
+      "documentNumber",
+      "documentType",
+      "issuerCode"
+    ],
+    "properties": {
+      "authorizationNumber": {
+        "type": "string",
+        "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact patient document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+      },
+      "issuerCode": {
+        "type": "string",
+        "description": "Issuer code before the first hyphen in the authorization identifier."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraConnectionsListInput": {
+    "type": "object",
+    "required": [
+      "direction",
+      "limit"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraConnectionsCreateInput": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraConnectionsDeleteInput": {
+    "type": "object",
+    "required": [
+      "connectionId"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraCopaysLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "year"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact patient document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Document type. Defaults to CC."
+      },
+      "year": {
+        "type": "string",
+        "description": "Explicit four-digit year for copay history, from 2000 to 2099."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraOperationsGetInput": {
+    "type": "object",
+    "required": [
+      "operationId"
+    ],
+    "properties": {
+      "operationId": {
+        "type": "string",
+        "description": "The operationId of the pending answer, exactly as it was returned."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+      }
+    },
+    "additionalProperties": false
+  },
   "IntegrationsVisoftAppointmentReceiptsLookupInput": {
     "type": "object",
     "required": [
@@ -176677,6 +183876,73 @@ export const schemaComponents = {
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftConnectionsListInput": {
+    "type": "object",
+    "required": [
+      "direction",
+      "limit"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftConnectionsCreateInput": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftConnectionsDeleteInput": {
+    "type": "object",
+    "required": [
+      "connectionId"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
       }
     },
     "additionalProperties": false
@@ -177271,6 +184537,43 @@ export const schemaComponents = {
       "refresh": {
         "type": "boolean",
         "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarInboxCreateInput": {
+    "type": "object",
+    "required": [
+      "source",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "extraction": {
+        "$ref": "#/components/schemas/ManglarExtraction"
+      },
+      "originals": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarOriginal"
+        },
+        "maxItems": 20000
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarObjectRecord"
+        },
+        "maxItems": 20000
       }
     },
     "additionalProperties": false

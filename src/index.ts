@@ -28,8 +28,8 @@ const VERSION = typeof ARBOL_CLI_VERSION === 'string' ? ARBOL_CLI_VERSION : 'dev
 /** The API release the commands were generated from. */
 const RELEASE = generation.release;
 /** Forge names the SDK properties; public operation names can contain hyphenated namespaces. */
-const SDK_PATHS = new Map<string, readonly string[]>(
-  Object.values(commands).map((command) => [command.operation, command.sdkPath])
+const SDK_OPERATIONS = new Map<string, { sdkPath: readonly string[]; bareResponse: boolean }>(
+  Object.values(commands).map((command) => [command.operation, command])
 );
 
 /** The services this release serves, as their commands spell them: one word each. */
@@ -264,6 +264,8 @@ function usage(name: string, command: Command): string {
     `${command.title}${command.description ? `\n\n${command.description}` : ''}`,
     '',
     `Usage\n  arbol ${name}${command.pathField ? ` <${command.pathField}>` : ''} [flags] [--input input.json]`,
+    ...(!command.authorization.allowUserSession ? ['', 'Requires a WorkOS organization key.'] : []),
+    ...(!command.authorization.allowApiKey ? ['', 'Requires a personal WorkOS session.'] : []),
     ...(fields.length ? ['', `Flags\n${fields.map(flagHelp).join('\n')}`] : []),
     '',
     `Example\n  ${example}`,
@@ -293,7 +295,9 @@ function helpOptions(command?: Command, syntax = '') {
   const globals = Object.entries(GLOBAL).filter(([name]) =>
     ['help', 'version', 'json', 'non-interactive'].includes(name) ||
     syntax.includes(`--${name}`) ||
-    (command && ['profile', 'organization', 'input', 'dry-run', 'api-key-stdin'].includes(name)) ||
+    (command && ['input', 'dry-run'].includes(name)) ||
+    (command?.authorization.allowUserSession && ['profile', 'organization'].includes(name)) ||
+    (command?.authorization.allowApiKey && name === 'api-key-stdin') ||
     (name === 'yes' && command && command.confirmation)
   );
   return [
@@ -316,6 +320,7 @@ function helpMetadata(path: string, command?: Command) {
     arguments: command?.pathField ? [{ name: command.pathField, required: true }]
       : [...argumentsText.matchAll(/(\[)?<([A-Z_|-]+)>/g)].map((match) => ({ name: match[2], required: !match[1] })),
     options: helpOptions(command, syntax),
+    authorization: command?.authorization,
     lifecycle: null,
     resultSchema: command ? resultSchemas[command.operation] ?? null : builtinResults[path] ?? null,
   };
@@ -827,9 +832,15 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
       const active = await credentials.active({ createDirectory: false }).catch(() => null);
       if (active) target = { id: active.organizationId, source: 'saved-login' };
     }
-    const request = await dryRun(api, operation, input);
+    const request = await dryRun(api, operation, input, !command.authorization.allowUserSession);
     writeJson({ ...request, organization: target }, json);
     return;
+  }
+  if (useKey && !command.authorization.allowApiKey) {
+    throw new UsageError('This operation requires a personal session. Sign in with arbol auth login.');
+  }
+  if (!useKey && !command.authorization.allowUserSession) {
+    throw new UsageError('Supply an organization key through ARBOL_WORKOS_API_KEY or --api-key-stdin.');
   }
   const { confirmation } = command;
   if (confirmation && !values.yes && !interactive) {
@@ -887,18 +898,25 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
 type Client = ReturnType<typeof createClient>;
 
 /**
- * One public operation through the SDK property path Forge generated, answering the envelope's data.
+ * One public operation through the SDK property path Forge generated, returning the envelope's data or the owner's bare receipt.
  */
 async function call(client: Client, name: string, input: Record<string, unknown>): Promise<unknown> {
-  const method = SDK_PATHS.get(name)?.reduce<unknown>(
+  const operation = SDK_OPERATIONS.get(name);
+  const method = operation?.sdkPath.reduce<unknown>(
     (node, key) => (node as Record<string, unknown> | undefined)?.[key],
     client
   );
   if (typeof method !== 'function') {
     throw new Error(`${name} is not an operation of @arbol-ai/sdk; update the CLI`);
   }
-  const answer = (await method(input)) as { data?: unknown } | undefined;
-  return answer?.data;
+  const answer: unknown = await method(input);
+  if (answer && typeof answer === 'object' && 'success' in answer && answer.success === true && 'data' in answer) {
+    return answer.data;
+  }
+  if (operation?.bareResponse && answer && typeof answer === 'object') {
+    return answer;
+  }
+  throw new Error('The operation returned an invalid response');
 }
 
 /** The request the SDK would send, caught before it leaves this machine. */
@@ -909,7 +927,7 @@ class Unsent extends Error {
 }
 
 /** The request an operation would send: its method, URL and body, as the SDK builds them. */
-async function dryRun(api: string, name: string, input: Record<string, unknown>) {
+async function dryRun(api: string, name: string, input: Record<string, unknown>, keyOnly: boolean) {
   const capture = (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
     // Only expose the write key. The SDK also attaches authorization to this request.
@@ -922,7 +940,8 @@ async function dryRun(api: string, name: string, input: Record<string, unknown>)
     });
   };
   // The token is never sent: the request stops at `capture`.
-  const client = createClient({ baseUrl: api, token: 'dry-run', fetch: capture as typeof fetch });
+  const auth = keyOnly ? { apiKey: 'dry-run' } : { token: 'dry-run' };
+  const client = createClient({ baseUrl: api, ...auth, fetch: capture as typeof fetch });
   try {
     await call(client, name, input);
   } catch (error) {
@@ -1123,15 +1142,18 @@ async function readInput(source: string): Promise<string> {
 }
 
 function apiFailure(error: ApiError) {
-  // The SDK preserves the platform's failure envelope.
+  // Manglar uses an RFC 9457 problem. Never print its detail or validation payload.
   const body = (error.details ?? {}) as {
+      code?: unknown;
       error?: { code?: unknown; message?: unknown };
       metadata?: { requestId?: unknown };
   };
+  const code = body.error?.code ?? body.code;
+  const requestId = body.metadata?.requestId ?? error.response.headers.get('x-request-id');
   return {
-    code: typeof body.error?.code === 'string' ? body.error.code : `HTTP_${error.status}`,
-    message: typeof body.error?.message === 'string' ? body.error.message : error.message,
-    requestId: typeof body.metadata?.requestId === 'string' ? body.metadata.requestId : undefined,
+    code: typeof code === 'string' && /^[A-Z][A-Z0-9_]*$/.test(code) ? code : `HTTP_${error.status}`,
+    message: typeof body.error?.message === 'string' ? body.error.message : 'The Arbol API rejected the request.',
+    requestId: typeof requestId === 'string' ? requestId : undefined,
   };
 }
 

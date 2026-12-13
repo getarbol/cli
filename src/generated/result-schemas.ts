@@ -111,6 +111,27 @@ export const resultSchemas: Record<string, object> = {
   "integrations.sanitas.affiliations.lookup": {
     "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
   },
+  "integrations.sura.affiliations.lookup": {
+    "$ref": "#/components/schemas/SuraLookupEligibilityResult"
+  },
+  "integrations.sura.authorizations.lookup": {
+    "$ref": "#/components/schemas/SuraLookupAuthorizationResult"
+  },
+  "integrations.sura.connections.create": {
+    "$ref": "#/components/schemas/ConnectionInvitation"
+  },
+  "integrations.sura.connections.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "integrations.sura.connections.list": {
+    "$ref": "#/components/schemas/NativeConnectionPage"
+  },
+  "integrations.sura.copays.lookup": {
+    "$ref": "#/components/schemas/SuraLookupCopayHistoryResult"
+  },
+  "integrations.sura.operations.get": {
+    "$ref": "#/components/schemas/SuraGetOperationResult"
+  },
   "integrations.visoft.appointmentReceipts.lookup": {
     "$ref": "#/components/schemas/VisoftAppointmentReceipt"
   },
@@ -131,6 +152,15 @@ export const resultSchemas: Record<string, object> = {
   },
   "integrations.visoft.clinics.list": {
     "$ref": "#/components/schemas/VisoftClinicPage"
+  },
+  "integrations.visoft.connections.create": {
+    "$ref": "#/components/schemas/ConnectionInvitation"
+  },
+  "integrations.visoft.connections.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "integrations.visoft.connections.list": {
+    "$ref": "#/components/schemas/NativeConnectionPage"
   },
   "integrations.visoft.contracts.list": {
     "$ref": "#/components/schemas/VisoftContractPage"
@@ -153,11 +183,14 @@ export const resultSchemas: Record<string, object> = {
   "integrations.visoft.services.list": {
     "$ref": "#/components/schemas/VisoftContractServicePage"
   },
+  "manglar.inbox.create": {
+    "$ref": "#/components/schemas/ManglarInboxReceipt"
+  },
   "raiz.agents.create": {
     "$ref": "#/components/schemas/RaizAgent"
   },
   "raiz.agents.delete": {
-    "$ref": "#/components/schemas/RaizDeletedObject"
+    "$ref": "#/components/schemas/DeletedObject"
   },
   "raiz.agents.get": {
     "$ref": "#/components/schemas/RaizAgent"
@@ -172,7 +205,7 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/RaizBulletin"
   },
   "raiz.bulletins.delete": {
-    "$ref": "#/components/schemas/RaizDeletedObject"
+    "$ref": "#/components/schemas/DeletedObject"
   },
   "raiz.bulletins.get": {
     "$ref": "#/components/schemas/RaizBulletin"
@@ -205,7 +238,7 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/RaizChannel"
   },
   "raiz.channels.delete": {
-    "$ref": "#/components/schemas/RaizDeletedObject"
+    "$ref": "#/components/schemas/DeletedObject"
   },
   "raiz.channels.get": {
     "$ref": "#/components/schemas/RaizChannel"
@@ -250,7 +283,7 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/RaizConversationCount"
   },
   "raiz.conversations.delete": {
-    "$ref": "#/components/schemas/RaizDeletedObject"
+    "$ref": "#/components/schemas/DeletedObject"
   },
   "raiz.conversations.get": {
     "$ref": "#/components/schemas/RaizConversation"
