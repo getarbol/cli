@@ -22598,6 +22598,80 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz connections list": {
+    "operation": "raiz.connections.list",
+    "sdkPath": [
+      "raiz",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List integration connections",
+    "description": "List the organization's integration connections and the tools available for agent assignment. Each connection shows its `status` (only an `active` one runs), the tools an Agent can be given (name, description, `effect` read or write, and the digest of its current definition) and the procedures a custom server publishes. Give an Agent tools with the complete `integrationTools` list of `{ connectionId, tool }` in `update_agent`, and published procedures with `integrationProcedures` of `{ connectionId, procedure }`; compare a tool's digest with the one `get_agent` shows to see that it changed. The integration owner manages connection credentials. Never ask for credentials.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz contacts count": {
     "operation": "raiz.contacts.count",
     "sdkPath": [
@@ -32173,7 +32247,7 @@ export const commands = {
         "flag": "authorization-number",
         "kind": "string",
         "required": true,
-        "description": "Authorization number after the hyphen in the authorization identifier."
+        "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
       },
       {
         "name": "documentNumber",
@@ -32200,7 +32274,7 @@ export const commands = {
         "flag": "issuer-code",
         "kind": "string",
         "required": true,
-        "description": "Issuer code before the hyphen in the authorization identifier."
+        "description": "Issuer code before the first hyphen in the authorization identifier."
       },
       {
         "name": "agentMode",
@@ -32241,7 +32315,7 @@ export const commands = {
       "properties": {
         "authorizationNumber": {
           "type": "string",
-          "description": "Authorization number after the hyphen in the authorization identifier."
+          "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
         },
         "documentNumber": {
           "type": "string",
@@ -32270,7 +32344,7 @@ export const commands = {
         },
         "issuerCode": {
           "type": "string",
-          "description": "Issuer code before the hyphen in the authorization identifier."
+          "description": "Issuer code before the first hyphen in the authorization identifier."
         },
         "agentMode": {
           "type": "boolean",
@@ -196187,7 +196261,7 @@ export const schemaComponents = {
           "properties": {
             "connectionId": {
               "type": "string",
-              "description": "A connection's id in Account (`con_…`).",
+              "description": "A connection's id (`con_…`).",
               "maxLength": 255,
               "minLength": 1,
               "pattern": "^[A-Za-z0-9_-]+$"
@@ -196225,7 +196299,7 @@ export const schemaComponents = {
           "properties": {
             "connectionId": {
               "type": "string",
-              "description": "A connection's id in Account (`con_…`).",
+              "description": "A connection's id (`con_…`).",
               "maxLength": 255,
               "minLength": 1,
               "pattern": "^[A-Za-z0-9_-]+$"
@@ -197279,7 +197353,7 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "description": "A connection's id in Account (`con_…`).",
+        "description": "A connection's id (`con_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -197303,7 +197377,7 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "description": "A connection's id in Account (`con_…`).",
+        "description": "A connection's id (`con_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -201325,7 +201399,7 @@ export const schemaComponents = {
               "properties": {
                 "connectionId": {
                   "type": "string",
-                  "description": "A connection's id in Account (`con_…`).",
+                  "description": "A connection's id (`con_…`).",
                   "maxLength": 255,
                   "minLength": 1,
                   "pattern": "^[A-Za-z0-9_-]+$"
@@ -201363,7 +201437,7 @@ export const schemaComponents = {
               "properties": {
                 "connectionId": {
                   "type": "string",
-                  "description": "A connection's id in Account (`con_…`).",
+                  "description": "A connection's id (`con_…`).",
                   "maxLength": 255,
                   "minLength": 1,
                   "pattern": "^[A-Za-z0-9_-]+$"
@@ -205644,7 +205718,7 @@ export const schemaComponents = {
     "properties": {
       "id": {
         "type": "string",
-        "description": "A connection's id in Account (`con_…`).",
+        "description": "A connection's id (`con_…`).",
         "maxLength": 255,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_-]+$"
@@ -243077,7 +243151,7 @@ export const schemaComponents = {
       },
       "providerStatus": {
         "type": "string",
-        "description": "ENTREGADA, POR CONVENIO, ANULADA or PAGADA. An ANULADA authorization no longer serves."
+        "description": "GENERADA, ENTREGADA, POR CONVENIO, ANULADA or PAGADA. A GENERADA authorization is issued and not yet delivered; an ANULADA one no longer serves."
       },
       "receivingProvider": {
         "anyOf": [
@@ -245713,7 +245787,7 @@ export const schemaComponents = {
     "properties": {
       "authorizationNumber": {
         "type": "string",
-        "description": "Authorization number after the hyphen in the authorization identifier."
+        "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
       },
       "documentNumber": {
         "type": "string",
@@ -245742,7 +245816,7 @@ export const schemaComponents = {
       },
       "issuerCode": {
         "type": "string",
-        "description": "Issuer code before the hyphen in the authorization identifier."
+        "description": "Issuer code before the first hyphen in the authorization identifier."
       },
       "agentMode": {
         "type": "boolean",
@@ -266550,6 +266624,37 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "RaizConnectionsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
   "RaizContactsListInput": {
     "type": "object",
     "properties": {
@@ -272427,7 +272532,7 @@ export const schemaComponents = {
     "properties": {
       "authorizationNumber": {
         "type": "string",
-        "description": "Authorization number after the hyphen in the authorization identifier."
+        "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
       },
       "documentNumber": {
         "type": "string",
@@ -272456,7 +272561,7 @@ export const schemaComponents = {
       },
       "issuerCode": {
         "type": "string",
-        "description": "Issuer code before the hyphen in the authorization identifier."
+        "description": "Issuer code before the first hyphen in the authorization identifier."
       },
       "agentMode": {
         "type": "boolean",
