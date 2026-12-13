@@ -61,6 +61,13 @@ jobs:
           current="$(bun scripts/openapi-hash.ts openapi.json)"
           recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
           pinned="$(jq -r '.dependencies["@arbol-ai/sdk"]' package.json)"
+          # The public contract may still belong to the previous release.
+          # Resume generation when the CLI pins its published SDK.
+          if [[ "$pinned" == file:* ]]; then
+            echo "::notice::Holding generation while main uses the staged SDK"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$GITHUB_EVENT_NAME" = repository_dispatch ]; then
             sdk="$SDK_RELEASE"
             if printf '%s' "$ANNOUNCED_SHA256" | grep -Eq '^[0-9a-f]{64}$' && [ "$ANNOUNCED_SHA256" != "$current" ]; then

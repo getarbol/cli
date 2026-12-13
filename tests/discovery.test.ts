@@ -1,95 +1,86 @@
 import { describe, expect, test } from 'bun:test';
 
-import { discover } from '../src/discovery';
+import { discover, workosEndpoints } from '../src/discovery';
 
 const API = 'https://api.getarbol.com';
-const RESOURCE = {
-  resource: API,
-  authorization_servers: ['https://auth.getarbol.com/'],
-  scopes_supported: ['agenda:appointments:read'],
-};
+const ISSUER = 'https://api.workos.com/user_management/client_01ENVIRONMENT';
 const CLIENT = {
-  client_id: 'cliClient01',
+  client_id: 'client_01ARBOLCLI',
   client_name: 'Arbol CLI',
   application_type: 'native',
-  redirect_uris: ['http://127.0.0.1:43817/callback'],
-  grant_types: ['authorization_code', 'refresh_token'],
+  grant_types: ['urn:ietf:params:oauth:grant-type:device_code', 'refresh_token'],
+  issuer: ISSUER,
   token_endpoint_auth_method: 'none',
-  scope: 'openid profile email offline_access agenda:appointments:read',
 };
 
-/** A fetch that answers the two discovery documents, and records how it was asked. */
-function documents(resource: object = RESOURCE, client: object = CLIENT) {
+/** A fetch that answers the client document, and records how it was asked. */
+function documents(client: object = CLIENT) {
   const requests: { url: string; init?: RequestInit }[] = [];
   const fetcher = (async (url: string, init?: RequestInit) => {
     requests.push({ url, init });
-    if (url === `${API}/.well-known/oauth-protected-resource`) {
-      return Response.json(resource);
-    }
-    if (url === `${API}/.well-known/oauth-client/arbol-cli`) {
-      return Response.json(client);
-    }
-    return new Response('not found', { status: 404 });
+    return url === `${API}/.well-known/oauth-client/arbol-cli`
+      ? Response.json(client)
+      : new Response('not found', { status: 404 });
   }) as unknown as typeof fetch;
   return { fetcher, requests };
 }
 
 describe('discovery', () => {
-  test('reads the authorization server from the resource metadata and the client from its document', async () => {
+  test("reads the CLI's WorkOS application and issuer from the API's client document", async () => {
     const { fetcher, requests } = documents();
-    expect(await discover(API, {}, fetcher)).toEqual({
-      issuer: 'https://auth.getarbol.com/',
-      clientId: 'cliClient01',
-      audience: API,
-      api: API,
-      scopes: CLIENT.scope,
-    });
+    expect(await discover(API, fetcher)).toEqual({ issuer: ISSUER, clientId: 'client_01ARBOLCLI', api: API });
     // Never followed somewhere else.
-    expect(requests.map(({ init }) => init?.redirect)).toEqual(['error', 'error']);
+    expect(requests.map(({ init }) => init?.redirect)).toEqual(['error']);
   });
 
-  test('ARBOL_SCOPES replaces the scopes the client document names', async () => {
-    const { fetcher } = documents();
-    const config = await discover(API, { ARBOL_SCOPES: 'openid offline_access' }, fetcher);
-    expect(config.scopes).toBe('openid offline_access');
-  });
-
-  test('a client id may be a URL, as client metadata documents use', async () => {
-    const { fetcher } = documents(RESOURCE, {
-      ...CLIENT,
-      client_id: 'https://api.getarbol.com/.well-known/oauth-client/arbol-cli',
+  test("takes the endpoints from the issuer's origin and the keys from its client", () => {
+    expect(workosEndpoints(ISSUER)).toEqual({
+      device: 'https://api.workos.com/user_management/authorize/device',
+      authenticate: 'https://api.workos.com/user_management/authenticate',
+      logout: 'https://api.workos.com/user_management/sessions/logout',
+      jwks: 'https://api.workos.com/sso/jwks/client_01ENVIRONMENT',
     });
-    expect((await discover(API, {}, fetcher)).clientId).toBe(
-      'https://api.getarbol.com/.well-known/oauth-client/arbol-cli'
+  });
+
+  test('refuses an issuer that is missing or not a WorkOS one over HTTPS', async () => {
+    for (const issuer of [
+      undefined,
+      'https://id.getarbol.com',
+      'https://untrusted.invalid/user_management/client_01ENVIRONMENT',
+      'http://api.workos.com/user_management/client_01ENVIRONMENT',
+      'https://user@api.workos.com/user_management/client_01ENVIRONMENT',
+      `${ISSUER}?x=1`,
+      `${ISSUER}/`,
+    ]) {
+      await expect(discover(API, documents({ ...CLIENT, issuer }).fetcher)).rejects.toThrow(
+        'does not offer the CLI a WorkOS sign-in'
+      );
+    }
+  });
+
+  test('requires a WorkOS client that is public', async () => {
+    await expect(discover(API, documents({ ...CLIENT, client_id: 'cliClient01' }).fetcher)).rejects.toThrow(
+      'names no WorkOS client'
     );
-  });
-
-  test('refuses metadata about another resource, or an authorization server off HTTPS', async () => {
     await expect(
-      discover(API, {}, documents({ ...RESOURCE, resource: 'https://api.example.com' }).fetcher)
-    ).rejects.toThrow('describes another resource');
-    await expect(
-      discover(API, {}, documents({ ...RESOURCE, authorization_servers: ['http://auth.getarbol.com/'] }).fetcher)
-    ).rejects.toThrow('no HTTPS authorization server');
-  });
-
-  test('requires a public client and openid regardless of registered redirects', async () => {
-    await expect(
-      discover(API, {}, documents(RESOURCE, { ...CLIENT, token_endpoint_auth_method: 'client_secret_basic' }).fetcher)
+      discover(API, documents({ ...CLIENT, token_endpoint_auth_method: 'client_secret_basic' }).fetcher)
     ).rejects.toThrow('public client');
-    await expect(
-      discover(API, {}, documents(RESOURCE, { ...CLIENT, redirect_uris: ['https://example.com/callback'] }).fetcher)
-    ).resolves.toMatchObject({ clientId: CLIENT.client_id });
-    await expect(
-      discover(API, {}, documents(RESOURCE, { ...CLIENT, scope: 'profile' }).fetcher)
-    ).rejects.toThrow('openid');
+  });
+
+  test('refuses secrets and missing or additional grants', async () => {
+    for (const change of [
+      { client_secret: 'synthetic' },
+      { application_type: 'web' },
+      { grant_types: undefined },
+      { grant_types: ['refresh_token'] },
+      { grant_types: [...CLIENT.grant_types, 'client_credentials'] },
+    ]) {
+      await expect(discover(API, documents({ ...CLIENT, ...change }).fetcher)).rejects.toThrow();
+    }
   });
 
   test('an API that answers no client document cannot be signed in to', async () => {
-    const fetcher = (async (url: string) =>
-      url.endsWith('/oauth-protected-resource')
-        ? Response.json(RESOURCE)
-        : new Response('not found', { status: 404 })) as unknown as typeof fetch;
-    await expect(discover(API, {}, fetcher)).rejects.toThrow('answered 404');
+    const fetcher = (async () => new Response('not found', { status: 404 })) as unknown as typeof fetch;
+    await expect(discover(API, fetcher)).rejects.toThrow('answered 404');
   });
 });

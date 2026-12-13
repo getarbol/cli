@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, spyOn, test } from 'bun:test';
+import { beforeEach, afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { createClient } from '@arbol-ai/sdk';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 
 import { commands } from '../src/generated/commands';
 import { Profiles } from '../src/profiles';
@@ -16,6 +17,15 @@ const entries = Object.entries(commands) as [string, Command][];
 const environment = { ...process.env };
 const originalFetch = globalThis.fetch;
 const temporary: string[] = [];
+
+beforeEach(() => {
+  delete process.env.ARBOL_WORKOS_API_KEY;
+  delete process.env.ARBOL_PROFILE;
+  delete process.env.ARBOL_API_URL;
+  globalThis.fetch = Object.assign(async () => {
+    throw new Error('Unexpected network access');
+  }, { preconnect: originalFetch.preconnect });
+});
 
 afterEach(async () => {
   process.env = { ...environment };
@@ -34,15 +44,12 @@ async function machine() {
       hex ??= value;
     },
   };
-  return { root, keys, profiles: new Profiles({ root, keys }) };
+  return { root, keys, profiles: new Profiles({ root }) };
 }
 
 /** Run the CLI on a machine (a fresh one unless given) with no credential, returning what it printed. */
 async function run(argv: string[], on?: Awaited<ReturnType<typeof machine>>): Promise<string> {
   const { root, keys } = on ?? (await machine());
-  delete process.env.ARBOL_API_KEY;
-  delete process.env.ARBOL_PROFILE;
-  delete process.env.ARBOL_API_URL;
   let out = '';
   const write = spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
     out += String(chunk);
@@ -56,26 +63,69 @@ async function run(argv: string[], on?: Awaited<ReturnType<typeof machine>>): Pr
   return out;
 }
 
-/** An API key profile, as arbol auth api-key saves one. */
-async function keyProfile(on: Awaited<ReturnType<typeof machine>>, name: string, api = 'https://api.getarbol.com') {
-  const key = `arb_live_${'a'.repeat(20)}_${'b'.repeat(40)}`;
-  await on.profiles.saveApiKey(name, key);
-  await on.profiles.save(name, {
-    kind: 'api-key',
-    api,
-    keyId: 'a'.repeat(20),
-    organizationId: 'org_A1b2C3d4',
-    organizationName: 'Clinic',
-  });
-  return key;
-}
+const auth = {
+  issuer: 'https://api.workos.com/user_management/client_env',
+  clientId: 'client_cli',
+  api: 'https://api.getarbol.com',
+};
 
-test('the former Meristemo and staff retirement commands are unavailable', async () => {
-  const on = await machine();
-  const target = ['organizations', 'retire', 'org_Fixture', '--dry-run'];
-  for (const service of ['meristemo', 'staff']) {
-    await expect(run([service, ...target], on)).rejects.toThrow('Unknown command');
+test('only products and the selected nested integrations are reachable', async () => {
+  expect([...new Set(entries.map(([, command]) => command.operation.split('.')[0]))].sort()).toEqual([
+    'agenda', 'integrations', 'raiz',
+  ]);
+  const catalog = JSON.parse(await run(['help', '--all', '--json']));
+  const names = catalog.commands.map((entry: { path: string[] }) => entry.path.join(' '));
+  expect(names).toContain('integrations sanitas affiliations lookup');
+  expect(names).toContain('integrations visoft service-catalog get');
+  expect(names).not.toContain('auth api-key');
+  expect(JSON.stringify(catalog)).toContain('--api-key-stdin');
+  for (const command of [
+    'visoft patients lookup', 'sanitas affiliations lookup', 'account organization get', 'account connections list', 'connections tools list con_fixture',
+    'meristemo organizations retire org_fixture', 'staff organizations retire org_fixture',
+  ]) {
+    await expect(run([...command.split(' '), '--dry-run'])).rejects.toThrow('Unknown command');
   }
+  await expect(run(['auth', 'api-key'])).rejects.toThrow('Unknown auth command');
+  await expect(run(['raiz', 'agents', 'list', '--api-key-stdin', '--input', '-'])).rejects.toThrow('Use --input');
+  process.env.ARBOL_API_KEY = 'synthetic';
+  process.env.ARBOL_M2M_CLIENT_ID = 'synthetic';
+  process.env.ARBOL_M2M_CLIENT_SECRET = 'synthetic';
+  await expect(run(['raiz', 'agents', 'list'])).rejects.toMatchObject({ reason: 'login_required' });
+});
+
+test('uses a WorkOS key without OAuth, output disclosure or a tenant override', async () => {
+  const key = 'workos_synthetic_key';
+  process.env.ARBOL_WORKOS_API_KEY = key;
+  const command = ['integrations','visoft','clinic','get','--json'];
+  let calls = 0;
+  globalThis.fetch = Object.assign(async (input: string | URL | Request, init?: RequestInit) => {
+    calls++;
+    const request = input instanceof Request ? input : new Request(String(input), init);
+    expect(request.url).toBe('https://api.getarbol.com/v1/integrations/visoft/clinic');
+    expect(request.headers.get('authorization')).toBe(`Bearer ${key}`);
+    return Response.json({success:true,data:{id:'demo'},error:null,metadata:{requestId:'demo'}});
+  }, { preconnect: originalFetch.preconnect });
+  await expect(run([...command,'--organization','org_other'])).rejects.toThrow('organization');
+  await expect(run([...command,'--profile','other'])).rejects.toThrow('profile');
+  await expect(run([...command,'--api-key-stdin'])).rejects.toThrow('one WorkOS');
+  const preview = await run([...command,'--dry-run']);
+  expect(preview).not.toContain(key);
+  expect(JSON.parse(preview).organization.source).toBe('workos-api-key');
+  expect(JSON.parse(await run(command))).toEqual({id:'demo'});
+  process.env.ARBOL_WORKOS_API_KEY = 'arb_live_synthetic';
+  await expect(run(command)).rejects.toMatchObject({reason:'invalid_api_key'});
+  expect(calls).toBe(1);
+});
+
+test('previews an integration write with only its idempotency header', async () => {
+  const key = crypto.randomUUID();
+  const preview = JSON.parse(await run([
+    'integrations', 'visoft', 'appointments', 'cancel', '--document-number', 'DEMO01',
+    '--reference', 'synthetic', '--idempotency-key', key, '--dry-run', '--json',
+  ]));
+  expect(preview.operation).toBe('integrations.visoft.appointments.cancel');
+  expect(preview.headers).toEqual({ 'Idempotency-Key': key });
+  expect(preview.body).toEqual({ documentNumber: 'DEMO01', reference: 'synthetic' });
 });
 
 describe('commands Forge generated', () => {
@@ -88,37 +138,6 @@ describe('commands Forge generated', () => {
       );
       expect(typeof method, command.operation).toBe('function');
     }
-  });
-
-  test('a hyphenated namespace resolves its SDK method without sending a request', async () => {
-    const printed = JSON.parse(await run(['nueva-eps', 'connections', 'list', '--dry-run']));
-    expect(printed.operation).toBe('nueva-eps.connections.list');
-    expect(printed.method).toBe('GET');
-    expect(new URL(printed.url).pathname).toBe('/v1/nueva-eps/connections');
-  });
-
-  test('a service is one word, and its published id still runs the same command', async () => {
-    const [name, command] =
-      entries.find(
-        ([, candidate]) =>
-          candidate.operation.split('.')[0]?.includes('-') &&
-          candidate.effect === 'read' &&
-          !candidate.pathField &&
-          candidate.fields.every((field) => !field.required)
-      ) ?? [];
-    if (!name || !command) {
-      throw new Error('The release has no read command of a hyphenated service without required fields');
-    }
-    const [word, ...rest] = name.split(' ');
-    const id = command.operation.split('.')[0] ?? '';
-    expect(word).toBe(id.replaceAll('-', ''));
-    for (const typed of [word, id]) {
-      const printed = JSON.parse(await run([typed, ...rest, '--dry-run']));
-      expect(printed.operation).toBe(command.operation);
-      expect(new URL(printed.url).pathname.startsWith(`/v1/${id}/`)).toBe(true);
-    }
-    expect(await run([id])).toContain(`arbol ${name}`);
-    expect(await run([id])).toBe(await run([word ?? '']));
   });
 
   test('no command spells a service with a hyphen, and help lists each service once', async () => {
@@ -153,24 +172,9 @@ describe('commands Forge generated', () => {
   });
 
   test('a deletion off a terminal needs --yes, and nothing is sent without it', async () => {
-    const [name, command] =
-      entries.find(([, candidate]) => candidate.confirmation && candidate.pathField) ?? [];
-    if (!name || !command) {
-      throw new Error('The release has no deletion by id');
-    }
-    const required = command.fields.flatMap((field) => (field.required ? [`--${field.flag}`, 'x'] : []));
-    // As in a script or CI, even when the tests run in a terminal.
-    const tty = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
-    Object.defineProperty(process.stdin, 'isTTY', { value: false, configurable: true });
-    try {
-      await expect(run([...name.split(' '), 'id_1', ...required])).rejects.toThrow('--yes');
-    } finally {
-      if (tty) {
-        Object.defineProperty(process.stdin, 'isTTY', tty);
-      } else {
-        delete (process.stdin as { isTTY?: boolean }).isTTY;
-      }
-    }
+    const args = ['raiz', 'agents', 'delete', 'agt_01m45h8q2rf3t9w6y7z0b1c2d3'];
+    await expect(run([...args, '--json'])).rejects.toMatchObject({ reason: 'confirmation_required' });
+    await expect(run([...args, '--non-interactive'])).rejects.toThrow('--yes');
   });
 
   test('auth commands refuse --dry-run and --yes instead of acting anyway', async () => {
@@ -180,25 +184,11 @@ describe('commands Forge generated', () => {
 
   test('help wins over execution and validation, including for auth commands', async () => {
     const on = await machine();
-    await keyProfile(on, 'ci');
-    const output = await run(['auth', 'logout', '--help', '--profile', 'ci', '--unused'], on);
+    await on.profiles.save('work', { kind: 'login', auth });
+    const output = await run(['auth', 'logout', '--help', '--profile', 'work', '--unused'], on);
     expect(output).toContain('arbol auth logout');
-    expect(await on.profiles.get('ci')).not.toBeNull();
+    expect(await on.profiles.get('work')).not.toBeNull();
     expect(await run(['auth', 'login', '--help', '--profile', 'missing'], on)).toContain('arbol auth login');
-  });
-
-  test('a purchase and a key rotation both require consent before credentials are loaded', async () => {
-    const purchase = ['account', 'wallet-top-ups', 'create', '--credits', '25', '--json'];
-    const rotation = ['account', 'api-keys', 'rotate', 'key_example', '--json'];
-    await expect(run(purchase)).rejects.toMatchObject({
-      reason: 'confirmation_required',
-      details: { data: { effects: { amount: 25, currency: 'USD' } } },
-    });
-    await expect(run(rotation)).rejects.toMatchObject({
-      reason: 'confirmation_required',
-      details: { data: { effects: { apiKeyId: 'key_example' } } },
-    });
-    await expect(run([...purchase, '--yes'])).rejects.toMatchObject({ reason: 'missing_scope' });
   });
 
   test('JSON help and search use canonical commands and exclude hidden staff operations', async () => {
@@ -211,16 +201,6 @@ describe('commands Forge generated', () => {
     expect(result.commands.length).toBeLessThanOrEqual(10);
     const hidden = JSON.parse(await run(['help', 'search', 'grant arbol ai superadministrator access', '--json']));
     expect(hidden.commands).toEqual([]);
-  });
-
-  test('JSON operation previews and profile logout return a result document', async () => {
-    const preview = JSON.parse(await run(['raiz', 'agents', 'list', '--dry-run', '--json']));
-    expect(preview.operation).toBe('raiz.agents.list');
-    const on = await machine();
-    await keyProfile(on, 'ci');
-    const result = JSON.parse(await run(['auth', 'logout', '--profile', 'ci', '--json'], on));
-    expect(result).toEqual({ profile: 'ci', outcome: 'forgotten', remoteRevocation: 'not_requested' });
-    expect(await on.profiles.get('ci')).toBeNull();
   });
 
   test('a command lists its flags, their values and an example', async () => {
@@ -240,86 +220,134 @@ describe('profiles', () => {
   test('with none, a command says how to sign in, and the listing is empty', async () => {
     const on = await machine();
     expect(JSON.parse(await run(['auth', 'profiles', '--json'], on))).toEqual([]);
-    await expect(run(['visoft', 'connections', 'list'], on)).rejects.toThrow('arbol auth login');
+    await expect(run(['raiz', 'agents', 'list'], on)).rejects.toThrow('arbol auth login');
     await expect(run(['auth', 'use', 'work'], on)).rejects.toThrow('There is no profile work');
   });
 
-  test('a command sends the profile\'s API key, sealed until it is used', async () => {
+  test('an explicit profile takes precedence over the environment and the default', async () => {
     const on = await machine();
-    const key = await keyProfile(on, 'ci');
-    const sent: Request[] = [];
-    globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
-      sent.push(new Request(String(input instanceof Request ? input.url : input), init));
-      return Response.json({
-        success: true,
-        data: { object: 'list', data: [], pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null } },
-        error: null,
-        metadata: { requestId: 'request_1' },
-      });
-    }) as typeof fetch;
-    const printed = JSON.parse(await run(['visoft', 'connections', 'list'], on));
-    expect(printed.object).toBe('list');
-    expect(sent.map((request) => [request.url.split('?')[0], request.headers.get('authorization')])).toEqual([
-      ['https://api.getarbol.com/v1/visoft/connections', `Bearer ${key}`],
-    ]);
+    await on.profiles.save('work', { kind: 'login', auth });
+    const api = 'https://staging.example.com';
+    await on.profiles.save('staging', { kind: 'login', auth: { ...auth, api } });
+    const url = async (...args: string[]) =>
+      JSON.parse(await run(['raiz', 'agents', 'list', '--dry-run', ...args], on)).url as string;
+    expect(await url()).toStartWith(auth.api);
+    process.env.ARBOL_PROFILE = 'staging';
+    expect(await url()).toStartWith(api);
+    expect(await url('--profile', 'work')).toStartWith(auth.api);
+    await run(['auth', 'use', 'staging', '--json'], on);
+    delete process.env.ARBOL_WORKOS_API_KEY;
+  delete process.env.ARBOL_PROFILE;
+    expect(await url()).toStartWith(api);
   });
 
-  test('--profile and ARBOL_PROFILE choose a profile; an API key given to the command wins over all', async () => {
-    const on = await machine();
-    await keyProfile(on, 'ci');
-    await keyProfile(on, 'staging', 'https://staging.example.com');
-    const url = async (argv: string[]) => JSON.parse(await run([...argv, '--dry-run'], on)).url as string;
-    expect(await url(['visoft', 'connections', 'list'])).toStartWith('https://api.getarbol.com/');
-    expect(await url(['visoft', 'connections', 'list', '--profile', 'staging'])).toStartWith('https://staging.example.com/');
-    await run(['auth', 'use', 'staging'], on);
-    expect(JSON.parse(await run(['auth', 'profiles', '--json'], on)).find((row: { default: boolean }) => row.default).name).toBe(
-      'staging'
-    );
-    process.env.ARBOL_API_KEY = `arb_live_${'c'.repeat(20)}_${'d'.repeat(40)}`;
-    await expect(main(['visoft', 'connections', 'list', '--profile', 'ci'], on)).rejects.toThrow('both name a credential');
-  });
-
-  test('status names the key without revealing it; logout forgets the profile and its key', async () => {
-    const on = await machine();
-    const key = await keyProfile(on, 'ci');
-    const status = await run(['auth', 'status', '--json'], on);
-    expect(JSON.parse(status)).toMatchObject({ credential: 'api-key', profile: 'ci', keyId: 'a'.repeat(20) });
-    expect(status).not.toContain(key);
-    await run(['auth', 'logout'], on);
-    expect(JSON.parse(await run(['auth', 'profiles', '--json'], on))).toEqual([]);
-  });
-
-  test('auth status --check verifies the API key against its organization', async () => {
-    const on = await machine();
-    const key = await keyProfile(on, 'ci');
-    globalThis.fetch = (async (input, init) => {
-      const request = new Request(String(input instanceof Request ? input.url : input), init);
-      expect(request.headers.get('authorization')).toBe(`Bearer ${key}`);
-      expect(new URL(request.url).pathname).toBe('/v1/account/organization');
-      return Response.json({
-        success: true,
-        data: { id: 'org_A1b2C3d4', name: 'Clinic' },
-        error: null,
-        metadata: { requestId: 'request_1' },
-      });
-    }) as typeof fetch;
-    const status = await run(['auth', 'status', '--check', '--json'], on);
-    expect(JSON.parse(status)).toMatchObject({ organizationId: 'org_A1b2C3d4', verified: true });
-    expect(status).not.toContain(key);
-  });
-});
-
-describe('login into another account or organization', () => {
-  test('suggests a profile name from the organization, unused', () => {
-    expect(suggestedName('Somos Salud IPS', [])).toBe('somos-salud-ips');
-    expect(suggestedName('Clínica Ñandú & Co.', [])).toBe('clinica-nandu-co');
-    expect(suggestedName('Somos Salud IPS', ['somos-salud-ips', 'somos-salud-ips-2'])).toBe('somos-salud-ips-3');
-    expect(suggestedName(null, ['profile'])).toBe('profile-2');
-    expect(suggestedName('A'.repeat(60), []).length).toBeLessThanOrEqual(32);
+  test('suggests a unique profile name from the WorkOS organization', () => {
+    expect(suggestedName('org_ONE', ['org-one'])).toBe('org-one-2');
+    expect(suggestedName('org_' + 'A'.repeat(60), []).length).toBeLessThanOrEqual(32);
   });
 
   test('--version names the CLI and the API release its commands were generated from', async () => {
     const generation = (await import('../src/generated/generation.json')).default as { release: string };
     expect(await run(['--version'])).toBe(`arbol dev (Arbol API ${generation.release})\n`);
   });
+});
+
+test('a person approves each organization in WorkOS and sends its signed session directly to Gateway', async () => {
+  const on = await machine();
+  const pair = await generateKeyPair('RS256');
+  const key = { ...await exportJWK(pair.publicKey), kid: 'fixture', alg: 'RS256', use: 'sig' };
+  const issued = new Map<string, string>();
+  const calls: Request[] = [];
+  const ended: string[] = [];
+  let organization = 'org_First';
+  let checks = 0;
+  const device = 'urn:ietf:params:oauth:grant-type:device_code';
+  globalThis.fetch = Object.assign(async (input: Request | URL | string, init?: RequestInit) => {
+    const request = new Request(String(input), init);
+    const url = new URL(request.url);
+    if (url.origin === auth.api && url.pathname.startsWith('/v1/')) {
+      calls.push(request);
+      return Response.json({
+        success: true,
+        data: { object: 'list', data: [], pageInfo: { hasNextPage: false } },
+        error: null,
+        metadata: { requestId: 'request_fixture' },
+      });
+    }
+    expect(request.headers.has('authorization')).toBe(false);
+    if (url.href === `${auth.api}/.well-known/oauth-client/arbol-cli`) {
+      return Response.json({
+        client_id: auth.clientId, issuer: auth.issuer, application_type: 'native',
+        token_endpoint_auth_method: 'none', grant_types: [device, 'refresh_token'],
+      });
+    }
+    expect(url.origin).toBe('https://api.workos.com');
+    if (url.pathname === '/user_management/authorize/device') {
+      return Response.json({
+        user_code: 'CODE-1234', device_code: 'private-fixture',
+        verification_uri: 'https://fixture.authkit.app/device', expires_in: 30, interval: 0.01,
+      });
+    }
+    if (url.pathname === '/sso/jwks/client_env') return Response.json({ keys: [key] });
+    if (url.pathname === '/user_management/sessions/logout') {
+      expect(request.redirect).toBe('manual');
+      ended.push(url.searchParams.get('session_id') ?? '');
+      return new Response(null, { status: 302 });
+    }
+    if (url.pathname !== '/user_management/authenticate') throw new Error('Unexpected fixture request');
+    const form = new URLSearchParams(await request.text());
+    if (form.get('grant_type') === 'refresh_token') {
+      checks++;
+      expect(form.get('refresh_token')).toBe(`refresh-${organization}`);
+      expect(form.get('organization_id')).toBe(organization);
+    }
+    const access = await new SignJWT({
+      sub: 'user_fixture', sid: `session_${organization}`, org_id: organization,
+      client_id: auth.clientId, permissions: ['raiz:viewer:read', 'agenda:viewer:read'],
+    }).setProtectedHeader({ alg: 'RS256', kid: key.kid }).setIssuer(auth.issuer)
+      .setIssuedAt().setExpirationTime('5m').setJti(crypto.randomUUID()).sign(pair.privateKey);
+    issued.set(organization, access);
+    return Response.json({ access_token: access, refresh_token: `refresh-${organization}` });
+  }, { preconnect: originalFetch.preconnect });
+
+  const cli = (...args: string[]) => run(args, on);
+  const json = async (...args: string[]) => JSON.parse(await cli(...args, '--json'));
+  const stderr = spyOn(process.stderr, 'write').mockImplementation(() => true);
+  try {
+    await cli('auth', 'login', '--no-browser');
+    expect(await json('auth', 'status')).toMatchObject({
+      subject: 'user_fixture', organizationId: 'org_First', requiresLogin: false,
+    });
+    expect(checks).toBe(0);
+    const status = await json('auth', 'status', '--check');
+    expect(status.verified).toBe(true);
+    expect(JSON.stringify(status)).not.toContain(issued.get(organization)!);
+    expect(checks).toBe(1);
+    await expect(json('org', 'use', 'org_Second')).rejects.toMatchObject({ reason: 'login_required' });
+    organization = 'org_Wrong';
+    await expect(cli('org', 'use', 'org_Second', '--no-browser')).rejects.toThrow('differs');
+    expect(await json('org', 'list')).toEqual([{ id: 'org_First', current: true }]);
+
+    organization = 'org_Second';
+    await cli('org', 'use', organization, '--no-browser');
+    expect(await json('org', 'list')).toEqual([
+      { id: 'org_First', current: false }, { id: 'org_Second', current: true },
+    ]);
+    expect(calls).toEqual([]);
+    await expect(cli('raiz', 'agents', 'list', '--organization', 'org_Missing')).rejects.toThrow('No saved login');
+    expect(await json('raiz', 'agents', 'list', '--organization', 'org_First')).toMatchObject({ data: [] });
+    await json('agenda', 'appointments', 'list');
+    expect(calls.map((request) => [new URL(request.url).pathname, request.headers.get('authorization')])).toEqual([
+      ['/v1/raiz/agents', `Bearer ${issued.get('org_First')}`],
+      ['/v1/agenda/appointments', `Bearer ${issued.get('org_Second')}`],
+    ]);
+    expect((await json('auth', 'status')).organizationId).toBe('org_Second');
+    expect(await json('org', 'use', 'org_First')).toEqual({ organizationId: 'org_First', outcome: 'selected' });
+    expect((await json('auth', 'status')).organizationId).toBe('org_First');
+    expect(await json('auth', 'logout')).toEqual({ profile: 'default', outcome: 'signed_out' });
+    expect(ended).toEqual(['session_org_Wrong', 'session_org_First', 'session_org_Second']);
+    expect(await json('auth', 'profiles')).toEqual([]);
+  } finally {
+    stderr.mockRestore();
+  }
 });

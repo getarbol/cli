@@ -6,8 +6,8 @@
  * names; a plugin refuses a method whose group path, name, HTTP method or path differ from its operation,
  * so a model that drops or renames an operation fails generation instead of passing unnoticed.
  *
- * A plugin reads nothing but the document, so the data of the whole document (the person permissions and
- * the component schemas the CLI validates against) rides on one hidden method, `x-arbol-surface: document`.
+ * A plugin reads nothing but the document, so the data of the whole document (the component
+ * schemas the CLI validates against) rides on one hidden method, `x-arbol-surface: document`.
  */
 import type { Forge, Group, Json, Method, Model } from '@cloudflare/forge/plugin';
 
@@ -44,12 +44,10 @@ export interface Operation {
   effect: 'read' | 'write' | 'delete';
   scopes: string[];
   scopeMatch: 'any' | 'all';
-  actorKinds: ('user' | 'service')[];
   maxOutputBytes: number;
 }
 
 export interface DocumentData {
-  personScopes: string[];
   schemas: Record<string, unknown>;
   resultSchemas: Record<string, unknown>;
 }
@@ -100,7 +98,7 @@ export function surfaces(forge: Forge): Surfaces {
     }
     if (surface === 'rest') {
       const op = extension<Operation>(method, 'x-arbol-operation');
-      check(method, [op.namespace, ...(op.resource ? [op.resource] : []), op.verb], op.id);
+      check(method, [...op.id.split('.').slice(0,-1), op.verb], op.id);
       if (method.httpMethod !== op.method || method.path !== op.path) {
         throw new Error(
           `Forge sends ${op.id} as ${method.httpMethod} ${method.path}, not ${op.method} ${op.path}`

@@ -75,7 +75,6 @@ function commands(forge: Forge): string {
   }
   return `${banner}export const commands = ${json(result)} as const;
 export const schemaComponents = ${json(document.schemas)} as const;
-export const humanScopes = ${JSON.stringify(document.personScopes)} as const;
 `;
 }
 

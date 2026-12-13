@@ -4,44 +4,38 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import type { AuthConfig } from './config';
+import { ORGANIZATION_ID, USER_ID, type AuthConfig } from './config';
 import { sealedStore } from './storage';
 import type { KeyStore } from './storage';
 
 /** One organization a person signed in to under a login profile. */
 export interface Login {
-  /** The signed grant reference shared by every organization in this approval. */
-  organizationGrant?: string;
   key: string;
   subject: string;
   organizationId: string;
 }
-/** An organization signed in to on this machine: the CLI switches to it without the browser. */
-export interface KnownLogin extends Login {
-  /** Its name as Account shows it, or null when the login could not read it. */
-  organizationName: string | null;
-}
 export interface Session {
-  organizationGrant?: string;
-  organizations?: { id: string; name: string }[];
   accessToken: string;
   refreshToken?: string;
   expiresAt: number;
   subject: string;
+  /** The signed WorkOS org_id, used unchanged for profile selection and renewal. */
   organizationId: string;
+  /** WorkOS's id of this session, which signing out ends. */
+  sessionId: string;
   refreshing?: boolean;
   /** When the renewal still marked `refreshing` was first sent. */
   refreshStartedAt?: number;
 }
 
 /**
- * Identity answers a renewal sent again within thirty seconds with the very same tokens, and issues
- * nothing new (REFRESH_TOKEN_REUSE_SECONDS in Arbol ID). The CLI counts on that answer only well inside
+ * WorkOS answers a renewal sent again within thirty seconds with the very same tokens
+ * (https://workos.com/docs/authkit/session-resilience). The CLI counts on that answer only well inside
  * the window; after it, the same token is answered as a new renewal (src/oauth.ts).
  */
 export const REFRESH_REPEAT_MS = 20_000;
 
-/** Whether a renewal whose answer was lost is inside Identity's window, where it gets the same tokens. */
+/** Whether a renewal whose answer was lost is inside WorkOS's window, where it gets the same tokens. */
 export function refreshCanRepeat(session: Session, now = Date.now()): boolean {
   return session.refreshStartedAt !== undefined && now - session.refreshStartedAt < REFRESH_REPEAT_MS;
 }
@@ -51,7 +45,7 @@ export function refreshCanRepeat(session: Session, now = Date.now()): boolean {
  * refresh token, which the next command sends again.
  */
 export function sessionRequiresLogin(session: Session): boolean {
-  return !session.refreshToken && session.expiresAt <= Date.now();
+  return !session.refreshToken;
 }
 
 export interface SecretStore {
@@ -60,7 +54,7 @@ export interface SecretStore {
   delete: (key: string) => Promise<void>;
 }
 
-function isKnownLogin(value: unknown): value is KnownLogin {
+function isLogin(value: unknown): value is Login {
   if (!value || typeof value !== 'object') {
     return false;
   }
@@ -68,9 +62,9 @@ function isKnownLogin(value: unknown): value is KnownLogin {
   return (
     typeof entry.key === 'string' &&
     typeof entry.subject === 'string' &&
+    USER_ID.test(entry.subject) &&
     typeof entry.organizationId === 'string' &&
-    (entry.organizationGrant === undefined || typeof entry.organizationGrant === 'string') &&
-    (entry.organizationName === null || typeof entry.organizationName === 'string')
+    ORGANIZATION_ID.test(entry.organizationId)
   );
 }
 
@@ -95,7 +89,7 @@ export async function privateDirectory(path: string, create = true): Promise<voi
 
 /** Where a login profile's sessions live: its name and everything that identifies the deployment. */
 export function partition(profile: string, config: AuthConfig): string {
-  return hash(JSON.stringify([profile, config.issuer, config.clientId, config.audience, config.api]));
+  return hash(JSON.stringify(['workos', profile, config.issuer, config.clientId, config.api]));
 }
 
 export interface CredentialsOptions {
@@ -112,7 +106,7 @@ export interface CredentialsOptions {
 /**
  * A login profile's sessions: one per organization signed in to, and the one commands use. Each is a
  * sealed file under ~/.arbol/<partition>/; the organizations and the one in use are plain metadata
- * beside them (names only, never tokens).
+ * beside them (identifiers only, never tokens).
  */
 export class Credentials {
   readonly config: AuthConfig;
@@ -136,25 +130,10 @@ export class Credentials {
     } catch {
       throw new Error(`Profile ${this.profile} is signed out. Run arbol auth login --profile ${this.profile}`);
     }
-    if (
-      !raw ||
-      typeof raw !== 'object' ||
-      !('key' in raw) ||
-      !('subject' in raw) ||
-      !('organizationId' in raw) ||
-      typeof raw.key !== 'string' ||
-      typeof raw.subject !== 'string' ||
-      typeof raw.organizationId !== 'string' ||
-      ('organizationGrant' in raw && typeof raw.organizationGrant !== 'string') ||
-      raw.key !==
-        this.loginKey(
-          raw.subject,
-          'organizationGrant' in raw ? String(raw.organizationGrant) : raw.organizationId
-        )
-    ) {
+    if (!isLogin(raw) || raw.key !== this.loginKey(raw.subject, raw.organizationId)) {
       throw new Error('Invalid local login metadata');
     }
-    return raw as Login;
+    return { key: raw.key, subject: raw.subject, organizationId: raw.organizationId };
   }
   /** Select a saved organization for one command while keeping the profile's active login. */
   async select(organizationId?: string): Promise<Login> {
@@ -170,15 +149,14 @@ export class Credentials {
     }
     return login;
   }
-  async savedOrganization(active: Login, organizationId: string): Promise<KnownLogin | undefined> {
+  async savedOrganization(active: Login, organizationId: string): Promise<Login | undefined> {
     const known = await this.logins();
-    const matches = known.filter(
+    return known.find(
       (entry) => entry.subject === active.subject && entry.organizationId === organizationId
     );
-    return matches.find((entry) => entry.key === active.key) ?? matches.at(-1);
   }
-  /** Every organization signed in to under this profile (names only; tokens stay in sealed sessions). */
-  async logins(): Promise<KnownLogin[]> {
+  /** Every organization signed in to under this profile (identifiers only; tokens stay in sealed sessions). */
+  async logins(): Promise<Login[]> {
     await this.initialize();
     let raw: unknown = [];
     try {
@@ -187,16 +165,12 @@ export class Credentials {
       raw = [];
     }
     const known = (Array.isArray(raw) ? raw : []).filter(
-      (entry): entry is KnownLogin =>
-        isKnownLogin(entry) &&
-        entry.key === this.loginKey(entry.subject, entry.organizationGrant ?? entry.organizationId)
+      (entry): entry is Login =>
+        isLogin(entry) && entry.key === this.loginKey(entry.subject, entry.organizationId)
     );
     const active = await this.active().catch(() => null);
-    if (
-      active &&
-      !known.some((login) => login.key === active.key && login.organizationId === active.organizationId)
-    ) {
-      known.push({ ...active, organizationName: null });
+    if (active && !known.some((login) => login.key === active.key)) {
+      known.push(active);
     }
     return known;
   }
@@ -206,7 +180,8 @@ export class Credentials {
     if (sessionRequiresLogin(session)) {
       throw new Error('Saved session requires sign-in');
     }
-    await this.#write('active.json', login);
+    const { key, subject, organizationId } = login;
+    await this.#write('active.json', { key, subject, organizationId });
   }
   /** Drop an organization from the logins, and stop using it if it was in use. */
   async forget(login: Login): Promise<void> {
@@ -219,10 +194,9 @@ export class Credentials {
     }
   }
   /** The login a session belongs to. */
-  loginOf(session: Pick<Session, 'subject' | 'organizationId' | 'organizationGrant'>): Login {
+  loginOf(session: Pick<Session, 'subject' | 'organizationId'>): Login {
     return {
-      key: this.loginKey(session.subject, session.organizationGrant ?? session.organizationId),
-      organizationGrant: session.organizationGrant,
+      key: this.loginKey(session.subject, session.organizationId),
       subject: session.subject,
       organizationId: session.organizationId,
     };
@@ -241,10 +215,8 @@ export class Credentials {
       typeof value.accessToken !== 'string' ||
       !Number.isFinite(value.expiresAt) ||
       value.subject !== login.subject ||
-      value.organizationGrant !== login.organizationGrant ||
-      (!login.organizationGrant && value.organizationId !== login.organizationId) ||
-      (login.organizationGrant &&
-        !value.organizations?.some((org: { id: string }) => org.id === login.organizationId)) ||
+      value.organizationId !== login.organizationId ||
+      typeof value.sessionId !== 'string' ||
       (value.refreshToken !== undefined && typeof value.refreshToken !== 'string')
     ) {
       throw new Error('Invalid saved session');
@@ -252,18 +224,13 @@ export class Credentials {
     return value;
   }
   /** Save a new session, add its organization to the logins, and use it. */
-  async save(session: Session, organizationName: string | null = null): Promise<void> {
+  async save(session: Session): Promise<void> {
     const login = this.loginOf(session);
     await this.initialize();
     await this.store.set(login.key, JSON.stringify(session));
     const logins = await this.logins();
     const others = logins.filter((known) => known.key !== login.key);
-    const granted = session.organizations?.map((org) => ({
-      ...login,
-      organizationId: org.id,
-      organizationName: org.name,
-    })) ?? [{ ...login, organizationName }];
-    await this.#write('logins.json', [...others, ...granted]);
+    await this.#write('logins.json', [...others, login]);
     await this.#write('active.json', login);
   }
   /** Replace one metadata file atomically, readable only by its owner. */
@@ -292,7 +259,7 @@ export class Credentials {
         if (!(error instanceof Error) || !('code' in error) || error.code !== 'EEXIST') {
           throw error;
         }
-        // Never steal a lock: an interrupted rotating exchange needs explicit login/recovery.
+        // Never steal a lock: an interrupted refresh needs explicit login/recovery.
         if (Date.now() >= deadline) {
           throw new Error(
             'Another auth operation holds the lock. If its process ended, remove the stale .lock file and log in again',

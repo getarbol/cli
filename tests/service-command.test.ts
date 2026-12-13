@@ -1,30 +1,45 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from "bun:test";
 
-import { preparePublicOpenApi, serviceCommand } from '../generation/public-openapi';
+import { preparePublicOpenApi } from "../generation/public-openapi";
 
 /** One published GET list of `things` under a service, as the Gateway writes it. */
 function list(namespace: string) {
+  const product = namespace === "raiz" || namespace === "agenda";
+  const groups = product ? [namespace, "things"] : ["integrations", namespace, "things"];
   return {
     get: {
-      operationId: `${namespace}.things.list`,
-      summary: 'List things',
-      'x-arbol-api': { namespace, resource: 'things', verb: 'list', id: null, query: {} },
-      'x-arbol-service-id': namespace,
-      'x-arbol-publication': 'selected',
-      'x-arbol-publish': { rest: true, mcp: false },
-      'x-arbol-input-schema': { type: 'object', properties: {}, additionalProperties: false },
-      'x-required-scopes': [`${namespace}:things:read`],
-      'x-scope-match': 'any',
-      'x-effect': 'read',
-      'x-arbol-actor-kinds': ['user', 'service'],
+      operationId: [...groups, "list"].join("."),
+      "x-fern-sdk-group-name": groups,
+      "x-fern-sdk-method-name": "list",
+      summary: "List things",
+      "x-arbol-api": {
+        kind: product ? "product" : "integration",
+        namespace,
+        resource: "things",
+        verb: "list",
+        id: null,
+        query: {},
+      },
+      "x-arbol-service-id": namespace,
+      "x-arbol-publication": "selected",
+      "x-arbol-publish": { rest: true, mcp: false },
+      "x-arbol-input-schema": { type: "object", properties: {}, additionalProperties: false },
+      "x-required-scopes": [`${namespace}:things:read`],
+      "x-scope-match": "any",
+      "x-effect": "read",
+      "x-arbol-actor-kinds": ["user"],
+      security: [{ arbolHuman: [`${namespace}:things:read`] }, { workosApiKey: [] }],
       responses: {
         200: {
-          description: 'The things.',
+          description: "The things.",
           content: {
-            'application/json': {
+            "application/json": {
               schema: {
-                type: 'object',
-                properties: { success: { const: true }, data: { type: 'array', items: { type: 'string' } } },
+                type: "object",
+                properties: {
+                  success: { const: true },
+                  data: { type: "array", items: { type: "string" } },
+                },
               },
             },
           },
@@ -36,31 +51,40 @@ function list(namespace: string) {
 
 function release(...namespaces: string[]) {
   return {
-    openapi: '3.1.0',
-    info: { title: 'Arbol API', version: '1.20261101.1' },
-    paths: Object.fromEntries(namespaces.map((namespace) => [`/v1/${namespace}/things`, list(namespace)])),
+    openapi: "3.1.0",
+    info: { title: "Arbol API", version: "1.20261101.1" },
+    paths: Object.fromEntries(
+      namespaces.map((namespace) => [
+        `/v1/${namespace === "raiz" || namespace === "agenda" ? "" : "integrations/"}${namespace}/things`,
+        list(namespace),
+      ]),
+    ),
   };
 }
 
-describe('a service is one word on the command line', () => {
-  test('its published id loses its hyphens and nothing else', () => {
-    expect(serviceCommand('salud-total')).toBe('saludtotal');
-    expect(serviceCommand('policia-colombia')).toBe('policiacolombia');
-    expect(serviceCommand('nueva-eps')).toBe('nuevaeps');
-    expect(serviceCommand('sura')).toBe('sura');
+describe("integration commands", () => {
+  test("retain the provider slug and nest below integrations", () => {
+    const { operations } = preparePublicOpenApi(release("demo-provider", "sanitas"));
+    expect(operations.map((op) => op.command)).toEqual([
+      ["integrations", "demo-provider", "things", "list"],
+      ["integrations", "sanitas", "things", "list"],
+    ]);
+    expect(operations[1].id).toBe("integrations.sanitas.things.list");
+    expect(operations[1].path).toBe("/v1/integrations/sanitas/things");
   });
-
-  test('commands use the word, and the operation keeps the published id', () => {
-    const { operations } = preparePublicOpenApi(release('salud-total', 'sura'));
-    const byId = new Map(operations.map((op) => [op.id, op]));
-    expect(byId.get('salud-total.things.list')?.command).toEqual(['saludtotal', 'things', 'list']);
-    expect(byId.get('salud-total.things.list')?.path).toBe('/v1/salud-total/things');
-    expect(byId.get('sura.things.list')?.command).toEqual(['sura', 'things', 'list']);
-  });
-
-  test('two services that would share a word are refused', () => {
-    expect(() => preparePublicOpenApi(release('salud-total', 'saludtotal'))).toThrow(
-      'the services salud-total and saludtotal would both be arbol saludtotal'
+  test("reject normalized collisions", () => {
+    expect(() => preparePublicOpenApi(release("demo-provider", "demoprovider"))).toThrow(
+      "normalized SDK collision",
     );
   });
+});
+test("generation accepts explicit organization key access and rejects unknown actors or missing credentials", () => {
+  const mixed = release("agenda");
+  mixed.paths["/v1/agenda/things"].get["x-arbol-actor-kinds"].push("service");
+  expect(preparePublicOpenApi(mixed).operations).toHaveLength(1);
+  mixed.paths["/v1/agenda/things"].get["x-arbol-actor-kinds"].push("unknown");
+  expect(() => preparePublicOpenApi(mixed)).toThrow("explicit actors");
+  const unprotected = release("raiz");
+  unprotected.paths["/v1/raiz/things"].get.security = [];
+  expect(() => preparePublicOpenApi(unprotected)).toThrow("arbolHuman");
 });

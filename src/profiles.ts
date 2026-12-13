@@ -3,26 +3,15 @@ import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import type { AuthConfig } from './config';
-import { hash, privateDirectory } from './credentials';
-import type { SecretStore } from './credentials';
-import { sealedStore } from './storage';
-import type { KeyStore } from './storage';
+import { origin, type AuthConfig } from './config';
+import { privateDirectory } from './credentials';
+import { CLIENT_ID, workosEndpoints } from './discovery';
 
-/**
- * A named way to call Arbol: a person's login (its sessions in `./credentials`), or an API key, which
- * is sealed like a session and never written in the clear.
- */
-export type Profile =
-  | { kind: 'login'; auth: AuthConfig }
-  | {
-      kind: 'api-key';
-      api: string;
-      /** The key's client id, which names it without revealing it. */
-      keyId: string;
-      organizationId: string | null;
-      organizationName: string | null;
-    };
+/** Only deployment metadata is public. The signed sessions live in the sealed store. */
+export interface Profile {
+  kind: 'login';
+  auth: AuthConfig;
+}
 
 interface ProfilesFile {
   formatVersion: 1;
@@ -30,7 +19,7 @@ interface ProfilesFile {
   profiles: Record<string, Profile>;
 }
 
-/** Lowercase, as people type them: `default`, `work`, `ci`, `staging-bot`. */
+/** Lowercase, as people type them: `default`, `work`, `staging`. */
 export const PROFILE_NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 
 export function validProfileName(name: string): string {
@@ -45,61 +34,52 @@ function isProfile(value: unknown): value is Profile {
     return false;
   }
   const entry = value as Record<string, unknown>;
-  if (entry.kind === 'login') {
-    const auth = entry.auth as Record<string, unknown> | undefined;
-    return (
-      !!auth &&
-      ['issuer', 'clientId', 'audience', 'api', 'scopes'].every(
-        (field) => typeof auth[field] === 'string'
-      )
-    );
-  }
+  const auth = entry.auth as Record<string, unknown> | undefined;
   return (
-    entry.kind === 'api-key' &&
-    typeof entry.api === 'string' &&
-    typeof entry.keyId === 'string' &&
-    (entry.organizationId === null || typeof entry.organizationId === 'string') &&
-    (entry.organizationName === null || typeof entry.organizationName === 'string')
+    entry.kind === 'login' &&
+    !!auth &&
+    !!workosEndpoints(auth.issuer) &&
+    typeof auth.clientId === 'string' &&
+    CLIENT_ID.test(auth.clientId) &&
+    typeof auth.api === 'string' &&
+    origin(auth.api) === auth.api
   );
 }
 
-/**
- * The profiles in ~/.arbol/config.json and the one commands use by default. The file holds no
- * secret: an API key is sealed in ~/.arbol/keys/, under the same OS key as the sessions.
- */
+/** A separate registry keeps sign-in independent of any earlier credentials on this machine. */
 export class Profiles {
   readonly root: string;
-  readonly keys: SecretStore;
-  constructor({ root = join(homedir(), '.arbol'), store, keys }: { root?: string; store?: SecretStore; keys?: KeyStore } = {}) {
+  constructor({ root = join(homedir(), '.arbol') }: { root?: string } = {}) {
     this.root = root;
-    this.keys = store ?? sealedStore(join(root, 'keys'), keys, root);
   }
   async #read(): Promise<ProfilesFile> {
     await privateDirectory(this.root);
     let raw: string;
     try {
-      raw = await readFile(join(this.root, 'config.json'), 'utf-8');
-    } catch {
+      raw = await readFile(join(this.root, 'workos.json'), 'utf-8');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
       return { formatVersion: 1, default: null, profiles: {} };
     }
     const value = JSON.parse(raw) as Partial<ProfilesFile>;
-    const profiles = value.profiles && typeof value.profiles === 'object' ? value.profiles : {};
+    const profiles = value?.profiles;
     if (
-      value.formatVersion !== 1 ||
+      value?.formatVersion !== 1 ||
+      !profiles || typeof profiles !== 'object' || Array.isArray(profiles) ||
       !Object.entries(profiles).every(([name, profile]) => PROFILE_NAME.test(name) && isProfile(profile))
     ) {
-      throw new Error(`${join(this.root, 'config.json')} is not an Arbol CLI configuration`);
+      throw new Error(`${join(this.root, 'workos.json')} is not an Arbol CLI configuration`);
     }
-    const fallback = typeof value.default === 'string' && value.default in profiles ? value.default : null;
+    const fallback = typeof value.default === 'string' && Object.hasOwn(profiles, value.default) ? value.default : null;
     return { formatVersion: 1, default: fallback, profiles };
   }
   /** Replace the file atomically, readable only by its owner. */
   async #write(file: ProfilesFile): Promise<void> {
     await privateDirectory(this.root);
-    const temporary = join(this.root, `config.json-${randomUUID()}.tmp`);
+    const temporary = join(this.root, `workos.json-${randomUUID()}.tmp`);
     try {
       await writeFile(temporary, `${JSON.stringify(file, null, 2)}\n`, { mode: 0o600, flag: 'wx' });
-      await rename(temporary, join(this.root, 'config.json'));
+      await rename(temporary, join(this.root, 'workos.json'));
     } finally {
       await unlink(temporary).catch(() => undefined);
     }
@@ -114,7 +94,8 @@ export class Profiles {
     return (await this.#read()).default;
   }
   async get(name: string): Promise<Profile | null> {
-    return (await this.#read()).profiles[validProfileName(name)] ?? null;
+    const { profiles } = await this.#read();
+    return Object.hasOwn(profiles, validProfileName(name)) ? profiles[name] : null;
   }
   /** Save a profile; the first one saved becomes the default. */
   async save(name: string, profile: Profile): Promise<void> {
@@ -125,40 +106,19 @@ export class Profiles {
   }
   async setDefault(name: string): Promise<void> {
     const file = await this.#read();
-    if (!(validProfileName(name) in file.profiles)) {
+    if (!Object.hasOwn(file.profiles, validProfileName(name))) {
       throw new Error(`There is no profile ${name}; arbol auth profiles lists yours`);
     }
     file.default = name;
     await this.#write(file);
   }
-  /** Forget a profile and, for an API key, the sealed key. The default is then unset if it was this one. */
+  /** Removing the default leaves it unset until a person chooses another profile. */
   async remove(name: string): Promise<void> {
     const file = await this.#read();
-    const profile = file.profiles[validProfileName(name)];
-    if (!profile) {
-      return;
-    }
-    if (profile.kind === 'api-key') {
-      await this.keys.delete(this.#keyName(name));
-    }
-    delete file.profiles[name];
+    delete file.profiles[validProfileName(name)];
     if (file.default === name) {
       file.default = null;
     }
     await this.#write(file);
-  }
-  async saveApiKey(name: string, key: string): Promise<void> {
-    await privateDirectory(join(this.root, 'keys'));
-    await this.keys.set(this.#keyName(validProfileName(name)), key);
-  }
-  async apiKey(name: string): Promise<string> {
-    const key = await this.keys.get(this.#keyName(validProfileName(name)));
-    if (!key) {
-      throw new Error(`Profile ${name} has no saved API key. Save it again with arbol auth api-key --profile ${name}`);
-    }
-    return key;
-  }
-  #keyName(name: string): string {
-    return hash(`api-key\n${name}`);
   }
 }

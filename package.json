@@ -45,11 +45,10 @@
     "verify:with-tests": "bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
-    "@arbol-ai/sdk": "5.86.0",
+    "@arbol-ai/sdk": "file:./generation/vendor/arbol-ai-sdk-6.0.0.tgz",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "oauth4webapi": "3.8.9",
-    "openid-client": "6.9.1"
+    "jose": "6.3.0"
   },
   "devDependencies": {
     "@bytecodealliance/jco": "1.42.0",
