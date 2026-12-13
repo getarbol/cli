@@ -1,7 +1,7 @@
 {
   "formatVersion": 6,
-  "release": "1.20261213.83327",
-  "openapiSha256": "9b9328224a4b1a285aa66bb73280d2dde3b004c9aaaf2561de226a2a193b6a7b",
+  "release": "1.20261213.85249",
+  "openapiSha256": "ed551a8cbb95464d2ddd142b176103b88c2cd3d9315110bf402c64eabe0bb2cd",
   "openapiContentSha256": "0714e257b658588fa191a3c08066c234263c5ddde79ec86e3ec9c8bb8f53562f",
   "forge": {
     "repository": "https://github.com/cloudflare/forge",
