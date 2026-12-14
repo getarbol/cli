@@ -108,6 +108,102 @@ export const resultSchemas: Record<string, object> = {
   "agenda.waitlist.update": {
     "$ref": "#/components/schemas/AgendaWaitlistEntry"
   },
+  "amate.concepts.list": {
+    "$ref": "#/components/schemas/AmateConceptPage"
+  },
+  "amate.consultations.create": {
+    "$ref": "#/components/schemas/AmateConsultation"
+  },
+  "amate.consultations.fill": {
+    "$ref": "#/components/schemas/AmateConsultation"
+  },
+  "amate.consultations.get": {
+    "$ref": "#/components/schemas/AmateConsultation"
+  },
+  "amate.consultations.list": {
+    "$ref": "#/components/schemas/AmateConsultationPage"
+  },
+  "amate.consultations.rewrite": {
+    "$ref": "#/components/schemas/AmateConsultation"
+  },
+  "amate.consultations.update": {
+    "$ref": "#/components/schemas/AmateConsultation"
+  },
+  "amate.consultations.validate": {
+    "$ref": "#/components/schemas/AmateConsultation"
+  },
+  "amate.organization.get": {
+    "$ref": "#/components/schemas/AmateOrganizationContext"
+  },
+  "amate.organization.update": {
+    "$ref": "#/components/schemas/AmateOrganizationContext"
+  },
+  "amate.patientAllergies.create": {
+    "$ref": "#/components/schemas/AmatePatientAllergy"
+  },
+  "amate.patientConditions.create": {
+    "$ref": "#/components/schemas/AmatePatientCondition"
+  },
+  "amate.patientMedications.create": {
+    "$ref": "#/components/schemas/AmatePatientMedication"
+  },
+  "amate.patients.create": {
+    "$ref": "#/components/schemas/AmatePatient"
+  },
+  "amate.patients.get": {
+    "$ref": "#/components/schemas/AmatePatientRecord"
+  },
+  "amate.patients.list": {
+    "$ref": "#/components/schemas/AmatePatientPage"
+  },
+  "amate.patients.update": {
+    "$ref": "#/components/schemas/AmatePatient"
+  },
+  "amate.profile.get": {
+    "$ref": "#/components/schemas/AmateProfile"
+  },
+  "amate.profile.update": {
+    "$ref": "#/components/schemas/AmateProfile"
+  },
+  "amate.recordings.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "amate.recordings.get": {
+    "$ref": "#/components/schemas/AmateRecordingDetail"
+  },
+  "amate.recordings.list": {
+    "$ref": "#/components/schemas/AmateRecordingPage"
+  },
+  "amate.recordings.update": {
+    "$ref": "#/components/schemas/AmateRecording"
+  },
+  "amate.sites.create": {
+    "$ref": "#/components/schemas/AmateSite"
+  },
+  "amate.sites.list": {
+    "$ref": "#/components/schemas/AmateSitePage"
+  },
+  "amate.sites.update": {
+    "$ref": "#/components/schemas/AmateSite"
+  },
+  "amate.templates.create": {
+    "$ref": "#/components/schemas/AmateTemplate"
+  },
+  "amate.templates.get": {
+    "$ref": "#/components/schemas/AmateTemplate"
+  },
+  "amate.templates.list": {
+    "$ref": "#/components/schemas/AmateTemplateList"
+  },
+  "amate.templates.update": {
+    "$ref": "#/components/schemas/AmateTemplate"
+  },
+  "amate.templateVersions.list": {
+    "$ref": "#/components/schemas/AmateTemplateVersionPage"
+  },
+  "amate.terminologies.list": {
+    "$ref": "#/components/schemas/AmateTerminologyList"
+  },
   "integrations.adres.affiliations.lookup": {
     "$ref": "#/components/schemas/AdresAffiliationLookup"
   },
@@ -166,6 +262,15 @@ export const resultSchemas: Record<string, object> = {
   "integrations.sura.copays.lookup": {
     "$ref": "#/components/schemas/SuraLookupCopayHistoryResult"
   },
+  "integrations.sura.keyGrants.create": {
+    "$ref": "#/components/schemas/ConnectionKeyGrant"
+  },
+  "integrations.sura.keyGrants.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "integrations.sura.keyGrants.list": {
+    "$ref": "#/components/schemas/ConnectionKeyGrantPage"
+  },
   "integrations.sura.operations.get": {
     "$ref": "#/components/schemas/SuraGetOperationResult"
   },
@@ -202,6 +307,15 @@ export const resultSchemas: Record<string, object> = {
   "integrations.visoft.contracts.list": {
     "$ref": "#/components/schemas/VisoftContractPage"
   },
+  "integrations.visoft.keyGrants.create": {
+    "$ref": "#/components/schemas/ConnectionKeyGrant"
+  },
+  "integrations.visoft.keyGrants.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "integrations.visoft.keyGrants.list": {
+    "$ref": "#/components/schemas/ConnectionKeyGrantPage"
+  },
   "integrations.visoft.patients.correct": {
     "$ref": "#/components/schemas/VisoftPatient"
   },
@@ -220,8 +334,68 @@ export const resultSchemas: Record<string, object> = {
   "integrations.visoft.services.list": {
     "$ref": "#/components/schemas/VisoftContractServicePage"
   },
+  "manglar.codeMaps.create": {
+    "$ref": "#/components/schemas/ManglarBatchReceipt"
+  },
+  "manglar.entityLinks.create": {
+    "$ref": "#/components/schemas/ManglarBatchReceipt"
+  },
+  "manglar.fieldDefinitions.create": {
+    "$ref": "#/components/schemas/ManglarBatchReceipt"
+  },
   "manglar.inbox.create": {
     "$ref": "#/components/schemas/ManglarInboxReceipt"
+  },
+  "manglar.patientPayers.list": {
+    "$ref": "#/components/schemas/ManglarPatientPayerPage"
+  },
+  "manglar.patientRecord.list": {
+    "$ref": "#/components/schemas/ManglarRecordEntryPage"
+  },
+  "manglar.patients.get": {
+    "$ref": "#/components/schemas/ManglarPatient"
+  },
+  "manglar.patients.lookup": {
+    "$ref": "#/components/schemas/ManglarPatientMatch"
+  },
+  "manglar.patientSummaries.get": {
+    "$ref": "#/components/schemas/ManglarPatientSummary"
+  },
+  "manglar.patientTimeline.list": {
+    "$ref": "#/components/schemas/ManglarTimelineEntryPage"
+  },
+  "manglar.queries.callsByOutcome": {
+    "$ref": "#/components/schemas/ManglarCallsByOutcome"
+  },
+  "manglar.queries.complete": {
+    "$ref": "#/components/schemas/ManglarCompleteAnswerPage"
+  },
+  "manglar.queries.due": {
+    "$ref": "#/components/schemas/ManglarDueAnswerPage"
+  },
+  "manglar.queries.open": {
+    "$ref": "#/components/schemas/ManglarOpenAnswerPage"
+  },
+  "manglar.rules.create": {
+    "$ref": "#/components/schemas/ManglarBatchReceipt"
+  },
+  "manglar.savedQueries.create": {
+    "$ref": "#/components/schemas/ManglarBatchReceipt"
+  },
+  "manglar.savedQueries.list": {
+    "$ref": "#/components/schemas/ManglarSavedQueryList"
+  },
+  "manglar.savedQueries.run": {
+    "$ref": "#/components/schemas/ManglarSqlResult"
+  },
+  "manglar.sender.get": {
+    "$ref": "#/components/schemas/ManglarGetSenderResult"
+  },
+  "manglar.sql.run": {
+    "$ref": "#/components/schemas/ManglarSqlResult"
+  },
+  "manglar.valueSetCodes.create": {
+    "$ref": "#/components/schemas/ManglarBatchReceipt"
   },
   "raiz.agents.create": {
     "$ref": "#/components/schemas/RaizAgent"

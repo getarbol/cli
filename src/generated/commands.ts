@@ -6652,6 +6652,2971 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "amate concepts list": {
+    "operation": "amate.concepts.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "concepts",
+      "list"
+    ],
+    "pathField": "terminologyId",
+    "fields": [
+      {
+        "name": "search",
+        "flag": "search",
+        "kind": "string",
+        "required": false,
+        "description": "A code or its start (`8902`, `J45.9`), or words of its name in any case and with or without accents (`apendicectomia`). The best matches come first: the exact code, codes that start with it, names that start with the words, then names that hold every word."
+      },
+      {
+        "name": "active",
+        "flag": "active",
+        "kind": "boolean",
+        "required": false,
+        "description": "True, the default, lists the codes in force; false, the retired ones."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "terminologyId": {
+          "$ref": "#/components/schemas/AmateTerminologyId",
+          "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS) or `cum` (CUM)."
+        },
+        "search": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "A code or its start (`8902`, `J45.9`), or words of its name in any case and with or without accents (`apendicectomia`). The best matches come first: the exact code, codes that start with it, names that start with the words, then names that hold every word."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True, the default, lists the codes in force; false, the retired ones."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "terminologyId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List terminology concepts",
+    "description": "List or search a terminology’s codes. `search` takes a code or its start (`8902`, `J45.9`) or words of the name, with or without accents (`apendicectomia`); the best matches come first, then by code. Without `search` the codes come in code order. `active: false` lists the retired codes instead of those in force. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate consultations create": {
+    "operation": "amate.consultations.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "consultations",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "extensionSessionId",
+        "flag": "extension-session-id",
+        "kind": "string",
+        "required": false,
+        "description": "A recording session bound to the caller and their site. A patient may be assigned later. Repeating this request returns the same encounter."
+      },
+      {
+        "name": "siteId",
+        "flag": "site-id",
+        "kind": "string",
+        "required": false,
+        "description": "For a recording session: the site it happens at, one the caller works at. Needed only when they work at several."
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": "Who it is with. Absent: the patient is chosen later."
+      },
+      {
+        "name": "templateId",
+        "flag": "template-id",
+        "kind": "string",
+        "required": true,
+        "description": "The template the note starts from."
+      },
+      {
+        "name": "notes",
+        "flag": "notes",
+        "kind": "string",
+        "required": false,
+        "description": "What the doctor wrote while the consultation was recorded."
+      },
+      {
+        "name": "background",
+        "flag": "background",
+        "kind": "string",
+        "required": false,
+        "description": "The patient’s earlier clinical history, as the doctor pasted it: context for the note."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "templateId"
+      ],
+      "properties": {
+        "extensionSessionId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "A recording session bound to the caller and their site. A patient may be assigned later. Repeating this request returns the same encounter."
+        },
+        "siteId": {
+          "type": "string",
+          "pattern": "^sit_[0-9a-f]{32}$",
+          "description": "For a recording session: the site it happens at, one the caller works at. Needed only when they work at several."
+        },
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "Who it is with. Absent: the patient is chosen later."
+        },
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The template the note starts from."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "What the doctor wrote while the consultation was recorded."
+        },
+        "background": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "description": "The patient’s earlier clinical history, as the doctor pasted it: context for the note."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a consultation",
+    "description": "Start a consultation from one of the organization’s templates, with its patient or without one yet: `patientId` may come later, in an update. Its note copies the template’s language, instructions and enabled sections, with nothing written and its required fields pending; `notes` keeps what the doctor wrote while the consultation was recorded, and `background` the patient’s earlier history as the doctor pasted it. A retired template starts nothing.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate consultations fill": {
+    "operation": "amate.consultations.fill",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "consultations",
+      "fill"
+    ],
+    "pathField": "consultationId",
+    "fields": [
+      {
+        "name": "recordingId",
+        "flag": "recording-id",
+        "kind": "string",
+        "required": true,
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "recordingId",
+        "consultationId"
+      ],
+      "properties": {
+        "recordingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The recording id, `rec_` and 32 hexadecimal digits."
+        },
+        "consultationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The consultation id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Fill a consultation",
+    "description": "Fill a consultation’s note from a stored recording. The recording is transcribed with its two speakers told apart, the doctor and the person the consultation is with; every section of the note they spoke about is written, each value checked against its field, the others stay as they are, and the turns are kept in `transcript`. A consultation whose note was already written from a recording answers as it is.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate consultations get": {
+    "operation": "amate.consultations.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "consultations",
+      "get"
+    ],
+    "pathField": "consultationId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "consultationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The consultation id."
+        }
+      },
+      "required": [
+        "consultationId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a consultation",
+    "description": "Read a consultation with its note. The caller can read their own consultations. Administrative access never extends clinical ownership.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate consultations list": {
+    "operation": "amate.consultations.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "consultations",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Text found in the patient’s full name, or the start of their document number."
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Text found in the patient’s full name, or the start of their document number."
+        },
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "The patient id, `pat_` and 32 hexadecimal digits."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List consultations",
+    "description": "List the caller’s consultations, newest first, without their notes. `q` finds text in the patient’s full name or the start of their document number. `patientId` keeps one patient’s. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate consultations rewrite": {
+    "operation": "amate.consultations.rewrite",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "consultations",
+      "rewrite"
+    ],
+    "pathField": "consultationId",
+    "fields": [
+      {
+        "name": "templateId",
+        "flag": "template-id",
+        "kind": "string",
+        "required": true,
+        "description": "The template the note is written again from."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "templateId",
+        "consultationId"
+      ],
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The template the note is written again from."
+        },
+        "consultationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The consultation id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Rewrite a consultation",
+    "description": "Write a consultation’s note again, from another template or its own. The note starts over from the template’s current version, filled from what was said, the doctor’s notes and history, and the attached documents, whichever the consultation has. What the note said before is replaced.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate consultations update": {
+    "operation": "amate.consultations.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "consultations",
+      "update"
+    ],
+    "pathField": "consultationId",
+    "fields": [
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": "Who the consultation is with, instead of whoever it had."
+      },
+      {
+        "name": "templateId",
+        "flag": "template-id",
+        "kind": "string",
+        "required": false,
+        "description": "The template the note starts from instead, while it has not been written from what was said: the note starts over from it, with nothing written. Once written, use rewrite."
+      },
+      {
+        "name": "notes",
+        "flag": "notes",
+        "kind": "string",
+        "required": false,
+        "description": "What the doctor writes while the consultation is recorded, instead of what it had; null clears it."
+      },
+      {
+        "name": "background",
+        "flag": "background",
+        "kind": "string",
+        "required": false,
+        "description": "The patient’s earlier clinical history as the doctor writes or pastes it while recording, instead of what it had; null clears it."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "consultationId"
+      ],
+      "properties": {
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "Who the consultation is with, instead of whoever it had."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AmateField"
+          },
+          "minItems": 1,
+          "maxItems": 60,
+          "description": "The note’s sections, every one, in order, instead of what it had. The template’s stay as they are and in their order; any other is added to this note where it stands, empty; an added one left out goes, with what it said. Applied before `values`, so one edit adds a section and fills it."
+        },
+        "values": {
+          "type": "object",
+          "patternProperties": {
+            "^.*$": {}
+          },
+          "minProperties": 1,
+          "description": "A JSON Merge Patch (RFC 7396) of the note’s values: an object merges into what is there, any other value replaces it, null clears it."
+        },
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The template the note starts from instead, while it has not been written from what was said: the note starts over from it, with nothing written. Once written, use rewrite."
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the doctor writes while the consultation is recorded, instead of what it had; null clears it."
+        },
+        "background": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The patient’s earlier clinical history as the doctor writes or pastes it while recording, instead of what it had; null clears it."
+        },
+        "lineTimes": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/AmateConsultationLineTimes"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When each line of the notes and the history was first written, instead of what it had; null clears it."
+        },
+        "consultationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The consultation id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a consultation",
+    "description": "Write a consultation’s note: `values` is a JSON Merge Patch (RFC 7396) of its values, checked against its sections: an object merges into what is there, any other value replaces it, null clears it, and a field the note does not have or a value its field does not allow refuses the edit with every problem by path. The states of what changed are worked out again. `sections` gives the note’s sections, every one, in order: the template’s stay exactly as they are, any other is added to this note alone, and an added one left out goes with what it said; it applies before `values`. Any change to the note clears its validation. `patientId` says who the consultation is with: the patient it lacked, or another one instead of the one it had. `notes` and `background` replace what the doctor writes beside the note while the consultation is recorded (null clears them); the page saves them as they are written, so nothing is lost if it closes. `lineTimes` keeps, with them, the second of the recording at which each of their lines was first written. `templateId` starts the note over from another template while it has not been written from what was said.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate consultations validate": {
+    "operation": "amate.consultations.validate",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write",
+        "amate:consultations:validate"
+      ],
+      "scopeMatch": "all"
+    },
+    "sdkPath": [
+      "amate",
+      "consultations",
+      "validate"
+    ],
+    "pathField": "consultationId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "description": "No fields.",
+      "additionalProperties": false,
+      "properties": {
+        "consultationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The consultation id."
+        }
+      },
+      "required": [
+        "consultationId"
+      ]
+    },
+    "title": "Validate a consultation",
+    "description": "Validate a consultation’s note: the professional read it as it stands and answers for it. The note keeps who validated it and when (`note.validation`); any later change to it clears that, so a validated note says what was read. When the consultation has a patient, their state and summary are then brought up to date from it in the background.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate organization get": {
+    "operation": "amate.organization.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:directory:read",
+        "amate:practice:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "organization",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "Get organization",
+    "description": "Read the practice location, insurers and preferred search sources.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate organization update": {
+    "operation": "amate.organization.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:practice:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "organization",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "country",
+        "flag": "country",
+        "kind": "string",
+        "required": false,
+        "description": "Where the organization works. Colombia until someone sets it."
+      },
+      {
+        "name": "city",
+        "flag": "city",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "insurers",
+        "flag": "insurers",
+        "kind": "list",
+        "required": false,
+        "description": "The EPS and insurers it serves."
+      },
+      {
+        "name": "searchSources",
+        "flag": "search-sources",
+        "kind": "list",
+        "required": false,
+        "description": "Sources Arbi searches first, by domain."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "Where the organization works. Colombia until someone sets it."
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^\\S(.*\\S)?$",
+              "description": "The city."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "insurers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "maxItems": 30,
+          "uniqueItems": true,
+          "description": "The EPS and insurers it serves."
+        },
+        "searchSources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[^\\s]*)?$",
+            "description": "A domain, or a domain and path, such as minsalud.gov.co."
+          },
+          "maxItems": 20,
+          "uniqueItems": true,
+          "description": "Sources Arbi searches first, by domain."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update organization",
+    "description": "Change where the organization works (country and city), the EPS and insurers it serves, and the sources Arbi searches first. A new practice starts with one site. Only the fields sent change; lists are sent whole. Every member reads them in their profile. For those who set up the organization.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate patient-allergies create": {
+    "operation": "amate.patientAllergies.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "patientAllergies",
+      "create"
+    ],
+    "pathField": "patientId",
+    "fields": [
+      {
+        "name": "substance",
+        "flag": "substance",
+        "kind": "string",
+        "required": true,
+        "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
+      },
+      {
+        "name": "reaction",
+        "flag": "reaction",
+        "kind": "string",
+        "required": false,
+        "description": "What happens: «Urticaria»."
+      },
+      {
+        "name": "criticality",
+        "flag": "criticality",
+        "kind": "string",
+        "required": false,
+        "description": "How dangerous a reaction could be, as FHIR’s AllergyIntolerance.criticality.",
+        "choices": [
+          "low",
+          "high",
+          "unable-to-assess"
+        ]
+      },
+      {
+        "name": "notedOn",
+        "flag": "noted-on",
+        "kind": "string",
+        "required": false,
+        "description": "Since when it is known."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "substance",
+        "patientId"
+      ],
+      "properties": {
+        "substance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
+        },
+        "coding": {
+          "$ref": "#/components/schemas/AmateItemCoding"
+        },
+        "reaction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "What happens: «Urticaria»."
+        },
+        "criticality": {
+          "enum": [
+            "low",
+            "high",
+            "unable-to-assess"
+          ],
+          "description": "How dangerous a reaction could be, as FHIR’s AllergyIntolerance.criticality."
+        },
+        "notedOn": {
+          "type": "string",
+          "format": "date",
+          "description": "Since when it is known."
+        },
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "The patient id, `pat_` and 32 hexadecimal digits."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a patient allergy",
+    "description": "Record an allergy or intolerance of a patient: the allergen as a person reads it, and optionally its code (a medicine’s active ingredient in ATC, `http://www.whocc.no/atc`, from `GET /v1/terminologies/atc/concepts`), the reaction, how dangerous it is and since when. It is recorded as confirmed and active. A substance the patient already has, whatever its status, is refused: change that item instead.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate patient-conditions create": {
+    "operation": "amate.patientConditions.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "patientConditions",
+      "create"
+    ],
+    "pathField": "patientId",
+    "fields": [
+      {
+        "name": "label",
+        "flag": "label",
+        "kind": "string",
+        "required": true,
+        "description": "What a person reads: the concept’s name, or the words."
+      },
+      {
+        "name": "onsetOn",
+        "flag": "onset-on",
+        "kind": "string",
+        "required": false,
+        "description": "When it began."
+      },
+      {
+        "name": "note",
+        "flag": "note",
+        "kind": "string",
+        "required": false,
+        "description": "What matters about it."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "label",
+        "patientId"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "What a person reads: the concept’s name, or the words."
+        },
+        "coding": {
+          "$ref": "#/components/schemas/AmateItemCoding"
+        },
+        "onsetOn": {
+          "type": "string",
+          "format": "date",
+          "description": "When it began."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "What matters about it."
+        },
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "The patient id, `pat_` and 32 hexadecimal digits."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a patient condition",
+    "description": "Add a problem to a patient’s problem list: what a person reads, and optionally its code (ICD-10’s Colombian edition is `http://hl7.org/fhir/sid/icd-10` with `version: CO`), when it began and a note. It is recorded as confirmed and active. A visit’s diagnoses stay in its note: add here only what stays true of the patient. A problem they already have is refused: change that item instead.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate patient-medications create": {
+    "operation": "amate.patientMedications.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "patientMedications",
+      "create"
+    ],
+    "pathField": "patientId",
+    "fields": [
+      {
+        "name": "label",
+        "flag": "label",
+        "kind": "string",
+        "required": true,
+        "description": "The medicine and its strength: «Losartán 50 mg»."
+      },
+      {
+        "name": "dosage",
+        "flag": "dosage",
+        "kind": "string",
+        "required": false,
+        "description": "Dose, route and frequency: «1 tableta cada 12 horas»."
+      },
+      {
+        "name": "startedOn",
+        "flag": "started-on",
+        "kind": "string",
+        "required": false,
+        "description": "When it started."
+      },
+      {
+        "name": "prescribedBy",
+        "flag": "prescribed-by",
+        "kind": "string",
+        "required": false,
+        "description": "Who prescribed it."
+      },
+      {
+        "name": "note",
+        "flag": "note",
+        "kind": "string",
+        "required": false,
+        "description": "A note."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "label",
+        "patientId"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "The medicine and its strength: «Losartán 50 mg»."
+        },
+        "coding": {
+          "$ref": "#/components/schemas/AmateItemCoding"
+        },
+        "dosage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "Dose, route and frequency: «1 tableta cada 12 horas»."
+        },
+        "startedOn": {
+          "type": "string",
+          "format": "date",
+          "description": "When it started."
+        },
+        "prescribedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "Who prescribed it."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "A note."
+        },
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "The patient id, `pat_` and 32 hexadecimal digits."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a patient medication",
+    "description": "Record a medicine a patient takes, prescribed here or before: the medicine and its strength, and optionally its code (its active ingredient in ATC, `http://www.whocc.no/atc`, from `GET /v1/terminologies/atc/concepts`), how it is taken, when it started, who prescribed it and a note. It is recorded as confirmed and active. A visit’s prescription stays in its note. A medicine they are already on is refused: change that item instead; one whose course ended may be recorded again.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate patients create": {
+    "operation": "amate.patients.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:directory:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "patients",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "givenName",
+        "flag": "given-name",
+        "kind": "string",
+        "required": true,
+        "description": "Given names."
+      },
+      {
+        "name": "familyName",
+        "flag": "family-name",
+        "kind": "string",
+        "required": true,
+        "description": "Family names."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The kind of identity document.",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "PA",
+          "PPT",
+          "PEP"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, letters and digits only, without dots or spaces."
+      },
+      {
+        "name": "phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": false,
+        "description": "Phone number in E.164 format."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "Email address."
+      },
+      {
+        "name": "insurer",
+        "flag": "insurer",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "givenName",
+        "familyName",
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "givenName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "Given names."
+        },
+        "familyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "Family names."
+        },
+        "documentType": {
+          "$ref": "#/components/schemas/AmateDocumentType",
+          "description": "The kind of identity document."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The document number, letters and digits only, without dots or spaces."
+        },
+        "phone": {
+          "$ref": "#/components/schemas/PhoneNumber",
+          "description": "Phone number in E.164 format."
+        },
+        "email": {
+          "$ref": "#/components/schemas/EmailAddress",
+          "description": "Email address."
+        },
+        "insurer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a patient",
+    "description": "Register a patient of the organization by name and identity document.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate patients get": {
+    "operation": "amate.patients.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "patients",
+      "get"
+    ],
+    "pathField": "patientId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "The patient id, `pat_` and 32 hexadecimal digits."
+        }
+      },
+      "required": [
+        "patientId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a patient",
+    "description": "Read a patient’s record: the patient, their latest consultations (newest first), every treatment (active ones first), and their latest laboratory results and vital signs.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate patients list": {
+    "operation": "amate.patients.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:directory:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "patients",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Text found in the full name, or the start of the document number."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "The kind of identity document.",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "PA",
+          "PPT",
+          "PEP"
+        ]
+      },
+      {
+        "name": "lastVisit",
+        "flag": "last-visit",
+        "kind": "string",
+        "required": false,
+        "description": "The last visit.",
+        "choices": [
+          "today",
+          "thisWeek",
+          "within30Days",
+          "within90Days",
+          "over90Days",
+          "never"
+        ]
+      },
+      {
+        "name": "sex",
+        "flag": "sex",
+        "kind": "string",
+        "required": false,
+        "description": "The sex.",
+        "choices": [
+          "female",
+          "male",
+          "intersex"
+        ]
+      },
+      {
+        "name": "ageGroup",
+        "flag": "age-group",
+        "kind": "string",
+        "required": false,
+        "description": "The age group.",
+        "choices": [
+          "minor",
+          "adult",
+          "senior"
+        ]
+      },
+      {
+        "name": "allergies",
+        "flag": "allergies",
+        "kind": "string",
+        "required": false,
+        "description": "The allergies.",
+        "choices": [
+          "some",
+          "none",
+          "unrecorded"
+        ]
+      },
+      {
+        "name": "seenBy",
+        "flag": "seen-by",
+        "kind": "string",
+        "required": false,
+        "description": "Only the patients the caller has started a consultation with.",
+        "choices": [
+          "me"
+        ]
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Text found in the full name, or the start of the document number."
+        },
+        "documentType": {
+          "$ref": "#/components/schemas/AmateDocumentType",
+          "description": "The kind of identity document."
+        },
+        "lastVisit": {
+          "$ref": "#/components/schemas/AmateLastVisit",
+          "description": "The last visit."
+        },
+        "sex": {
+          "$ref": "#/components/schemas/AmateSex",
+          "description": "The sex."
+        },
+        "ageGroup": {
+          "$ref": "#/components/schemas/AmateAgeGroup",
+          "description": "The age group."
+        },
+        "allergies": {
+          "$ref": "#/components/schemas/AmateAllergyRecord",
+          "description": "The allergies."
+        },
+        "seenBy": {
+          "type": "string",
+          "const": "me",
+          "description": "Only the patients the caller has started a consultation with."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List patients",
+    "description": "List the organization’s patients by full name. `q` finds text in the full name or the start of the document number; `documentType`, `lastVisit`, `sex`, `ageGroup` and `allergies` narrow the list, and `seenBy=me` keeps the patients the caller has seen.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate patients update": {
+    "operation": "amate.patients.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:directory:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "patients",
+      "update"
+    ],
+    "pathField": "patientId",
+    "fields": [
+      {
+        "name": "phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": false,
+        "description": "Mobile phone in E.164, or null."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "Email address, or null."
+      },
+      {
+        "name": "birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": false,
+        "description": "Date of birth, or null."
+      },
+      {
+        "name": "sex",
+        "flag": "sex",
+        "kind": "string",
+        "required": false,
+        "description": "Sex, or null when not recorded.",
+        "choices": [
+          "female",
+          "male",
+          "intersex"
+        ]
+      },
+      {
+        "name": "insurer",
+        "flag": "insurer",
+        "kind": "string",
+        "required": false,
+        "description": "Who pays for their care: their EPS or prepaid plan, or «Particular»; null when not recorded."
+      },
+      {
+        "name": "noKnownAllergies",
+        "flag": "no-known-allergies",
+        "kind": "boolean",
+        "required": false,
+        "description": "Whether the patient was asked and has no allergy («Ninguna»). False with no allergy on their record: nobody has recorded them yet («Sin registrar»)."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "patientId"
+      ],
+      "properties": {
+        "phone": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/PhoneNumber",
+              "description": "Phone number in E.164 format."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Mobile phone in E.164, or null."
+        },
+        "email": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/EmailAddress",
+              "description": "Email address."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Email address, or null."
+        },
+        "birthDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Date of birth, or null."
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/AmateSex"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sex, or null when not recorded."
+        },
+        "insurer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^\\S(.*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Who pays for their care: their EPS or prepaid plan, or «Particular»; null when not recorded."
+        },
+        "noKnownAllergies": {
+          "type": "boolean",
+          "description": "Whether the patient was asked and has no allergy («Ninguna»). False with no allergy on their record: nobody has recorded them yet («Sin registrar»)."
+        },
+        "patientId": {
+          "$ref": "#/components/schemas/AmatePatientId",
+          "description": "The patient id, `pat_` and 32 hexadecimal digits."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a patient",
+    "description": "Update a patient’s phone, email, birth date, sex or insurer, or record with `noKnownAllergies` that they were asked and have no allergy. Only the fields sent change and null clears one. Their allergies, problems and medicines are items of their own, under `/patients/{patientId}/allergies`, `/conditions` and `/medications`.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate profile get": {
+    "operation": "amate.profile.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:directory:read",
+        "amate:practice:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "profile",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "Get profile",
+    "description": "Read the caller’s profile: their license number, specialty and sites, and whether they set up the organization’s sites and team.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate profile update": {
+    "operation": "amate.profile.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:directory:read",
+        "amate:practice:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "profile",
+      "update"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "licenseNumber",
+        "flag": "license-number",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "specialty",
+        "flag": "specialty",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "uppercaseExports",
+        "flag": "uppercase-exports",
+        "kind": "boolean",
+        "required": false,
+        "description": "Copy and transfer clinical text in uppercase."
+      },
+      {
+        "name": "autosave",
+        "flag": "autosave",
+        "kind": "boolean",
+        "required": false,
+        "description": "Save a note by itself while it is written."
+      },
+      {
+        "name": "initializeSite",
+        "flag": "initialize-site",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set up the first site only if the practice has never had one.",
+        "choices": [
+          true
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "licenseNumber": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^\\S(.*\\S)?$",
+              "description": "The professional license number (registro médico)."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "specialty": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^\\S(.*\\S)?$",
+              "description": "The specialty."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uppercaseExports": {
+          "type": "boolean",
+          "description": "Copy and transfer clinical text in uppercase."
+        },
+        "autosave": {
+          "type": "boolean",
+          "description": "Save a note by itself while it is written."
+        },
+        "initializeSite": {
+          "type": "boolean",
+          "const": true,
+          "description": "Set up the first site only if the practice has never had one."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update profile",
+    "description": "Change the caller’s license number, specialty or text export preference. Only the fields sent change. With initializeSite the first visit opens a practice with one site. The caller’s name and address are provided by WorkOS.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate recordings delete": {
+    "operation": "amate.recordings.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "recordings",
+      "delete"
+    ],
+    "pathField": "recordingId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "recordingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The recording id, `rec_` and 32 hexadecimal digits."
+        }
+      },
+      "required": [
+        "recordingId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Delete a recording",
+    "description": "Discard a recording that is still open: the audio kept for it is deleted for good, and its stream is closed. A stored recording answers `RECORDING_STORED`.",
+    "effect": "delete",
+    "confirmation": "Delete a recording. This cannot be undone.",
+    "hidden": false
+  },
+  "amate recordings get": {
+    "operation": "amate.recordings.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "recordings",
+      "get"
+    ],
+    "pathField": "recordingId",
+    "fields": [
+      {
+        "name": "expand",
+        "flag": "expand",
+        "kind": "list",
+        "required": false,
+        "description": "The expand.",
+        "choices": [
+          "processing",
+          "transcript"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "recordingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The recording id, `rec_` and 32 hexadecimal digits."
+        },
+        "expand": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "processing"
+              },
+              {
+                "type": "string",
+                "const": "transcript"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "description": "The expand."
+        }
+      },
+      "required": [
+        "recordingId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a recording",
+    "description": "Read a recording of the organization: whether it is still recording or stored, and what was stored. Expand processing for progress or transcript for live captions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate recordings list": {
+    "operation": "amate.recordings.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "recordings",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Only the recordings still open, or only the stored ones.",
+        "choices": [
+          "recording",
+          "stored"
+        ]
+      },
+      {
+        "name": "consultationId",
+        "flag": "consultation-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only the recordings of this consultation."
+      },
+      {
+        "name": "startedBy",
+        "flag": "started-by",
+        "kind": "string",
+        "required": false,
+        "description": "Only the recordings the caller started.",
+        "choices": [
+          "me"
+        ]
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "recording"
+            },
+            {
+              "type": "string",
+              "const": "stored"
+            }
+          ],
+          "description": "Only the recordings still open, or only the stored ones."
+        },
+        "consultationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Only the recordings of this consultation."
+        },
+        "startedBy": {
+          "type": "string",
+          "const": "me",
+          "description": "Only the recordings the caller started."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List recordings",
+    "description": "List the organization’s recordings, newest first. `status=recording` with `startedBy=me` answers the recordings the caller left open: connect to one again to go on with it, finish it or delete it. `consultationId` keeps one consultation’s. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate recordings update": {
+    "operation": "amate.recordings.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "recordings",
+      "update"
+    ],
+    "pathField": "recordingId",
+    "fields": [
+      {
+        "name": "consultationId",
+        "flag": "consultation-id",
+        "kind": "string",
+        "required": true,
+        "description": "The consultation it is the recording of."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "consultationId",
+        "recordingId"
+      ],
+      "properties": {
+        "consultationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The consultation it is the recording of."
+        },
+        "recordingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The recording id, `rec_` and 32 hexadecimal digits."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a recording",
+    "description": "Say which consultation a recording is of, while it is open or once it is stored. The stored audio stays where it is.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate sites create": {
+    "operation": "amate.sites.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:practice:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "sites",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "The site’s name, unique in the organization."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "The site’s name, unique in the organization."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a site",
+    "description": "Create a site of the organization, named unlike its others. For those who set up the organization.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate sites list": {
+    "operation": "amate.sites.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:directory:read",
+        "amate:practice:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "sites",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "accessFor",
+        "flag": "access-for",
+        "kind": "string",
+        "required": false,
+        "description": "Limit the list to this site and include its access editor for administrators."
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Text found in the site’s name."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Active sites, or archived ones. Both by default.",
+        "choices": [
+          "active",
+          "archived"
+        ]
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "accessFor": {
+          "type": "string",
+          "pattern": "^sit_[0-9a-f]{32}$",
+          "description": "Limit the list to this site and include its access editor for administrators."
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Text found in the site’s name."
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "active"
+            },
+            {
+              "type": "string",
+              "const": "archived"
+            }
+          ],
+          "description": "Active sites, or archived ones. Both by default."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List sites",
+    "description": "List the organization’s sites by name, with how many members work at each. `q` finds text in the name; `status` keeps the active or the archived ones.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate sites update": {
+    "operation": "amate.sites.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:practice:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "sites",
+      "update"
+    ],
+    "pathField": "siteId",
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": "The site’s name, unique in the organization."
+      },
+      {
+        "name": "archived",
+        "flag": "archived",
+        "kind": "boolean",
+        "required": false,
+        "description": "An archived site keeps its history and takes nobody new."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "siteId"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "The site’s name, unique in the organization."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "An archived site keeps its history and takes nobody new."
+        },
+        "siteId": {
+          "type": "string",
+          "pattern": "^sit_[0-9a-f]{32}$",
+          "description": "The site id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a site",
+    "description": "Rename a site, or archive it or bring it back. An archived site keeps its consultations and its members, and takes nobody new. For those who set up the organization.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate template-versions list": {
+    "operation": "amate.templateVersions.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "templateVersions",
+      "list"
+    ],
+    "pathField": "templateId",
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "templateId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List template versions",
+    "description": "List a note template’s history, newest first: every saved change to its name, description, specialties, status, language, instructions or sections, with who saved it, when, and what it changed against the version before. Templates saved before the history existed start it with their next change. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate templates create": {
+    "operation": "amate.templates.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "templates",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "The name people choose it by."
+      },
+      {
+        "name": "language",
+        "flag": "language",
+        "kind": "string",
+        "required": true,
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      {
+        "name": "specialties",
+        "flag": "specialties",
+        "kind": "list",
+        "required": false,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "draft",
+          "active",
+          "retired"
+        ]
+      },
+      {
+        "name": "description",
+        "flag": "description",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "instructions",
+        "flag": "instructions",
+        "kind": "string",
+        "required": false,
+        "description": "How the whole note is written: tone, length, person."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name",
+        "language",
+        "sections"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "The name people choose it by."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+          "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AmateField"
+          },
+          "minItems": 1,
+          "maxItems": 60,
+          "description": "The sections, in the order the note shows them."
+        },
+        "specialties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "maxItems": 10,
+          "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+        },
+        "status": {
+          "$ref": "#/components/schemas/AmateTemplateStatus"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "How the whole note is written: tone, length, person."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a template",
+    "description": "Create a note template: its language, how its notes are written, and its sections as a tree of fields (text, numbers with UCUM units, dates, choices, codes of ICD-10, CUPS or CUM, groups, lists). A template that breaks a rule is refused with every problem by the field’s path; docs/templates.md describes the fields and the rules.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate templates get": {
+    "operation": "amate.templates.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "templates",
+      "get"
+    ],
+    "pathField": "templateId",
+    "fields": [
+      {
+        "name": "version",
+        "flag": "version",
+        "kind": "integer",
+        "required": false,
+        "description": "Read the content saved at this version."
+      },
+      {
+        "name": "expand",
+        "flag": "expand",
+        "kind": "list",
+        "required": false,
+        "description": "`outputSchema` adds the JSON Schema of the values its notes hold.",
+        "choices": [
+          "outputSchema"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Read the content saved at this version."
+        },
+        "expand": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "const": "outputSchema"
+          },
+          "minItems": 1,
+          "maxItems": 1,
+          "description": "`outputSchema` adds the JSON Schema of the values its notes hold."
+        }
+      },
+      "required": [
+        "templateId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a template",
+    "description": "Read one of the organization’s note templates with its sections, optionally at a saved version. `expand=outputSchema` adds the JSON Schema of the values its notes hold, to generate types or validate a note before pushing it to an EMR.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate templates list": {
+    "operation": "amate.templates.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "templates",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "list",
+        "required": false,
+        "description": "The statuses to list, comma-separated. `draft,active` by default.",
+        "choices": [
+          "draft",
+          "active",
+          "retired"
+        ]
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Text in the template name."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum templates per page."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AmateTemplateStatus"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "description": "The statuses to list, comma-separated. `draft,active` by default."
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Text in the template name."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum templates per page."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List templates",
+    "description": "List the organization’s note templates by name, each with how many of its consultations started from it. `status` chooses which (`draft,active` by default). Search by name with `q` and page with `limit` and `cursor`. With no search or pagination parameters the complete list is returned. Every organization starts with General, SOAP and Control.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate templates update": {
+    "operation": "amate.templates.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "templates",
+      "update"
+    ],
+    "pathField": "templateId",
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": "The name people choose it by."
+      },
+      {
+        "name": "description",
+        "flag": "description",
+        "kind": "string",
+        "required": false,
+        "description": "What it is for, or null."
+      },
+      {
+        "name": "specialties",
+        "flag": "specialties",
+        "kind": "list",
+        "required": false,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "draft",
+          "active",
+          "retired"
+        ]
+      },
+      {
+        "name": "language",
+        "flag": "language",
+        "kind": "string",
+        "required": false,
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      {
+        "name": "instructions",
+        "flag": "instructions",
+        "kind": "string",
+        "required": false,
+        "description": "How the whole note is written, or null."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "templateId"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "The name people choose it by."
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^\\S(.*\\S)?$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What it is for, or null."
+        },
+        "specialties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "maxItems": 10,
+          "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+        },
+        "status": {
+          "$ref": "#/components/schemas/AmateTemplateStatus"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+          "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "How the whole note is written: tone, length, person."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the whole note is written, or null."
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AmateField"
+          },
+          "minItems": 1,
+          "maxItems": 60,
+          "description": "The sections, in the order the note shows them."
+        },
+        "templateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a template",
+    "description": "Update one of the organization’s note templates: only the fields sent change, and `sections` replaces the whole tree under the same rules as creating one. A change to `language`, `instructions` or `sections` makes a new `version`; `status: retired` retires it. Notes already started keep the content they copied.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "amate terminologies list": {
+    "operation": "amate.terminologies.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "amate:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "amate",
+      "terminologies",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "List terminologies",
+    "description": "List the code systems Amate supports (CUPS, ICD-10 as RIPS writes it, CUM), each with its canonical FHIR URI, how many of its codes are in force, and the release Amate holds: when it was imported from its source (the Ministry of Health’s reference table for CUPS and ICD-10, INVIMA’s datasets for CUM) and when that source was last checked. Amate refreshes them every month.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations adres affiliations lookup": {
     "operation": "integrations.adres.affiliations.lookup",
     "bareResponse": false,
@@ -8279,6 +11244,246 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations sura key-grants create": {
+    "operation": "integrations.sura.keyGrants.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "keyGrants",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "keyId",
+        "flag": "key-id",
+        "kind": "string",
+        "required": true,
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "operations",
+        "flag": "operations",
+        "kind": "list",
+        "required": true,
+        "description": "Some of the connection's operations, by the owner's method name."
+      },
+      {
+        "name": "expiresAt",
+        "flag": "expires-at",
+        "kind": "string",
+        "required": true,
+        "description": "When the grant ends: at the latest, when the connection's own authorization does."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "keyId",
+        "connectionId",
+        "operations",
+        "expiresAt"
+      ],
+      "properties": {
+        "keyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The organization API key's public id. Never send the key's value."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "description": "Some of the connection's operations, by the owner's method name."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the grant ends: at the latest, when the connection's own authorization does."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Grant a connection to an API key",
+    "description": "Let one organization API key run the named operations on one connection until a date. The key still needs each operation's permission. Reconnecting or revoking the connection ends the grant.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura key-grants delete": {
+    "operation": "integrations.sura.keyGrants.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "keyGrants",
+      "delete"
+    ],
+    "pathField": "keyGrantId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "keyGrantId"
+      ],
+      "properties": {
+        "keyGrantId": {
+          "type": "string",
+          "pattern": "^kgr_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Revoke an API key grant",
+    "description": "Stop an API key from running anything else on the connection. It changes neither the key nor the organization's other grants.",
+    "effect": "delete",
+    "confirmation": "Revoke an API key grant. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations sura key-grants list": {
+    "operation": "integrations.sura.keyGrants.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "keyGrants",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": true,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": true,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "direction",
+        "limit"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List API key grants",
+    "description": "List what organization API keys may run on the connections this member manages and delegates, with past decisions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations sura operations get": {
     "operation": "integrations.sura.operations.get",
     "bareResponse": false,
@@ -9631,6 +12836,246 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations visoft key-grants create": {
+    "operation": "integrations.visoft.keyGrants.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "keyGrants",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "keyId",
+        "flag": "key-id",
+        "kind": "string",
+        "required": true,
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "operations",
+        "flag": "operations",
+        "kind": "list",
+        "required": true,
+        "description": "Some of the connection's operations, by the owner's method name."
+      },
+      {
+        "name": "expiresAt",
+        "flag": "expires-at",
+        "kind": "string",
+        "required": true,
+        "description": "When the grant ends: at the latest, when the connection's own authorization does."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "keyId",
+        "connectionId",
+        "operations",
+        "expiresAt"
+      ],
+      "properties": {
+        "keyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The organization API key's public id. Never send the key's value."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "description": "Some of the connection's operations, by the owner's method name."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the grant ends: at the latest, when the connection's own authorization does."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Grant a connection to an API key",
+    "description": "Let one organization API key run the named operations on one connection until a date. The key still needs each operation's permission. Reconnecting or revoking the connection ends the grant.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft key-grants delete": {
+    "operation": "integrations.visoft.keyGrants.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "keyGrants",
+      "delete"
+    ],
+    "pathField": "keyGrantId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "keyGrantId"
+      ],
+      "properties": {
+        "keyGrantId": {
+          "type": "string",
+          "pattern": "^kgr_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Revoke an API key grant",
+    "description": "Stop an API key from running anything else on the connection. It changes neither the key nor the organization's other grants.",
+    "effect": "delete",
+    "confirmation": "Revoke an API key grant. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations visoft key-grants list": {
+    "operation": "integrations.visoft.keyGrants.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "keyGrants",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": true,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": true,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "direction",
+        "limit"
+      ],
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List API key grants",
+    "description": "List what organization API keys may run on the connections this member manages and delegates, with past decisions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations visoft patients correct": {
     "operation": "integrations.visoft.patients.correct",
     "bareResponse": false,
@@ -10923,6 +14368,180 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar code-maps create": {
+    "operation": "manglar.codeMaps.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "codeMaps",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "records"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ManglarCodeMap"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a decisions code map",
+    "description": "Record code translations a person of the organization decided: a source code confirmed as a CUPS or LOINC code, marked as having no equivalent, or rejected. The decision is stored once per idempotency key, versioned and attributed to the person whose token sent it.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar entity-links create": {
+    "operation": "manglar.entityLinks.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "entityLinks",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "records"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ManglarEntityLink"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a decisions entity link",
+    "description": "Record that two ids name the same patient, site, payer or professional, such as a TI followed by a CC, or a site two systems name differently. Only a confirmed link counts, and it points from the id that is retired to the id that is kept. The decision is stored once per idempotency key, versioned and attributed to the person whose token sent it.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar field-definitions create": {
+    "operation": "manglar.fieldDefinitions.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "fieldDefinitions",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "records"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ManglarFieldDefinition"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a decisions field definition",
+    "description": "Declare fields of the organization's own: a property of an object type, its meaning and type, where a source keeps it in its originals, and whether every object of the type is expected to carry it. Expected fields are counted in the completeness of every load. A name is never reused for another meaning; inactive retires it.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "manglar inbox create": {
     "operation": "manglar.inbox.create",
     "bareResponse": true,
@@ -10998,6 +14617,1677 @@ export const commands = {
     },
     "title": "Submit one source batch",
     "description": "Send what one of the organization's systems holds, in one batch: the originals (every record whole, under the source's own names, names, documents, phones and text included), the FHIR objects read from them (a Patient, a Practitioner, a Coverage, an Encounter, a note as a Composition, an order, a result: any type, each pointing to its original), and the extraction (the run, the window it covered, and what it could not read). Any of the three may come alone. The batch is stored once per idempotency key and loaded in the order it was accepted. Keep resending the same batch with the same key until a receipt comes back, and only then send the next one. The receipt counts, by type and field, what no definition names and what an object was expected to carry and did not; nothing is refused for a gap.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar patient-payers list": {
+    "operation": "manglar.patientPayers.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:patients:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "patientPayers",
+      "list"
+    ],
+    "pathField": "patientId",
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "An opaque patient id."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "patientId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List patient payers",
+    "description": "List who has paid for one patient's care, latest payer first: each payer's national code, name and class when its source described it, the first and last fact that named it, how many facts did and of which kinds. An attention says who paid that day, which is not the person's affiliation. Read from the chart, rebuilt every hour.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar patient-record list": {
+    "operation": "manglar.patientRecord.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:patients:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "patientRecord",
+      "list"
+    ],
+    "pathField": "patientId",
+    "fields": [
+      {
+        "name": "type",
+        "flag": "type",
+        "kind": "string",
+        "required": false,
+        "description": "Only objects of this type; every type when absent."
+      },
+      {
+        "name": "fresh",
+        "flag": "fresh",
+        "kind": "boolean",
+        "required": false,
+        "description": "Read the latest ingested objects. Requires one type."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "An opaque patient id."
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]{1,63}$",
+          "description": "Only objects of this type; every type when absent."
+        },
+        "fresh": {
+          "type": "boolean",
+          "description": "Read the latest ingested objects. Requires one type."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "patientId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get patient record",
+    "description": "List one patient's record, newest first: attentions, diagnoses, orders, prescriptions, results, appointments, coverage and every other kind of fact the organization's systems sent. Every item includes the source's mapped properties. The chart is rebuilt every hour. For newly ingested objects, supply fresh and one type; refreshedAt then says when Manglar received each object. Covers the newest 2000 objects. Pass pageInfo.nextCursor with the same filters for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar patient-summaries get": {
+    "operation": "manglar.patientSummaries.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:patients:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "patientSummaries",
+      "get"
+    ],
+    "pathField": "patientId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "An opaque patient id."
+        }
+      },
+      "required": [
+        "patientId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get patient summary",
+    "description": "Read one patient's summary: active orders no appointment serves yet, the next booked appointment, the last final result and the last conversation. Computed every hour from the chart, so it may lag the newest data by that much.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar patient-timeline list": {
+    "operation": "manglar.patientTimeline.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:patients:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "patientTimeline",
+      "list"
+    ],
+    "pathField": "patientId",
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "An opaque patient id."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "patientId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get patient timeline",
+    "description": "List one patient's timeline, newest first: each attention, diagnosis, order, result, appointment and conversation once, however many of the organization's systems stated it, with its kind, code, time, site, payer, encounter and the objects that stated it. Rebuilt every hour. Covers the newest 500 events. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar patients get": {
+    "operation": "manglar.patients.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:patients:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "patients",
+      "get"
+    ],
+    "pathField": "patientId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "An opaque patient id."
+        }
+      },
+      "required": [
+        "patientId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a patient",
+    "description": "Read one patient as the organization's systems together describe them: the document in force and every document held, names, birth date, sex, every phone, email and address with the system that sent it, and the rest of the latest statement. Rebuilt every 15 minutes. A retired id answers the person kept for it.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar patients lookup": {
+    "operation": "manglar.patients.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:patients:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "patients",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The national document type of the RDA, such as CC, TI or PPT.",
+        "choices": [
+          "CN",
+          "RC",
+          "TI",
+          "CC",
+          "PA",
+          "CD",
+          "CE",
+          "SC",
+          "PE",
+          "PT",
+          "PPT",
+          "DE",
+          "PC",
+          "RUT",
+          "AS",
+          "MS",
+          "SI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number. Spaces, dots and dashes are ignored; letters are read as uppercase."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "PPT"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "RUT"
+            },
+            {
+              "type": "string",
+              "const": "AS"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "SI"
+            }
+          ],
+          "description": "The national document type of the RDA, such as CC, TI or PPT."
+        },
+        "documentNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[0-9A-Za-z .-]+$",
+          "description": "The document number. Spaces, dots and dashes are ignored; letters are read as uppercase."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Lookup patients",
+    "description": "Find the organization's patient for an identity document. Answers the patient's opaque id, or null when no source of the organization has sent that document. The id is what every other patient question takes.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar queries calls-by-outcome": {
+    "operation": "manglar.queries.callsByOutcome",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "queries",
+      "callsByOutcome"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": true,
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": true,
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get queries calls by outcome",
+    "description": "Count the organization's outbound calls between two days in Bogotá time, both included, by how each call ended: how many different people each outcome reached and how many attempts it took.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar queries complete": {
+    "operation": "manglar.queries.complete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "queries",
+      "complete"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "requiredProperties",
+        "flag": "required-properties",
+        "kind": "list",
+        "required": false,
+        "description": "Properties the attention itself must carry, not empty."
+      },
+      {
+        "name": "requiredTypes",
+        "flag": "required-types",
+        "kind": "list",
+        "required": false,
+        "description": "Types of fact that must be recorded in the attention, such as Condition."
+      },
+      {
+        "name": "withinHours",
+        "flag": "within-hours",
+        "kind": "integer",
+        "required": false,
+        "description": "A required fact recorded later than this many hours after the attention is answered as late."
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": true,
+        "description": "The first Bogotá day of attentions to check."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": true,
+        "description": "The last Bogotá day of attentions to check, included."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "attention",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "attention": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z]{1,63}$",
+              "description": "Encounter when absent."
+            },
+            "system": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+              "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001F]+$"
+              },
+              "maxItems": 500,
+              "description": "Any kind of attention when absent."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The attentions to check."
+        },
+        "requiredProperties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][A-Za-z0-9_]{0,63}$"
+          },
+          "maxItems": 50,
+          "description": "Properties the attention itself must carry, not empty."
+        },
+        "requiredTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+          },
+          "maxItems": 20,
+          "description": "Types of fact that must be recorded in the attention, such as Condition."
+        },
+        "withinHours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8760,
+          "description": "A required fact recorded later than this many hours after the attention is answered as late."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The first Bogotá day of attentions to check."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The last Bogotá day of attentions to check, included."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Complete queries",
+    "description": "Ask which attentions lack what their type requires: properties the attention must carry, types of fact that must be recorded in it (a diagnosis, an order) and, optionally, within how many hours. Give the kind of attention and the Bogotá days to check, at most 366. Answers only the attentions that lack something, with what they lack and who attended, oldest first, covering the first 5000. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar queries due": {
+    "operation": "manglar.queries.due",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "queries",
+      "due"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "countType",
+        "flag": "count-type",
+        "kind": "string",
+        "required": false,
+        "description": "Only facts of this type count."
+      },
+      {
+        "name": "intervalDays",
+        "flag": "interval-days",
+        "kind": "integer",
+        "required": true,
+        "description": "How many days after the last counting fact the next one is expected."
+      },
+      {
+        "name": "leadDays",
+        "flag": "lead-days",
+        "kind": "integer",
+        "required": false,
+        "description": "How many days ahead of the expected day a person is already answered. 0 when absent."
+      },
+      {
+        "name": "asOf",
+        "flag": "as-of",
+        "kind": "string",
+        "required": false,
+        "description": "The Bogotá day to answer for; today when absent."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "count",
+        "intervalDays"
+      ],
+      "properties": {
+        "count": {
+          "type": "object",
+          "required": [
+            "system",
+            "codes"
+          ],
+          "properties": {
+            "system": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+              "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001F]+$"
+              },
+              "maxItems": 500,
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false,
+          "description": "The facts that count: a system and its codes."
+        },
+        "countType": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]{1,63}$",
+          "description": "Only facts of this type count."
+        },
+        "population": {
+          "type": "object",
+          "required": [
+            "system",
+            "codes"
+          ],
+          "properties": {
+            "system": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+              "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001F]+$"
+              },
+              "maxItems": 500,
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false,
+          "description": "Who is in the population: everyone with a fact of this value set, such as a diagnosis. Without it, everyone with a fact that counts."
+        },
+        "intervalDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650,
+          "description": "How many days after the last counting fact the next one is expected."
+        },
+        "leadDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365,
+          "description": "How many days ahead of the expected day a person is already answered. 0 when absent."
+        },
+        "asOf": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The Bogotá day to answer for; today when absent."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Due queries",
+    "description": "Ask who in a population has no fact of a value set since a number of days: a control every semester, a yearly exam. Give the value set that counts (a system and its codes), the interval and optionally the lead, the population (another value set, such as a diagnosis) and the day to answer for. Answers each person with no counting fact (no_record) first, then by the day the next fact is expected, overdue or upcoming. Covers the first 5000. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar queries open": {
+    "operation": "manglar.queries.open",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "queries",
+      "open"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "match",
+        "flag": "match",
+        "kind": "string",
+        "required": true,
+        "description": "link: the follower states a link to the fact (an appointment basedOn an order). patient: a follower of the same patient at or after the fact.",
+        "choices": [
+          "link",
+          "patient"
+        ]
+      },
+      {
+        "name": "linkType",
+        "flag": "link-type",
+        "kind": "string",
+        "required": false,
+        "description": "With link, only this link type counts."
+      },
+      {
+        "name": "afterDays",
+        "flag": "after-days",
+        "kind": "integer",
+        "required": true,
+        "description": "A fact is answered only when at least this many days have passed since it."
+      },
+      {
+        "name": "since",
+        "flag": "since",
+        "kind": "string",
+        "required": false,
+        "description": "Read facts and followers from this Bogotá day; 366 days back when absent."
+      },
+      {
+        "name": "asOf",
+        "flag": "as-of",
+        "kind": "string",
+        "required": false,
+        "description": "The Bogotá day to answer for; today when absent."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "fact",
+        "follow",
+        "match",
+        "afterDays"
+      ],
+      "properties": {
+        "fact": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z]{1,63}$",
+              "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+            },
+            "system": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+              "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001F]+$"
+              },
+              "maxItems": 500,
+              "description": "Any code of the system when absent."
+            },
+            "statuses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "maxItems": 20,
+              "description": "Only these statuses. When absent, every status but cancelled, entered-in-error and revoked."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The facts that should be followed, such as orders."
+        },
+        "follow": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z]{1,63}$",
+              "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+            },
+            "system": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+              "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001F]+$"
+              },
+              "maxItems": 500,
+              "description": "Any code of the system when absent."
+            },
+            "statuses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "maxItems": 20,
+              "description": "Only these statuses. When absent, every status but cancelled, entered-in-error and revoked."
+            }
+          },
+          "additionalProperties": false,
+          "description": "What should follow them, such as appointments or results. When statuses are absent, a no-show also does not count."
+        },
+        "match": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "link"
+            },
+            {
+              "type": "string",
+              "const": "patient"
+            }
+          ],
+          "description": "link: the follower states a link to the fact (an appointment basedOn an order). patient: a follower of the same patient at or after the fact."
+        },
+        "linkType": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][A-Za-z0-9]{0,63}$",
+          "description": "With link, only this link type counts."
+        },
+        "afterDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3650,
+          "description": "A fact is answered only when at least this many days have passed since it."
+        },
+        "since": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Read facts and followers from this Bogotá day; 366 days back when absent."
+        },
+        "asOf": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The Bogotá day to answer for; today when absent."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Open queries",
+    "description": "Ask which facts have nothing following them after a number of days: orders with no appointment, orders with no result. Give the facts (a type, and optionally a system, codes and statuses), what should follow them, how the two match (a link the follower states to the fact, or the same patient at or after it) and the days that must pass. Oldest first, covering the first 5000. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar rules create": {
+    "operation": "manglar.rules.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "rules",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "records"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ManglarRule"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a decisions rule",
+    "description": "Record rules of a rule set: the family that reads each one (due, open, complete or the organization's own) and its parameters. A rule whose results a process acts on takes effect only in a version a person approved. A change is a new version; inactive retires the rule.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar saved-queries create": {
+    "operation": "manglar.savedQueries.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:saved-queries:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "savedQueries",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "The name products and people call it by."
+      },
+      {
+        "name": "sql",
+        "flag": "sql",
+        "kind": "string",
+        "required": true,
+        "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+      },
+      {
+        "name": "description",
+        "flag": "description",
+        "kind": "string",
+        "required": true,
+        "description": "What it answers, in one or two sentences."
+      },
+      {
+        "name": "deleted",
+        "flag": "deleted",
+        "kind": "boolean",
+        "required": false,
+        "description": "true retires the name."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "name",
+        "sql",
+        "parameters",
+        "description"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "description": "The name products and people call it by."
+        },
+        "sql": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000,
+          "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+              },
+              "type": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9(), ]{0,63}$",
+                "description": "Its ClickHouse type, such as Date or String."
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "What it answers, in one or two sentences."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "true retires the name."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a saved query",
+    "description": "Save a question of the organization as SQL under a name: a new version each time, every earlier one kept. Declare each {name:Type} parameter the SQL uses. Saving does not run it; run_saved_query does. deleted retires the name.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar saved-queries list": {
+    "operation": "manglar.savedQueries.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:saved-queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "savedQueries",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "List saved queries",
+    "description": "List the organization's saved queries, each at its latest version: its name, description, the parameters it takes, and who saved it.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar saved-queries run": {
+    "operation": "manglar.savedQueries.run",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "manglar:saved-queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "savedQueries",
+      "run"
+    ],
+    "pathField": "name",
+    "fields": [
+      {
+        "name": "version",
+        "flag": "version",
+        "kind": "integer",
+        "required": false,
+        "description": "A version to run instead of the latest."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "A version to run instead of the latest."
+        },
+        "parameters": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+              "description": "A string, number, boolean, null or list, bound as the type the SQL declares for it."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The value of each {name:Type} parameter of the SQL."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "description": "The name."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Run a saved query",
+    "description": "Run one of the organization's saved queries by name, at its latest version or the one given, with a value for each parameter it declares and no other.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar sender get": {
+    "operation": "manglar.sender.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "manglar:inbox:write",
+        "manglar:documents:write",
+        "manglar:saved-queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "sender",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "Get sender",
+    "description": "Read the verified organization, public key identifier, sources and permissions of this sender.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar sql run": {
+    "operation": "manglar.sql.run",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "sql",
+      "run"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "sql",
+        "flag": "sql",
+        "kind": "string",
+        "required": true,
+        "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "sql"
+      ],
+      "properties": {
+        "sql": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000,
+          "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+        },
+        "parameters": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+              "description": "A string, number, boolean, null or list, bound as the type the SQL declares for it."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The value of each {name:Type} parameter of the SQL."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a sql",
+    "description": "Ask the organization's warehouse anything in SQL: one SELECT over raw.original (every record a source sent, whole), raw.extraction, core (objects, patients, decisions, definitions), marts (charts, events, coverage periods, completeness, freshness, text) and ref (FHIR's and Arbol's definitions). Values go in parameters as {name:Type}, never in the text. Only the organization's rows exist for the query. Up to 30 seconds and 100,000 rows: past a limit the query fails instead of answering part of its rows.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar value-set-codes create": {
+    "operation": "manglar.valueSetCodes.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "valueSetCodes",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "records"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ManglarValueSetCode"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a decisions value set code",
+    "description": "Record which codes belong to a value set, such as the diagnoses that put a patient in a program or the exams a control asks for. Rules read value sets by name; inactive removes a code.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -13646,11 +18936,11 @@ export const commands = {
                       "maxLength": 120
                     },
                     "phone": {
-                      "$ref": "#/components/schemas/RaizPhoneNumber",
+                      "$ref": "#/components/schemas/PhoneNumber",
                       "description": "Phone number in E.164 format."
                     },
                     "phoneNumber": {
-                      "$ref": "#/components/schemas/RaizPhoneNumber",
+                      "$ref": "#/components/schemas/PhoneNumber",
                       "deprecated": true,
                       "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                     }
@@ -13702,7 +18992,7 @@ export const commands = {
                       "writeOnly": true
                     },
                     "phone": {
-                      "$ref": "#/components/schemas/RaizPhoneNumber",
+                      "$ref": "#/components/schemas/PhoneNumber",
                       "description": "Phone number in E.164 format."
                     },
                     "transport": {
@@ -13730,7 +19020,7 @@ export const commands = {
                       "maxLength": 256
                     },
                     "phoneNumber": {
-                      "$ref": "#/components/schemas/RaizPhoneNumber",
+                      "$ref": "#/components/schemas/PhoneNumber",
                       "deprecated": true,
                       "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                     }
@@ -14398,11 +19688,11 @@ export const commands = {
       ],
       "properties": {
         "phone": {
-          "$ref": "#/components/schemas/RaizPhoneNumber",
+          "$ref": "#/components/schemas/PhoneNumber",
           "description": "Phone number in E.164 format."
         },
         "phoneNumber": {
-          "$ref": "#/components/schemas/RaizPhoneNumber",
+          "$ref": "#/components/schemas/PhoneNumber",
           "deprecated": true,
           "description": "Deprecated: use `phone`. Answered until 2027-01-28."
         },
@@ -20042,7 +25332,7 @@ export const commands = {
                     {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
                       "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
@@ -20181,7 +25471,7 @@ export const commands = {
                     {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
                       "maxItems": 10
@@ -20196,7 +25486,7 @@ export const commands = {
                     {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
                       "maxItems": 10
@@ -20313,7 +25603,7 @@ export const commands = {
                     {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/RaizEmailAddress",
+                        "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
                       "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
@@ -21357,7 +26647,7 @@ export const commands = {
               "const": "phone"
             },
             "phone": {
-              "$ref": "#/components/schemas/RaizPhoneNumber",
+              "$ref": "#/components/schemas/PhoneNumber",
               "description": "Phone number in E.164 format."
             },
             "reason": {
@@ -22042,7 +27332,7 @@ export const commands = {
                 ],
                 "properties": {
                   "phone": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "description": "Phone number in E.164 format."
                   },
                   "text": {
@@ -22055,7 +27345,7 @@ export const commands = {
                     "const": "phone_number"
                   },
                   "phoneNumber": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "deprecated": true,
                     "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                   }
@@ -129216,6 +134506,3626 @@ export const schemaComponents = {
       }
     }
   },
+  "AmateAgeGroup": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "minor",
+        "description": "Under 18."
+      },
+      {
+        "type": "string",
+        "const": "adult",
+        "description": "From 18 to 59."
+      },
+      {
+        "type": "string",
+        "const": "senior",
+        "description": "60 or older."
+      }
+    ]
+  },
+  "AmateAllergyRecord": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "some",
+        "description": "At least one allergy recorded."
+      },
+      {
+        "type": "string",
+        "const": "none",
+        "description": "Recorded as having none."
+      },
+      {
+        "type": "string",
+        "const": "unrecorded",
+        "description": "Nobody has recorded them yet."
+      }
+    ]
+  },
+  "AmateCoding": {
+    "type": "object",
+    "required": [
+      "system",
+      "code"
+    ],
+    "properties": {
+      "system": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^[a-z][a-z0-9+.-]*:\\S+$",
+        "description": "The code system’s canonical URI: `http://loinc.org`."
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^\\S+$",
+        "description": "The code: `8867-4`."
+      },
+      "display": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "How the system names it."
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The edition of the system, when it matters."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConcept": {
+    "type": "object",
+    "required": [
+      "system",
+      "version",
+      "code",
+      "display",
+      "description",
+      "active",
+      "terminology",
+      "properties",
+      "updatedAt"
+    ],
+    "properties": {
+      "system": {
+        "type": "string",
+        "description": "The code system’s canonical URI, as a FHIR Coding carries it."
+      },
+      "version": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The edition, as a FHIR Coding’s `version` carries it, when several share the URI: `CO` for ICD-10’s Colombian edition; null when the URI names one catalog."
+      },
+      "code": {
+        "type": "string",
+        "description": "The code as RIPS writes it: CUPS `890201`, ICD-10 `I10X` (four characters, no dot), CUM `10042-1`."
+      },
+      "display": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1500,
+        "description": "The code’s name as its source publishes it, usually uppercase and without accents: for CUM, the product’s name."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The source’s description: the section of a CUPS code, the category of an ICD-10 code, the commercial presentation of a CUM code; null when empty."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "In force: in the latest release and enabled in it; for CUM, marketed under a registration in force. False for a code its source retired."
+      },
+      "terminology": {
+        "$ref": "#/components/schemas/AmateTerminologyId",
+        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS) or `cum` (CUM)."
+      },
+      "properties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateConceptProperty"
+        },
+        "description": "The source’s other columns that have a value, in its order: the sex and ages an ICD-10 code applies to, whether a CUPS code is a consultation (`AC`) or a procedure (`AP`), the sanitary registration and each active ingredient of a CUM code…"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When Amate last saw the code’s name, state or properties change."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConceptPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateConcept"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConceptProperty": {
+    "type": "object",
+    "required": [
+      "code",
+      "value"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The column’s name in the source, such as `Sexo` or `UsoCodigoCUP`."
+      },
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1500,
+        "description": "Its value for this code, as the source writes it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultation": {
+    "type": "object",
+    "required": [
+      "id",
+      "patient",
+      "template",
+      "startedAt",
+      "startedBy",
+      "siteId",
+      "note",
+      "notes",
+      "transcript",
+      "background",
+      "lineTimes",
+      "documents",
+      "updatedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The consultation id, `con_` and 32 hexadecimal digits."
+      },
+      "patient": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmatePatientReference"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who it is with, or null while nobody has chosen the patient."
+      },
+      "template": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The template it started from."
+          },
+          "name": {
+            "type": "string",
+            "description": "The template’s name when it started."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The version of the template the note copied."
+          }
+        },
+        "additionalProperties": false
+      },
+      "startedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it started."
+      },
+      "startedBy": {
+        "type": "string",
+        "description": "Who started it."
+      },
+      "siteId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The site of an extension encounter at the time the patient was confirmed."
+      },
+      "note": {
+        "$ref": "#/components/schemas/AmateNote"
+      },
+      "notes": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the doctor wrote while the consultation was recorded, or null."
+      },
+      "transcript": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmateTranscriptTurn"
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What was said in the recorded consultation, turn by turn, or null when it was not recorded."
+      },
+      "background": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the doctor pasted of the patient’s earlier clinical history while recording, or null."
+      },
+      "lineTimes": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateConsultationLineTimes"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The second of the recording at which each line of `notes` and `background` was first written, or null."
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateConsultationDocument"
+        },
+        "description": "The files attached to it, in the order they were attached; the note is written with them too."
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the note last changed."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationDocument": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "mediaType",
+      "sizeBytes",
+      "createdAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The document id: `doc_` and 32 hexadecimal digits."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Its file name, as it was attached."
+      },
+      "mediaType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "application/pdf"
+          },
+          {
+            "type": "string",
+            "const": "image/jpeg"
+          },
+          {
+            "type": "string",
+            "const": "image/png"
+          },
+          {
+            "type": "string",
+            "const": "image/webp"
+          }
+        ],
+        "description": "A PDF, or a JPEG, PNG or WebP image."
+      },
+      "sizeBytes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10485760,
+        "description": "Its size in bytes."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it was attached."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationLineTimes": {
+    "type": "object",
+    "required": [
+      "notes",
+      "background"
+    ],
+    "properties": {
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "line",
+            "second"
+          ],
+          "properties": {
+            "line": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000,
+              "description": "The line’s words, as the text holds them."
+            },
+            "second": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400,
+              "description": "Seconds into the recording."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 1000
+      },
+      "background": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "line",
+            "second"
+          ],
+          "properties": {
+            "line": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000,
+              "description": "The line’s words, as the text holds them."
+            },
+            "second": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400,
+              "description": "Seconds into the recording."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 2000
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateConsultationSummary"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationSummary": {
+    "type": "object",
+    "required": [
+      "id",
+      "patient",
+      "template",
+      "startedAt",
+      "startedBy"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The consultation id, `con_` and 32 hexadecimal digits."
+      },
+      "patient": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmatePatientReference"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who it is with, or null while nobody has chosen the patient."
+      },
+      "template": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The template it started from."
+          },
+          "name": {
+            "type": "string",
+            "description": "The template’s name when it started."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The version of the template the note copied."
+          }
+        },
+        "additionalProperties": false
+      },
+      "startedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it started."
+      },
+      "startedBy": {
+        "type": "string",
+        "description": "Who started it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreateConsultationBody": {
+    "type": "object",
+    "required": [
+      "templateId"
+    ],
+    "properties": {
+      "extensionSessionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "A recording session bound to the caller and their site. A patient may be assigned later. Repeating this request returns the same encounter."
+      },
+      "siteId": {
+        "type": "string",
+        "pattern": "^sit_[0-9a-f]{32}$",
+        "description": "For a recording session: the site it happens at, one the caller works at. Needed only when they work at several."
+      },
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "Who it is with. Absent: the patient is chosen later."
+      },
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template the note starts from."
+      },
+      "notes": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "description": "What the doctor wrote while the consultation was recorded."
+      },
+      "background": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000,
+        "description": "The patient’s earlier clinical history, as the doctor pasted it: context for the note."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreatePatientAllergyBody": {
+    "type": "object",
+    "required": [
+      "substance"
+    ],
+    "properties": {
+      "substance": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
+      },
+      "coding": {
+        "$ref": "#/components/schemas/AmateItemCoding"
+      },
+      "reaction": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What happens: «Urticaria»."
+      },
+      "criticality": {
+        "enum": [
+          "low",
+          "high",
+          "unable-to-assess"
+        ],
+        "description": "How dangerous a reaction could be, as FHIR’s AllergyIntolerance.criticality."
+      },
+      "notedOn": {
+        "type": "string",
+        "format": "date",
+        "description": "Since when it is known."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreatePatientBody": {
+    "type": "object",
+    "required": [
+      "givenName",
+      "familyName",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "givenName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Given names."
+      },
+      "familyName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Family names."
+      },
+      "documentType": {
+        "$ref": "#/components/schemas/AmateDocumentType",
+        "description": "The kind of identity document."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The document number, letters and digits only, without dots or spaces."
+      },
+      "phone": {
+        "$ref": "#/components/schemas/PhoneNumber",
+        "description": "Phone number in E.164 format."
+      },
+      "email": {
+        "$ref": "#/components/schemas/EmailAddress",
+        "description": "Email address."
+      },
+      "insurer": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreatePatientConditionBody": {
+    "type": "object",
+    "required": [
+      "label"
+    ],
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What a person reads: the concept’s name, or the words."
+      },
+      "coding": {
+        "$ref": "#/components/schemas/AmateItemCoding"
+      },
+      "onsetOn": {
+        "type": "string",
+        "format": "date",
+        "description": "When it began."
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What matters about it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreatePatientMedicationBody": {
+    "type": "object",
+    "required": [
+      "label"
+    ],
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The medicine and its strength: «Losartán 50 mg»."
+      },
+      "coding": {
+        "$ref": "#/components/schemas/AmateItemCoding"
+      },
+      "dosage": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Dose, route and frequency: «1 tableta cada 12 horas»."
+      },
+      "startedOn": {
+        "type": "string",
+        "format": "date",
+        "description": "When it started."
+      },
+      "prescribedBy": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Who prescribed it."
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "A note."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreateSiteBody": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The site’s name, unique in the organization."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreateTemplateBody": {
+    "type": "object",
+    "required": [
+      "name",
+      "language",
+      "sections"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The name people choose it by."
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 60,
+        "description": "The sections, in the order the note shows them."
+      },
+      "specialties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "maxItems": 10,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      "status": {
+        "$ref": "#/components/schemas/AmateTemplateStatus"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$"
+      },
+      "instructions": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "description": "How the whole note is written: tone, length, person."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateDocumentType": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "CC",
+        "description": "Cédula de ciudadanía."
+      },
+      {
+        "type": "string",
+        "const": "CE",
+        "description": "Cédula de extranjería."
+      },
+      {
+        "type": "string",
+        "const": "TI",
+        "description": "Tarjeta de identidad."
+      },
+      {
+        "type": "string",
+        "const": "RC",
+        "description": "Registro civil."
+      },
+      {
+        "type": "string",
+        "const": "PA",
+        "description": "Pasaporte."
+      },
+      {
+        "type": "string",
+        "const": "PPT",
+        "description": "Permiso por protección temporal."
+      },
+      {
+        "type": "string",
+        "const": "PEP",
+        "description": "Permiso especial de permanencia."
+      }
+    ]
+  },
+  "AmateField": {
+    "type": "object",
+    "required": [
+      "key",
+      "type",
+      "label"
+    ],
+    "properties": {
+      "key": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]{0,39}$",
+        "description": "The field among its siblings, in camelCase: `heartRate`. It is the property of the note’s values."
+      },
+      "type": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "text"
+          },
+          {
+            "type": "string",
+            "const": "string"
+          },
+          {
+            "type": "string",
+            "const": "integer"
+          },
+          {
+            "type": "string",
+            "const": "number"
+          },
+          {
+            "type": "string",
+            "const": "boolean"
+          },
+          {
+            "type": "string",
+            "const": "date"
+          },
+          {
+            "type": "string",
+            "const": "dateTime"
+          },
+          {
+            "type": "string",
+            "const": "time"
+          },
+          {
+            "type": "string",
+            "const": "choice"
+          },
+          {
+            "type": "string",
+            "const": "coding"
+          },
+          {
+            "type": "string",
+            "const": "group"
+          }
+        ],
+        "description": "`text` is narrative and `string` one line; `integer`, `number`, `boolean`, `date`, `dateTime` and `time` are what they say; `choice` takes one of `options`; `coding` is a concept of a code system; `group` holds `fields`."
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What the note shows, in the template’s language."
+      },
+      "instructions": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "What goes in the field: the model writes it by these words, and people read them too."
+      },
+      "required": {
+        "type": "boolean",
+        "description": "Listed as pending when nothing fills it. False by default. It never makes the model write what was not said."
+      },
+      "repeats": {
+        "type": "boolean",
+        "description": "Its value is a list: of lines for `text`, of codes for `coding`, of rows for `group`, of options for `choice`."
+      },
+      "maxItems": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "With `repeats`: the most items kept. 50 by default."
+      },
+      "code": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateCoding"
+        },
+        "minItems": 1,
+        "maxItems": 3,
+        "description": "What the field means, in LOINC or SNOMED CT: heart rate is LOINC `8867-4`."
+      },
+      "examples": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "minItems": 1,
+        "maxItems": 5,
+        "description": "How a good value reads. The model sees them."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "On a section alone: whether notes include it. True by default."
+      },
+      "maxLength": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20000,
+        "description": "`text` and `string`: the longest value kept. By default 8000 and 200."
+      },
+      "normal": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1500,
+        "description": "`text` and `string`: the wording for a normal finding, written only when the clinician says it was examined and normal."
+      },
+      "minimum": {
+        "type": "number",
+        "description": "`integer` and `number`: the lowest plausible value."
+      },
+      "maximum": {
+        "type": "number",
+        "description": "`integer` and `number`: the highest plausible value."
+      },
+      "unit": {
+        "$ref": "#/components/schemas/AmateUnit",
+        "description": "`integer` and `number`: the unit of the value."
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateFieldOption"
+        },
+        "minItems": 2,
+        "maxItems": 100,
+        "description": "`choice`: the answers it allows, in the order people see them."
+      },
+      "system": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^[a-z][a-z0-9+.-]*:\\S+$",
+        "description": "`coding`: the code system, by its FHIR URI: `http://hl7.org/fhir/sid/icd-10` for ICD-10, `https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS` for CUPS. `GET /v1/terminologies` lists the ones Amate holds."
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^\\S+$",
+        "description": "`coding`: the edition of the code system, as FHIR’s `Coding.version`, when several share its URI: `CO` for ICD-10’s Colombian edition. A URI that names one catalog, such as CUPS, takes none."
+      },
+      "preferredCodes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmatePreferredCode"
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "`coding`: the codes of its catalog the note uses when the concept has several. The model takes one of these when it is the concept said; a code outside the list stays allowed for a concept none of them is."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 100,
+        "description": "`group`: its fields, in order."
+      },
+      "default": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "description": "What the note takes when nothing fills the field: a value of its type, or one of its options. The note marks it as defaulted until someone reviews it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateFieldOption": {
+    "type": "object",
+    "required": [
+      "value",
+      "label"
+    ],
+    "properties": {
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What the note stores and the API returns. Make it the code your EMR expects, or a stable word: `axillary`."
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What people read: «Axilar»."
+      },
+      "coding": {
+        "$ref": "#/components/schemas/AmateCoding",
+        "description": "The concept the option is, for FHIR."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateFieldState": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "pending",
+        "description": "Required, and nothing filled it: someone has to complete it."
+      },
+      {
+        "type": "string",
+        "const": "defaulted",
+        "description": "Nothing filled it, so it took the template’s default: confirm it."
+      },
+      {
+        "type": "string",
+        "const": "rejected",
+        "description": "The model gave a value the field does not allow, such as a heart rate of 900: it was dropped."
+      },
+      {
+        "type": "string",
+        "const": "unverified",
+        "description": "A code no terminology table confirmed as in force: its table is not imported yet, the code is retired, or the code was unknown and only the text was kept."
+      }
+    ]
+  },
+  "AmateFillConsultationBody": {
+    "type": "object",
+    "required": [
+      "recordingId"
+    ],
+    "properties": {
+      "recordingId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateItemCoding": {
+    "type": "object",
+    "required": [
+      "system",
+      "code"
+    ],
+    "properties": {
+      "system": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^[a-z][a-z0-9+.-]*:\\S+$",
+        "description": "The code system’s canonical URI: `http://hl7.org/fhir/sid/icd-10`."
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^\\S+$",
+        "description": "The code: `I10X`."
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^\\S+$",
+        "description": "The edition, when several share the URI: `CO` for ICD-10’s Colombian edition."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateLastVisit": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "today",
+        "description": "Seen today, in Colombia."
+      },
+      {
+        "type": "string",
+        "const": "thisWeek",
+        "description": "Seen since Monday, in Colombia."
+      },
+      {
+        "type": "string",
+        "const": "within30Days",
+        "description": "Seen in the last 30 days."
+      },
+      {
+        "type": "string",
+        "const": "within90Days",
+        "description": "Seen in the last 90 days."
+      },
+      {
+        "type": "string",
+        "const": "over90Days",
+        "description": "Last seen more than 90 days ago."
+      },
+      {
+        "type": "string",
+        "const": "never",
+        "description": "Never seen."
+      }
+    ]
+  },
+  "AmateNamedReference": {
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The id of the referenced resource."
+      },
+      "name": {
+        "type": "string",
+        "description": "Its name."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateNote": {
+    "type": "object",
+    "required": [
+      "language",
+      "instructions",
+      "sections",
+      "values",
+      "states"
+    ],
+    "properties": {
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      "instructions": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "How the whole note is written: tone, length, person."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How the note is written, or null."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "description": "The sections the note holds, in order: the template’s as it had them, and any added to this note where they were put."
+      },
+      "added": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+        },
+        "description": "The keys of the sections added to this note alone, beyond its template. Every consultation answers it, empty when none was added."
+      },
+      "validation": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateNoteValidation"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who validated the note and when, or null. Any change to the note, its patient, sections or values, clears it: a validated note says what the professional read. Every consultation answers it."
+      },
+      "values": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "description": "What the note says, by section key, as its sections describe it: every section is present, null when nothing filled it. A coded value is `{ text, coding }`, `coding` a FHIR Coding or null."
+      },
+      "states": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "$ref": "#/components/schemas/AmateFieldState"
+          }
+        },
+        "description": "The fields that need someone’s eyes, by path (`vitalSigns.heartRate`, `diagnoses.0`)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateNoteValidation": {
+    "type": "object",
+    "required": [
+      "by",
+      "at"
+    ],
+    "properties": {
+      "by": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Who validated it, as `startedBy` names who started it."
+      },
+      "at": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateOrganizationContext": {
+    "type": "object",
+    "required": [
+      "country",
+      "city",
+      "insurers",
+      "searchSources"
+    ],
+    "properties": {
+      "country": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$",
+        "description": "Where the organization works. Colombia until someone sets it."
+      },
+      "city": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "The city."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "insurers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "maxItems": 30,
+        "uniqueItems": true,
+        "description": "The EPS and insurers it serves."
+      },
+      "searchSources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[^\\s]*)?$",
+          "description": "A domain, or a domain and path, such as minsalud.gov.co."
+        },
+        "maxItems": 20,
+        "uniqueItems": true,
+        "description": "Sources Arbi searches first, by domain."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatient": {
+    "type": "object",
+    "required": [
+      "id",
+      "givenName",
+      "familyName",
+      "documentType",
+      "documentNumber",
+      "phone",
+      "email",
+      "lastVisitAt",
+      "birthDate",
+      "sex",
+      "insurer",
+      "noKnownAllergies",
+      "createdAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      },
+      "givenName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Given names."
+      },
+      "familyName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Family names."
+      },
+      "documentType": {
+        "$ref": "#/components/schemas/AmateDocumentType",
+        "description": "The kind of identity document."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The document number, letters and digits only, without dots or spaces."
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PhoneNumber",
+            "description": "Phone number in E.164 format."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Mobile phone in E.164, or null."
+      },
+      "email": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "Email address."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Email address, or null."
+      },
+      "lastVisitAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the patient was last seen, or null when never."
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Date of birth, or null."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateSex"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Sex, or null when not recorded."
+      },
+      "insurer": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who pays for their care: their EPS or prepaid plan, or «Particular»; null when not recorded."
+      },
+      "noKnownAllergies": {
+        "type": "boolean",
+        "description": "Whether the patient was asked and has no allergy («Ninguna»). False with no allergy on their record: nobody has recorded them yet («Sin registrar»)."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the patient was registered."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientAllergy": {
+    "type": "object",
+    "required": [
+      "id",
+      "coding",
+      "substance",
+      "reaction",
+      "criticality",
+      "clinicalStatus",
+      "verificationStatus",
+      "notedOn",
+      "sourceConsultationId",
+      "createdAt",
+      "updatedAt",
+      "updatedBy"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The id, `alg_` and 32 hexadecimal digits."
+      },
+      "coding": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateItemCoding"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The substance’s code, or null when it was said in words."
+      },
+      "substance": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
+      },
+      "reaction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "What happens, or null: «Urticaria»."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What happens, or null: «Urticaria»."
+      },
+      "criticality": {
+        "anyOf": [
+          {
+            "enum": [
+              "low",
+              "high",
+              "unable-to-assess"
+            ],
+            "description": "How dangerous a reaction could be, as FHIR’s AllergyIntolerance.criticality."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How dangerous, or null when nobody said."
+      },
+      "clinicalStatus": {
+        "enum": [
+          "active",
+          "inactive",
+          "resolved"
+        ],
+        "description": "Whether it holds today, as FHIR’s AllergyIntolerance.clinicalStatus."
+      },
+      "verificationStatus": {
+        "enum": [
+          "unconfirmed",
+          "confirmed",
+          "refuted",
+          "entered-in-error"
+        ],
+        "description": "How sure, as FHIR’s AllergyIntolerance.verificationStatus. `unconfirmed` is a proposal nobody has confirmed; `entered-in-error` an item that should not be there."
+      },
+      "notedOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "description": "Since when."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Since when it is known, or null."
+      },
+      "sourceConsultationId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The consultation Amate read it from, or null when a person entered it."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it was recorded."
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it last changed."
+      },
+      "updatedBy": {
+        "type": "string",
+        "description": "Who last changed it: an actor id, or `amate` for Amate itself."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientCondition": {
+    "type": "object",
+    "required": [
+      "id",
+      "coding",
+      "label",
+      "clinicalStatus",
+      "verificationStatus",
+      "onsetOn",
+      "abatedOn",
+      "note",
+      "sourceConsultationId",
+      "createdAt",
+      "updatedAt",
+      "updatedBy"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The id, `cnd_` and 32 hexadecimal digits."
+      },
+      "coding": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateItemCoding"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The diagnosis, or null for a problem said in words."
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What a person reads: the concept’s name, or the words."
+      },
+      "clinicalStatus": {
+        "enum": [
+          "active",
+          "recurrence",
+          "relapse",
+          "inactive",
+          "remission",
+          "resolved"
+        ],
+        "description": "Its course, as FHIR’s Condition.clinicalStatus."
+      },
+      "verificationStatus": {
+        "enum": [
+          "unconfirmed",
+          "provisional",
+          "differential",
+          "confirmed",
+          "refuted",
+          "entered-in-error"
+        ],
+        "description": "How sure, as FHIR’s Condition.verificationStatus. `unconfirmed` is a proposal nobody has confirmed; `entered-in-error` an item that should not be there."
+      },
+      "onsetOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "description": "When it began."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it began, or null."
+      },
+      "abatedOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "description": "When it ended."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it ended, or null."
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "What matters about it, or null."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What matters about it, or null."
+      },
+      "sourceConsultationId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The consultation Amate read it from, or null when a person entered it."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it was recorded."
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it last changed."
+      },
+      "updatedBy": {
+        "type": "string",
+        "description": "Who last changed it: an actor id, or `amate` for Amate itself."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientId": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 40
+  },
+  "AmatePatientMeasure": {
+    "type": "object",
+    "required": [
+      "system",
+      "code",
+      "label",
+      "unit",
+      "points"
+    ],
+    "properties": {
+      "system": {
+        "type": "string",
+        "description": "The code system of what is measured: `http://loinc.org`."
+      },
+      "code": {
+        "type": "string",
+        "description": "The code: `8480-6`, systolic blood pressure."
+      },
+      "label": {
+        "type": "string",
+        "description": "The field’s label in the latest note that holds it: «Sistólica»."
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "display"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The UCUM code: `mm[Hg]`."
+              },
+              "display": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "How the note shows it, or null: «mmHg»."
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The unit of the values, or null for a bare number such as a score."
+      },
+      "points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "consultationId",
+            "observedAt",
+            "value"
+          ],
+          "properties": {
+            "consultationId": {
+              "type": "string",
+              "description": "The consultation whose note holds the value."
+            },
+            "observedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When that consultation started."
+            },
+            "value": {
+              "type": "number",
+              "description": "The value, in the measure’s unit."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "The latest values, newest first."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientMedication": {
+    "type": "object",
+    "required": [
+      "id",
+      "coding",
+      "label",
+      "dosage",
+      "status",
+      "verificationStatus",
+      "startedOn",
+      "endedOn",
+      "reasonEnded",
+      "prescribedBy",
+      "note",
+      "sourceConsultationId",
+      "createdAt",
+      "updatedAt",
+      "updatedBy"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The id, `med_` and 32 hexadecimal digits."
+      },
+      "coding": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateItemCoding"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The medicine’s code, or null when it was said in words."
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The medicine and its strength: «Losartán 50 mg»."
+      },
+      "dosage": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "Dose, route and frequency, as prescribed, or null."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Dose, route and frequency, as prescribed, or null."
+      },
+      "status": {
+        "enum": [
+          "active",
+          "completed",
+          "stopped",
+          "on-hold",
+          "intended",
+          "not-taken",
+          "unknown",
+          "entered-in-error"
+        ],
+        "description": "Whether it is taken, as FHIR’s MedicationStatement.status: `completed` for a course that ended as planned, `stopped` for one halted early, `entered-in-error` for an item that should not be there."
+      },
+      "verificationStatus": {
+        "enum": [
+          "unconfirmed",
+          "confirmed"
+        ],
+        "description": "How sure. `unconfirmed` is a proposal nobody has confirmed."
+      },
+      "startedOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "description": "When it started."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it started, or null."
+      },
+      "endedOn": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "description": "When it ended."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it ended, or null."
+      },
+      "reasonEnded": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Why it ended, or null."
+      },
+      "prescribedBy": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "Who prescribed it, as people say it, or null."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who prescribed it, as people say it, or null."
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "A note, such as why it replaced another, or null."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "A note, such as why it replaced another, or null."
+      },
+      "sourceConsultationId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The consultation Amate read it from, or null when a person entered it."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it was recorded."
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it last changed."
+      },
+      "updatedBy": {
+        "type": "string",
+        "description": "Who last changed it: an actor id, or `amate` for Amate itself."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmatePatient"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientRecord": {
+    "type": "object",
+    "required": [
+      "patient",
+      "summary",
+      "allergies",
+      "conditions",
+      "medications",
+      "measures",
+      "consultations"
+    ],
+    "properties": {
+      "patient": {
+        "$ref": "#/components/schemas/AmatePatient"
+      },
+      "summary": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmatePatientSummary"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The summary written after their last consultation; null until one is written, and for a caller who may not read that consultation."
+      },
+      "allergies": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmatePatientAllergy"
+        },
+        "description": "Their allergies, in the order they were recorded; none entered in error."
+      },
+      "conditions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmatePatientCondition"
+        },
+        "description": "Their problem list, in the order it was recorded; none entered in error."
+      },
+      "medications": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmatePatientMedication"
+        },
+        "description": "Their medicines: those still taken first, then the latest started; none entered in error."
+      },
+      "measures": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmatePatientMeasure"
+        },
+        "description": "The coded measures of their notes, each with its latest values, in the order of the latest note."
+      },
+      "consultations": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateConsultationSummary"
+        },
+        "description": "The latest consultations, newest first."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientReference": {
+    "type": "object",
+    "required": [
+      "id",
+      "givenName",
+      "familyName",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "givenName": {
+        "type": "string"
+      },
+      "familyName": {
+        "type": "string"
+      },
+      "documentType": {
+        "$ref": "#/components/schemas/AmateDocumentType",
+        "description": "The kind of identity document."
+      },
+      "documentNumber": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientSummary": {
+    "type": "object",
+    "required": [
+      "summary",
+      "toReview",
+      "consultationId",
+      "writtenAt"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string",
+        "description": "The summary, in the language of the notes."
+      },
+      "toReview": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What a professional should review, one line each."
+      },
+      "consultationId": {
+        "type": "string",
+        "description": "The consultation it was written after."
+      },
+      "writtenAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it was written."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePreferredCode": {
+    "type": "object",
+    "required": [
+      "code",
+      "display"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^\\S+$",
+        "description": "The code, as its catalog writes it: CUPS `902210`, CIE-10 `I10X`."
+      },
+      "display": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1500,
+        "description": "How the catalog names it: «HEMOGRAMA IV»."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateProfile": {
+    "type": "object",
+    "required": [
+      "member",
+      "needsFirstSite",
+      "manager",
+      "organization"
+    ],
+    "properties": {
+      "member": {
+        "type": "object",
+        "required": [
+          "actorId",
+          "licenseNumber",
+          "specialty",
+          "uppercaseExports",
+          "autosave",
+          "sites"
+        ],
+        "properties": {
+          "actorId": {
+            "type": "string",
+            "description": "The person, as WorkOS names them."
+          },
+          "licenseNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^\\S(.*\\S)?$",
+                "description": "The professional license number (registro médico)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^\\S(.*\\S)?$",
+                "description": "The specialty."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uppercaseExports": {
+            "type": "boolean",
+            "description": "Copy and transfer clinical text in uppercase."
+          },
+          "autosave": {
+            "type": "boolean",
+            "description": "Save a note by itself while it is written."
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmateNamedReference"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "needsFirstSite": {
+        "type": "boolean",
+        "description": "The organization has no site, including archived sites."
+      },
+      "manager": {
+        "type": "boolean"
+      },
+      "organization": {
+        "$ref": "#/components/schemas/AmateOrganizationContext"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateRecording": {
+    "type": "object",
+    "required": [
+      "id",
+      "status",
+      "mediaType",
+      "sizeBytes",
+      "durationMs",
+      "complete",
+      "consultationId",
+      "startedByCaller",
+      "createdAt",
+      "storedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "recording"
+          },
+          {
+            "type": "string",
+            "const": "stored"
+          }
+        ],
+        "description": "`recording` while its audio is streamed, each piece kept as it arrives; `stored` once the whole of it is kept as one file."
+      },
+      "mediaType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the stored audio is, such as `audio/wav`; null while recording."
+      },
+      "sizeBytes": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Its size in bytes; null while recording."
+      },
+      "durationMs": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How long it lasts, in milliseconds, when known; null otherwise."
+      },
+      "complete": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the stored audio holds every piece that was recorded; false when the stream lost some or nobody finished it, and null while recording."
+      },
+      "consultationId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The consultation it is the recording of, or null while it has none."
+      },
+      "startedByCaller": {
+        "type": "boolean",
+        "description": "Whether the caller started it: only they stream its audio and finish it."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "storedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateRecordingDetail": {
+    "type": "object",
+    "required": [
+      "id",
+      "status",
+      "mediaType",
+      "sizeBytes",
+      "durationMs",
+      "complete",
+      "consultationId",
+      "startedByCaller",
+      "createdAt",
+      "storedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "recording"
+          },
+          {
+            "type": "string",
+            "const": "stored"
+          }
+        ],
+        "description": "`recording` while its audio is streamed, each piece kept as it arrives; `stored` once the whole of it is kept as one file."
+      },
+      "mediaType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the stored audio is, such as `audio/wav`; null while recording."
+      },
+      "sizeBytes": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Its size in bytes; null while recording."
+      },
+      "durationMs": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How long it lasts, in milliseconds, when known; null otherwise."
+      },
+      "complete": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the stored audio holds every piece that was recorded; false when the stream lost some or nobody finished it, and null while recording."
+      },
+      "consultationId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The consultation it is the recording of, or null while it has none."
+      },
+      "startedByCaller": {
+        "type": "boolean",
+        "description": "Whether the caller started it: only they stream its audio and finish it."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "storedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "processing": {
+        "type": "object",
+        "required": [
+          "state",
+          "code"
+        ],
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "idle"
+              },
+              {
+                "type": "string",
+                "const": "pending"
+              },
+              {
+                "type": "string",
+                "const": "failed"
+              },
+              {
+                "type": "string",
+                "const": "done"
+              }
+            ]
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "transcribing"
+              },
+              {
+                "type": "string",
+                "const": "writing"
+              }
+            ],
+            "description": "While pending: what is being done now, transcribing the audio or writing the note."
+          }
+        },
+        "additionalProperties": false
+      },
+      "transcript": {
+        "$ref": "#/components/schemas/AmateRecordingTranscript"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateRecordingPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateRecording"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateRecordingTranscript": {
+    "type": "object",
+    "required": [
+      "lines"
+    ],
+    "properties": {
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What has been heard so far, line by line, oldest first, as live captions: not who said it, and not yet checked. Empty once the recording is stored: the consultation’s transcript then holds what was said."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateRewriteConsultationBody": {
+    "type": "object",
+    "required": [
+      "templateId"
+    ],
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template the note is written again from."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateSex": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "female",
+        "description": "Mujer."
+      },
+      {
+        "type": "string",
+        "const": "male",
+        "description": "Hombre."
+      },
+      {
+        "type": "string",
+        "const": "intersex",
+        "description": "Intersexual."
+      }
+    ]
+  },
+  "AmateSite": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "archived"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^sit_[0-9a-f]{32}$",
+        "description": "The site id."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The site’s name, unique in the organization."
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "An archived site keeps its history and takes nobody new."
+      },
+      "memberCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Members with access, including inherited grants."
+      },
+      "access": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "userId",
+            "membershipId",
+            "effective"
+          ],
+          "properties": {
+            "userId": {
+              "type": "string"
+            },
+            "membershipId": {
+              "type": "string",
+              "pattern": "^om_[a-zA-Z0-9]+$"
+            },
+            "effective": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Active Amate memberships and their effective access. Only for an administrator opening a site."
+      },
+      "membershipIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^om_[a-zA-Z0-9]+$"
+        },
+        "uniqueItems": true,
+        "maxItems": 500,
+        "description": "Individually assigned memberships. Only shown to administrators."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateSitePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateSite"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplate": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "description",
+      "specialties",
+      "status",
+      "language",
+      "version",
+      "sectionCount",
+      "uses",
+      "updatedAt",
+      "updatedBy",
+      "instructions",
+      "sections",
+      "outputSchema"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The name people choose it by."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What it is for, or null."
+      },
+      "specialties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "maxItems": 10,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      "status": {
+        "$ref": "#/components/schemas/AmateTemplateStatus"
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Counts the changes to its content: language, instructions and sections."
+      },
+      "sectionCount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many sections are enabled."
+      },
+      "uses": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many consultations of the organization started from it."
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it last changed."
+      },
+      "updatedBy": {
+        "type": "string",
+        "description": "Who last changed it."
+      },
+      "instructions": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "How the whole note is written: tone, length, person."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How the whole note is written, or null."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 60,
+        "description": "The sections, in the order the note shows them."
+      },
+      "outputSchema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {}
+            },
+            "description": "A JSON Schema (2020-12) document."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The JSON Schema of the values its notes hold, with `expand=outputSchema`; null otherwise. Generate types from it, or validate a note before pushing it to an EMR."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplateList": {
+    "type": "object",
+    "required": [
+      "object",
+      "data"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "list"
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateTemplateSummary"
+        }
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplateStatus": {
+    "anyOf": [
+      {
+        "type": "string",
+        "const": "draft",
+        "description": "Being written: it can start a consultation, but pickers leave it out."
+      },
+      {
+        "type": "string",
+        "const": "active",
+        "description": "In use."
+      },
+      {
+        "type": "string",
+        "const": "retired",
+        "description": "Kept for the notes written from it; it starts no consultation."
+      }
+    ]
+  },
+  "AmateTemplateSummary": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "description",
+      "specialties",
+      "status",
+      "language",
+      "version",
+      "sectionCount",
+      "uses",
+      "updatedAt",
+      "updatedBy"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The name people choose it by."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What it is for, or null."
+      },
+      "specialties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "maxItems": 10,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      "status": {
+        "$ref": "#/components/schemas/AmateTemplateStatus"
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Counts the changes to its content: language, instructions and sections."
+      },
+      "sectionCount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many sections are enabled."
+      },
+      "uses": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many consultations of the organization started from it."
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it last changed."
+      },
+      "updatedBy": {
+        "type": "string",
+        "description": "Who last changed it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplateVersionChanges": {
+    "type": "object",
+    "required": [
+      "created",
+      "name",
+      "details",
+      "status",
+      "sectionsAdded",
+      "sectionsRemoved",
+      "sectionsChanged",
+      "sectionsMoved"
+    ],
+    "properties": {
+      "created": {
+        "type": "boolean",
+        "description": "This change created the template."
+      },
+      "name": {
+        "type": "boolean",
+        "description": "Its name changed."
+      },
+      "details": {
+        "type": "boolean",
+        "description": "Its description, specialties, language or instructions changed."
+      },
+      "status": {
+        "type": "boolean",
+        "description": "Its status changed: retired, brought back, or out of draft."
+      },
+      "sectionsAdded": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Sections it added; on creation, all of them."
+      },
+      "sectionsRemoved": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Sections it removed."
+      },
+      "sectionsChanged": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Sections kept whose fields, wording or switch changed."
+      },
+      "sectionsMoved": {
+        "type": "boolean",
+        "description": "Sections kept took another order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplateVersionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateTemplateVersionSummary"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplateVersionSummary": {
+    "type": "object",
+    "required": [
+      "version",
+      "templateVersion",
+      "changedAt",
+      "changedBy",
+      "changes"
+    ],
+    "properties": {
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The saved change’s number in the template’s history, from 1."
+      },
+      "templateVersion": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The template’s `version` after the change: what a note started then copied."
+      },
+      "changedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the change was saved."
+      },
+      "changedBy": {
+        "type": "string",
+        "description": "Who saved it."
+      },
+      "changes": {
+        "$ref": "#/components/schemas/AmateTemplateVersionChanges"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTerminologyId": {
+    "enum": [
+      "icd-10-co",
+      "cups",
+      "cum",
+      "atc"
+    ],
+    "type": "string"
+  },
+  "AmateTerminologyList": {
+    "type": "object",
+    "required": [
+      "object",
+      "data"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "list"
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateTerminologySummary"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTerminologyRelease": {
+    "type": "object",
+    "required": [
+      "checksum",
+      "retrievedAt",
+      "checkedAt",
+      "conceptCount",
+      "sourceUrl"
+    ],
+    "properties": {
+      "checksum": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "SHA-256 of the release’s codes: neither the Ministry nor INVIMA publishes a version number, so this names the release."
+      },
+      "retrievedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the refresh imported this release."
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When a refresh last read the source and found this same release."
+      },
+      "conceptCount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many codes the release held, in force or not."
+      },
+      "sourceUrl": {
+        "type": "string",
+        "format": "uri",
+        "description": "The page the release came from: the SISPRO table of CUPS or ICD-10, or for CUM the INVIMA dataset of registrations in force."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTerminologySummary": {
+    "type": "object",
+    "required": [
+      "id",
+      "system",
+      "version",
+      "name",
+      "conceptCount",
+      "release"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/components/schemas/AmateTerminologyId",
+        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS) or `cum` (CUM)."
+      },
+      "system": {
+        "type": "string",
+        "description": "The code system’s canonical URI, as templates and notes carry it."
+      },
+      "version": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The edition a coding field names in `version`, when several share the URI: `CO` for ICD-10’s Colombian edition; null when the URI names one catalog."
+      },
+      "name": {
+        "type": "string",
+        "description": "Its name."
+      },
+      "conceptCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many of its codes are in force."
+      },
+      "release": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateTerminologyRelease"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The release Amate holds; null until the first refresh imports one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTranscriptTurn": {
+    "type": "object",
+    "required": [
+      "speaker",
+      "text"
+    ],
+    "properties": {
+      "speaker": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "doctor"
+          },
+          {
+            "type": "string",
+            "const": "patient"
+          },
+          {
+            "type": "string",
+            "const": "unknown"
+          }
+        ],
+        "description": "Who spoke, when the voice could be identified."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What they said."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUnit": {
+    "type": "object",
+    "required": [
+      "code"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 30,
+        "pattern": "^\\S+$",
+        "description": "The UCUM code: `mm[Hg]`, `/min`, `kg`, `Cel`, `%`."
+      },
+      "display": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20,
+        "description": "How the note shows it: «lpm»."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUpdateConsultationBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "Who the consultation is with, instead of whoever it had."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 60,
+        "description": "The note’s sections, every one, in order, instead of what it had. The template’s stay as they are and in their order; any other is added to this note where it stands, empty; an added one left out goes, with what it said. Applied before `values`, so one edit adds a section and fills it."
+      },
+      "values": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "minProperties": 1,
+        "description": "A JSON Merge Patch (RFC 7396) of the note’s values: an object merges into what is there, any other value replaces it, null clears it."
+      },
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template the note starts from instead, while it has not been written from what was said: the note starts over from it, with nothing written. Once written, use rewrite."
+      },
+      "notes": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the doctor writes while the consultation is recorded, instead of what it had; null clears it."
+      },
+      "background": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The patient’s earlier clinical history as the doctor writes or pastes it while recording, instead of what it had; null clears it."
+      },
+      "lineTimes": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateConsultationLineTimes"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When each line of the notes and the history was first written, instead of what it had; null clears it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUpdateOrganizationBody": {
+    "type": "object",
+    "properties": {
+      "country": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$",
+        "description": "Where the organization works. Colombia until someone sets it."
+      },
+      "city": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "The city."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "insurers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "maxItems": 30,
+        "uniqueItems": true,
+        "description": "The EPS and insurers it serves."
+      },
+      "searchSources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[^\\s]*)?$",
+          "description": "A domain, or a domain and path, such as minsalud.gov.co."
+        },
+        "maxItems": 20,
+        "uniqueItems": true,
+        "description": "Sources Arbi searches first, by domain."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUpdatePatientBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "phone": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PhoneNumber",
+            "description": "Phone number in E.164 format."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Mobile phone in E.164, or null."
+      },
+      "email": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "Email address."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Email address, or null."
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Date of birth, or null."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateSex"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Sex, or null when not recorded."
+      },
+      "insurer": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who pays for their care: their EPS or prepaid plan, or «Particular»; null when not recorded."
+      },
+      "noKnownAllergies": {
+        "type": "boolean",
+        "description": "Whether the patient was asked and has no allergy («Ninguna»). False with no allergy on their record: nobody has recorded them yet («Sin registrar»)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUpdateProfileBody": {
+    "type": "object",
+    "properties": {
+      "licenseNumber": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "The professional license number (registro médico)."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "specialty": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "The specialty."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "uppercaseExports": {
+        "type": "boolean",
+        "description": "Copy and transfer clinical text in uppercase."
+      },
+      "autosave": {
+        "type": "boolean",
+        "description": "Save a note by itself while it is written."
+      },
+      "initializeSite": {
+        "type": "boolean",
+        "const": true,
+        "description": "Set up the first site only if the practice has never had one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUpdateRecordingBody": {
+    "type": "object",
+    "required": [
+      "consultationId"
+    ],
+    "properties": {
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The consultation it is the recording of."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUpdateSiteBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The site’s name, unique in the organization."
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "An archived site keeps its history and takes nobody new."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateUpdateTemplateBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The name people choose it by."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What it is for, or null."
+      },
+      "specialties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "maxItems": 10,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      "status": {
+        "$ref": "#/components/schemas/AmateTemplateStatus"
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      "instructions": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "How the whole note is written: tone, length, person."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How the whole note is written, or null."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 60,
+        "description": "The sections, in the order the note shows them."
+      }
+    },
+    "additionalProperties": false
+  },
   "ConnectionInvitation": {
     "type": "object",
     "required": [
@@ -129259,6 +138169,159 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/ConnectionInvitation"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ConnectionKeyGrant": {
+    "type": "object",
+    "required": [
+      "id",
+      "keyId",
+      "connectionId",
+      "revision",
+      "operations",
+      "status",
+      "createdAt",
+      "expiresAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^kgr_[0-9a-z]{26}$"
+      },
+      "keyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "revision": {
+        "type": "string",
+        "description": "The connection's issuance it was decided for."
+      },
+      "operations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "expired"
+          },
+          {
+            "type": "string",
+            "const": "revoked"
+          },
+          {
+            "type": "string",
+            "const": "invalidated"
+          }
+        ],
+        "description": "Invalidated when the connection was reconnected or expired after the decision."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ConnectionKeyGrantPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ConnectionKeyGrant"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ConnectionKeyGrantPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/ConnectionKeyGrantPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "ConnectionKeyGrantResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/ConnectionKeyGrant"
       },
       "error": {
         "const": null
@@ -129349,6 +138412,46 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "CreateKeyGrantBody": {
+    "type": "object",
+    "required": [
+      "keyId",
+      "connectionId",
+      "operations",
+      "expiresAt"
+    ],
+    "properties": {
+      "keyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "operations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minItems": 1,
+        "maxItems": 32,
+        "uniqueItems": true,
+        "description": "Some of the connection's operations, by the owner's method name."
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the grant ends: at the latest, when the connection's own authorization does."
+      }
+    },
+    "additionalProperties": false
+  },
   "DeletedObject": {
     "type": "object",
     "required": [
@@ -129394,6 +138497,11 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
+  },
+  "EmailAddress": {
+    "type": "string",
+    "format": "email",
+    "maxLength": 254
   },
   "Empty": {
     "type": "object",
@@ -129687,6 +138795,379 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarAskCompleteBody": {
+    "type": "object",
+    "required": [
+      "attention",
+      "from",
+      "to"
+    ],
+    "properties": {
+      "attention": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "Encounter when absent."
+          },
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "description": "Any kind of attention when absent."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The attentions to check."
+      },
+      "requiredProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][A-Za-z0-9_]{0,63}$"
+        },
+        "maxItems": 50,
+        "description": "Properties the attention itself must carry, not empty."
+      },
+      "requiredTypes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]{1,63}$",
+          "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+        },
+        "maxItems": 20,
+        "description": "Types of fact that must be recorded in the attention, such as Condition."
+      },
+      "withinHours": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8760,
+        "description": "A required fact recorded later than this many hours after the attention is answered as late."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first Bogotá day of attentions to check."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The last Bogotá day of attentions to check, included."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarAskDueBody": {
+    "type": "object",
+    "required": [
+      "count",
+      "intervalDays"
+    ],
+    "properties": {
+      "count": {
+        "type": "object",
+        "required": [
+          "system",
+          "codes"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "The facts that count: a system and its codes."
+      },
+      "countType": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,63}$",
+        "description": "Only facts of this type count."
+      },
+      "population": {
+        "type": "object",
+        "required": [
+          "system",
+          "codes"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "Who is in the population: everyone with a fact of this value set, such as a diagnosis. Without it, everyone with a fact that counts."
+      },
+      "intervalDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3650,
+        "description": "How many days after the last counting fact the next one is expected."
+      },
+      "leadDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 365,
+        "description": "How many days ahead of the expected day a person is already answered. 0 when absent."
+      },
+      "asOf": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The Bogotá day to answer for; today when absent."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarAskOpenBody": {
+    "type": "object",
+    "required": [
+      "fact",
+      "follow",
+      "match",
+      "afterDays"
+    ],
+    "properties": {
+      "fact": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+          },
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "description": "Any code of the system when absent."
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20,
+            "description": "Only these statuses. When absent, every status but cancelled, entered-in-error and revoked."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The facts that should be followed, such as orders."
+      },
+      "follow": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+          },
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "description": "Any code of the system when absent."
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20,
+            "description": "Only these statuses. When absent, every status but cancelled, entered-in-error and revoked."
+          }
+        },
+        "additionalProperties": false,
+        "description": "What should follow them, such as appointments or results. When statuses are absent, a no-show also does not count."
+      },
+      "match": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "link"
+          },
+          {
+            "type": "string",
+            "const": "patient"
+          }
+        ],
+        "description": "link: the follower states a link to the fact (an appointment basedOn an order). patient: a follower of the same patient at or after the fact."
+      },
+      "linkType": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][A-Za-z0-9]{0,63}$",
+        "description": "With link, only this link type counts."
+      },
+      "afterDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3650,
+        "description": "A fact is answered only when at least this many days have passed since it."
+      },
+      "since": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "Read facts and followers from this Bogotá day; 366 days back when absent."
+      },
+      "asOf": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The Bogotá day to answer for; today when absent."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarBatchCheck": {
     "type": "object",
     "required": [
@@ -129858,6 +139339,42 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarBatchReceipt": {
+    "type": "object",
+    "required": [
+      "batchId",
+      "sequence",
+      "lines",
+      "receivedAt",
+      "duplicate"
+    ],
+    "properties": {
+      "batchId": {
+        "type": "string",
+        "description": "The id Manglar gave the batch; resending it keeps the same id."
+      },
+      "sequence": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The order the warehouse loads the batch in."
+      },
+      "lines": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many records the batch holds."
+      },
+      "receivedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When Manglar first stored the batch."
+      },
+      "duplicate": {
+        "type": "boolean",
+        "description": "Whether this batch was already stored under the same key."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarBatchTooLargeProblem": {
     "allOf": [
       {
@@ -129879,6 +139396,204 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarCallsByOutcome": {
+    "type": "object",
+    "required": [
+      "from",
+      "to",
+      "outcomes"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      },
+      "outcomes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarOutcomeCount"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCodeMap": {
+    "type": "object",
+    "required": [
+      "sourceSystem",
+      "sourceCode",
+      "targetSystem",
+      "state"
+    ],
+    "properties": {
+      "sourceSystem": {
+        "type": "string",
+        "pattern": "^(https?://[^\\s]{3,200}|urn:arbol:source:[a-z][a-z0-9-]{1,31}:[a-z][a-z0-9-]{0,31}|urn:arbol:sensitivity)$",
+        "description": "A code system: https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS, http://loinc.org, a source catalog as urn:arbol:source:<source>:<kind>, or urn:arbol:sensitivity for the review of a code's labels."
+      },
+      "sourceCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "targetSystem": {
+        "type": "string",
+        "pattern": "^(https?://[^\\s]{3,200}|urn:arbol:source:[a-z][a-z0-9-]{1,31}:[a-z][a-z0-9-]{0,31}|urn:arbol:sensitivity)$",
+        "description": "A code system: https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS, http://loinc.org, a source catalog as urn:arbol:source:<source>:<kind>, or urn:arbol:sensitivity for the review of a code's labels."
+      },
+      "targetCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "Absent for no_equivalent. For urn:arbol:sensitivity, the labels separated by commas."
+      },
+      "state": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "proposed"
+          },
+          {
+            "type": "string",
+            "const": "confirmed"
+          },
+          {
+            "type": "string",
+            "const": "no_equivalent"
+          },
+          {
+            "type": "string",
+            "const": "rejected"
+          }
+        ]
+      },
+      "proposedBy": {
+        "type": "string",
+        "maxLength": 128,
+        "description": "Who proposed it, when not the person deciding: a rule or a model."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCodeMapsBatch": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCodeMap"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCompleteAnswer": {
+    "type": "object",
+    "required": [
+      "attentionId",
+      "patientId",
+      "codeSystem",
+      "code",
+      "effectiveAt",
+      "status",
+      "practitionerId",
+      "siteId",
+      "missingProperties",
+      "missingTypes",
+      "lateTypes"
+    ],
+    "properties": {
+      "attentionId": {
+        "type": "string"
+      },
+      "patientId": {
+        "type": "string"
+      },
+      "codeSystem": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "effectiveAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "status": {
+        "type": "string"
+      },
+      "practitionerId": {
+        "type": "string",
+        "description": "Who attended, or ''."
+      },
+      "siteId": {
+        "type": "string"
+      },
+      "missingProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "missingTypes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "lateTypes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCompleteAnswerPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCompleteAnswer"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarDocumentInvalidProblem": {
     "allOf": [
       {
@@ -129899,6 +139614,196 @@ export const schemaComponents = {
         }
       }
     ]
+  },
+  "ManglarDueAnswer": {
+    "type": "object",
+    "required": [
+      "patientId",
+      "reason",
+      "facts",
+      "lastAt",
+      "nextDate",
+      "daysPastNext"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "description": "The opaque id kept for the person."
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "no_record"
+          },
+          {
+            "type": "string",
+            "const": "overdue"
+          },
+          {
+            "type": "string",
+            "const": "upcoming"
+          }
+        ],
+        "description": "no_record: in the population with no counting fact. overdue: the expected day is the asked day or before. upcoming: within the lead."
+      },
+      "facts": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many counting facts the person has up to the asked day."
+      },
+      "lastAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The last counting fact."
+      },
+      "nextDate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The Bogotá day the next fact is expected."
+      },
+      "daysPastNext": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Days from the expected day to the asked day: negative before it, 0 on it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarDueAnswerPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarDueAnswer"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarEntityLink": {
+    "type": "object",
+    "required": [
+      "type",
+      "retiredId",
+      "keptId",
+      "basis",
+      "state"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,63}$",
+        "description": "What both ids name: Patient, Location, Organization, Practitioner, ..."
+      },
+      "retiredId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$|^[0-9a-f]{64}$",
+        "description": "The id that stops being used."
+      },
+      "keptId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$|^[0-9a-f]{64}$",
+        "description": "The id that stays."
+      },
+      "basis": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "new_document"
+          },
+          {
+            "type": "string",
+            "const": "duplicate_record"
+          },
+          {
+            "type": "string",
+            "const": "source_merge"
+          },
+          {
+            "type": "string",
+            "const": "same_identifier"
+          }
+        ]
+      },
+      "state": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "proposed"
+          },
+          {
+            "type": "string",
+            "const": "confirmed"
+          },
+          {
+            "type": "string",
+            "const": "rejected"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarEntityLinksBatch": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarEntityLink"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
   },
   "ManglarExtraction": {
     "type": "object",
@@ -129995,6 +139900,162 @@ export const schemaComponents = {
           "^.*$": {}
         },
         "description": "What else the sender wants to say about the run."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarFieldDefinition": {
+    "type": "object",
+    "required": [
+      "type",
+      "name",
+      "valueType",
+      "meaning",
+      "expected",
+      "active"
+    ],
+    "properties": {
+      "type": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+          },
+          {
+            "type": "string",
+            "const": "*"
+          }
+        ],
+        "description": "The object type, or '*' for every object."
+      },
+      "name": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][A-Za-z0-9_:]{0,63}$",
+        "description": "Its name in props, or link:<name>."
+      },
+      "valueType": {
+        "type": "string",
+        "pattern": "^[A-Za-z|]{1,64}$",
+        "description": "string, integer, decimal, date, code, Quantity, ..."
+      },
+      "unit": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "codeSystem": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "meaning": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The source that keeps it."
+      },
+      "recordType": {
+        "type": "string",
+        "maxLength": 128,
+        "description": "The source's record type that keeps it."
+      },
+      "path": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "Where it is in the original's body, dot-separated."
+      },
+      "expected": {
+        "type": "boolean",
+        "description": "Whether every object of the type is expected to carry it."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "false retires the definition. A name is never reused for another meaning."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarFieldDefinitionsBatch": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarFieldDefinition"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarGetSenderResult": {
+    "type": "object",
+    "required": [
+      "organizationId",
+      "keyId",
+      "sources",
+      "permissions",
+      "expiresAt"
+    ],
+    "properties": {
+      "organizationId": {
+        "type": "string",
+        "pattern": "^org_[0-9A-Z]{26}$"
+      },
+      "keyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+        },
+        "minItems": 1,
+        "maxItems": 32,
+        "uniqueItems": true
+      },
+      "permissions": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "manglar:inbox:write"
+            },
+            {
+              "type": "string",
+              "const": "manglar:documents:write"
+            },
+            {
+              "type": "string",
+              "const": "manglar:saved-queries:read"
+            }
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 3,
+        "uniqueItems": true
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
       }
     },
     "additionalProperties": false
@@ -130300,6 +140361,85 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarOpenAnswer": {
+    "type": "object",
+    "required": [
+      "factId",
+      "patientId",
+      "codeSystem",
+      "code",
+      "effectiveAt",
+      "status",
+      "encounterId",
+      "siteId",
+      "payerId",
+      "daysSince"
+    ],
+    "properties": {
+      "factId": {
+        "type": "string",
+        "description": "The fact's id in Manglar."
+      },
+      "patientId": {
+        "type": "string"
+      },
+      "codeSystem": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "effectiveAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "status": {
+        "type": "string"
+      },
+      "encounterId": {
+        "type": "string"
+      },
+      "siteId": {
+        "type": "string"
+      },
+      "payerId": {
+        "type": "string"
+      },
+      "daysSince": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Days from the fact to the asked instant."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarOpenAnswerPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarOpenAnswer"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarOriginal": {
     "type": "object",
     "required": [
@@ -130340,6 +140480,189 @@ export const schemaComponents = {
           "^.*$": {}
         },
         "description": "Every field of the record, under the names the source gives them and nested as the source nests them: names, documents, phones and free text included. Nothing is dropped."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarOutcomeCount": {
+    "type": "object",
+    "required": [
+      "outcome",
+      "people",
+      "attempts"
+    ],
+    "properties": {
+      "outcome": {
+        "type": "string",
+        "description": "How the call ended, as Raíz records it: success, failure or unknown; '' while Raíz has recorded none."
+      },
+      "people": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Different people with at least one attempt that ended so."
+      },
+      "attempts": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Attempts that ended so."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarPatient": {
+    "type": "object",
+    "required": [
+      "patientId",
+      "documentType",
+      "documentNumber",
+      "documents",
+      "givenNames",
+      "familyNames",
+      "birthDate",
+      "sex",
+      "phones",
+      "emails",
+      "addresses",
+      "profile",
+      "sources",
+      "firstSeenAt",
+      "refreshedAt"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "An opaque patient id."
+      },
+      "documentType": {
+        "type": "string",
+        "description": "The document in force, or '' when no line named one."
+      },
+      "documentNumber": {
+        "type": "string"
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "number"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "number": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Every document the person has held, such as a TI and then a CC."
+      },
+      "givenNames": {
+        "type": "string"
+      },
+      "familyNames": {
+        "type": "string"
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sex": {
+        "type": "string",
+        "description": "female, male, other or unknown, as FHIR names them, or ''."
+      },
+      "phones": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "value",
+            "source"
+          ],
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "value",
+            "source"
+          ],
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "addresses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "value",
+            "source"
+          ],
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Each a FHIR Address, as JSON text."
+      },
+      "profile": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "description": "Every other property of the latest statement about the person."
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The systems that stated something about the person."
+      },
+      "firstSeenAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When a line first named the person."
+      },
+      "refreshedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the person was last rebuilt."
       }
     },
     "additionalProperties": false
@@ -130434,6 +140757,599 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarPatientMatch": {
+    "type": "object",
+    "required": [
+      "patientId"
+    ],
+    "properties": {
+      "patientId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "An opaque patient id."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The id that is kept for the patient, or null when the organization has no such patient."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarPatientPayer": {
+    "type": "object",
+    "required": [
+      "payerId",
+      "payerSourceId",
+      "payerCodeSystem",
+      "payerCode",
+      "payerName",
+      "payerClass",
+      "firstAt",
+      "lastAt",
+      "facts",
+      "types"
+    ],
+    "properties": {
+      "payerId": {
+        "type": "string",
+        "description": "The payer's Organization id in Manglar."
+      },
+      "payerSourceId": {
+        "type": "string",
+        "description": "The payer's id in the source, or '' when no source described it."
+      },
+      "payerCodeSystem": {
+        "type": "string",
+        "description": "urn:arbol:eapb for a national insurer code, or the source system."
+      },
+      "payerCode": {
+        "type": "string"
+      },
+      "payerName": {
+        "type": "string",
+        "description": "A legal entity's name, or '' for a person who pays for themselves."
+      },
+      "payerClass": {
+        "type": "string",
+        "description": "The class the source gives the payer, such as eps or self."
+      },
+      "firstAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The first fact that named this payer."
+      },
+      "lastAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The last fact that named this payer."
+      },
+      "facts": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many facts named this payer."
+      },
+      "types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The kinds of fact that named it. An Encounter says who paid that day, which is not the person's affiliation."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarPatientPayerPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarPatientPayer"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarPatientSummary": {
+    "type": "object",
+    "required": [
+      "patientId",
+      "activeOrdersWithoutAppointment",
+      "nextAppointmentAt",
+      "lastResultAt",
+      "lastContactAt",
+      "refreshedAt"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "An opaque patient id."
+      },
+      "activeOrdersWithoutAppointment": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Active orders no appointment serves."
+      },
+      "nextAppointmentAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The next booked appointment."
+      },
+      "lastResultAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the last final result was observed."
+      },
+      "lastContactAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the last conversation started."
+      },
+      "refreshedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the summary was computed."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRecordEntry": {
+    "type": "object",
+    "required": [
+      "type",
+      "id",
+      "entityId",
+      "codeSystem",
+      "code",
+      "effectiveAt",
+      "endsAt",
+      "recordedAt",
+      "status",
+      "encounterId",
+      "practitionerId",
+      "siteId",
+      "payerId",
+      "links",
+      "props",
+      "source",
+      "originalType",
+      "originalId",
+      "refreshedAt"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "The FHIR resource type: Encounter, Condition, Observation, ..."
+      },
+      "id": {
+        "type": "string",
+        "description": "The object's id in Manglar."
+      },
+      "entityId": {
+        "type": "string",
+        "description": "The id of what the object is across sources: the same for two statements of one thing that carries a national identifier, otherwise its id."
+      },
+      "codeSystem": {
+        "type": "string",
+        "description": "The code's system, or '' when the object has no code."
+      },
+      "code": {
+        "type": "string"
+      },
+      "effectiveAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it happened clinically, in UTC."
+      },
+      "endsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When a period it spans ended, if it did."
+      },
+      "recordedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the source recorded it, if it said."
+      },
+      "status": {
+        "type": "string"
+      },
+      "encounterId": {
+        "type": "string",
+        "description": "The Encounter it belongs to, or ''."
+      },
+      "practitionerId": {
+        "type": "string",
+        "description": "The Practitioner who ordered, wrote or performed it, or ''."
+      },
+      "siteId": {
+        "type": "string",
+        "description": "The Location where it happened, or ''."
+      },
+      "payerId": {
+        "type": "string",
+        "description": "The Organization that pays for it, or ''."
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "toType",
+            "toId"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "The link's FHIR name, such as basedOn or reason."
+            },
+            "toType": {
+              "type": "string",
+              "description": "The type of the object it points to."
+            },
+            "toId": {
+              "type": "string",
+              "description": "The id in Manglar of the object it points to."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "props": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "description": "Every other property of the object, such as a value and its unit, a professional's name or a note's text."
+      },
+      "source": {
+        "type": "string",
+        "description": "The system that sent it."
+      },
+      "originalType": {
+        "type": "string",
+        "description": "The source's record type of the original it was read from, or ''."
+      },
+      "originalId": {
+        "type": "string",
+        "description": "The source's id of that original, or ''."
+      },
+      "refreshedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the chart was rebuilt, or when Manglar received the object in a fresh read."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRecordEntryPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarRecordEntry"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRule": {
+    "type": "object",
+    "required": [
+      "ruleSet",
+      "ruleId",
+      "family",
+      "parameters",
+      "approved",
+      "active"
+    ],
+    "properties": {
+      "ruleSet": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{2,63}$",
+        "description": "The rule set and its version, such as controls-2026-12. A change is a new version."
+      },
+      "ruleId": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The rule, such as hba1c-diabetes."
+      },
+      "family": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The family that reads its parameters: due, open, complete, or a name of the organization."
+      },
+      "parameters": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "description": "What the family needs: the value sets it reads, intervals, leads, payers, channels."
+      },
+      "approved": {
+        "type": "boolean",
+        "description": "true when the person sending it approves this version."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "false retires the rule."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRulesBatch": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarRule"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRunSavedQueryBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "A version to run instead of the latest."
+      },
+      "parameters": {
+        "type": "object",
+        "patternProperties": {
+          "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+            "description": "A string, number, boolean, null or list, bound as the type the SQL declares for it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The value of each {name:Type} parameter of the SQL."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRunSqlBody": {
+    "type": "object",
+    "required": [
+      "sql"
+    ],
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100000,
+        "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+      },
+      "parameters": {
+        "type": "object",
+        "patternProperties": {
+          "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+            "description": "A string, number, boolean, null or list, bound as the type the SQL declares for it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The value of each {name:Type} parameter of the SQL."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSavedQuery": {
+    "type": "object",
+    "required": [
+      "name",
+      "version",
+      "description",
+      "parameters",
+      "decidedBy",
+      "decidedAt"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Its latest version; every earlier one is kept."
+      },
+      "description": {
+        "type": "string"
+      },
+      "parameters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "type"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+            },
+            "type": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9(), ]{0,63}$",
+              "description": "Its ClickHouse type, such as Date or String."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "decidedBy": {
+        "type": "string",
+        "description": "Who saved this version."
+      },
+      "decidedAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSavedQueryList": {
+    "type": "object",
+    "required": [
+      "queries"
+    ],
+    "properties": {
+      "queries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarSavedQuery"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSaveQueryBody": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "name",
+      "sql",
+      "parameters",
+      "description"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The name products and people call it by."
+      },
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100000,
+        "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+      },
+      "parameters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "type"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+            },
+            "type": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9(), ]{0,63}$",
+              "description": "Its ClickHouse type, such as Date or String."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 32
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "What it answers, in one or two sentences."
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "true retires the name."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarSourceReservedProblem": {
     "allOf": [
       {
@@ -130454,6 +141370,198 @@ export const schemaComponents = {
         }
       }
     ]
+  },
+  "ManglarSqlResult": {
+    "type": "object",
+    "required": [
+      "columns",
+      "rows",
+      "rowCount"
+    ],
+    "properties": {
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "type"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {}
+        },
+        "description": "Each row, its values in the order of columns."
+      },
+      "rowCount": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarTimelineEntry": {
+    "type": "object",
+    "required": [
+      "kind",
+      "id",
+      "codeSystem",
+      "code",
+      "effectiveAt",
+      "encounterId",
+      "siteId",
+      "payerId",
+      "objectIds",
+      "sources",
+      "statements"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "description": "The FHIR type: Encounter, Condition, ServiceRequest, Observation, ..."
+      },
+      "id": {
+        "type": "string",
+        "description": "The event's id in Manglar."
+      },
+      "codeSystem": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "effectiveAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When it happened, by the earliest statement, in UTC."
+      },
+      "encounterId": {
+        "type": "string",
+        "description": "The attention it belongs to, or ''."
+      },
+      "siteId": {
+        "type": "string",
+        "description": "The site's entity, or ''."
+      },
+      "payerId": {
+        "type": "string",
+        "description": "The payer's entity, or ''."
+      },
+      "objectIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The objects that stated it, from every source."
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The systems that stated it."
+      },
+      "statements": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many objects stated it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarTimelineEntryPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarTimelineEntry"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarValueSetCode": {
+    "type": "object",
+    "required": [
+      "valueSet",
+      "system",
+      "code",
+      "active"
+    ],
+    "properties": {
+      "valueSet": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The value set, such as diabetes-diagnoses."
+      },
+      "system": {
+        "type": "string",
+        "pattern": "^(https?://[^\\s]{3,200}|urn:arbol:source:[a-z][a-z0-9-]{1,31}:[a-z][a-z0-9-]{0,31}|urn:arbol:sensitivity)$",
+        "description": "A code system: https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS, http://loinc.org, a source catalog as urn:arbol:source:<source>:<kind>, or urn:arbol:sensitivity for the review of a code's labels."
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "active": {
+        "type": "boolean",
+        "description": "false removes the code from the value set."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarValueSetCodesBatch": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarValueSetCode"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
   },
   "NativeConnection": {
     "type": "object",
@@ -130695,6 +141803,10 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "PhoneNumber": {
+    "type": "string",
+    "pattern": "^\\+[1-9][0-9]{1,14}$"
   },
   "PoliciaColombiaChallengeRejectedProblem": {
     "allOf": [
@@ -139265,7 +150377,7 @@ export const schemaComponents = {
     ],
     "properties": {
       "address": {
-        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "$ref": "#/components/schemas/PhoneNumber",
         "description": "Phone number in E.164 format."
       },
       "contactId": {
@@ -141692,7 +152804,7 @@ export const schemaComponents = {
         ],
         "properties": {
           "address": {
-            "$ref": "#/components/schemas/RaizPhoneNumber",
+            "$ref": "#/components/schemas/PhoneNumber",
             "description": "Phone number in E.164 format."
           },
           "kind": {
@@ -141726,7 +152838,7 @@ export const schemaComponents = {
         ],
         "properties": {
           "address": {
-            "$ref": "#/components/schemas/RaizEmailAddress",
+            "$ref": "#/components/schemas/EmailAddress",
             "description": "Email address."
           },
           "kind": {
@@ -146080,11 +157192,11 @@ export const schemaComponents = {
                     "maxLength": 120
                   },
                   "phone": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "description": "Phone number in E.164 format."
                   },
                   "phoneNumber": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "deprecated": true,
                     "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                   }
@@ -146136,7 +157248,7 @@ export const schemaComponents = {
                     "writeOnly": true
                   },
                   "phone": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "description": "Phone number in E.164 format."
                   },
                   "transport": {
@@ -146164,7 +157276,7 @@ export const schemaComponents = {
                     "maxLength": 256
                   },
                   "phoneNumber": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "deprecated": true,
                     "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                   }
@@ -150255,7 +161367,7 @@ export const schemaComponents = {
             "const": "phone"
           },
           "phone": {
-            "$ref": "#/components/schemas/RaizPhoneNumber",
+            "$ref": "#/components/schemas/PhoneNumber",
             "description": "Phone number in E.164 format."
           },
           "reason": {
@@ -150495,7 +161607,7 @@ export const schemaComponents = {
               ],
               "properties": {
                 "phone": {
-                  "$ref": "#/components/schemas/RaizPhoneNumber",
+                  "$ref": "#/components/schemas/PhoneNumber",
                   "description": "Phone number in E.164 format."
                 },
                 "text": {
@@ -150508,7 +161620,7 @@ export const schemaComponents = {
                   "const": "phone_number"
                 },
                 "phoneNumber": {
-                  "$ref": "#/components/schemas/RaizPhoneNumber",
+                  "$ref": "#/components/schemas/PhoneNumber",
                   "deprecated": true,
                   "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                 }
@@ -153162,11 +164274,6 @@ export const schemaComponents = {
         "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
       }
     }
-  },
-  "RaizEmailAddress": {
-    "type": "string",
-    "format": "email",
-    "maxLength": 254
   },
   "RaizEvalCase": {
     "type": "object",
@@ -160951,7 +172058,7 @@ export const schemaComponents = {
               "recipients": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
                 "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
@@ -161074,7 +172181,7 @@ export const schemaComponents = {
               "recipients": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
                 "maxItems": 10
@@ -161082,7 +172189,7 @@ export const schemaComponents = {
               "administrators": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
                 "maxItems": 10
@@ -161159,7 +172266,7 @@ export const schemaComponents = {
               "recipients": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/RaizEmailAddress",
+                  "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
                 "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
@@ -161432,10 +172539,6 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
-  },
-  "RaizPhoneNumber": {
-    "type": "string",
-    "pattern": "^\\+[1-9][0-9]{1,14}$"
   },
   "RaizPostalAddress": {
     "type": "object",
@@ -170506,7 +181609,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
@@ -170645,7 +181748,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "maxItems": 10
@@ -170660,7 +181763,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "maxItems": 10
@@ -170777,7 +181880,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
@@ -171263,11 +182366,11 @@ export const schemaComponents = {
     "required": [],
     "properties": {
       "phone": {
-        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "$ref": "#/components/schemas/PhoneNumber",
         "description": "Phone number in E.164 format."
       },
       "phoneNumber": {
-        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "$ref": "#/components/schemas/PhoneNumber",
         "deprecated": true,
         "description": "Deprecated: use `phone`. Answered until 2027-01-28."
       }
@@ -172420,11 +183523,11 @@ export const schemaComponents = {
         ]
       },
       "phone": {
-        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "$ref": "#/components/schemas/PhoneNumber",
         "description": "Phone number in E.164 format."
       },
       "phoneNumber": {
-        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "$ref": "#/components/schemas/PhoneNumber",
         "deprecated": true,
         "description": "Deprecated: use `phone`. Answered until 2027-01-28."
       },
@@ -185269,6 +196372,1211 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "AmateConsultationsListInput": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "Text found in the patient’s full name, or the start of their document number."
+      },
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationsCreateInput": {
+    "type": "object",
+    "required": [
+      "templateId"
+    ],
+    "properties": {
+      "extensionSessionId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "A recording session bound to the caller and their site. A patient may be assigned later. Repeating this request returns the same encounter."
+      },
+      "siteId": {
+        "type": "string",
+        "pattern": "^sit_[0-9a-f]{32}$",
+        "description": "For a recording session: the site it happens at, one the caller works at. Needed only when they work at several."
+      },
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "Who it is with. Absent: the patient is chosen later."
+      },
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template the note starts from."
+      },
+      "notes": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "description": "What the doctor wrote while the consultation was recorded."
+      },
+      "background": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000,
+        "description": "The patient’s earlier clinical history, as the doctor pasted it: context for the note."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationsGetInput": {
+    "type": "object",
+    "properties": {
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The consultation id."
+      }
+    },
+    "required": [
+      "consultationId"
+    ],
+    "additionalProperties": false
+  },
+  "AmateConsultationsUpdateInput": {
+    "type": "object",
+    "required": [
+      "consultationId"
+    ],
+    "properties": {
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "Who the consultation is with, instead of whoever it had."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 60,
+        "description": "The note’s sections, every one, in order, instead of what it had. The template’s stay as they are and in their order; any other is added to this note where it stands, empty; an added one left out goes, with what it said. Applied before `values`, so one edit adds a section and fills it."
+      },
+      "values": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "minProperties": 1,
+        "description": "A JSON Merge Patch (RFC 7396) of the note’s values: an object merges into what is there, any other value replaces it, null clears it."
+      },
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template the note starts from instead, while it has not been written from what was said: the note starts over from it, with nothing written. Once written, use rewrite."
+      },
+      "notes": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the doctor writes while the consultation is recorded, instead of what it had; null clears it."
+      },
+      "background": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The patient’s earlier clinical history as the doctor writes or pastes it while recording, instead of what it had; null clears it."
+      },
+      "lineTimes": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateConsultationLineTimes"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When each line of the notes and the history was first written, instead of what it had; null clears it."
+      },
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The consultation id."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationsFillInput": {
+    "type": "object",
+    "required": [
+      "recordingId",
+      "consultationId"
+    ],
+    "properties": {
+      "recordingId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      },
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The consultation id."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationsRewriteInput": {
+    "type": "object",
+    "required": [
+      "templateId",
+      "consultationId"
+    ],
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template the note is written again from."
+      },
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The consultation id."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateConsultationsValidateInput": {
+    "type": "object",
+    "description": "No fields.",
+    "additionalProperties": false,
+    "properties": {
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The consultation id."
+      }
+    },
+    "required": [
+      "consultationId"
+    ]
+  },
+  "AmateOrganizationGetInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "AmateOrganizationUpdateInput": {
+    "type": "object",
+    "properties": {
+      "country": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$",
+        "description": "Where the organization works. Colombia until someone sets it."
+      },
+      "city": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "The city."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "insurers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^\\S(.*\\S)?$"
+        },
+        "maxItems": 30,
+        "uniqueItems": true,
+        "description": "The EPS and insurers it serves."
+      },
+      "searchSources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(/[^\\s]*)?$",
+          "description": "A domain, or a domain and path, such as minsalud.gov.co."
+        },
+        "maxItems": 20,
+        "uniqueItems": true,
+        "description": "Sources Arbi searches first, by domain."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientsListInput": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "Text found in the full name, or the start of the document number."
+      },
+      "documentType": {
+        "$ref": "#/components/schemas/AmateDocumentType",
+        "description": "The kind of identity document."
+      },
+      "lastVisit": {
+        "$ref": "#/components/schemas/AmateLastVisit",
+        "description": "The last visit."
+      },
+      "sex": {
+        "$ref": "#/components/schemas/AmateSex",
+        "description": "The sex."
+      },
+      "ageGroup": {
+        "$ref": "#/components/schemas/AmateAgeGroup",
+        "description": "The age group."
+      },
+      "allergies": {
+        "$ref": "#/components/schemas/AmateAllergyRecord",
+        "description": "The allergies."
+      },
+      "seenBy": {
+        "type": "string",
+        "const": "me",
+        "description": "Only the patients the caller has started a consultation with."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientsCreateInput": {
+    "type": "object",
+    "required": [
+      "givenName",
+      "familyName",
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "givenName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Given names."
+      },
+      "familyName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Family names."
+      },
+      "documentType": {
+        "$ref": "#/components/schemas/AmateDocumentType",
+        "description": "The kind of identity document."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The document number, letters and digits only, without dots or spaces."
+      },
+      "phone": {
+        "$ref": "#/components/schemas/PhoneNumber",
+        "description": "Phone number in E.164 format."
+      },
+      "email": {
+        "$ref": "#/components/schemas/EmailAddress",
+        "description": "Email address."
+      },
+      "insurer": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientsGetInput": {
+    "type": "object",
+    "properties": {
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      }
+    },
+    "required": [
+      "patientId"
+    ],
+    "additionalProperties": false
+  },
+  "AmatePatientsUpdateInput": {
+    "type": "object",
+    "required": [
+      "patientId"
+    ],
+    "properties": {
+      "phone": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PhoneNumber",
+            "description": "Phone number in E.164 format."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Mobile phone in E.164, or null."
+      },
+      "email": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "Email address."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Email address, or null."
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Date of birth, or null."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateSex"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Sex, or null when not recorded."
+      },
+      "insurer": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who pays for their care: their EPS or prepaid plan, or «Particular»; null when not recorded."
+      },
+      "noKnownAllergies": {
+        "type": "boolean",
+        "description": "Whether the patient was asked and has no allergy («Ninguna»). False with no allergy on their record: nobody has recorded them yet («Sin registrar»)."
+      },
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientAllergiesCreateInput": {
+    "type": "object",
+    "required": [
+      "substance",
+      "patientId"
+    ],
+    "properties": {
+      "substance": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
+      },
+      "coding": {
+        "$ref": "#/components/schemas/AmateItemCoding"
+      },
+      "reaction": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What happens: «Urticaria»."
+      },
+      "criticality": {
+        "enum": [
+          "low",
+          "high",
+          "unable-to-assess"
+        ],
+        "description": "How dangerous a reaction could be, as FHIR’s AllergyIntolerance.criticality."
+      },
+      "notedOn": {
+        "type": "string",
+        "format": "date",
+        "description": "Since when it is known."
+      },
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientConditionsCreateInput": {
+    "type": "object",
+    "required": [
+      "label",
+      "patientId"
+    ],
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What a person reads: the concept’s name, or the words."
+      },
+      "coding": {
+        "$ref": "#/components/schemas/AmateItemCoding"
+      },
+      "onsetOn": {
+        "type": "string",
+        "format": "date",
+        "description": "When it began."
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What matters about it."
+      },
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmatePatientMedicationsCreateInput": {
+    "type": "object",
+    "required": [
+      "label",
+      "patientId"
+    ],
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The medicine and its strength: «Losartán 50 mg»."
+      },
+      "coding": {
+        "$ref": "#/components/schemas/AmateItemCoding"
+      },
+      "dosage": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Dose, route and frequency: «1 tableta cada 12 horas»."
+      },
+      "startedOn": {
+        "type": "string",
+        "format": "date",
+        "description": "When it started."
+      },
+      "prescribedBy": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Who prescribed it."
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "A note."
+      },
+      "patientId": {
+        "$ref": "#/components/schemas/AmatePatientId",
+        "description": "The patient id, `pat_` and 32 hexadecimal digits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateProfileGetInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "AmateProfileUpdateInput": {
+    "type": "object",
+    "properties": {
+      "licenseNumber": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "The professional license number (registro médico)."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "specialty": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "The specialty."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "uppercaseExports": {
+        "type": "boolean",
+        "description": "Copy and transfer clinical text in uppercase."
+      },
+      "autosave": {
+        "type": "boolean",
+        "description": "Save a note by itself while it is written."
+      },
+      "initializeSite": {
+        "type": "boolean",
+        "const": true,
+        "description": "Set up the first site only if the practice has never had one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateRecordingsListInput": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "recording"
+          },
+          {
+            "type": "string",
+            "const": "stored"
+          }
+        ],
+        "description": "Only the recordings still open, or only the stored ones."
+      },
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "Only the recordings of this consultation."
+      },
+      "startedBy": {
+        "type": "string",
+        "const": "me",
+        "description": "Only the recordings the caller started."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateRecordingsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "recordingId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      }
+    },
+    "required": [
+      "recordingId"
+    ],
+    "additionalProperties": false
+  },
+  "AmateRecordingsGetInput": {
+    "type": "object",
+    "properties": {
+      "recordingId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      },
+      "expand": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "processing"
+            },
+            {
+              "type": "string",
+              "const": "transcript"
+            }
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 2,
+        "uniqueItems": true,
+        "description": "The expand."
+      }
+    },
+    "required": [
+      "recordingId"
+    ],
+    "additionalProperties": false
+  },
+  "AmateRecordingsUpdateInput": {
+    "type": "object",
+    "required": [
+      "consultationId",
+      "recordingId"
+    ],
+    "properties": {
+      "consultationId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The consultation it is the recording of."
+      },
+      "recordingId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateSitesListInput": {
+    "type": "object",
+    "properties": {
+      "accessFor": {
+        "type": "string",
+        "pattern": "^sit_[0-9a-f]{32}$",
+        "description": "Limit the list to this site and include its access editor for administrators."
+      },
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "Text found in the site’s name."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "archived"
+          }
+        ],
+        "description": "Active sites, or archived ones. Both by default."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateSitesCreateInput": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The site’s name, unique in the organization."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateSitesUpdateInput": {
+    "type": "object",
+    "required": [
+      "siteId"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The site’s name, unique in the organization."
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "An archived site keeps its history and takes nobody new."
+      },
+      "siteId": {
+        "type": "string",
+        "pattern": "^sit_[0-9a-f]{32}$",
+        "description": "The site id."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplatesListInput": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateTemplateStatus"
+        },
+        "minItems": 1,
+        "maxItems": 3,
+        "description": "The statuses to list, comma-separated. `draft,active` by default."
+      },
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Text in the template name."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum templates per page."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplatesCreateInput": {
+    "type": "object",
+    "required": [
+      "name",
+      "language",
+      "sections"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The name people choose it by."
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 60,
+        "description": "The sections, in the order the note shows them."
+      },
+      "specialties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "maxItems": 10,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      "status": {
+        "$ref": "#/components/schemas/AmateTemplateStatus"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^\\S(.*\\S)?$"
+      },
+      "instructions": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "description": "How the whole note is written: tone, length, person."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplatesGetInput": {
+    "type": "object",
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Read the content saved at this version."
+      },
+      "expand": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "const": "outputSchema"
+        },
+        "minItems": 1,
+        "maxItems": 1,
+        "description": "`outputSchema` adds the JSON Schema of the values its notes hold."
+      }
+    },
+    "required": [
+      "templateId"
+    ],
+    "additionalProperties": false
+  },
+  "AmateTemplatesUpdateInput": {
+    "type": "object",
+    "required": [
+      "templateId"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "The name people choose it by."
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What it is for, or null."
+      },
+      "specialties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "maxItems": 10,
+        "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
+      },
+      "status": {
+        "$ref": "#/components/schemas/AmateTemplateStatus"
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+        "description": "The language of its labels and of the notes written from it, in BCP 47: `es-CO`, `pt-BR`, `en`."
+      },
+      "instructions": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "How the whole note is written: tone, length, person."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How the whole note is written, or null."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AmateField"
+        },
+        "minItems": 1,
+        "maxItems": 60,
+        "description": "The sections, in the order the note shows them."
+      },
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateTemplateVersionsListInput": {
+    "type": "object",
+    "properties": {
+      "templateId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The template id: `tpl_` and 32 hexadecimal digits, or a starter template’s, such as `tpl_soap`."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "templateId"
+    ],
+    "additionalProperties": false
+  },
+  "AmateTerminologiesListInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "AmateConceptsListInput": {
+    "type": "object",
+    "properties": {
+      "terminologyId": {
+        "$ref": "#/components/schemas/AmateTerminologyId",
+        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS) or `cum` (CUM)."
+      },
+      "search": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "A code or its start (`8902`, `J45.9`), or words of its name in any case and with or without accents (`apendicectomia`). The best matches come first: the exact code, codes that start with it, names that start with the words, then names that hold every word."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "True, the default, lists the codes in force; false, the retired ones."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "terminologyId"
+    ],
+    "additionalProperties": false
+  },
   "IntegrationsAdresAffiliationsLookupInput": {
     "type": "object",
     "required": [
@@ -185889,6 +198197,98 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "IntegrationsSuraKeyGrantsListInput": {
+    "type": "object",
+    "required": [
+      "direction",
+      "limit"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraKeyGrantsCreateInput": {
+    "type": "object",
+    "required": [
+      "keyId",
+      "connectionId",
+      "operations",
+      "expiresAt"
+    ],
+    "properties": {
+      "keyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "operations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minItems": 1,
+        "maxItems": 32,
+        "uniqueItems": true,
+        "description": "Some of the connection's operations, by the owner's method name."
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the grant ends: at the latest, when the connection's own authorization does."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraKeyGrantsDeleteInput": {
+    "type": "object",
+    "required": [
+      "keyGrantId"
+    ],
+    "properties": {
+      "keyGrantId": {
+        "type": "string",
+        "pattern": "^kgr_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
   "IntegrationsSuraOperationsGetInput": {
     "type": "object",
     "required": [
@@ -186475,6 +198875,98 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "IntegrationsVisoftKeyGrantsListInput": {
+    "type": "object",
+    "required": [
+      "direction",
+      "limit"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftKeyGrantsCreateInput": {
+    "type": "object",
+    "required": [
+      "keyId",
+      "connectionId",
+      "operations",
+      "expiresAt"
+    ],
+    "properties": {
+      "keyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "operations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minItems": 1,
+        "maxItems": 32,
+        "uniqueItems": true,
+        "description": "Some of the connection's operations, by the owner's method name."
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the grant ends: at the latest, when the connection's own authorization does."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftKeyGrantsDeleteInput": {
+    "type": "object",
+    "required": [
+      "keyGrantId"
+    ],
+    "properties": {
+      "keyGrantId": {
+        "type": "string",
+        "pattern": "^kgr_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
   "IntegrationsVisoftPatientsCreateInput": {
     "type": "object",
     "required": [
@@ -187023,6 +199515,121 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarCodeMapsCreateInput": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCodeMap"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarEntityLinksCreateInput": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarEntityLink"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarFieldDefinitionsCreateInput": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarFieldDefinition"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRulesCreateInput": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarRule"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarValueSetCodesCreateInput": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "records"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarValueSetCode"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarInboxCreateInput": {
     "type": "object",
     "required": [
@@ -187056,6 +199663,768 @@ export const schemaComponents = {
           "$ref": "#/components/schemas/ManglarObjectRecord"
         },
         "maxItems": 20000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarPatientsGetInput": {
+    "type": "object",
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "An opaque patient id."
+      }
+    },
+    "required": [
+      "patientId"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarPatientPayersListInput": {
+    "type": "object",
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "An opaque patient id."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "patientId"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarPatientRecordListInput": {
+    "type": "object",
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "An opaque patient id."
+      },
+      "type": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,63}$",
+        "description": "Only objects of this type; every type when absent."
+      },
+      "fresh": {
+        "type": "boolean",
+        "description": "Read the latest ingested objects. Requires one type."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "patientId"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarPatientSummariesGetInput": {
+    "type": "object",
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "An opaque patient id."
+      }
+    },
+    "required": [
+      "patientId"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarPatientTimelineListInput": {
+    "type": "object",
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "An opaque patient id."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "patientId"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarPatientsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "PPT"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "RUT"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          }
+        ],
+        "description": "The national document type of the RDA, such as CC, TI or PPT."
+      },
+      "documentNumber": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 32,
+        "pattern": "^[0-9A-Za-z .-]+$",
+        "description": "The document number. Spaces, dots and dashes are ignored; letters are read as uppercase."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarQueriesCallsByOutcomeInput": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarQueriesCompleteInput": {
+    "type": "object",
+    "required": [
+      "attention",
+      "from",
+      "to"
+    ],
+    "properties": {
+      "attention": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "Encounter when absent."
+          },
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "description": "Any kind of attention when absent."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The attentions to check."
+      },
+      "requiredProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][A-Za-z0-9_]{0,63}$"
+        },
+        "maxItems": 50,
+        "description": "Properties the attention itself must carry, not empty."
+      },
+      "requiredTypes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]{1,63}$",
+          "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+        },
+        "maxItems": 20,
+        "description": "Types of fact that must be recorded in the attention, such as Condition."
+      },
+      "withinHours": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8760,
+        "description": "A required fact recorded later than this many hours after the attention is answered as late."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first Bogotá day of attentions to check."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The last Bogotá day of attentions to check, included."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarQueriesDueInput": {
+    "type": "object",
+    "required": [
+      "count",
+      "intervalDays"
+    ],
+    "properties": {
+      "count": {
+        "type": "object",
+        "required": [
+          "system",
+          "codes"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "The facts that count: a system and its codes."
+      },
+      "countType": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,63}$",
+        "description": "Only facts of this type count."
+      },
+      "population": {
+        "type": "object",
+        "required": [
+          "system",
+          "codes"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "Who is in the population: everyone with a fact of this value set, such as a diagnosis. Without it, everyone with a fact that counts."
+      },
+      "intervalDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3650,
+        "description": "How many days after the last counting fact the next one is expected."
+      },
+      "leadDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 365,
+        "description": "How many days ahead of the expected day a person is already answered. 0 when absent."
+      },
+      "asOf": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The Bogotá day to answer for; today when absent."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarQueriesOpenInput": {
+    "type": "object",
+    "required": [
+      "fact",
+      "follow",
+      "match",
+      "afterDays"
+    ],
+    "properties": {
+      "fact": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+          },
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "description": "Any code of the system when absent."
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20,
+            "description": "Only these statuses. When absent, every status but cancelled, entered-in-error and revoked."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The facts that should be followed, such as orders."
+      },
+      "follow": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{1,63}$",
+            "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+          },
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "maxItems": 500,
+            "description": "Any code of the system when absent."
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 20,
+            "description": "Only these statuses. When absent, every status but cancelled, entered-in-error and revoked."
+          }
+        },
+        "additionalProperties": false,
+        "description": "What should follow them, such as appointments or results. When statuses are absent, a no-show also does not count."
+      },
+      "match": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "link"
+          },
+          {
+            "type": "string",
+            "const": "patient"
+          }
+        ],
+        "description": "link: the follower states a link to the fact (an appointment basedOn an order). patient: a follower of the same patient at or after the fact."
+      },
+      "linkType": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][A-Za-z0-9]{0,63}$",
+        "description": "With link, only this link type counts."
+      },
+      "afterDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3650,
+        "description": "A fact is answered only when at least this many days have passed since it."
+      },
+      "since": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "Read facts and followers from this Bogotá day; 366 days back when absent."
+      },
+      "asOf": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The Bogotá day to answer for; today when absent."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSavedQueriesListInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "ManglarSavedQueriesCreateInput": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "name",
+      "sql",
+      "parameters",
+      "description"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The name products and people call it by."
+      },
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100000,
+        "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+      },
+      "parameters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "type"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+            },
+            "type": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9(), ]{0,63}$",
+              "description": "Its ClickHouse type, such as Date or String."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 32
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "What it answers, in one or two sentences."
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "true retires the name."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSavedQueriesRunInput": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "A version to run instead of the latest."
+      },
+      "parameters": {
+        "type": "object",
+        "patternProperties": {
+          "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+            "description": "A string, number, boolean, null or list, bound as the type the SQL declares for it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The value of each {name:Type} parameter of the SQL."
+      },
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The name."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSenderGetInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "ManglarSqlRunInput": {
+    "type": "object",
+    "required": [
+      "sql"
+    ],
+    "properties": {
+      "sql": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100000,
+        "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+      },
+      "parameters": {
+        "type": "object",
+        "patternProperties": {
+          "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+            "description": "A string, number, boolean, null or list, bound as the type the SQL declares for it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The value of each {name:Type} parameter of the SQL."
       }
     },
     "additionalProperties": false
@@ -188646,11 +202015,11 @@ export const schemaComponents = {
                     "maxLength": 120
                   },
                   "phone": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "description": "Phone number in E.164 format."
                   },
                   "phoneNumber": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "deprecated": true,
                     "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                   }
@@ -188702,7 +202071,7 @@ export const schemaComponents = {
                     "writeOnly": true
                   },
                   "phone": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "description": "Phone number in E.164 format."
                   },
                   "transport": {
@@ -188730,7 +202099,7 @@ export const schemaComponents = {
                     "maxLength": 256
                   },
                   "phoneNumber": {
-                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "$ref": "#/components/schemas/PhoneNumber",
                     "deprecated": true,
                     "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                   }
@@ -189023,11 +202392,11 @@ export const schemaComponents = {
     ],
     "properties": {
       "phone": {
-        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "$ref": "#/components/schemas/PhoneNumber",
         "description": "Phone number in E.164 format."
       },
       "phoneNumber": {
-        "$ref": "#/components/schemas/RaizPhoneNumber",
+        "$ref": "#/components/schemas/PhoneNumber",
         "deprecated": true,
         "description": "Deprecated: use `phone`. Answered until 2027-01-28."
       },
@@ -191895,7 +205264,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
@@ -192034,7 +205403,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "maxItems": 10
@@ -192049,7 +205418,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "maxItems": 10
@@ -192166,7 +205535,7 @@ export const schemaComponents = {
                   {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/RaizEmailAddress",
+                      "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
                     "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
@@ -192926,7 +206295,7 @@ export const schemaComponents = {
             "const": "phone"
           },
           "phone": {
-            "$ref": "#/components/schemas/RaizPhoneNumber",
+            "$ref": "#/components/schemas/PhoneNumber",
             "description": "Phone number in E.164 format."
           },
           "reason": {
@@ -193306,7 +206675,7 @@ export const schemaComponents = {
               ],
               "properties": {
                 "phone": {
-                  "$ref": "#/components/schemas/RaizPhoneNumber",
+                  "$ref": "#/components/schemas/PhoneNumber",
                   "description": "Phone number in E.164 format."
                 },
                 "text": {
@@ -193319,7 +206688,7 @@ export const schemaComponents = {
                   "const": "phone_number"
                 },
                 "phoneNumber": {
-                  "$ref": "#/components/schemas/RaizPhoneNumber",
+                  "$ref": "#/components/schemas/PhoneNumber",
                   "deprecated": true,
                   "description": "Deprecated: use `phone`. Answered until 2027-01-28."
                 }
