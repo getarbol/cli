@@ -610,6 +610,9 @@ export const resultSchemas: Record<string, object> = {
   "raiz.voices.list": {
     "$ref": "#/components/schemas/RaizVoicePage"
   },
+  "raiz.whatsappTestSessions.create": {
+    "$ref": "#/components/schemas/RaizWhatsAppTestSession"
+  },
   "raiz.whatsappTestSessions.get": {
     "$ref": "#/components/schemas/RaizWhatsAppTestSession"
   }

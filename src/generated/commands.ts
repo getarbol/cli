@@ -27801,6 +27801,70 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz whatsapp-test-sessions create": {
+    "operation": "raiz.whatsappTestSessions.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "whatsappTestSessions",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "agentId",
+        "flag": "agent-id",
+        "kind": "string",
+        "required": true,
+        "description": "A text Agent, active or paused, whose real tools the trial uses."
+      },
+      {
+        "name": "restart",
+        "flag": "restart",
+        "kind": "boolean",
+        "required": false,
+        "description": "Revoke the Agent's shared link and all its participants, then create a new link. Default: false; reuses or renews the existing link."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "agentId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "description": "A text Agent, active or paused, whose real tools the trial uses.",
+          "examples": [
+            "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "restart": {
+          "type": "boolean",
+          "description": "Revoke the Agent's shared link and all its participants, then create a new link. Default: false; reuses or renews the existing link."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Try a text Agent on WhatsApp",
+    "description": "Create or read the organization's shared WhatsApp trial link for a text Agent, active or paused. Anyone can scan its QR or receive its link without a Raíz login. Multiple phones join concurrently, each with an isolated conversation and twelve hours from joining. The same link admits joins for twelve hours; reopening an expired link renews it. RESET starts a clean conversation and renews that phone and the link for twelve hours, including after expiry. Opening again reuses the Agent's link across team members; restart revokes it and all participants before generating a new code. Real tools use their normal confirmations.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz whatsapp-test-sessions get": {
     "operation": "raiz.whatsappTestSessions.get",
     "bareResponse": false,
@@ -207891,6 +207955,27 @@ export const schemaComponents = {
         "description": "Matches the name, description and labels.",
         "maxLength": 100,
         "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizWhatsappTestSessionsCreateInput": {
+    "type": "object",
+    "required": [
+      "agentId"
+    ],
+    "properties": {
+      "agentId": {
+        "type": "string",
+        "description": "A text Agent, active or paused, whose real tools the trial uses.",
+        "examples": [
+          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "restart": {
+        "type": "boolean",
+        "description": "Revoke the Agent's shared link and all its participants, then create a new link. Default: false; reuses or renews the existing link."
       }
     },
     "additionalProperties": false
