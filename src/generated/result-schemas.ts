@@ -609,5 +609,8 @@ export const resultSchemas: Record<string, object> = {
   },
   "raiz.voices.list": {
     "$ref": "#/components/schemas/RaizVoicePage"
+  },
+  "raiz.whatsappTestSessions.get": {
+    "$ref": "#/components/schemas/RaizWhatsAppTestSession"
   }
 };

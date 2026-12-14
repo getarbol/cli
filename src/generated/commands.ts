@@ -16435,7 +16435,7 @@ export const commands = {
           "items": {
             "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
           },
-          "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+          "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
           "maxItems": 32
         },
         "integrationTools": {
@@ -16443,7 +16443,7 @@ export const commands = {
           "items": {
             "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
           },
-          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
+          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked when it is saved). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
           "maxItems": 200
         },
         "knowledgeDocumentIds": {
@@ -16542,7 +16542,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Create an Agent",
-    "description": "Create an Agent that talks to the organization's contacts. Choose `modality` (`voice`: phone calls; `text`: WhatsApp and web chat) and a `name`; then give it `instructions` (role, goal, limits), and optionally a `firstMessage`, `language`, `timeZone`, `settings`, Knowledge (`knowledgeDocumentIds` of ready documents from `list_knowledge_documents`) and `integrationTools` (connection + tool pairs of the organization's connections in Account, checked live: INTEGRATION_TOOL_UNAVAILABLE), `procedures` (each a trigger plus free-form Markdown or structured steps, with inline references to the Agent's tools, Knowledge and other procedures: AGENT_PROCEDURES_INVALID says where one is wrong), `workflow` (a conversation graph of steps and edges: AGENT_WORKFLOW_INVALID says where one is wrong), and for a text Agent `integrationProcedures` (connection + procedure pairs a connection publishes, checked live: INTEGRATION_PROCEDURE_UNAVAILABLE). Next: assign it to a channel with `update_channel`; a voice Agent is published in the background, so check `synced` with `get_agent`. Read the `create-agent` skill (`get_skill`) first.",
+    "description": "Create an Agent that talks to the organization's contacts. Choose `modality` (`voice`: phone calls; `text`: WhatsApp and web chat) and a `name`; then give it `instructions` (role, goal, limits), and optionally a `firstMessage`, `language`, `timeZone`, `settings`, Knowledge (`knowledgeDocumentIds` of ready documents from `list_knowledge_documents`) and `integrationTools` (connection + tool pairs of the organization's connections, checked live: INTEGRATION_TOOL_UNAVAILABLE), `procedures` (each a trigger plus free-form Markdown or structured steps, with inline references to the Agent's tools, Knowledge and other procedures: AGENT_PROCEDURES_INVALID says where one is wrong), `workflow` (a conversation graph of steps and edges: AGENT_WORKFLOW_INVALID says where one is wrong), and for a text Agent `integrationProcedures` (connection + procedure pairs a connection publishes, checked live: INTEGRATION_PROCEDURE_UNAVAILABLE). Next: assign it to a channel with `update_channel`; a voice Agent is published in the background, so check `synced` with `get_agent`. Read the `create-agent` skill (`get_skill`) first.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -16973,7 +16973,7 @@ export const commands = {
           "items": {
             "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
           },
-          "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+          "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
           "maxItems": 32
         },
         "integrationTools": {
@@ -16981,7 +16981,7 @@ export const commands = {
           "items": {
             "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
           },
-          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
+          "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked when it is saved). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
           "maxItems": 200
         },
         "knowledgeDocumentIds": {
@@ -19795,7 +19795,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List integration connections",
-    "description": "List the organization's integration connections and the tools available for agent assignment. Each connection shows its `status` (only an `active` one runs), the tools an Agent can be given (name, description, `effect` read or write, and the digest of its current definition) and the procedures a custom server publishes. Give an Agent tools with the complete `integrationTools` list of `{ connectionId, tool }` in `update_agent` (include the observed `toolsVersion` for a registered MCP server), and published procedures with `integrationProcedures` of `{ connectionId, procedure }`; compare a tool's digest with the one `get_agent` shows to see that it changed. The integration owner manages connection credentials. Never ask for credentials.",
+    "description": "List the organization's integration connections and the tools available for agent assignment. Each connection shows its `status` (only an `active` one runs), the tools an Agent can be given (name, description, `effect` read or write, and the digest of its current definition) and the procedures a custom server publishes. Give an Agent tools with the complete `integrationTools` list of `{ connectionId, tool }` in `update_agent` (include the observed `toolsVersion` for a registered MCP server), and published procedures with `integrationProcedures` of `{ connectionId, procedure }`; compare a tool's digest with the one `get_agent` shows to see that it changed. `complete: false` means some services do not answer: `unavailable` names those the organization's Agents use, and their tools are missing for now, never removed. The integration owner manages connection credentials. Never ask for credentials.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -23844,7 +23844,7 @@ export const commands = {
               "items": {
                 "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
               },
-              "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+              "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
               "maxItems": 32
             },
             "model": {
@@ -27797,6 +27797,51 @@ export const commands = {
     },
     "title": "List voices",
     "description": "Find a voice for a voice Agent. Each voice shows the languages it is verified for and a sample to listen to (`previewUrl`), sorted by name. Search with `q` (name or label) and keep the voices of one language with `language`. Next: set the chosen id as the Agent's `settings.voice.voiceId` with `update_agent`.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz whatsapp-test-sessions get": {
+    "operation": "raiz.whatsappTestSessions.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:operator:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "whatsappTestSessions",
+      "get"
+    ],
+    "pathField": "whatsAppTestSessionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "whatsAppTestSessionId": {
+          "type": "string",
+          "description": "A shared trial link belonging to this organization.",
+          "examples": [
+            "wts_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^wts_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        }
+      },
+      "required": [
+        "whatsAppTestSessionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Read a WhatsApp Agent trial",
+    "description": "Read the organization's shared Agent trial link, its expiry and participant counts. Every authorized team member can read it; individual transcripts are read through conversations. The QR and link remain available while other phones join.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -149077,6 +149122,138 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizAuthorizeMcpServerResult": {
+    "type": "object",
+    "required": [
+      "authorizationUrl"
+    ],
+    "properties": {
+      "authorizationUrl": {
+        "type": "string",
+        "description": "Where the person gives access, at the server's own authorization server. Open it in this browser within ten minutes.",
+        "format": "uri"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizAuthorizeMcpServerResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizAuthorizeMcpServerResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAuthorizeMcpServerServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizAuthorizeMcpServerServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAuthorizeMcpServerServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizAuthorizeMcpServerUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizAuthorizeMcpServerUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizAuthorizeMcpServerUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      }
+    }
+  },
   "RaizBulletin": {
     "type": "object",
     "required": [
@@ -151915,6 +152092,178 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizCompleteMcpAuthorizationBody": {
+    "type": "object",
+    "required": [
+      "state"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "maxLength": 8192,
+        "minLength": 1
+      },
+      "error": {
+        "type": "string",
+        "maxLength": 256,
+        "minLength": 1
+      },
+      "iss": {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+      },
+      "state": {
+        "type": "string",
+        "maxLength": 256,
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizCompleteMcpAuthorizationConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCompleteMcpAuthorizationConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCompleteMcpAuthorizationConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "MCP_AUTHORIZATION_DENIED": "#/components/schemas/RaizMcpAuthorizationDeniedFailure",
+        "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
+  },
+  "RaizCompleteMcpAuthorizationServiceUnavailableError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCompleteMcpAuthorizationServiceUnavailableFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCompleteMcpAuthorizationServiceUnavailableFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
+        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
+      }
+    }
+  },
+  "RaizCompleteMcpAuthorizationUnprocessableContentError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizCompleteMcpAuthorizationUnprocessableContentFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizCompleteMcpAuthorizationUnprocessableContentFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
+        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
+      }
+    }
+  },
   "RaizConnection": {
     "type": "object",
     "required": [
@@ -151926,6 +152275,7 @@ export const schemaComponents = {
       "procedures",
       "summary",
       "tools",
+      "unconfirmedWrites",
       "toolsVersion"
     ],
     "properties": {
@@ -151938,7 +152288,7 @@ export const schemaComponents = {
       },
       "integration": {
         "type": "string",
-        "description": "The integration (its namespace), or a custom server's name. Two connections of one integration offer the same tools."
+        "description": "The integration (its namespace), or a registered server's id. Two connections of one integration offer the same tools."
       },
       "kind": {
         "anyOf": [
@@ -152067,7 +152417,7 @@ export const schemaComponents = {
               "items": {
                 "type": "string"
               },
-              "description": "The integrations this tool performs its write in, for a custom server's tool; it is fenced together with them.",
+              "description": "The integrations this tool also writes in; an unconfirmed write in one of them blocks it too.",
               "maxItems": 20
             }
           },
@@ -152075,9 +152425,14 @@ export const schemaComponents = {
         },
         "maxItems": 500
       },
+      "unconfirmedWrites": {
+        "type": "integer",
+        "description": "Open conversations that still have no confirmed result for a write of this connection. Such a conversation makes no other write that depends on it until the result arrives or a person resolves it.",
+        "minimum": 0
+      },
       "toolsVersion": {
         "type": "string",
-        "description": "The version of the connection's tool list. An Agent always runs the tools as the connection lists them now."
+        "description": "The version of the connection's tool list. An Agent runs a tool only at the version it was saved with: after a change, save the Agent again."
       }
     },
     "additionalProperties": false
@@ -152087,7 +152442,9 @@ export const schemaComponents = {
     "required": [
       "data",
       "object",
-      "pageInfo"
+      "pageInfo",
+      "complete",
+      "unavailable"
     ],
     "properties": {
       "data": {
@@ -152105,6 +152462,17 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
+      },
+      "complete": {
+        "type": "boolean",
+        "description": "False while some service does not answer: its connections are missing from the list, not removed. Agents keep their assignments."
+      },
+      "unavailable": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The services that do not answer, among those the organization's Agents use (an integration's namespace), or `arbol` (every Arbol integration) and `mcp` (the registered servers)."
       }
     },
     "additionalProperties": false
@@ -156093,7 +156461,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
         },
-        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
         "maxItems": 32
       },
       "integrationTools": {
@@ -156101,7 +156469,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked when it is saved). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -157469,6 +157837,15 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
@@ -157542,6 +157919,9 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "MCP_AUTHORIZATION_DENIED": "#/components/schemas/RaizMcpAuthorizationDeniedFailure",
+        "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
@@ -158045,6 +158425,12 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
       },
       {
@@ -158094,6 +158480,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
+        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
@@ -158991,6 +159379,15 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
@@ -159064,6 +159461,9 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "MCP_AUTHORIZATION_DENIED": "#/components/schemas/RaizMcpAuthorizationDeniedFailure",
+        "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
@@ -159567,6 +159967,12 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
       },
       {
@@ -159616,6 +160022,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
+        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
@@ -160101,7 +160509,7 @@ export const schemaComponents = {
             "items": {
               "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
             },
-            "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+            "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
             "maxItems": 32
           },
           "model": {
@@ -160874,11 +161282,41 @@ export const schemaComponents = {
         "maxLength": 2048,
         "minLength": 1
       },
+      "apiKey": {
+        "type": "object",
+        "required": [
+          "header",
+          "value"
+        ],
+        "properties": {
+          "header": {
+            "type": "string",
+            "description": "The header the server reads its key from, such as `X-Api-Key`. `Authorization` takes a `bearerToken` instead, and headers of the protocol, the transport or the network are refused.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          }
+        },
+        "description": "A key the server reads from a header of its own.",
+        "additionalProperties": false
+      },
       "bearerToken": {
         "type": "string",
+        "description": "Sent as `Authorization: Bearer …`.",
         "maxLength": 4096,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
+      },
+      "oauth": {
+        "type": "boolean",
+        "const": true,
+        "description": "Register the server to be authorized by a person (`authorizeMcpServer`). Its tools are read once it is."
       }
     },
     "additionalProperties": false
@@ -160914,6 +161352,9 @@ export const schemaComponents = {
   "RaizCreateMcpServerConflictFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
@@ -160923,6 +161364,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "KEY_IN_USE": "#/components/schemas/RaizKeyInUseFailure"
       }
@@ -161004,6 +161446,9 @@ export const schemaComponents = {
   "RaizCreateMcpServerUnprocessableContentFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
       },
       {
@@ -161013,6 +161458,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       }
@@ -163242,6 +163688,15 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
@@ -163315,6 +163770,9 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "MCP_AUTHORIZATION_DENIED": "#/components/schemas/RaizMcpAuthorizationDeniedFailure",
+        "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
@@ -163773,6 +164231,12 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
       },
       {
@@ -163822,6 +164286,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
+        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
@@ -169261,6 +169727,15 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
@@ -169334,6 +169809,9 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "MCP_AUTHORIZATION_DENIED": "#/components/schemas/RaizMcpAuthorizationDeniedFailure",
+        "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
@@ -169543,8 +170021,7 @@ export const schemaComponents = {
   "RaizListMcpServersResult": {
     "type": "object",
     "required": [
-      "data",
-      "registrationAvailable"
+      "data"
     ],
     "properties": {
       "data": {
@@ -169552,6 +170029,7 @@ export const schemaComponents = {
         "items": {
           "type": "object",
           "required": [
+            "authentication",
             "createdAt",
             "id",
             "name",
@@ -169561,6 +170039,99 @@ export const schemaComponents = {
             "version"
           ],
           "properties": {
+            "authentication": {
+              "type": "object",
+              "required": [
+                "authorizedAt",
+                "authorizedBy",
+                "expiresAt",
+                "header",
+                "kind",
+                "status"
+              ],
+              "properties": {
+                "authorizedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authorizedBy": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Who authorized the access (`oauth`)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiresAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "When access ends unless somebody authorizes it again. Null when it renews itself or the server does not say.",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "header": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "The key's header (`header`)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kind": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "none"
+                    },
+                    {
+                      "type": "string",
+                      "const": "bearer"
+                    },
+                    {
+                      "type": "string",
+                      "const": "header"
+                    },
+                    {
+                      "type": "string",
+                      "const": "oauth"
+                    }
+                  ],
+                  "description": "How the server knows who calls. Never the credential."
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "ready"
+                    },
+                    {
+                      "type": "string",
+                      "const": "authorization_required"
+                    }
+                  ],
+                  "description": "`authorization_required`: no tool runs until a person authorizes the access. Agents keep their assignments."
+                }
+              },
+              "additionalProperties": false
+            },
             "createdAt": {
               "type": "string",
               "format": "date-time"
@@ -169597,9 +170168,6 @@ export const schemaComponents = {
           "additionalProperties": false
         },
         "maxItems": 32
-      },
-      "registrationAvailable": {
-        "type": "boolean"
       }
     },
     "additionalProperties": false
@@ -169884,6 +170452,12 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
       },
       {
@@ -169933,6 +170507,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
+        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
@@ -170573,6 +171149,176 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizMcpAuthorizationDeniedFailure": {
+    "type": "object",
+    "description": "The MCP server's authorization was refused. The registration keeps its previous access, if it had one.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_AUTHORIZATION_DENIED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizMcpAuthorizationExpiredFailure": {
+    "type": "object",
+    "description": "This authorization is unknown, already used or older than ten minutes, or another person started it. Start it again.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_AUTHORIZATION_EXPIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizMcpAuthorizationRequiredFailure": {
+    "type": "object",
+    "description": "The MCP server asks for authorization. Authorize it, or register it with a key the server accepts.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_AUTHORIZATION_REQUIRED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizMcpAuthorizationUnsupportedFailure": {
+    "type": "object",
+    "description": "The MCP server does not publish an authorization that can be used safely. Use a key if the server accepts one.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_AUTHORIZATION_UNSUPPORTED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizMcpCredentialInvalidFailure": {
+    "type": "object",
+    "description": "Send one credential: a bearer token, an API key in a header that can carry one, or OAuth.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "MCP_CREDENTIAL_INVALID"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
   "RaizMcpDiscoveryFailedFailure": {
     "type": "object",
     "description": "The MCP tool catalog could not be read. Check the endpoint and its authorization.",
@@ -170644,6 +171390,7 @@ export const schemaComponents = {
   "RaizMcpServer": {
     "type": "object",
     "required": [
+      "authentication",
       "createdAt",
       "id",
       "name",
@@ -170651,10 +171398,104 @@ export const schemaComponents = {
       "updatedAt",
       "url",
       "version",
-      "registrationAvailable",
-      "tools"
+      "agents",
+      "tools",
+      "unconfirmedWrites"
     ],
     "properties": {
+      "authentication": {
+        "type": "object",
+        "required": [
+          "authorizedAt",
+          "authorizedBy",
+          "expiresAt",
+          "header",
+          "kind",
+          "status"
+        ],
+        "properties": {
+          "authorizedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authorizedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Who authorized the access (`oauth`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When access ends unless somebody authorizes it again. Null when it renews itself or the server does not say.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The key's header (`header`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "bearer"
+              },
+              {
+                "type": "string",
+                "const": "header"
+              },
+              {
+                "type": "string",
+                "const": "oauth"
+              }
+            ],
+            "description": "How the server knows who calls. Never the credential."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "ready"
+              },
+              {
+                "type": "string",
+                "const": "authorization_required"
+              }
+            ],
+            "description": "`authorization_required`: no tool runs until a person authorizes the access. Agents keep their assignments."
+          }
+        },
+        "additionalProperties": false
+      },
       "createdAt": {
         "type": "string",
         "format": "date-time"
@@ -170687,8 +171528,30 @@ export const schemaComponents = {
         "type": "integer",
         "minimum": 1
       },
-      "registrationAvailable": {
-        "type": "boolean"
+      "agents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "approved",
+            "id",
+            "name"
+          ],
+          "properties": {
+            "approved": {
+              "type": "boolean",
+              "description": "False when the catalog or the credential changed since the Agent was saved: its tools wait until somebody approves them again."
+            },
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "The Agents with tools of this server, which lose them if it is removed."
       },
       "tools": {
         "type": "array",
@@ -170709,6 +171572,11 @@ export const schemaComponents = {
           "additionalProperties": false
         },
         "maxItems": 100
+      },
+      "unconfirmedWrites": {
+        "type": "integer",
+        "description": "Open conversations that still have no confirmed result for a call to this server.",
+        "minimum": 0
       }
     },
     "additionalProperties": false
@@ -178287,7 +179155,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
         },
-        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
         "maxItems": 32
       },
       "integrationTools": {
@@ -178295,7 +179163,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked when it is saved). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -179583,6 +180451,15 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationDeniedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationExpiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
@@ -179656,6 +180533,9 @@ export const schemaComponents = {
         "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
         "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
         "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
+        "MCP_AUTHORIZATION_DENIED": "#/components/schemas/RaizMcpAuthorizationDeniedFailure",
+        "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
@@ -180159,6 +181039,12 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
       },
       {
@@ -180208,6 +181094,8 @@ export const schemaComponents = {
         "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
         "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
         "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
+        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
@@ -181427,10 +182315,35 @@ export const schemaComponents = {
         "type": "integer",
         "minimum": 1
       },
+      "apiKey": {
+        "type": "object",
+        "required": [
+          "header",
+          "value"
+        ],
+        "properties": {
+          "header": {
+            "type": "string",
+            "description": "The header the server reads its key from, such as `X-Api-Key`. `Authorization` takes a `bearerToken` instead, and headers of the protocol, the transport or the network are refused.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          }
+        },
+        "description": "A key the server reads from a header of its own.",
+        "additionalProperties": false
+      },
       "bearerToken": {
         "anyOf": [
           {
             "type": "string",
+            "description": "Sent as `Authorization: Bearer …`.",
             "maxLength": 4096,
             "minLength": 1,
             "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
@@ -181448,6 +182361,51 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "RaizUpdateMcpServerConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizUpdateMcpServerConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizUpdateMcpServerConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
+        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
+      }
+    }
   },
   "RaizUpdateMcpServerServiceUnavailableError": {
     "type": "object",
@@ -181525,6 +182483,9 @@ export const schemaComponents = {
   "RaizUpdateMcpServerUnprocessableContentFailure": {
     "oneOf": [
       {
+        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
       },
       {
@@ -181534,6 +182495,7 @@ export const schemaComponents = {
     "discriminator": {
       "propertyName": "code",
       "mapping": {
+        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       }
@@ -200541,7 +201503,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
         },
-        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
         "maxItems": 32
       },
       "integrationTools": {
@@ -200549,7 +201511,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked when it is saved). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -200720,7 +201682,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
         },
-        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+        "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
         "maxItems": 32
       },
       "integrationTools": {
@@ -200728,7 +201690,7 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/RaizAgentIntegrationToolInput"
         },
-        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked live in Account). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
+        "description": "The integrations' tools the Agent may call, each on one of the organization's connections (`listConnections`, checked when it is saved). The Agent runs each as its connection lists it at every turn. In an update, the complete new set.",
         "maxItems": 200
       },
       "knowledgeDocumentIds": {
@@ -204518,7 +205480,7 @@ export const schemaComponents = {
             "items": {
               "$ref": "#/components/schemas/RaizAgentIntegrationProcedureInput"
             },
-            "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked live in Account), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
+            "description": "Text Agents. Procedures a connection publishes (`listConnections`, checked when it is saved), each saved with its current text and run as a free-form procedure beside `procedures`. In an update, the complete new set.",
             "maxItems": 32
           },
           "model": {
@@ -206931,6 +207893,23 @@ export const schemaComponents = {
         "minLength": 1
       }
     },
+    "additionalProperties": false
+  },
+  "RaizWhatsappTestSessionsGetInput": {
+    "type": "object",
+    "properties": {
+      "whatsAppTestSessionId": {
+        "type": "string",
+        "description": "A shared trial link belonging to this organization.",
+        "examples": [
+          "wts_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^wts_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      }
+    },
+    "required": [
+      "whatsAppTestSessionId"
+    ],
     "additionalProperties": false
   }
 } as const;
