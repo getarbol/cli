@@ -8,10 +8,10 @@ import { ORGANIZATION_ID, USER_ID } from './config';
 import type { AuthConfig } from './config';
 import { refreshCanRepeat } from './credentials';
 import type { Credentials, Login, Session } from './credentials';
-import { DEVICE_GRANT, workosEndpoints } from './discovery';
+import { DEVICE_GRANT, sessionIssuer, workosEndpoints } from './discovery';
 
 function endpoints(config: AuthConfig) {
-  const found = workosEndpoints(config.issuer);
+  const found = workosEndpoints(sessionIssuer(config.issuer));
   if (!found) {
     throw new Error('This profile does not sign in through WorkOS. Run arbol auth login');
   }
@@ -71,7 +71,7 @@ async function verified(config: AuthConfig, body: Record<string, unknown>): Prom
   const keys = createRemoteJWKSet(new URL(endpoints(config).jwks), { timeoutDuration: 15_000 });
   const { payload } = await jwtVerify(accessToken, keys, {
     algorithms: ['RS256'],
-    issuer: config.issuer,
+    issuer: sessionIssuer(config.issuer),
     requiredClaims: ['sub', 'sid', 'client_id', 'iat', 'exp'],
   });
   const { sub, sid, client_id: clientId, org_id: organization, iat, exp } = payload;

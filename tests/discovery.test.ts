@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { discover, workosEndpoints } from '../src/discovery';
+import { discover, sessionIssuer, workosEndpoints } from '../src/discovery';
 
 const API = 'https://api.getarbol.com';
 const ISSUER = 'https://mango.getarbol.com/user_management/client_01ENVIRONMENT';
@@ -40,6 +40,15 @@ describe('discovery', () => {
       logout: 'https://mango.getarbol.com/user_management/sessions/logout',
       jwks: 'https://mango.getarbol.com/sso/jwks/client_01ENVIRONMENT',
     });
+  });
+
+  test('renews existing production profiles without redirecting other WorkOS environments', () => {
+    const previous = 'https://api.workos.com/user_management/client_01KVHNC6MZY2ZJ30YRT8KNJD6T';
+    expect(sessionIssuer(previous)).toBe('https://mango.getarbol.com/user_management/client_01KVHNC6MZY2ZJ30YRT8KNJD6T');
+    expect(workosEndpoints(sessionIssuer(previous))?.authenticate).toBe('https://mango.getarbol.com/user_management/authenticate');
+    expect(sessionIssuer(ISSUER)).toBe(ISSUER);
+    const sandbox = 'https://api.workos.com/user_management/client_SANDBOX';
+    expect(sessionIssuer(sandbox)).toBe(sandbox);
   });
 
   test('refuses an issuer that is missing or not a WorkOS one over HTTPS', async () => {

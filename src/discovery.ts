@@ -8,6 +8,16 @@ export const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 export const CLIENT_ID = /^client_[A-Za-z0-9]{1,64}$/;
 const ISSUER_PATH = /^\/user_management\/(client_[A-Za-z0-9]{1,64})$/;
 
+const ARBOL_ISSUER_PATH = '/user_management/client_01KVHNC6MZY2ZJ30YRT8KNJD6T';
+
+/** Old profiles use the original issuer as part of their keychain partition.
+ * Resolve only this production environment's exact alias at the network boundary. */
+export function sessionIssuer(issuer: string): string {
+  return issuer === `https://api.workos.com${ARBOL_ISSUER_PATH}`
+    ? `https://mango.getarbol.com${ARBOL_ISSUER_PATH}`
+    : issuer;
+}
+
 type Json = Record<string, unknown>;
 
 const isObject = (value: unknown): value is Json =>
