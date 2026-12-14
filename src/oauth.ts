@@ -121,7 +121,7 @@ function openBrowser(url: string): void {
 
 export interface SignInOptions {
   noBrowser?: boolean;
-  /** The organization to sign in to; otherwise the one the person chooses in the browser. */
+  /** The organization to sign in to; otherwise the one the person's browser session is in. */
   organizationId?: string;
   expectedSubject?: string;
   /**
@@ -178,8 +178,41 @@ async function approvedDevice(
 }
 
 /**
- * Only a verified WorkOS org_id selects the tenant. A requested organization is an assertion about
- * the session the person approves in AuthKit. Discard any other session before it reaches storage.
+ * Move a session the person just approved to the organization they asked for. WorkOS takes no
+ * organization in a device authorization and approves the one the browser was last in, so the
+ * organization is asked for in the refresh, where WorkOS checks the membership.
+ */
+async function moveToOrganization(config: AuthConfig, tokens: Tokens, organizationId: string): Promise<Tokens> {
+  let response: Record<string, unknown>;
+  try {
+    response = await post(endpoints(config).authenticate, {
+      grant_type: 'refresh_token',
+      refresh_token: tokens.refreshToken,
+      client_id: config.clientId,
+      organization_id: organizationId,
+    });
+  } catch (error) {
+    if (error instanceof WorkosError && !error.transient) {
+      const reason = error.code ? ` (${error.code})` : '';
+      throw new Error(
+        `WorkOS did not let this login into ${organizationId}${reason}. Check that you are a member of it`
+      );
+    }
+    throw error;
+  }
+  const moved = await verified(config, response);
+  if (moved.subject !== tokens.subject) {
+    throw new Error('WorkOS answered with a different user');
+  }
+  if (moved.organizationId !== organizationId) {
+    throw new Error('WorkOS answered with an organization that differs from the one requested');
+  }
+  return moved;
+}
+
+/**
+ * Only a verified WorkOS org_id selects the tenant. The person names the organization here and approves
+ * the device in AuthKit; a session in any other organization is moved or discarded before storage.
  */
 export async function signIn(
   config: AuthConfig,
@@ -202,22 +235,24 @@ export async function signIn(
     throw new Error('WorkOS returned conflicting device approval pages');
   }
   process.stderr.write(`Open ${page} and enter or confirm the code ${userCode}\n`);
-  if (organizationId) process.stderr.write(`Choose organization ${organizationId} in the browser.\n`);
+  if (organizationId) {
+    process.stderr.write(`Approve it in any organization: the CLI then signs in to ${organizationId}.\n`);
+  }
   if (!noBrowser) openBrowser(complete);
   const approved = await approvedDevice(config, deviceCode, {
     expiresIn,
     interval: typeof interval === 'number' && interval > 0 ? interval : 5,
   });
-  const tokens = await verified(config, approved);
+  let tokens = await verified(config, approved);
   try {
     if (expectedSubject && tokens.subject !== expectedSubject) {
       throw new Error('The device was approved by a different user');
     }
+    if (organizationId !== undefined && tokens.organizationId !== organizationId) {
+      tokens = await moveToOrganization(config, tokens, organizationId);
+    }
     if (!tokens.organizationId) {
       throw new Error('This login selected no organization. Choose an organization in WorkOS.');
-    }
-    if (organizationId !== undefined && tokens.organizationId !== organizationId) {
-      throw new Error('The approved organization differs from the one requested');
     }
     return { ...tokens, organizationId: tokens.organizationId };
   } catch (error) {

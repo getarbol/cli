@@ -31,7 +31,7 @@ arbol agenda appointments list --limit 25
 
 Login displays a verification link and short code and opens the hosted sign-in page. Use
 `--no-browser` to open the link on another device. Enter or check the code shown in the
-terminal, choose your organization and approve. The private device code stays in the CLI.
+terminal and approve. The login is for the organization your browser session is in. The private device code stays in the CLI.
 
 The CLI reads `/.well-known/oauth-client/arbol-cli` from `https://api.getarbol.com`. Set
 `ARBOL_API_URL` to a trusted HTTPS origin to create a profile for another deployment.
@@ -101,9 +101,9 @@ arbol auth logout --profile work
 
 - `org list` shows the WorkOS organization IDs saved locally for this person. A star marks the
   active organization. This list can include sessions that need to be renewed.
-- `org use org_example` selects a saved session. If it needs a new login, approve the requested
-  organization in the browser. The CLI checks that both the person and the organization match
-  before saving it. `auth switch` is an alias. Use the exact ID from WorkOS in place of `org_example`.
+- `org use org_example` selects a saved session. If it needs a new login, approve it in the
+  browser, whichever organization is open there: the CLI then asks WorkOS for the requested one, which
+  you must be a member of. It checks that both the person and the organization match before saving it. `auth switch` is an alias. Use the exact ID from WorkOS in place of `org_example`.
 - `--organization` selects an already saved session for one operation or `auth status`. It leaves
   the active organization unchanged. A missing session requires approval through `org use`.
 - `auth status` reads local session metadata. With `--check` it requests a renewal from WorkOS,

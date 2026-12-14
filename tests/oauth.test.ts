@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { Credentials, sessionRequiresLogin } from '../src/credentials';
 import type { SecretStore } from '../src/credentials';
-import { login, accessToken, logout } from '../src/oauth';
+import { login, accessToken, logout, signIn } from '../src/oauth';
 
 test('a WorkOS device sign-in keeps only the signed organization, serializes rotation and survives a lost refresh', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'arbol-oauth-protocol-'));
@@ -55,6 +55,9 @@ test('a WorkOS device sign-in keeps only the signed organization, serializes rot
   let keysUnavailable = false;
   let pollError: string | undefined;
   let organization: string | undefined = 'org_01WORKOS';
+  /** The organization the next refresh asks for; `moves` says whether WorkOS answers in it. */
+  let requested = 'org_01WORKOS';
+  let moves = false;
   const ended: (string | null)[] = [];
   async function session(refreshToken: string): Promise<Response> {
     const now = Math.floor(Date.now() / 1000);
@@ -122,7 +125,7 @@ test('a WorkOS device sign-in keeps only the signed organization, serializes rot
             return await session('first-refresh');
           }
           expect(form.get('grant_type')).toBe('refresh_token');
-          expect(form.get('organization_id')).toBe('org_01WORKOS');
+          expect(form.get('organization_id')).toBe(requested);
           refreshes++;
           if (refuseRefresh) {
             return Response.json({ error: 'invalid_grant' }, { status: 400 });
@@ -131,6 +134,7 @@ test('a WorkOS device sign-in keeps only the signed organization, serializes rot
             loseRefresh--;
             throw new TypeError('Synthetic lost rotating response');
           }
+          if (moves) organization = requested;
           return await session(`rotated-${refreshes}`);
         default:
           throw new Error(`Unexpected protocol URL: ${url}`);
@@ -222,11 +226,21 @@ test('a WorkOS device sign-in keeps only the signed organization, serializes rot
     refuseRefresh = false;
     await store.set(profile.key, JSON.stringify(saved));
 
+    // The browser approves the organization it was last in; the CLI moves to the one requested.
+    requested = 'org_another';
+    moves = true;
+    const moved = await signIn(config, { noBrowser: true, organizationId: 'org_another' });
+    expect(moved.organizationId).toBe('org_another');
+    expect(output).toContain('signs in to org_another');
+    expect(ended).toEqual([]);
+    organization = 'org_01WORKOS';
+    moves = false;
+
     // Reject an unexpected tenant or user even when WorkOS approved the device.
     await expect(
       login(credentials, { noBrowser: true, organizationId: 'org_another' })
     ).rejects.toThrow('differs from the one requested');
-    expect(output).toContain('Choose organization org_another');
+    requested = 'org_01WORKOS';
     await expect(
       login(credentials, { noBrowser: true, expectedSubject: 'user_other' })
     ).rejects.toThrow('different user');
