@@ -200,7 +200,7 @@ export function preparePublicOpenApi(source: unknown): {
       const api = raw['x-arbol-api'];
       const publication = raw['x-arbol-publish'];
       const owner = object(api) && typeof api.namespace === 'string' ? api.namespace : '';
-      const product = owner === 'agenda' || owner === 'raiz' || owner === 'manglar';
+      const product = ['agenda', 'amate', 'manglar', 'raiz'].includes(owner);
       const groups = product ? [owner] : ['integrations', owner];
       if (
         !object(api) ||
