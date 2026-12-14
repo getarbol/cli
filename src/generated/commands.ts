@@ -153036,8 +153036,8 @@ export const schemaComponents = {
       },
       "number": {
         "type": "string",
-        "description": "Document number, upper case letters and digits only.",
-        "pattern": "^[A-Z0-9]{3,20}$"
+        "description": "Document number, 1 to 20 uppercase letters or digits. Keep leading zeros.",
+        "pattern": "^[A-Z0-9]{1,20}$"
       },
       "type": {
         "type": "string",
