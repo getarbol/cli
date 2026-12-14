@@ -6652,6 +6652,596 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations adres affiliations lookup": {
+    "operation": "integrations.adres.affiliations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "adres:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "adres",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The identifier accepted by the ADRES form, sent as a string. Preserve leading zeros and any uppercase letters."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC.",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "CN",
+          "NU",
+          "MS"
+        ],
+        "default": "CC"
+      },
+      {
+        "name": "countryCode",
+        "flag": "country-code",
+        "kind": "string",
+        "required": false,
+        "description": "ISO country code of the issuing country. Currently Colombia.",
+        "choices": [
+          "CO"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber"
+      ],
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+          "description": "The identifier accepted by the ADRES form, sent as a string. Preserve leading zeros and any uppercase letters."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "NU"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            }
+          ],
+          "default": "CC",
+          "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC."
+        },
+        "countryCode": {
+          "type": "string",
+          "const": "CO",
+          "description": "ISO country code of the issuing country. Currently Colombia."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up EPS affiliation",
+    "description": "Get one authorized person's identification, location and EPS affiliations. Use the supplied document type and number. The response includes observation time, source and verification.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations adres connections create": {
+    "operation": "integrations.adres.connections.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "adres",
+      "connections",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\s].*$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Start connection enrollment",
+    "description": "Open one short-lived enrollment link in the provider application. Supply the existing connection to renew its approval.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations adres connections delete": {
+    "operation": "integrations.adres.connections.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "adres",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Revoke a provider connection",
+    "description": "Prevent this connection from executing any additional operation.",
+    "effect": "delete",
+    "confirmation": "Revoke a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations adres connections list": {
+    "operation": "integrations.adres.connections.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:read",
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "adres",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List provider connections",
+    "description": "List connections visible to this member with their available actions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations policia-colombia connections create": {
+    "operation": "integrations.policia-colombia.connections.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "policiaColombia",
+      "connections",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\s].*$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Start connection enrollment",
+    "description": "Open one short-lived enrollment link in the provider application. Supply the existing connection to renew its approval.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations policia-colombia connections delete": {
+    "operation": "integrations.policia-colombia.connections.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "policiaColombia",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Revoke a provider connection",
+    "description": "Prevent this connection from executing any additional operation.",
+    "effect": "delete",
+    "confirmation": "Revoke a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations policia-colombia connections list": {
+    "operation": "integrations.policia-colombia.connections.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:read",
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "policiaColombia",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List provider connections",
+    "description": "List connections visible to this member with their available actions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations policia-colombia judicial-records lookup": {
+    "operation": "integrations.policia-colombia.judicialRecords.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "policia-colombia:records:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "policiaColombia",
+      "judicialRecords",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "PA",
+          "PPT",
+          "DP"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "PPT"
+            },
+            {
+              "type": "string",
+              "const": "DP"
+            }
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{1,20}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up a Colombian judicial statement",
+    "description": "Read one authorized document. Identity fields and the verbatim judicial statement are null when no verified observation is available. A statement about pending matters is not a conviction history.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations sanitas affiliations lookup": {
     "operation": "integrations.sanitas.affiliations.lookup",
     "bareResponse": false,
@@ -6793,6 +7383,260 @@ export const commands = {
     },
     "title": "Look up affiliation",
     "description": "Read one matching member contract from an authorized Sanitas connection. Confirmed affiliation results are reused for seven days. When the provider lists no contract for the document in the company, the answer is outcome noContract with active null: an answer, not a failure and not inactive, so confirm the document number and the company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sisben classifications lookup": {
+    "operation": "integrations.sisben.classifications.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "sisben:classification:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sisben",
+      "classifications",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Read an official Sisbén classification",
+    "description": "Read registration, group, subgroup and the observation time for an authorized identity. Use it only with the consent of the person the document belongs to. registered null means no verified observation is available: a source outage or an unsupported document never establishes non-registration.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sisben connections create": {
+    "operation": "integrations.sisben.connections.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sisben",
+      "connections",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\s].*$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Start connection enrollment",
+    "description": "Open one short-lived enrollment link in the provider application. Supply the existing connection to renew its approval.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sisben connections delete": {
+    "operation": "integrations.sisben.connections.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sisben",
+      "connections",
+      "delete"
+    ],
+    "pathField": "connectionId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "The connection id."
+        }
+      },
+      "required": [
+        "connectionId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Revoke a provider connection",
+    "description": "Prevent this connection from executing any additional operation.",
+    "effect": "delete",
+    "confirmation": "Revoke a provider connection. This cannot be undone.",
+    "hidden": false
+  },
+  "integrations sisben connections list": {
+    "operation": "integrations.sisben.connections.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "integrations:connections:read",
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sisben",
+      "connections",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List provider connections",
+    "description": "List connections visible to this member with their available actions.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -21669,6 +22513,571 @@ export const commands = {
   }
 } as const;
 export const schemaComponents = {
+  "AdresAdresResponseUnrecognizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/adres/adres-response-unrecognized"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "ADRES_RESPONSE_UNRECOGNIZED"
+          }
+        }
+      }
+    ]
+  },
+  "AdresAdresUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/adres/adres-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "ADRES_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "AdresAffiliatedPerson": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "fullName",
+      "birthDate",
+      "department",
+      "municipality",
+      "reportedFields",
+      "givenName",
+      "familyName"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "NU"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          }
+        ],
+        "default": "CC",
+        "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC."
+      },
+      "documentNumber": {
+        "type": "string",
+        "maxLength": 14
+      },
+      "fullName": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "department": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "municipality": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reportedFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 48,
+        "description": "Labeled cells as displayed in the verified ADRES report, including masked values."
+      },
+      "givenName": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "familyName": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "AdresAffiliation": {
+    "type": "object",
+    "required": [
+      "eps",
+      "status",
+      "regime",
+      "affiliateType",
+      "endDateKind",
+      "isExpired",
+      "reportedFields",
+      "from",
+      "to"
+    ],
+    "properties": {
+      "eps": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "regime": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "affiliateType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "endDateKind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "dated"
+          },
+          {
+            "type": "string",
+            "const": "open_ended"
+          },
+          {
+            "type": "string",
+            "const": "not_reported"
+          }
+        ]
+      },
+      "isExpired": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the reported end date has passed on the Colombian calendar at response time. False for ADRES's open-ended date. Read status separately."
+      },
+      "reportedFields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "label",
+            "value"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 48,
+        "description": "Labeled cells as displayed in the verified ADRES report, including masked values."
+      },
+      "from": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "to": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "AdresAffiliationLookup": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "consultedAt",
+          "source",
+          "outcome",
+          "person",
+          "affiliations",
+          "verification",
+          "countryCode"
+        ],
+        "properties": {
+          "consultedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of the observation returned."
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_:-]{1,63}$",
+            "description": "Identifier of the source that supplied this observation."
+          },
+          "outcome": {
+            "type": "string",
+            "const": "found"
+          },
+          "person": {
+            "$ref": "#/components/schemas/AdresAffiliatedPerson"
+          },
+          "affiliations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdresAffiliation"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "source_report"
+              },
+              {
+                "type": "string",
+                "const": "last_known"
+              }
+            ],
+            "description": "For last_known, explicitly tell the user the observation date. Do not claim this affiliation is current."
+          },
+          "countryCode": {
+            "type": "string",
+            "const": "CO",
+            "description": "ISO country code of the issuing country. Currently Colombia."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "consultedAt",
+          "source",
+          "outcome",
+          "person",
+          "affiliations",
+          "verification",
+          "countryCode"
+        ],
+        "properties": {
+          "consultedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of the observation returned."
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_:-]{1,63}$",
+            "description": "Identifier of the source that supplied this observation."
+          },
+          "outcome": {
+            "type": "string",
+            "const": "not_found"
+          },
+          "person": {
+            "type": "null"
+          },
+          "affiliations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdresAffiliation"
+            },
+            "maxItems": 0
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "source_report"
+              },
+              {
+                "type": "string",
+                "const": "last_known"
+              }
+            ],
+            "description": "For last_known, explicitly tell the user the observation date. Do not claim this affiliation is current."
+          },
+          "countryCode": {
+            "type": "string",
+            "const": "CO",
+            "description": "ISO country code of the issuing country. Currently Colombia."
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "AdresCaptchaRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/adres/captcha-rejected"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "CAPTCHA_REJECTED"
+          }
+        }
+      }
+    ]
+  },
+  "AdresCaptchaUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/adres/captcha-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "CAPTCHA_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "AdresLookupAffiliationInput": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "description": "The identifier accepted by the ADRES form, sent as a string. Preserve leading zeros and any uppercase letters."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "NU"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          }
+        ],
+        "default": "CC",
+        "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC."
+      },
+      "countryCode": {
+        "type": "string",
+        "const": "CO",
+        "description": "ISO country code of the issuing country. Currently Colombia."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AdresLookupInProgressProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/adres/lookup-in-progress"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "LOOKUP_IN_PROGRESS"
+          }
+        }
+      }
+    ]
+  },
+  "AdresLookupUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/adres/lookup-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "LOOKUP_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
   "AgendaAddAgentWaitlistEntryBadRequestError": {
     "type": "object",
     "description": "A failed answer.",
@@ -128054,6 +129463,27 @@ export const schemaComponents = {
       }
     }
   },
+  "ForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
   "InternalError": {
     "type": "object",
     "description": "A failed answer.",
@@ -128081,6 +129511,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
+  },
+  "InternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
   },
   "InternalFailure": {
     "type": "object",
@@ -128190,6 +129641,51 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "InvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   "ManglarBatchCheck": {
     "type": "object",
@@ -128323,7 +129819,7 @@ export const schemaComponents = {
   "ManglarBatchEmptyProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/ManglarProblem"
+        "$ref": "#/components/schemas/Problem"
       },
       {
         "type": "object",
@@ -128344,7 +129840,7 @@ export const schemaComponents = {
   "ManglarBatchKeyReusedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/ManglarProblem"
+        "$ref": "#/components/schemas/Problem"
       },
       {
         "type": "object",
@@ -128365,7 +129861,7 @@ export const schemaComponents = {
   "ManglarBatchTooLargeProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/ManglarProblem"
+        "$ref": "#/components/schemas/Problem"
       },
       {
         "type": "object",
@@ -128386,7 +129882,7 @@ export const schemaComponents = {
   "ManglarDocumentInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/ManglarProblem"
+        "$ref": "#/components/schemas/Problem"
       },
       {
         "type": "object",
@@ -128503,27 +129999,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "ManglarForbiddenProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "FORBIDDEN"
-          }
-        }
-      }
-    ]
-  },
   "ManglarInboxBatch": {
     "type": "object",
     "required": [
@@ -128601,76 +130076,10 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "ManglarInternalErrorProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
-          },
-          "status": {
-            "const": 500
-          },
-          "code": {
-            "const": "INTERNAL_ERROR"
-          }
-        }
-      }
-    ]
-  },
-  "ManglarInvalidInputProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_INPUT"
-          },
-          "errors": {
-            "type": "array",
-            "maxItems": 10,
-            "items": {
-              "type": "object",
-              "required": [
-                "pointer",
-                "detail"
-              ],
-              "properties": {
-                "pointer": {
-                  "type": "string",
-                  "maxLength": 256
-                },
-                "detail": {
-                  "type": "string",
-                  "maxLength": 256
-                },
-                "code": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    ]
-  },
   "ManglarLineTooLargeProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/ManglarProblem"
+        "$ref": "#/components/schemas/Problem"
       },
       {
         "type": "object",
@@ -128935,27 +130344,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "ManglarOutcomeUnknownProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
-          },
-          "status": {
-            "const": 502
-          },
-          "code": {
-            "const": "OUTCOME_UNKNOWN"
-          }
-        }
-      }
-    ]
-  },
   "ManglarPatientDocument": {
     "type": "object",
     "required": [
@@ -129046,85 +130434,10 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "ManglarProblem": {
-    "type": "object",
-    "required": [
-      "type",
-      "status",
-      "title",
-      "code"
-    ],
-    "properties": {
-      "type": {
-        "type": "string",
-        "format": "uri"
-      },
-      "title": {
-        "type": "string"
-      },
-      "status": {
-        "type": "integer",
-        "minimum": 400,
-        "maximum": 599
-      },
-      "code": {
-        "type": "string"
-      },
-      "detail": {
-        "type": "string"
-      },
-      "instance": {
-        "type": "string",
-        "format": "uri-reference"
-      }
-    }
-  },
-  "ManglarRateLimitedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
-          },
-          "status": {
-            "const": 429
-          },
-          "code": {
-            "const": "RATE_LIMITED"
-          }
-        }
-      }
-    ]
-  },
-  "ManglarRequestTooLargeProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
-          },
-          "status": {
-            "const": 413
-          },
-          "code": {
-            "const": "REQUEST_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
   "ManglarSourceReservedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/ManglarProblem"
+        "$ref": "#/components/schemas/Problem"
       },
       {
         "type": "object",
@@ -129137,90 +130450,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "SOURCE_RESERVED"
-          }
-        }
-      }
-    ]
-  },
-  "ManglarUnauthorizedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
-          },
-          "status": {
-            "const": 401
-          },
-          "code": {
-            "const": "UNAUTHORIZED"
-          }
-        }
-      }
-    ]
-  },
-  "ManglarUnsupportedMediaTypeProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "UNSUPPORTED_MEDIA_TYPE"
-          }
-        }
-      }
-    ]
-  },
-  "ManglarUpstreamTimeoutProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
-          },
-          "status": {
-            "const": 504
-          },
-          "code": {
-            "const": "UPSTREAM_TIMEOUT"
-          }
-        }
-      }
-    ]
-  },
-  "ManglarUpstreamUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/ManglarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "UPSTREAM_UNAVAILABLE"
           }
         }
       }
@@ -129338,34 +130567,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "NativeConnectionPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/NativeConnectionPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "OrganizationId": {
     "type": "string",
     "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
@@ -129432,6 +130633,27 @@ export const schemaComponents = {
       }
     }
   },
+  "OutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
   "PageInfo": {
     "type": "object",
     "required": [
@@ -129473,6 +130695,368 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "PoliciaColombiaChallengeRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/policia-colombia/challenge-rejected"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "CHALLENGE_REJECTED"
+          }
+        }
+      }
+    ]
+  },
+  "PoliciaColombiaChallengeUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/policia-colombia/challenge-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "CHALLENGE_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "PoliciaColombiaDocumentNotSupportedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/policia-colombia/document-not-supported"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "DOCUMENT_NOT_SUPPORTED"
+          }
+        }
+      }
+    ]
+  },
+  "PoliciaColombiaJudicialRecord": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "documentType",
+          "documentNumber",
+          "fullName",
+          "judicialStatus",
+          "observedAt",
+          "details",
+          "identityStatus"
+        ],
+        "properties": {
+          "documentType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "CC"
+              },
+              {
+                "type": "string",
+                "const": "CE"
+              },
+              {
+                "type": "string",
+                "const": "PA"
+              },
+              {
+                "type": "string",
+                "const": "PPT"
+              },
+              {
+                "type": "string",
+                "const": "DP"
+              }
+            ]
+          },
+          "documentNumber": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,20}$"
+          },
+          "fullName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "judicialStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "no_pending_matters"
+              },
+              {
+                "type": "string",
+                "const": "not_currently_required"
+              },
+              {
+                "type": "string",
+                "const": "pending_matters"
+              },
+              {
+                "type": "string",
+                "const": "in_person_required"
+              },
+              {
+                "type": "string",
+                "const": "other_statement"
+              }
+            ]
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "The judicial statement as supplied by the source."
+          },
+          "identityStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "document_matched"
+              },
+              {
+                "type": "string",
+                "const": "unverified"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "documentType",
+          "documentNumber",
+          "fullName",
+          "identityStatus",
+          "judicialStatus",
+          "observedAt",
+          "details"
+        ],
+        "properties": {
+          "documentType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "CC"
+              },
+              {
+                "type": "string",
+                "const": "CE"
+              },
+              {
+                "type": "string",
+                "const": "PA"
+              },
+              {
+                "type": "string",
+                "const": "PPT"
+              },
+              {
+                "type": "string",
+                "const": "DP"
+              }
+            ]
+          },
+          "documentNumber": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,20}$"
+          },
+          "fullName": {
+            "type": "null"
+          },
+          "identityStatus": {
+            "type": "string",
+            "const": "unverified"
+          },
+          "judicialStatus": {
+            "type": "string",
+            "const": "unverified"
+          },
+          "observedAt": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "PoliciaColombiaJudicialResponseUnrecognizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/policia-colombia/judicial-response-unrecognized"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "JUDICIAL_RESPONSE_UNRECOGNIZED"
+          }
+        }
+      }
+    ]
+  },
+  "PoliciaColombiaJudicialSourceUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/policia-colombia/judicial-source-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "JUDICIAL_SOURCE_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "PoliciaColombiaLookupInProgressProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/policia-colombia/lookup-in-progress"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "LOOKUP_IN_PROGRESS"
+          }
+        }
+      }
+    ]
+  },
+  "PoliciaColombiaLookupJudicialRecordBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PPT"
+          },
+          {
+            "type": "string",
+            "const": "DP"
+          }
+        ]
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]{1,20}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "Problem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
   },
   "RaizAddressInUseFailure": {
     "type": "object",
@@ -170995,6 +172579,27 @@ export const schemaComponents = {
       }
     }
   },
+  "RateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
   "RequestTooLargeError": {
     "type": "object",
     "description": "A failed answer.",
@@ -171056,6 +172661,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/Empty"
       }
     }
+  },
+  "RequestTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "REQUEST_TOO_LARGE"
+          }
+        }
+      }
+    ]
   },
   "ResponseMetadata": {
     "type": "object",
@@ -171974,6 +173600,105 @@ export const schemaComponents = {
       "outcome": {
         "type": "string",
         "const": "noContract"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SisbenLookupClassificationBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "SisbenLookupClassificationResult": {
+    "type": "object",
+    "required": [
+      "source",
+      "registered",
+      "group",
+      "subgroup",
+      "observedAt",
+      "verification"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "const": "DNP-SISBEN-IV"
+      },
+      "registered": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "group": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[ABCD]$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "subgroup": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 3
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "observedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "verification": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "source_report"
+          },
+          {
+            "type": "string",
+            "const": "last_known"
+          },
+          {
+            "type": "string",
+            "const": "unavailable"
+          },
+          {
+            "type": "string",
+            "const": "unsupported_document"
+          }
+        ]
       }
     },
     "additionalProperties": false
@@ -173610,6 +175335,192 @@ export const schemaComponents = {
       }
     }
   },
+  "SuraNativeConnection": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "name",
+      "revision",
+      "status",
+      "actions",
+      "verifiedAt",
+      "expiresAt"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "revision": {
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "expired"
+          },
+          {
+            "type": "string",
+            "const": "revoked"
+          }
+        ]
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "use"
+            },
+            {
+              "type": "string",
+              "const": "manage"
+            },
+            {
+              "type": "string",
+              "const": "delegate"
+            }
+          ]
+        }
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expiresAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sync": {
+        "type": "object",
+        "required": [
+          "status",
+          "lastReceivedAt"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "disabled"
+              },
+              {
+                "type": "string",
+                "const": "pending"
+              },
+              {
+                "type": "string",
+                "const": "received"
+              },
+              {
+                "type": "string",
+                "const": "error"
+              },
+              {
+                "type": "string",
+                "const": "unavailable"
+              }
+            ]
+          },
+          "lastReceivedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "Synchronization status and last confirmed receipt visible to the connection manager."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraNativeConnectionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraNativeConnection"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraNativeConnectionPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SuraNativeConnectionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "SuraNoContract": {
     "type": "object",
     "required": [
@@ -175065,6 +176976,27 @@ export const schemaComponents = {
       }
     }
   },
+  "UnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
   "UnsupportedMediaTypeError": {
     "type": "object",
     "description": "A failed answer.",
@@ -175126,6 +177058,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/Empty"
       }
     }
+  },
+  "UnsupportedMediaTypeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_MEDIA_TYPE"
+          }
+        }
+      }
+    ]
   },
   "UpstreamTimeoutError": {
     "type": "object",
@@ -175189,6 +177142,27 @@ export const schemaComponents = {
       }
     }
   },
+  "UpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
   "UpstreamUnavailableError": {
     "type": "object",
     "description": "A failed answer.",
@@ -175250,6 +177224,27 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/Empty"
       }
     }
+  },
+  "UpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/Problem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
   },
   "ValidationIssue": {
     "type": "object",
@@ -178868,6 +180863,192 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "VisoftNativeConnection": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "name",
+      "revision",
+      "status",
+      "actions",
+      "verifiedAt",
+      "expiresAt"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "revision": {
+        "type": "string"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "expired"
+          },
+          {
+            "type": "string",
+            "const": "revoked"
+          }
+        ]
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "use"
+            },
+            {
+              "type": "string",
+              "const": "manage"
+            },
+            {
+              "type": "string",
+              "const": "delegate"
+            }
+          ]
+        }
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expiresAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sync": {
+        "type": "object",
+        "required": [
+          "status",
+          "lastReceivedAt"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "disabled"
+              },
+              {
+                "type": "string",
+                "const": "pending"
+              },
+              {
+                "type": "string",
+                "const": "received"
+              },
+              {
+                "type": "string",
+                "const": "error"
+              },
+              {
+                "type": "string",
+                "const": "unavailable"
+              }
+            ]
+          },
+          "lastReceivedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "Synchronization status and last confirmed receipt visible to the connection manager."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftNativeConnectionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftNativeConnection"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftNativeConnectionPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftNativeConnectionPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
   },
   "VisoftPatient": {
     "type": "object",
@@ -183088,6 +185269,225 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "IntegrationsAdresAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+        "description": "The identifier accepted by the ADRES form, sent as a string. Preserve leading zeros and any uppercase letters."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "NU"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          }
+        ],
+        "default": "CC",
+        "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC."
+      },
+      "countryCode": {
+        "type": "string",
+        "const": "CO",
+        "description": "ISO country code of the issuing country. Currently Colombia."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsAdresConnectionsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsAdresConnectionsCreateInput": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsAdresConnectionsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsPoliciaColombiaConnectionsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsPoliciaColombiaConnectionsCreateInput": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsPoliciaColombiaConnectionsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsPoliciaColombiaJudicialRecordsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PPT"
+          },
+          {
+            "type": "string",
+            "const": "DP"
+          }
+        ]
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]{1,20}$"
+      }
+    },
+    "additionalProperties": false
+  },
   "IntegrationsSanitasAffiliationsLookupInput": {
     "type": "object",
     "required": [
@@ -183144,6 +185544,88 @@ export const schemaComponents = {
         ]
       }
     },
+    "additionalProperties": false
+  },
+  "IntegrationsSisbenClassificationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSisbenConnectionsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSisbenConnectionsCreateInput": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSisbenConnectionsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection id."
+      }
+    },
+    "required": [
+      "connectionId"
+    ],
     "additionalProperties": false
   },
   "IntegrationsSuraAffiliationsLookupInput": {

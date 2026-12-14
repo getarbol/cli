@@ -108,8 +108,45 @@ export const resultSchemas: Record<string, object> = {
   "agenda.waitlist.update": {
     "$ref": "#/components/schemas/AgendaWaitlistEntry"
   },
+  "integrations.adres.affiliations.lookup": {
+    "$ref": "#/components/schemas/AdresAffiliationLookup"
+  },
+  "integrations.adres.connections.create": {
+    "$ref": "#/components/schemas/ConnectionInvitation"
+  },
+  "integrations.adres.connections.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "integrations.adres.connections.list": {
+    "$ref": "#/components/schemas/NativeConnectionPage"
+  },
+  "integrations.policia-colombia.connections.create": {
+    "$ref": "#/components/schemas/ConnectionInvitation"
+  },
+  "integrations.policia-colombia.connections.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "integrations.policia-colombia.connections.list": {
+    "$ref": "#/components/schemas/NativeConnectionPage"
+  },
+  "integrations.policia-colombia.judicialRecords.lookup": {
+    "$ref": "#/components/schemas/PoliciaColombiaJudicialRecord",
+    "description": "A matching source document does not authenticate the bearer. A judicial statement describes pending matters as of its observation time."
+  },
   "integrations.sanitas.affiliations.lookup": {
     "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
+  },
+  "integrations.sisben.classifications.lookup": {
+    "$ref": "#/components/schemas/SisbenLookupClassificationResult"
+  },
+  "integrations.sisben.connections.create": {
+    "$ref": "#/components/schemas/ConnectionInvitation"
+  },
+  "integrations.sisben.connections.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
+  "integrations.sisben.connections.list": {
+    "$ref": "#/components/schemas/NativeConnectionPage"
   },
   "integrations.sura.affiliations.lookup": {
     "$ref": "#/components/schemas/SuraLookupEligibilityResult"
@@ -124,7 +161,7 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/DeletedObject"
   },
   "integrations.sura.connections.list": {
-    "$ref": "#/components/schemas/NativeConnectionPage"
+    "$ref": "#/components/schemas/SuraNativeConnectionPage"
   },
   "integrations.sura.copays.lookup": {
     "$ref": "#/components/schemas/SuraLookupCopayHistoryResult"
@@ -160,7 +197,7 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/DeletedObject"
   },
   "integrations.visoft.connections.list": {
-    "$ref": "#/components/schemas/NativeConnectionPage"
+    "$ref": "#/components/schemas/VisoftNativeConnectionPage"
   },
   "integrations.visoft.contracts.list": {
     "$ref": "#/components/schemas/VisoftContractPage"
