@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { discover, workosEndpoints } from '../src/discovery';
 
 const API = 'https://api.getarbol.com';
-const ISSUER = 'https://api.workos.com/user_management/client_01ENVIRONMENT';
+const ISSUER = 'https://mango.getarbol.com/user_management/client_01ENVIRONMENT';
 const CLIENT = {
   client_id: 'client_01ARBOLCLI',
   client_name: 'Arbol CLI',
@@ -35,20 +35,21 @@ describe('discovery', () => {
 
   test("takes the endpoints from the issuer's origin and the keys from its client", () => {
     expect(workosEndpoints(ISSUER)).toEqual({
-      device: 'https://api.workos.com/user_management/authorize/device',
-      authenticate: 'https://api.workos.com/user_management/authenticate',
-      logout: 'https://api.workos.com/user_management/sessions/logout',
-      jwks: 'https://api.workos.com/sso/jwks/client_01ENVIRONMENT',
+      device: 'https://mango.getarbol.com/user_management/authorize/device',
+      authenticate: 'https://mango.getarbol.com/user_management/authenticate',
+      logout: 'https://mango.getarbol.com/user_management/sessions/logout',
+      jwks: 'https://mango.getarbol.com/sso/jwks/client_01ENVIRONMENT',
     });
   });
 
   test('refuses an issuer that is missing or not a WorkOS one over HTTPS', async () => {
     for (const issuer of [
       undefined,
+      'https://mango.getarbol.com.example.org/user_management/client_01ENVIRONMENT',
       'https://id.getarbol.com',
       'https://untrusted.invalid/user_management/client_01ENVIRONMENT',
-      'http://api.workos.com/user_management/client_01ENVIRONMENT',
-      'https://user@api.workos.com/user_management/client_01ENVIRONMENT',
+      'http://mango.getarbol.com/user_management/client_01ENVIRONMENT',
+      'https://user@mango.getarbol.com/user_management/client_01ENVIRONMENT',
       `${ISSUER}?x=1`,
       `${ISSUER}/`,
     ]) {

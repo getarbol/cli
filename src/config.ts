@@ -5,7 +5,7 @@ export const ORGANIZATION_ID = /^org_[A-Za-z0-9]+$/;
 
 /** How to sign in to one Arbol API, as the API itself describes it (`./discovery`). */
 export interface AuthConfig {
-  /** Who signs WorkOS's access tokens: `https://api.workos.com/user_management/client_…`. */
+  /** Who signs WorkOS's access tokens: `https://mango.getarbol.com/user_management/client_…`. */
   issuer: string;
   /** The CLI's AuthKit application (a public client, with no secret). */
   clientId: string;

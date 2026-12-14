@@ -46,7 +46,8 @@ export function workosEndpoints(issuer: unknown) {
   }
   const url = new URL(issuer);
   const environmentClient = ISSUER_PATH.exec(url.pathname)?.[1];
-  if (url.origin !== 'https://api.workos.com' || !environmentClient || issuer !== `${url.origin}${url.pathname}`) {
+  const trusted = url.origin === 'https://mango.getarbol.com' || url.origin === 'https://api.workos.com';
+  if (!trusted || !environmentClient || issuer !== `${url.origin}${url.pathname}`) {
     return null;
   }
   return {
