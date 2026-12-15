@@ -253,7 +253,8 @@ export const commands = {
                 "documentNumber": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                     },
                     {
                       "type": "null"
@@ -281,7 +282,8 @@ export const commands = {
                 "document": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                     },
                     {
                       "type": "null"
@@ -2411,7 +2413,8 @@ export const commands = {
                 "documentNumber": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                     },
                     {
                       "type": "null"
@@ -2439,7 +2442,8 @@ export const commands = {
                 "document": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                     },
                     {
                       "type": "null"
@@ -2626,7 +2630,7 @@ export const commands = {
         "flag": "document-number",
         "kind": "string",
         "required": false,
-        "description": "Exact patient document number; normalized for matching, with documentType needed when multiple types share the number."
+        "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
       },
       {
         "name": "documentType",
@@ -2667,7 +2671,7 @@ export const commands = {
       "properties": {
         "documentNumber": {
           "type": "string",
-          "description": "Exact patient document number; normalized for matching, with documentType needed when multiple types share the number."
+          "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
         },
         "documentType": {
           "type": "string",
@@ -5752,7 +5756,8 @@ export const commands = {
             "documentNumber": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                 },
                 {
                   "type": "null"
@@ -5780,7 +5785,8 @@ export const commands = {
             "document": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                 },
                 {
                   "type": "null"
@@ -6101,7 +6107,8 @@ export const commands = {
             "documentNumber": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                 },
                 {
                   "type": "null"
@@ -6129,7 +6136,8 @@ export const commands = {
             "document": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                 },
                 {
                   "type": "null"
@@ -9922,6 +9930,3164 @@ export const commands = {
     },
     "title": "List provider connections",
     "description": "List connections visible to this member with their available actions.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic appointment-contacts list": {
+    "operation": "integrations.oficlinic.appointmentContacts.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:agenda:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "appointmentContacts",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The appointment date in Colombia, as YYYY-MM-DD."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+          "default": 50
+        }
+      },
+      "required": [
+        "date"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List appointment contacts",
+    "description": "List the assigned appointments of one date in the clinic's reception agenda export (Detalle Agendas Excel), by start time, for appointment reminders: the appointment number (CAS), when it starts, the office, service and professional, how to greet the patient (first given name and first surname) and the patient's first Colombian mobile number (the main phone before the others), or null when the export holds none. Document numbers, addresses, birth dates, notes and clinical data are never returned. For machine credentials holding this scope only. A login the provider does not grant the export answers REPORT_NOT_GRANTED, never an empty day. Page with pageInfo.nextCursor.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic appointment-report get": {
+    "operation": "integrations.oficlinic.appointmentReport.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:agenda:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "appointmentReport",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      {
+        "name": "report",
+        "flag": "report",
+        "kind": "string",
+        "required": true,
+        "description": "The reception report to read.",
+        "choices": [
+          "agendaDetail",
+          "printedAgenda",
+          "appointmentTiming"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The appointment date in Colombia, as YYYY-MM-DD."
+        },
+        "report": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "agendaDetail"
+            },
+            {
+              "type": "string",
+              "const": "printedAgenda"
+            },
+            {
+              "type": "string",
+              "const": "appointmentTiming"
+            }
+          ],
+          "description": "The reception report to read."
+        }
+      },
+      "required": [
+        "date",
+        "report"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get appointment report",
+    "description": "Inspect the column labels and table row count of one authorized appointment report for one date. Unrecognized column labels are null. Row count includes headings, repeated headings and totals. No patient values are returned.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic appointments cancel": {
+    "operation": "integrations.oficlinic.appointments.cancel",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "appointments",
+      "cancel"
+    ],
+    "pathField": "appointmentId",
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment.",
+        "choices": [
+          true
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "confirm",
+        "cancellation",
+        "appointmentId"
+      ],
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment."
+        },
+        "cancellation": {
+          "type": "object",
+          "required": [
+            "reason",
+            "observations"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+            },
+            "observations": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+              "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Why it is cancelled."
+        },
+        "appointmentId": {
+          "type": "string",
+          "pattern": "^[0-9]{1,15}$",
+          "description": "The CAS of one of the patient's assigned appointments, from lookupPatient."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Cancel an appointment",
+    "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by document type and number, as lookupPatient resolves them. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic appointments create": {
+    "operation": "integrations.oficlinic.appointments.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "appointments",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "slotId",
+        "flag": "slot-id",
+        "kind": "string",
+        "required": true,
+        "description": "A slot id from searchBookingSlots in the same flow."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": false,
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+      },
+      {
+        "name": "planId",
+        "flag": "plan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A plan of the payer, from getPayer."
+      },
+      {
+        "name": "subplanId",
+        "flag": "subplan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A subplan of the plan, from getPayer with planId."
+      },
+      {
+        "name": "contractId",
+        "flag": "contract-id",
+        "kind": "string",
+        "required": false,
+        "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+      },
+      {
+        "name": "observations",
+        "flag": "observations",
+        "kind": "string",
+        "required": false,
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "confirm",
+        "flowId",
+        "slotId",
+        "documentType",
+        "documentNumber",
+        "planId",
+        "subplanId",
+        "classification"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
+        },
+        "flowId": {
+          "type": "string",
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+        },
+        "slotId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A slot id from searchBookingSlots in the same flow."
+        },
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only."
+        },
+        "payerId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+        },
+        "planId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A plan of the payer, from getPayer."
+        },
+        "subplanId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A subplan of the plan, from getPayer with planId."
+        },
+        "contractId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+        },
+        "classification": {
+          "type": "object",
+          "required": [
+            "affiliateType",
+            "regime"
+          ],
+          "properties": {
+            "affiliateType": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+            },
+            "regime": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+            },
+            "relationship": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+              "default": null
+            },
+            "salaryRange": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+              "default": null
+            },
+            "listStatus": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+              "default": null
+            },
+            "programId": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+            },
+            "attentionTypeId": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
+            },
+            "purposeId": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+              "default": "10"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
+        },
+        "billing": {
+          "type": "object",
+          "required": [
+            "tariff",
+            "billPrivately",
+            "billCopayments",
+            "enteredCopayment",
+            "copaymentPercentage",
+            "maxCopayment",
+            "indicatedModeratorFee",
+            "exempt",
+            "courtOrder",
+            "markExempt"
+          ],
+          "properties": {
+            "tariff": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+            },
+            "billPrivately": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pFacturarParticular."
+            },
+            "billCopayments": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pFacturarCopagos."
+            },
+            "enteredCopayment": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pCopagoDigitado."
+            },
+            "copaymentPercentage": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+            },
+            "maxCopayment": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pMaxCopago."
+            },
+            "indicatedModeratorFee": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pvlrCuotaModeradoraIndicada."
+            },
+            "exempt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pExento."
+            },
+            "courtOrder": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pTutela."
+            },
+            "markExempt": {
+              "type": "boolean",
+              "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
+        },
+        "referral": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "requestingProfessionalId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pProfeSol; empty when null.",
+              "default": null
+            },
+            "authorizationNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z-]{1,30}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+              "default": null
+            },
+            "requestedByUser": {
+              "type": "boolean",
+              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
+        },
+        "observations": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create an appointment",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that searchBookingSlots offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's flowId and slotId; the patient's documentType and documentNumber; the payer's planId and subplanId (getPayer, getPayer (with planId)); and in classification the patient's regime and affiliateType (listCatalog (kind regime), listCatalog (kind affiliateType)) and, for copayments, salaryRange (listCatalog (kind salaryRange)). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: contractId when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.listStatus when the payer uses an attention list; a classification.salaryRange the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by document type and number, as lookupPatient resolves them; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check lookupPatient with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic appointments reschedule": {
+    "operation": "integrations.oficlinic.appointments.reschedule",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "appointments",
+      "reschedule"
+    ],
+    "pathField": "appointmentId",
+    "fields": [
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "slotId",
+        "flag": "slot-id",
+        "kind": "string",
+        "required": true,
+        "description": "A slot id from searchBookingSlots in the same flow."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": false,
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+      },
+      {
+        "name": "planId",
+        "flag": "plan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A plan of the payer, from getPayer."
+      },
+      {
+        "name": "subplanId",
+        "flag": "subplan-id",
+        "kind": "string",
+        "required": true,
+        "description": "A subplan of the plan, from getPayer with planId."
+      },
+      {
+        "name": "contractId",
+        "flag": "contract-id",
+        "kind": "string",
+        "required": false,
+        "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+      },
+      {
+        "name": "observations",
+        "flag": "observations",
+        "kind": "string",
+        "required": false,
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "confirm",
+        "flowId",
+        "slotId",
+        "documentType",
+        "documentNumber",
+        "planId",
+        "subplanId",
+        "classification",
+        "cancellation",
+        "appointmentId"
+      ],
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
+        },
+        "flowId": {
+          "type": "string",
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+        },
+        "slotId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A slot id from searchBookingSlots in the same flow."
+        },
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only."
+        },
+        "payerId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+        },
+        "planId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A plan of the payer, from getPayer."
+        },
+        "subplanId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A subplan of the plan, from getPayer with planId."
+        },
+        "contractId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+        },
+        "classification": {
+          "type": "object",
+          "required": [
+            "affiliateType",
+            "regime"
+          ],
+          "properties": {
+            "affiliateType": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+            },
+            "regime": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+            },
+            "relationship": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+              "default": null
+            },
+            "salaryRange": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+              "default": null
+            },
+            "listStatus": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+              "default": null
+            },
+            "programId": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+            },
+            "attentionTypeId": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
+            },
+            "purposeId": {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z._-]{1,32}$",
+              "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+              "default": "10"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
+        },
+        "billing": {
+          "type": "object",
+          "required": [
+            "tariff",
+            "billPrivately",
+            "billCopayments",
+            "enteredCopayment",
+            "copaymentPercentage",
+            "maxCopayment",
+            "indicatedModeratorFee",
+            "exempt",
+            "courtOrder",
+            "markExempt"
+          ],
+          "properties": {
+            "tariff": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+              "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+            },
+            "billPrivately": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pFacturarParticular."
+            },
+            "billCopayments": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pFacturarCopagos."
+            },
+            "enteredCopayment": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pCopagoDigitado."
+            },
+            "copaymentPercentage": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+            },
+            "maxCopayment": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pMaxCopago."
+            },
+            "indicatedModeratorFee": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pvlrCuotaModeradoraIndicada."
+            },
+            "exempt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pExento."
+            },
+            "courtOrder": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pTutela."
+            },
+            "markExempt": {
+              "type": "boolean",
+              "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
+        },
+        "referral": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "requestingProfessionalId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pProfeSol; empty when null.",
+              "default": null
+            },
+            "authorizationNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z-]{1,30}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+              "default": null
+            },
+            "requestedByUser": {
+              "type": "boolean",
+              "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
+        },
+        "observations": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+          "default": null
+        },
+        "cancellation": {
+          "type": "object",
+          "required": [
+            "reason",
+            "observations"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+            },
+            "observations": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+              "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Why the original is cancelled."
+        },
+        "appointmentId": {
+          "type": "string",
+          "pattern": "^[0-9]{1,15}$",
+          "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Reschedule an appointment",
+    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by document type and number (its CAS, serviceNumber in lookupPatient); the cancellation reason must be exactly one listCatalog (kind cancellationReason) answers; the new slot is booked first exactly as createAppointment books it, from the same input: the new slot's flowId and slotId, the patient's document, the payer's planId and subplanId, and in classification the patient's regime, affiliateType and, for copayments, salaryRange. The service resolves the payer, program, attention type, purpose, contract and billing with its tariff from the flow and the provider's own data, as createAppointment describes; BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved, nothing was written and the original is untouched: send it and repeat. Only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the identical request is repeated, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic booking-professionals list": {
+    "operation": "integrations.oficlinic.bookingProfessionals.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "bookingProfessionals",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "A payer id from listPayers."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "A service id, such as one searchServices answers."
+      },
+      {
+        "name": "programId",
+        "flag": "program-id",
+        "kind": "string",
+        "required": true,
+        "description": "A program id from listCatalog (kind program)."
+      },
+      {
+        "name": "attentionTypeId",
+        "flag": "attention-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "payerId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from listPayers."
+        },
+        "serviceId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id, such as one searchServices answers."
+        },
+        "programId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A program id from listCatalog (kind program)."
+        },
+        "attentionTypeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "payerId",
+        "serviceId",
+        "programId",
+        "attentionTypeId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List booking professionals",
+    "description": "List the professionals e-Oficlinic schedules for one service (LISTAR_PROFESIONALES_AGENDA) and open an availability flow for that payer, service, program and attention type; every item carries the flowId the next steps take (listBookingRooms, searchBookingSlots, searchBookingSlots, then createAppointment). The flow keeps, server-side, the provider's own flow identifier its booking screen generates; no slot is locked or reserved by listing. The payer must be one listPayers answers, or PAYER_NOT_FOUND. The program and attention type come from listCatalog (kind program), or BOOKING_OPTION_NOT_FOUND; an attention type whose source unit count is not exactly one answers PROGRAM_UNITS_NOT_SUPPORTED, since multi-unit programs are not supported. The flow expires 30 minutes after this first list. Use a configured service id (searchServices, or searchServices with professionalId). An empty list means the provider schedules no professional for that service now. Pass pageInfo.nextCursor with the same filters for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic booking-rooms list": {
+    "operation": "integrations.oficlinic.bookingRooms.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "bookingRooms",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "flowId",
+        "flag": "flow-id",
+        "kind": "string",
+        "required": true,
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": true,
+        "description": "A professional id listBookingProfessionals offered in the flow."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "flowId": {
+          "type": "string",
+          "pattern": "^bf_[a-z2-7]{16}$",
+          "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+        },
+        "professionalId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id listBookingProfessionals offered in the flow."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "flowId",
+        "professionalId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List booking rooms",
+    "description": "List the rooms where e-Oficlinic schedules one professional for the flow's service (LISTAR_CONSULTORIOSxPROFE_AGENDA). The professional must be one listBookingProfessionals offered in the same flow, or SELECTION_NOT_AVAILABLE; an expired or unknown flow answers SELECTION_EXPIRED. Read-only: nothing is locked. Pass pageInfo.nextCursor with the same filters for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic booking-slots search": {
+    "operation": "integrations.oficlinic.bookingSlots.search",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "bookingSlots",
+      "search"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "payerId",
+        "flag": "payer-id",
+        "kind": "string",
+        "required": true,
+        "description": "A payer id from listPayers."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "A service id, such as one searchServices answers."
+      },
+      {
+        "name": "programId",
+        "flag": "program-id",
+        "kind": "string",
+        "required": true,
+        "description": "A program id from listCatalog (kind program)."
+      },
+      {
+        "name": "attentionTypeId",
+        "flag": "attention-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
+      },
+      {
+        "name": "professionalIds",
+        "flag": "professional-ids",
+        "kind": "list",
+        "required": false,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+        "default": []
+      },
+      {
+        "name": "roomIds",
+        "flag": "room-ids",
+        "kind": "list",
+        "required": false,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+        "default": []
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": false,
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
+      },
+      {
+        "name": "slotsPerRoom",
+        "flag": "slots-per-room",
+        "kind": "integer",
+        "required": false,
+        "description": "The most slots answered for each room, nearest first.",
+        "default": 3
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "payerId",
+        "serviceId",
+        "programId",
+        "attentionTypeId"
+      ],
+      "properties": {
+        "payerId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from listPayers."
+        },
+        "serviceId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id, such as one searchServices answers."
+        },
+        "programId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A program id from listCatalog (kind program)."
+        },
+        "attentionTypeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
+        },
+        "professionalIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "A professional id an earlier search or list answered."
+          },
+          "maxItems": 20,
+          "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+          "default": []
+        },
+        "roomIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "A room id an earlier search or list answered."
+          },
+          "maxItems": 20,
+          "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+          "default": []
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
+        },
+        "slotsPerRoom": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "The most slots answered for each room, nearest first.",
+          "default": 3
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Search booking slots",
+    "description": "Find the nearest real slots e-Oficlinic offers for one payer, service, program and attention type, in one call: it opens an availability flow, reads the professionals the provider schedules for the service, their rooms and each combination's agenda days, then the slots of the earliest days, and answers up to slotsPerRoom future slots for each room with the professional, the room, the day and the flowId and slotId that book it. Use it instead of walking listBookingProfessionals and listBookingRooms yourself. Without from it starts today in Colombia; for one requested day pass that day as both from and to. professionalIds keeps a named professional; roomIds keeps the rooms of one site, since a room is the place of care and this provider names the site only in the room's name. dates lists every agenda day with availability found in those days, at most 60, so another date can be offered and searched next. Slots already past are left out. complete false means a bound stopped the search early (at most 40 professionals, 60 professional and room combinations, 16 agenda days read for slots, and 8 seconds): narrow the filters, and never present the result as the nearest. An empty slots list concerns this payer, service and filters only. The payer must be one listPayers answers, or PAYER_NOT_FOUND; the program and attention type come from listCatalog (kind program), or BOOKING_OPTION_NOT_FOUND, and an attention type that is not exactly one unit answers PROGRAM_UNITS_NOT_SUPPORTED. Read-only: nothing is locked or reserved. The flow expires 30 minutes after the search; for createAppointment or rescheduleAppointment, copy the selected slot's flowId and slotId verbatim.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic catalogs list": {
+    "operation": "integrations.oficlinic.catalogs.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "catalogs",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "kind",
+        "flag": "kind",
+        "kind": "string",
+        "required": true,
+        "description": "Which list to read. affiliateType and salaryRange are listed for one regime, so they need regimeId.",
+        "choices": [
+          "program",
+          "regime",
+          "affiliateType",
+          "salaryRange",
+          "relationship",
+          "cancellationReason",
+          "documentType",
+          "gender",
+          "zone",
+          "municipality",
+          "consentForm"
+        ]
+      },
+      {
+        "name": "regimeId",
+        "flag": "regime-id",
+        "kind": "string",
+        "required": false,
+        "description": "A regime id, only and always for affiliateType and salaryRange."
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Words the value's name must contain."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "program"
+            },
+            {
+              "type": "string",
+              "const": "regime"
+            },
+            {
+              "type": "string",
+              "const": "affiliateType"
+            },
+            {
+              "type": "string",
+              "const": "salaryRange"
+            },
+            {
+              "type": "string",
+              "const": "relationship"
+            },
+            {
+              "type": "string",
+              "const": "cancellationReason"
+            },
+            {
+              "type": "string",
+              "const": "documentType"
+            },
+            {
+              "type": "string",
+              "const": "gender"
+            },
+            {
+              "type": "string",
+              "const": "zone"
+            },
+            {
+              "type": "string",
+              "const": "municipality"
+            },
+            {
+              "type": "string",
+              "const": "consentForm"
+            }
+          ],
+          "description": "Which list to read. affiliateType and salaryRange are listed for one regime, so they need regimeId."
+        },
+        "regimeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A regime id, only and always for affiliateType and salaryRange."
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Words the value's name must contain."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List the valid values of a field",
+    "description": "List the values e-Oficlinic accepts for one field of a patient, a booking or a cancellation, as its own forms offer them: program (with its attention types; only a bookable one can be booked), regime, affiliateType and salaryRange (both for one regimeId), relationship, cancellationReason, documentType, gender, zone, municipality and consentForm. q keeps the names that hold the words, accents ignored, or the exact id. It shows what the provider accepts, never which value applies to a patient: that is the clinic's decision. Pass pageInfo.nextCursor with the same filters for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic daily-roster list": {
+    "operation": "integrations.oficlinic.dailyRoster.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:agenda:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "dailyRoster",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": true,
+        "description": "The professional's provider id, from listProfessionals."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "The appointment date in Colombia, as YYYY-MM-DD."
+        },
+        "professionalId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The professional's provider id, from listProfessionals."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "required": [
+        "date",
+        "professionalId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get daily roster",
+    "description": "Read the e-Oficlinic daily patient roster for one professional and one date in Colombia. For authorized clinic staff only. Returns scheduled time, appointment number, patient display name, service and location. A vacant slot is not an appointment. Use the professional's id from listProfessionals. Page through the same professional and date with pageInfo.nextCursor; results do not cover other professionals or sites.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic patients correct": {
+    "operation": "integrations.oficlinic.patients.correct",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:patients:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "patients",
+      "correct"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+      },
+      {
+        "name": "address",
+        "flag": "address",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed residence address, when it changes."
+      },
+      {
+        "name": "municipalityId",
+        "flag": "municipality-id",
+        "kind": "string",
+        "required": false,
+        "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+      },
+      {
+        "name": "zoneId",
+        "flag": "zone-id",
+        "kind": "string",
+        "required": false,
+        "description": "The residence zone code from the provider's catalog, when it changes."
+      },
+      {
+        "name": "phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed contact phone, when it changes."
+      },
+      {
+        "name": "secondaryPhone",
+        "flag": "secondary-phone",
+        "kind": "string",
+        "required": false,
+        "description": "Another confirmed contact phone, when it changes or the record has none."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+      },
+      {
+        "name": "regimeId",
+        "flag": "regime-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed regime code."
+      },
+      {
+        "name": "affiliateTypeId",
+        "flag": "affiliate-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      {
+        "name": "relationshipId",
+        "flag": "relationship-id",
+        "kind": "string",
+        "required": false,
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      {
+        "name": "salaryRangeId",
+        "flag": "salary-range-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "The authorized person confirmed the patient's identity and asked to save these details.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "regimeId",
+        "affiliateTypeId",
+        "salaryRangeId",
+        "confirm"
+      ],
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only."
+        },
+        "birthDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "The confirmed residence address, when it changes."
+        },
+        "municipalityId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+        },
+        "zoneId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The residence zone code from the provider's catalog, when it changes."
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "The confirmed contact phone, when it changes."
+        },
+        "secondaryPhone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "Another confirmed contact phone, when it changes or the record has none."
+        },
+        "email": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "maxLength": 120,
+          "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+        },
+        "regimeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed regime code."
+        },
+        "affiliateTypeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed affiliate type code for this regime."
+        },
+        "relationshipId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+        },
+        "salaryRangeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed salary range code for this regime."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "The authorized person confirmed the patient's identity and asked to save these details."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a patient's contact details",
+    "description": "Update the contact details or birth date of one patient already registered in e-Oficlinic, found by document type and number as lookupPatient finds them: phone, other phone, e-mail, address with its municipality and zone, and birth date. Use only with the patient's or an authorized representative's explicit confirmation of the new details. Send only what changes, plus the patient's regime, affiliate type, salary range and, when required, relationship, which the provider's form re-saves on every edit: the same clinic-confirmed classification a booking uses. Names and the document are never changed. updated means a fresh read of the record shows every requested value; unchanged means the record already held them and nothing was sent. Repeating the identical request the same day is safe and never sends again: after OUTCOME_UNKNOWN it reads the record and answers updated only when the values are there; another day the record is read afresh and only an edit it does not show yet is sent. PATIENT_RECORD_INCOMPLETE means the saved record lacks a value the form requires: give a missing birth date, address or phone, or hand the change to staff. The edit branch is mapped from the provider's own screen and still needs its first live receipt.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic patients create": {
+    "operation": "integrations.oficlinic.patients.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:patients:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "patients",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "firstGivenName",
+        "flag": "first-given-name",
+        "kind": "string",
+        "required": true,
+        "description": "First legal given name."
+      },
+      {
+        "name": "secondGivenName",
+        "flag": "second-given-name",
+        "kind": "string",
+        "required": false,
+        "description": "Other legal given names, if any."
+      },
+      {
+        "name": "firstFamilyName",
+        "flag": "first-family-name",
+        "kind": "string",
+        "required": true,
+        "description": "First legal surname."
+      },
+      {
+        "name": "secondFamilyName",
+        "flag": "second-family-name",
+        "kind": "string",
+        "required": false,
+        "description": "Other legal surnames, if any."
+      },
+      {
+        "name": "birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed birth date in YYYY-MM-DD."
+      },
+      {
+        "name": "genderId",
+        "flag": "gender-id",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed code from the provider's gender catalog."
+      },
+      {
+        "name": "municipalityId",
+        "flag": "municipality-id",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed municipality code from the provider's catalog."
+      },
+      {
+        "name": "zoneId",
+        "flag": "zone-id",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed code from the provider's residence zone catalog."
+      },
+      {
+        "name": "address",
+        "flag": "address",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed residence address."
+      },
+      {
+        "name": "phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": true,
+        "description": "The confirmed contact phone."
+      },
+      {
+        "name": "secondaryPhone",
+        "flag": "secondary-phone",
+        "kind": "string",
+        "required": false,
+        "description": "Another confirmed contact phone, when the patient gives one."
+      },
+      {
+        "name": "email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "The confirmed contact e-mail, when the patient has one."
+      },
+      {
+        "name": "regimeId",
+        "flag": "regime-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed regime code."
+      },
+      {
+        "name": "affiliateTypeId",
+        "flag": "affiliate-type-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      {
+        "name": "relationshipId",
+        "flag": "relationship-id",
+        "kind": "string",
+        "required": false,
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      {
+        "name": "salaryRangeId",
+        "flag": "salary-range-id",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      {
+        "name": "confirm",
+        "flag": "confirm",
+        "kind": "boolean",
+        "required": true,
+        "description": "The authorized person confirmed the patient's identity and the details to save.",
+        "choices": [
+          true
+        ]
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "firstGivenName",
+        "firstFamilyName",
+        "birthDate",
+        "genderId",
+        "municipalityId",
+        "zoneId",
+        "address",
+        "phone",
+        "regimeId",
+        "affiliateTypeId",
+        "salaryRangeId",
+        "confirm"
+      ],
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only."
+        },
+        "firstGivenName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "First legal given name."
+        },
+        "secondGivenName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "Other legal given names, if any."
+        },
+        "firstFamilyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "First legal surname."
+        },
+        "secondFamilyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "Other legal surnames, if any."
+        },
+        "birthDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The confirmed birth date in YYYY-MM-DD."
+        },
+        "genderId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The confirmed code from the provider's gender catalog."
+        },
+        "municipalityId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The confirmed municipality code from the provider's catalog."
+        },
+        "zoneId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The confirmed code from the provider's residence zone catalog."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+          "description": "The confirmed residence address."
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "The confirmed contact phone."
+        },
+        "secondaryPhone": {
+          "type": "string",
+          "pattern": "^\\+?[0-9]{7,15}$",
+          "description": "Another confirmed contact phone, when the patient gives one."
+        },
+        "email": {
+          "type": "string",
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "maxLength": 120,
+          "description": "The confirmed contact e-mail, when the patient has one."
+        },
+        "regimeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed regime code."
+        },
+        "affiliateTypeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed affiliate type code for this regime."
+        },
+        "relationshipId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+        },
+        "salaryRangeId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "The clinic-confirmed salary range code for this regime."
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true,
+          "description": "The authorized person confirmed the patient's identity and the details to save."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a patient",
+    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. documentType is a code the clinic's catalog lists (listCatalog with kind documentType); before registering a child or a young adult, look the number up with the other usual types too, since the same person may already be registered under RC, TI or CC. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with lookupPatient and must not be sent again. The result contains no patient data. Verify the saved patient with lookupPatient before attempting a booking. The submission follows the live-verified Cardiología scheduling form.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic patients lookup": {
+    "operation": "integrations.oficlinic.patients.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:patients:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "patients",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The document number, digits only."
+      },
+      {
+        "name": "appointments",
+        "flag": "appointments",
+        "kind": "list",
+        "required": false,
+        "description": "The histories to read with the patient; the assigned appointments when left out.",
+        "choices": [
+          "assigned",
+          "cancelled",
+          "absence",
+          "legalized"
+        ],
+        "default": [
+          "assigned"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$",
+          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{3,15}$",
+          "description": "The document number, digits only."
+        },
+        "appointments": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "assigned"
+              },
+              {
+                "type": "string",
+                "const": "cancelled"
+              },
+              {
+                "type": "string",
+                "const": "absence"
+              },
+              {
+                "type": "string",
+                "const": "legalized"
+              }
+            ],
+            "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category."
+          },
+          "maxItems": 4,
+          "uniqueItems": true,
+          "description": "The histories to read with the patient; the assigned appointments when left out.",
+          "default": [
+            "assigned"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up a patient and their appointments",
+    "description": "Look up one patient by document type and number, with their appointments in the same answer. The document goes in the body, never in a URL. found answers the saved record and, for each status in appointments, its history: assigned (the default), cancelled, absence (no-show) or legalized, a provider category that does not prove attendance. In an appointment, serviceNumber is the CAS that rescheduling and cancelling take. A history with available false could not be read: say so, never that the patient has no appointments. not_found answers only the provider's explicit negative for that type and number; the same person may be registered under another type, such as a child's RC or TI. DOCUMENT_TYPE_NOT_LISTED means the clinic's catalog does not list the type, so nothing was read. Any other failure is not evidence that the patient is absent. This verifies neither payer rights nor the identity of who presents the document.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic payers get": {
+    "operation": "integrations.oficlinic.payers.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "payers",
+      "get"
+    ],
+    "pathField": "payerId",
+    "fields": [
+      {
+        "name": "planId",
+        "flag": "plan-id",
+        "kind": "string",
+        "required": false,
+        "description": "A plan id of the payer, to read its subplans."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "payerId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A payer id from listPayers."
+        },
+        "planId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A plan id of the payer, to read its subplans."
+        }
+      },
+      "required": [
+        "payerId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a payer",
+    "description": "Get one payer with everything a booking chooses from it: its plans and its contracts and, with planId, that plan's subplans. A contract is not proof of coverage for a patient, and its financial fields are never returned. The payer must be one listPayers answers, or PAYER_NOT_FOUND; the plan must be one of the payer's, or PAYER_OPTION_NOT_FOUND.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic payers list": {
+    "operation": "integrations.oficlinic.payers.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "payers",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List payers",
+    "description": "List the payers (EPS, insurers and other contracting clients) configured in e-Oficlinic for the connection's verified company and IPS, in the provider's order. Flags the provider does not spell in a recognized way are null. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic professionals list": {
+    "operation": "integrations.oficlinic.professionals.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "professionals",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List professionals",
+    "description": "List the professionals of the e-Oficlinic account's directory, a page at a time in the provider's order: id, name, specialty and active flag. Identity documents, addresses and phones of professionals are never returned. This directory is not an availability or scheduling answer: listBookingProfessionals answers who the provider schedules for a service. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic services search": {
+    "operation": "integrations.oficlinic.services.search",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:catalogs:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "services",
+      "search"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
+      },
+      {
+        "name": "excludeTerms",
+        "flag": "exclude-terms",
+        "kind": "list",
+        "required": false,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+        "default": []
+      },
+      {
+        "name": "excludeServiceIds",
+        "flag": "exclude-service-ids",
+        "kind": "list",
+        "required": false,
+        "description": "Hard exclusions by service id.",
+        "default": []
+      },
+      {
+        "name": "active",
+        "flag": "active",
+        "kind": "boolean",
+        "required": false,
+        "description": "Only services whose master-catalog active flag is this value."
+      },
+      {
+        "name": "professionalId",
+        "flag": "professional-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
+      },
+      {
+        "name": "specialty",
+        "flag": "specialty",
+        "kind": "string",
+        "required": false,
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
+      },
+      {
+        "name": "configuredOnly",
+        "flag": "configured-only",
+        "kind": "boolean",
+        "required": false,
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+        "default": true
+      },
+      {
+        "name": "includeRelated",
+        "flag": "include-related",
+        "kind": "boolean",
+        "required": false,
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+        "default": false
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "default": 10
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
+        },
+        "excludeTerms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "maxItems": 20,
+          "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+          "default": []
+        },
+        "excludeServiceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "A service id to exclude."
+          },
+          "maxItems": 100,
+          "description": "Hard exclusions by service id.",
+          "default": []
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Only services whose master-catalog active flag is this value."
+        },
+        "professionalId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
+        },
+        "specialty": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
+        },
+        "configuredOnly": {
+          "type": "boolean",
+          "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+          "default": true
+        },
+        "includeRelated": {
+          "type": "boolean",
+          "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+          "default": false
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+          "default": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Search services",
+    "description": "Search the e-Oficlinic services by text over the connection's local index of the provider's complete master catalog and its professionals' configured services (GRID_PROCEDIMIENTOS), read through the connection and published only when complete. Results rank by an exact provider id, code or CUPS code, then the text as a phrase of the name, every word (accents ignored, prefixes allowed), then words within a small spelling distance. excludeTerms and excludeServiceIds are hard exclusions applied before ranking: no excluded service ever comes back, related ones included. configuredOnly (true by default) keeps services configured for at least one active professional; false searches the whole master catalog, which is not coverage. includeRelated adds, below every direct match, services configured for active professionals whose specialty matches the text, marked related_specialty: it is not a claim of clinical equivalence. Nothing here is coverage, an authorization or an open slot. The first search of a connection starts building the index and answers INDEX_NOT_READY until it is complete; an older index keeps serving while a refresh builds. Pass pageInfo.nextCursor with the same filters for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic studies list": {
+    "operation": "integrations.oficlinic.studies.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:agenda:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "studies",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cas",
+        "flag": "cas",
+        "kind": "string",
+        "required": false,
+        "description": "One CAS number."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cas": {
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$",
+          "description": "One CAS number."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+          "default": 50
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List studies",
+    "description": "List the clinic's appointment lines (CAS) as staff booked them in e-Oficlinic: procedure, site, payer, plan, subplan, contract, regime, affiliate type, relationship, salary range and whether an authorization number was entered, in the provider's order. Never a patient's name, document or contact, nor the authorization number. Narrow to one CAS with cas. Pass pageInfo.nextCursor for more.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -28633,7 +31799,8 @@ export const schemaComponents = {
           "documentNumber": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -28661,7 +31828,8 @@ export const schemaComponents = {
           "document": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -32513,7 +35681,8 @@ export const schemaComponents = {
               "documentNumber": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -32541,7 +35710,8 @@ export const schemaComponents = {
               "document": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -35002,7 +38172,8 @@ export const schemaComponents = {
               "documentNumber": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -35030,7 +38201,8 @@ export const schemaComponents = {
               "document": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -39270,7 +42442,8 @@ export const schemaComponents = {
       "document": {
         "anyOf": [
           {
-            "type": "string"
+            "type": "string",
+            "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
           },
           {
             "type": "null"
@@ -46533,7 +49706,8 @@ export const schemaComponents = {
           "documentNumber": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -46561,7 +49735,8 @@ export const schemaComponents = {
           "document": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -76353,7 +79528,7 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
-        "description": "Exact patient document number; normalized for matching, with documentType needed when multiple types share the number."
+        "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
       },
       "documentType": {
         "type": "string",
@@ -92390,7 +95565,8 @@ export const schemaComponents = {
               "documentNumber": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -92418,7 +95594,8 @@ export const schemaComponents = {
               "document": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -122810,7 +125987,8 @@ export const schemaComponents = {
               "documentNumber": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -122838,7 +126016,8 @@ export const schemaComponents = {
               "document": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -126287,7 +129466,8 @@ export const schemaComponents = {
       "document": {
         "anyOf": [
           {
-            "type": "string"
+            "type": "string",
+            "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
           },
           {
             "type": "null"
@@ -141769,6 +144949,3671 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/NativeConnection"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointment": {
+    "type": "object",
+    "required": [
+      "date",
+      "label",
+      "timeLabel",
+      "location",
+      "serviceNumber",
+      "professional",
+      "payer",
+      "procedure",
+      "status",
+      "assignedAt",
+      "cancellationReason",
+      "cancelledAt"
+    ],
+    "properties": {
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The appointment date (FecCita), as an ISO date."
+      },
+      "label": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The appointment, as the provider describes it."
+      },
+      "timeLabel": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The time, as the provider writes it."
+      },
+      "location": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The room or place, as the provider names it."
+      },
+      "serviceNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's CAS number of the appointment. For an assigned appointment, it is the appointmentId a reschedule takes."
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Who attends the appointment."
+      },
+      "payer": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The payer it was booked with."
+      },
+      "procedure": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The service booked."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's own status text."
+      },
+      "assignedAt": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it was booked, as the provider writes it."
+      },
+      "cancellationReason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Why it was cancelled."
+      },
+      "cancelledAt": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it was cancelled, as the provider writes it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentBooking": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "status",
+      "verification",
+      "providerReference",
+      "date",
+      "slotId",
+      "slotLabel",
+      "professional",
+      "room",
+      "service",
+      "payer",
+      "planId",
+      "subplanId",
+      "contractId",
+      "programId",
+      "attentionTypeId",
+      "acknowledgedAt"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "description": "The key this booking is recorded under: the caller's, or the derived one."
+      },
+      "status": {
+        "type": "string",
+        "const": "acknowledged",
+        "description": "The provider answered a strictly positive appointment number, which its own booking screen treats as created."
+      },
+      "verification": {
+        "type": "string",
+        "const": "provider_acknowledgement",
+        "description": "The only evidence is the provider's acknowledgement, mapped from its source; use appointment lookup to independently verify the saved appointment."
+      },
+      "providerReference": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,11}$",
+        "description": "The appointment number the provider answered. Its relation to the CAS that appointment history shows is not verified."
+      },
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The day booked."
+      },
+      "slotId": {
+        "type": "string",
+        "description": "The slot booked."
+      },
+      "slotLabel": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The slot as the provider describes it."
+      },
+      "professional": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Who attends the appointment."
+      },
+      "room": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Where it takes place."
+      },
+      "service": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's service id."
+          },
+          "code": {
+            "type": "string",
+            "description": "The service's code."
+          },
+          "name": {
+            "type": "string",
+            "description": "The service's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The service booked."
+      },
+      "payer": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The payer it was booked with."
+      },
+      "planId": {
+        "type": "string",
+        "description": "The plan it was booked with."
+      },
+      "subplanId": {
+        "type": "string",
+        "description": "The subplan it was booked with."
+      },
+      "contractId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The contract it was booked with; null without one."
+      },
+      "programId": {
+        "type": "string",
+        "description": "The program it was booked in."
+      },
+      "attentionTypeId": {
+        "type": "string",
+        "description": "The attention type it was booked with."
+      },
+      "acknowledgedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the provider acknowledged the booking."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentCancellation": {
+    "type": "object",
+    "required": [
+      "appointmentId",
+      "status",
+      "verification"
+    ],
+    "properties": {
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,15}$",
+        "description": "The cancelled appointment's CAS."
+      },
+      "status": {
+        "type": "string",
+        "const": "cancelled",
+        "description": "The provider acknowledged the cancellation."
+      },
+      "verification": {
+        "type": "string",
+        "const": "provider_acknowledgement",
+        "description": "The only evidence is the provider's acknowledgement."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentContact": {
+    "type": "object",
+    "required": [
+      "appointmentId",
+      "startsAt",
+      "site",
+      "service",
+      "professional",
+      "patientName",
+      "phone"
+    ],
+    "properties": {
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "description": "The appointment's number (CAS) in e-Oficlinic."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the appointment starts, in America/Bogota."
+      },
+      "site": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ibague"
+          },
+          {
+            "type": "string",
+            "const": "espinal"
+          },
+          {
+            "type": "string",
+            "const": "honda"
+          },
+          {
+            "type": "string",
+            "const": "girardot"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The clinic's office the export's location columns name; null when they name none, or more than one."
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The booked service as the export labels it; null when it has none."
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The professional as the export names them; null when it names none."
+      },
+      "patientName": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How to greet the patient: the first given name and the first surname when the export has them apart, else its patient name as written. Null when it has neither."
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^\\+573[0-9]{9}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The first Colombian mobile number of the export's phone columns, in their order (the main phone before the others), as E.164. Null when they hold none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentContactPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicAppointmentContact"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentHistory": {
+    "type": "object",
+    "required": [
+      "status",
+      "available",
+      "total",
+      "items"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "assigned"
+          },
+          {
+            "type": "string",
+            "const": "cancelled"
+          },
+          {
+            "type": "string",
+            "const": "absence"
+          },
+          {
+            "type": "string",
+            "const": "legalized"
+          }
+        ],
+        "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category."
+      },
+      "available": {
+        "type": "boolean",
+        "description": "false when the provider could not answer this history: it says nothing about the patient's appointments, so never read it as none."
+      },
+      "total": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How many appointments the provider counts; more than items means a longer history."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicAppointment"
+        },
+        "maxItems": 50,
+        "description": "The appointments read; empty also when available is false."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentReport": {
+    "type": "object",
+    "required": [
+      "appointments",
+      "date",
+      "report",
+      "format",
+      "headers",
+      "rowCount"
+    ],
+    "properties": {
+      "appointments": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "required": [
+              "distinctCas",
+              "withPhone",
+              "withSingleColombianMobile",
+              "mentioningWhatsAppInNotes",
+              "siteMentions"
+            ],
+            "properties": {
+              "distinctCas": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Appointments, counted once per CAS."
+              },
+              "withPhone": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Appointments with any phone."
+              },
+              "withSingleColombianMobile": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Appointments with exactly one Colombian mobile."
+              },
+              "mentioningWhatsAppInNotes": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Appointments whose notes mention WhatsApp."
+              },
+              "siteMentions": {
+                "type": "object",
+                "required": [
+                  "ibague",
+                  "espinal",
+                  "honda",
+                  "girardot"
+                ],
+                "properties": {
+                  "ibague": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Appointments that name this city."
+                  },
+                  "espinal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Appointments that name this city."
+                  },
+                  "honda": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Appointments that name this city."
+                  },
+                  "girardot": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Appointments that name this city."
+                  }
+                },
+                "description": "Appointments by the city their text names."
+              }
+            }
+          }
+        ],
+        "description": "Totals over the report; null when it has no appointment rows."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      "report": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "agendaDetail"
+          },
+          {
+            "type": "string",
+            "const": "printedAgenda"
+          },
+          {
+            "type": "string",
+            "const": "appointmentTiming"
+          }
+        ],
+        "description": "The reception report to read."
+      },
+      "format": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "htmlTable"
+          },
+          {
+            "type": "string",
+            "const": "webPage"
+          },
+          {
+            "type": "string",
+            "const": "xmlWorkbook"
+          },
+          {
+            "type": "string",
+            "const": "binaryWorkbook"
+          },
+          {
+            "type": "string",
+            "const": "pdf"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          },
+          {
+            "type": "string",
+            "const": "notGranted"
+          }
+        ],
+        "description": "What the provider answered with; notGranted when the account may not export it."
+      },
+      "headers": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 72
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 120
+        },
+        "maxItems": 12,
+        "description": "The report's header rows, without any patient data."
+      },
+      "rowCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Rows in the report, without its headers."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicAppointmentReschedule": {
+    "type": "object",
+    "required": [
+      "idempotencyKey",
+      "status",
+      "newAppointment",
+      "previousAppointment"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "description": "The key this reschedule is recorded under."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "completed"
+          },
+          {
+            "type": "string",
+            "const": "partial"
+          }
+        ],
+        "description": "completed: the new booking and the original's cancellation were both acknowledged by the provider. partial: the new booking was acknowledged and the original's cancellation is pending, unknown or not possible; the patient may hold both appointments."
+      },
+      "newAppointment": {
+        "$ref": "#/components/schemas/OficlinicAppointmentBooking",
+        "description": "The new booking."
+      },
+      "previousAppointment": {
+        "type": "object",
+        "required": [
+          "id",
+          "cancellation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The original appointment's CAS."
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "confirmed"
+              },
+              {
+                "type": "string",
+                "const": "pending"
+              },
+              {
+                "type": "string",
+                "const": "unknown"
+              },
+              {
+                "type": "string",
+                "const": "not_cancellable"
+              }
+            ],
+            "description": "confirmed: the provider answered its cancellation success (success true, requestedId 1). pending: nothing was sent yet; repeat the same request with the same idempotencyKey to continue. unknown: it was sent and its answer was lost or unrecognized; it is never resent, so check the patient's cancelled appointments. not_cancellable: the original is no longer an upcoming assigned appointment of the patient, so nothing was sent."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The original appointment and how its cancellation ended."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicBookingDateOffer": {
+    "type": "object",
+    "required": [
+      "dayId",
+      "date",
+      "availableCount",
+      "slotsListed",
+      "professional",
+      "room"
+    ],
+    "properties": {
+      "dayId": {
+        "type": "string",
+        "description": "The provider's agenda id (agendaID): pass it as dayId for its slots."
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The day in Colombia."
+      },
+      "availableCount": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's Disponibles count; null when not a count."
+      },
+      "slotsListed": {
+        "type": "boolean",
+        "description": "Whether this search read the day's slots; its future ones are in slots."
+      },
+      "professional": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Who attends it."
+      },
+      "room": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The room it takes place in."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicBookingProfessional": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "specialty",
+      "serviceId",
+      "payerId",
+      "programId",
+      "attentionTypeId",
+      "flowId",
+      "flowExpiresAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's professional id (profesionalID)."
+      },
+      "name": {
+        "type": "string",
+        "description": "The professional's name (profesionalDescripcion)."
+      },
+      "specialty": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The professional's specialty; null when blank."
+      },
+      "serviceId": {
+        "type": "string",
+        "description": "The service the flow was opened for."
+      },
+      "payerId": {
+        "type": "string",
+        "description": "The payer the flow was opened for."
+      },
+      "programId": {
+        "type": "string",
+        "description": "The program the flow was opened for."
+      },
+      "attentionTypeId": {
+        "type": "string",
+        "description": "The one-unit attention type of the program the flow was opened for."
+      },
+      "flowId": {
+        "type": "string",
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself."
+      },
+      "flowExpiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the flow expires."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicBookingProfessionalPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingProfessional"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicBookingRoom": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "professionalId",
+      "flowId"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's room code (Codigo)."
+      },
+      "name": {
+        "type": "string",
+        "description": "The room's name (Descripcion)."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional the room was listed for."
+      },
+      "flowId": {
+        "type": "string",
+        "description": "The availability flow this item belongs to: pass it to the next booking list and to the booking itself."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicBookingRoomPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingRoom"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicBookingSlotOffer": {
+    "type": "object",
+    "required": [
+      "id",
+      "flowId",
+      "dayId",
+      "date",
+      "label",
+      "startsAt",
+      "endsAt",
+      "professional",
+      "room"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's slot id (citaID): pass it as slotId to book."
+      },
+      "flowId": {
+        "type": "string",
+        "description": "The availability flow of this slot: pass it with slotId to book."
+      },
+      "dayId": {
+        "type": "string",
+        "description": "The provider's agenda id of the slot's day."
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The slot's day in Colombia."
+      },
+      "label": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The slot as the provider describes it (citaDescripcion), usually its time."
+      },
+      "startsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The slot's exact start in America/Bogota; null if unrecognized."
+      },
+      "endsAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The slot's exact end; null if unrecognized."
+      },
+      "professional": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Who attends it."
+      },
+      "room": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The provider's id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider's name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The room it takes place in."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicBookingSlotSearch": {
+    "type": "object",
+    "required": [
+      "flowId",
+      "flowExpiresAt",
+      "from",
+      "to",
+      "complete",
+      "slots",
+      "dates"
+    ],
+    "properties": {
+      "flowId": {
+        "type": "string",
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      "flowExpiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the flow expires."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first day searched."
+      },
+      "to": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The last day searched; null when open."
+      },
+      "complete": {
+        "type": "boolean",
+        "description": "false when a bound stopped the search before every matching professional, room and day was read: nearer slots may exist."
+      },
+      "slots": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingSlotOffer"
+        },
+        "description": "The nearest future slots of each room, earliest first."
+      },
+      "dates": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicBookingDateOffer"
+        },
+        "description": "The agenda days with availability in the searched days, earliest first."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicCancelAppointmentBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "confirm",
+      "cancellation"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment."
+      },
+      "cancellation": {
+        "type": "object",
+        "required": [
+          "reason",
+          "observations"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+          },
+          "observations": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Why it is cancelled."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicCatalogItem": {
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The value every other operation takes. A cancellation reason has no code in the source: its id is its exact text."
+      },
+      "name": {
+        "type": "string",
+        "description": "The value's name, as the provider spells it."
+      },
+      "attentionTypes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "units",
+            "bookable"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The provider's attention type code (Codigo): pass it as attentionTypeId."
+            },
+            "name": {
+              "type": "string",
+              "description": "The attention type's name (Descripcion)."
+            },
+            "units": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The source's NroHoras count. Null when it is missing, zero or unrecognized, which this API never reads as one."
+            },
+            "bookable": {
+              "type": "boolean",
+              "description": "Whether this service can book it: the source's count is exactly one. Multi-unit programs are not supported."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 500,
+        "description": "Only for a program: its attention types. Only a bookable one can be booked."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicCatalogPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicCatalogItem"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicCorrectPatientBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "birthDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address, when it changes."
+      },
+      "municipalityId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+      },
+      "zoneId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The residence zone code from the provider's catalog, when it changes."
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone, when it changes."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when it changes or the record has none."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+      },
+      "regimeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code."
+      },
+      "affiliateTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      "relationshipId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      "salaryRangeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The authorized person confirmed the patient's identity and asked to save these details."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicCreateAppointmentBody": {
+    "type": "object",
+    "required": [
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "planId",
+      "subplanId",
+      "classification"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
+      },
+      "flowId": {
+        "type": "string",
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      "slotId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from searchBookingSlots in the same flow."
+      },
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+      },
+      "planId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from getPayer."
+      },
+      "subplanId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from getPayer with planId."
+      },
+      "contractId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+      },
+      "classification": {
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime"
+        ],
+        "properties": {
+          "affiliateType": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+          },
+          "regime": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+          },
+          "relationship": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "salaryRange": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+            "default": null
+          },
+          "listStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "programId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+          },
+          "attentionTypeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
+          },
+          "purposeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "default": "10"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
+      },
+      "billing": {
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+          },
+          "billPrivately": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarParticular."
+          },
+          "billCopayments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarCopagos."
+          },
+          "enteredCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pCopagoDigitado."
+          },
+          "copaymentPercentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+          },
+          "maxCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pMaxCopago."
+          },
+          "indicatedModeratorFee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
+          },
+          "exempt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pExento."
+          },
+          "courtOrder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pTutela."
+          },
+          "markExempt": {
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
+      },
+      "referral": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pProfeSol; empty when null.",
+            "default": null
+          },
+          "authorizationNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+            "default": null
+          },
+          "requestedByUser": {
+            "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
+      },
+      "observations": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicCreatePatientBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstGivenName",
+      "firstFamilyName",
+      "birthDate",
+      "genderId",
+      "municipalityId",
+      "zoneId",
+      "address",
+      "phone",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "firstGivenName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal given name."
+      },
+      "secondGivenName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal given names, if any."
+      },
+      "firstFamilyName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal surname."
+      },
+      "secondFamilyName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal surnames, if any."
+      },
+      "birthDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD."
+      },
+      "genderId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's gender catalog."
+      },
+      "municipalityId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed municipality code from the provider's catalog."
+      },
+      "zoneId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's residence zone catalog."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address."
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when the patient gives one."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed contact e-mail, when the patient has one."
+      },
+      "regimeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code."
+      },
+      "affiliateTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      "relationshipId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      "salaryRangeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The authorized person confirmed the patient's identity and the details to save."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicDailyRosterAppointment": {
+    "type": "object",
+    "required": [
+      "appointmentId",
+      "date",
+      "timeLabel",
+      "professional",
+      "location",
+      "patientName",
+      "service"
+    ],
+    "properties": {
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,15}$",
+        "description": "The appointment's CAS."
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      "timeLabel": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "The time, as the provider writes it."
+      },
+      "professional": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "Who attends it."
+      },
+      "location": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "The site and room, as the provider names them."
+      },
+      "patientName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "The patient's whole name."
+      },
+      "service": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "The service booked."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicDailyRosterPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicDailyRosterAppointment"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicLookupPatientBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "appointments": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "assigned"
+            },
+            {
+              "type": "string",
+              "const": "cancelled"
+            },
+            {
+              "type": "string",
+              "const": "absence"
+            },
+            {
+              "type": "string",
+              "const": "legalized"
+            }
+          ],
+          "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category."
+        },
+        "maxItems": 4,
+        "uniqueItems": true,
+        "description": "The histories to read with the patient; the assigned appointments when left out.",
+        "default": [
+          "assigned"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicLookupPatientResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicPatientFound"
+      },
+      {
+        "$ref": "#/components/schemas/OficlinicPatientNotFound"
+      }
+    ]
+  },
+  "OficlinicPatient": {
+    "type": "object",
+    "required": [
+      "id",
+      "documentType",
+      "documentNumber",
+      "givenName",
+      "familyName",
+      "fullName",
+      "birthDate",
+      "sex",
+      "address",
+      "zone",
+      "phone",
+      "mobilePhone",
+      "email",
+      "municipalityCode"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's internal patient id, which appointment history refers to."
+      },
+      "documentType": {
+        "type": "string",
+        "description": "The document type, as the provider writes it."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "The document number."
+      },
+      "givenName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The given names."
+      },
+      "familyName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The surnames."
+      },
+      "fullName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The whole name."
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The birth date; null when blank or in an unrecognized format."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's sex code: M, F or I."
+      },
+      "address": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The residence address."
+      },
+      "zone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The residence zone code: U for urban, R for rural."
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The landline or contact phone."
+      },
+      "mobilePhone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The mobile phone."
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The contact e-mail."
+      },
+      "municipalityCode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The residence municipality, a code listCatalog (kind municipality) answers."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPatientFound": {
+    "type": "object",
+    "required": [
+      "status",
+      "observedAt",
+      "patient",
+      "appointments"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "const": "found",
+        "description": "The provider has this patient."
+      },
+      "observedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the provider answered."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/OficlinicPatient",
+        "description": "The saved patient."
+      },
+      "appointments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicAppointmentHistory"
+        },
+        "maxItems": 4,
+        "description": "The appointment histories asked for, one per status."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPatientNotFound": {
+    "type": "object",
+    "required": [
+      "status",
+      "observedAt",
+      "patient"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "const": "not_found",
+        "description": "The provider completed the search and has no patient with this document."
+      },
+      "observedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the provider answered."
+      },
+      "patient": {
+        "type": "null",
+        "description": "Always null."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPatientRegistration": {
+    "type": "object",
+    "required": [
+      "status",
+      "verification"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "const": "created",
+        "description": "The provider created the chart."
+      },
+      "verification": {
+        "type": "string",
+        "const": "provider_acknowledgement",
+        "description": "The only evidence is the provider's acknowledgement; look the patient up to verify it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPatientUpdate": {
+    "type": "object",
+    "required": [
+      "status",
+      "verification"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "updated"
+          },
+          {
+            "type": "string",
+            "const": "unchanged"
+          }
+        ],
+        "description": "updated: the provider acknowledged the edit and a fresh read of the record shows every requested value. unchanged: the record already held them, so nothing was sent."
+      },
+      "verification": {
+        "type": "string",
+        "const": "read_back",
+        "description": "The outcome comes from reading the saved record, not from the answer alone."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPayer": {
+    "type": "object",
+    "required": [
+      "id",
+      "code",
+      "name",
+      "providerClass",
+      "providerType",
+      "usesAttentionList",
+      "requiresAuthorization"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's payer id (IdCliente)."
+      },
+      "code": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's payer code (Codigo)."
+      },
+      "name": {
+        "type": "string",
+        "description": "The payer name (Descripcion), as the provider spells it."
+      },
+      "providerClass": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's Clase value, unchanged."
+      },
+      "providerType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's Tipo value, unchanged."
+      },
+      "usesAttentionList": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the provider checks an attention list for this payer; null for an unrecognized flag."
+      },
+      "requiresAuthorization": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the provider requires an authorization number; null for an unrecognized flag."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPayerContract": {
+    "type": "object",
+    "required": [
+      "id",
+      "payerId",
+      "name",
+      "code",
+      "number",
+      "from",
+      "to",
+      "active"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's contract id (IdContrato)."
+      },
+      "payerId": {
+        "type": "string",
+        "description": "The payer the contract was listed for."
+      },
+      "name": {
+        "type": "string",
+        "description": "The contract's description (Descripcion), or its Contrato value when blank."
+      },
+      "code": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's Contrato value."
+      },
+      "number": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The contract number (NroContrato)."
+      },
+      "from": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The first day (FecDesde); null when blank or in an unrecognized format."
+      },
+      "to": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The last day (FecHasta); null when blank or in an unrecognized format."
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's Activo flag; null for an unrecognized value."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPayerDetail": {
+    "type": "object",
+    "required": [
+      "id",
+      "code",
+      "name",
+      "providerClass",
+      "providerType",
+      "usesAttentionList",
+      "requiresAuthorization",
+      "plans",
+      "subplans",
+      "contracts"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's payer id (IdCliente)."
+      },
+      "code": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's payer code (Codigo)."
+      },
+      "name": {
+        "type": "string",
+        "description": "The payer name (Descripcion), as the provider spells it."
+      },
+      "providerClass": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's Clase value, unchanged."
+      },
+      "providerType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's Tipo value, unchanged."
+      },
+      "usesAttentionList": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the provider checks an attention list for this payer; null for an unrecognized flag."
+      },
+      "requiresAuthorization": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the provider requires an authorization number; null for an unrecognized flag."
+      },
+      "plans": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicPayerPlan"
+        },
+        "maxItems": 500,
+        "description": "The payer's plans."
+      },
+      "subplans": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OficlinicPayerSubplan"
+            },
+            "maxItems": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The subplans of planId; null when no plan was named."
+      },
+      "contracts": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicPayerContract"
+        },
+        "maxItems": 500,
+        "description": "The payer's contracts, inactive ones included."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPayerPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicPayer"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPayerPlan": {
+    "type": "object",
+    "required": [
+      "id",
+      "payerId",
+      "name",
+      "exemptFromCharge"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's plan id (IdPlan)."
+      },
+      "payerId": {
+        "type": "string",
+        "description": "The payer the plan was listed for."
+      },
+      "name": {
+        "type": "string",
+        "description": "The plan name (Descripcion), as the provider spells it."
+      },
+      "exemptFromCharge": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's ExentoCobro flag; null for an unrecognized value."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicPayerSubplan": {
+    "type": "object",
+    "required": [
+      "id",
+      "planId",
+      "name",
+      "billsDentalProcedures",
+      "billsMedicalProcedures",
+      "billsPreventionActivities",
+      "billsMedicalActivities"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's subplan id (IdSubPlan)."
+      },
+      "planId": {
+        "type": "string",
+        "description": "The plan the subplan was listed for."
+      },
+      "name": {
+        "type": "string",
+        "description": "The subplan name (Descripcion), as the provider spells it."
+      },
+      "billsDentalProcedures": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's FacturarProcOdo flag; null for an unrecognized value."
+      },
+      "billsMedicalProcedures": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's FacturarProcMed flag; null for an unrecognized value."
+      },
+      "billsPreventionActivities": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's FacturarActPyP flag; null for an unrecognized value."
+      },
+      "billsMedicalActivities": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's FacturarActMed flag; null for an unrecognized value."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicProfessional": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "specialty",
+      "active"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's professional id (idrecord)."
+      },
+      "name": {
+        "type": "string",
+        "description": "The professional name (descripcion), as the provider spells it."
+      },
+      "specialty": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The specialty name (nomespecialidad)."
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's active flag (activo); null for an unrecognized value."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicProfessionalPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicProfessional"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicRescheduleAppointmentBody": {
+    "type": "object",
+    "required": [
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "planId",
+      "subplanId",
+      "classification",
+      "cancellation"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
+      },
+      "flowId": {
+        "type": "string",
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      "slotId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from searchBookingSlots in the same flow."
+      },
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+      },
+      "planId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from getPayer."
+      },
+      "subplanId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from getPayer with planId."
+      },
+      "contractId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+      },
+      "classification": {
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime"
+        ],
+        "properties": {
+          "affiliateType": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+          },
+          "regime": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+          },
+          "relationship": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "salaryRange": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+            "default": null
+          },
+          "listStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "programId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+          },
+          "attentionTypeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
+          },
+          "purposeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "default": "10"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
+      },
+      "billing": {
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+          },
+          "billPrivately": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarParticular."
+          },
+          "billCopayments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarCopagos."
+          },
+          "enteredCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pCopagoDigitado."
+          },
+          "copaymentPercentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+          },
+          "maxCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pMaxCopago."
+          },
+          "indicatedModeratorFee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
+          },
+          "exempt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pExento."
+          },
+          "courtOrder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pTutela."
+          },
+          "markExempt": {
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
+      },
+      "referral": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pProfeSol; empty when null.",
+            "default": null
+          },
+          "authorizationNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+            "default": null
+          },
+          "requestedByUser": {
+            "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
+      },
+      "observations": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      },
+      "cancellation": {
+        "type": "object",
+        "required": [
+          "reason",
+          "observations"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+          },
+          "observations": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Why the original is cancelled."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicSearchBookingSlotsBody": {
+    "type": "object",
+    "required": [
+      "payerId",
+      "serviceId",
+      "programId",
+      "attentionTypeId"
+    ],
+    "properties": {
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from listPayers."
+      },
+      "serviceId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A service id, such as one searchServices answers."
+      },
+      "programId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A program id from listCatalog (kind program)."
+      },
+      "attentionTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
+      },
+      "professionalIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id an earlier search or list answered."
+        },
+        "maxItems": 20,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+        "default": []
+      },
+      "roomIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A room id an earlier search or list answered."
+        },
+        "maxItems": 20,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+        "default": []
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
+      },
+      "slotsPerRoom": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "The most slots answered for each room, nearest first.",
+        "default": 3
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicSearchServicesBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
+      },
+      "excludeTerms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "maxItems": 20,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+        "default": []
+      },
+      "excludeServiceIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id to exclude."
+        },
+        "maxItems": 100,
+        "description": "Hard exclusions by service id.",
+        "default": []
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Only services whose master-catalog active flag is this value."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
+      },
+      "specialty": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 80,
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
+      },
+      "configuredOnly": {
+        "type": "boolean",
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+        "default": true
+      },
+      "includeRelated": {
+        "type": "boolean",
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+        "default": false
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "default": 10
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicServiceSearchPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicServiceSearchResult"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicServiceSearchResult": {
+    "type": "object",
+    "required": [
+      "id",
+      "code",
+      "name",
+      "cupsCode",
+      "cupsDescription",
+      "specialPreparation",
+      "active",
+      "studyType",
+      "configured",
+      "professionalCount",
+      "match",
+      "relatedSpecialty",
+      "indexedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The provider's service id (IdProced)."
+      },
+      "code": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's own service code (CodProced)."
+      },
+      "name": {
+        "type": "string",
+        "description": "The service name (DesProced), as the provider spells it."
+      },
+      "cupsCode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The CUPS code (CUPSCodigo)."
+      },
+      "cupsDescription": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The CUPS description (CUPSDescripcion); null in a professional's configured list, which does not carry it."
+      },
+      "specialPreparation": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's PreparacionEspecial value, unchanged; null in a professional's configured list."
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's active flag (Activo, t or f); null for an unrecognized value and in a professional's configured list."
+      },
+      "studyType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The provider's TipoEstudio value, unchanged."
+      },
+      "configured": {
+        "type": "boolean",
+        "description": "Whether at least one professional the provider lists as active has the service configured (GRID_PROCEDIMIENTOS) in the indexed generation. Configuration is not coverage, an authorization or an open slot."
+      },
+      "professionalCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many active professionals have the service configured."
+      },
+      "match": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "code"
+          },
+          {
+            "type": "string",
+            "const": "phrase"
+          },
+          {
+            "type": "string",
+            "const": "words"
+          },
+          {
+            "type": "string",
+            "const": "approximate"
+          },
+          {
+            "type": "string",
+            "const": "related_specialty"
+          },
+          {
+            "type": "string",
+            "const": "filter"
+          }
+        ],
+        "description": "code: q is the service's provider id, code or CUPS code. phrase: the name contains q. words: every word (or almost every word of a long q) matched exactly or as a prefix. approximate: some word matched only within a small spelling distance. related_specialty: includeRelated added it because an active professional configured for it has a specialty matching q; it is not an equivalent procedure. filter: no q, listed in the provider's order."
+      },
+      "relatedSpecialty": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "For match related_specialty, the matching specialty as the provider spells it; otherwise null."
+      },
+      "indexedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the indexed generation was completed; results never mix generations, and an older one keeps serving while a refresh builds."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicStudy": {
+    "type": "object",
+    "required": [
+      "cas",
+      "date",
+      "procedureCode",
+      "procedure",
+      "site",
+      "payer",
+      "plan",
+      "subplan",
+      "contract",
+      "regime",
+      "affiliateType",
+      "relationship",
+      "salaryRange",
+      "listStatus",
+      "hasAuthorization"
+    ],
+    "properties": {
+      "cas": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 32
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The CAS the line belongs to: the appointment's own number."
+      },
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The study date (FechaEstudio), as an ISO date."
+      },
+      "procedureCode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The procedure's CUPS or own code."
+      },
+      "procedure": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The procedure's name."
+      },
+      "site": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The site of the appointment, as the provider names it."
+      },
+      "payer": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The payer staff recorded."
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The plan staff recorded."
+      },
+      "subplan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The subplan staff recorded."
+      },
+      "contract": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The contract staff recorded."
+      },
+      "regime": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The affiliation regime staff recorded (TipoAfiliacion)."
+      },
+      "affiliateType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The affiliate type staff recorded."
+      },
+      "relationship": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The relationship to the main member staff recorded."
+      },
+      "salaryRange": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The salary range staff recorded."
+      },
+      "listStatus": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The attention list status staff recorded."
+      },
+      "hasAuthorization": {
+        "type": "boolean",
+        "description": "Whether an authorization number was entered (NroAutorizacion); the number is not returned."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicStudyPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicStudy"
         },
         "description": "Items admitted by this resource contract within the verified organization."
       },
@@ -194182,7 +201027,8 @@ export const schemaComponents = {
               "documentNumber": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -194210,7 +201056,8 @@ export const schemaComponents = {
               "document": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -195026,7 +201873,8 @@ export const schemaComponents = {
               "documentNumber": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -195054,7 +201902,8 @@ export const schemaComponents = {
               "document": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
                   },
                   {
                     "type": "null"
@@ -195250,7 +202099,7 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
-        "description": "Exact patient document number; normalized for matching, with documentType needed when multiple types share the number."
+        "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
       },
       "documentType": {
         "type": "string",
@@ -196792,7 +203641,8 @@ export const schemaComponents = {
           "documentNumber": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -196820,7 +203670,8 @@ export const schemaComponents = {
           "document": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -197224,7 +204075,8 @@ export const schemaComponents = {
           "documentNumber": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -197252,7 +204104,8 @@ export const schemaComponents = {
           "document": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
               },
               {
                 "type": "null"
@@ -198718,6 +205571,1652 @@ export const schemaComponents = {
     "required": [
       "connectionId"
     ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicAppointmentContactsListInput": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      }
+    },
+    "required": [
+      "date"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicAppointmentReportGetInput": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      "report": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "agendaDetail"
+          },
+          {
+            "type": "string",
+            "const": "printedAgenda"
+          },
+          {
+            "type": "string",
+            "const": "appointmentTiming"
+          }
+        ],
+        "description": "The reception report to read."
+      }
+    },
+    "required": [
+      "date",
+      "report"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicAppointmentsCreateInput": {
+    "type": "object",
+    "required": [
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "planId",
+      "subplanId",
+      "classification"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
+      },
+      "flowId": {
+        "type": "string",
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      "slotId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from searchBookingSlots in the same flow."
+      },
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+      },
+      "planId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from getPayer."
+      },
+      "subplanId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from getPayer with planId."
+      },
+      "contractId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+      },
+      "classification": {
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime"
+        ],
+        "properties": {
+          "affiliateType": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+          },
+          "regime": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+          },
+          "relationship": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "salaryRange": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+            "default": null
+          },
+          "listStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "programId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+          },
+          "attentionTypeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
+          },
+          "purposeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "default": "10"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
+      },
+      "billing": {
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+          },
+          "billPrivately": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarParticular."
+          },
+          "billCopayments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarCopagos."
+          },
+          "enteredCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pCopagoDigitado."
+          },
+          "copaymentPercentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+          },
+          "maxCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pMaxCopago."
+          },
+          "indicatedModeratorFee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
+          },
+          "exempt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pExento."
+          },
+          "courtOrder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pTutela."
+          },
+          "markExempt": {
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
+      },
+      "referral": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pProfeSol; empty when null.",
+            "default": null
+          },
+          "authorizationNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+            "default": null
+          },
+          "requestedByUser": {
+            "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
+      },
+      "observations": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicAppointmentsCancelInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "confirm",
+      "cancellation",
+      "appointmentId"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The patient or authorized staff explicitly confirmed cancellation of this appointment."
+      },
+      "cancellation": {
+        "type": "object",
+        "required": [
+          "reason",
+          "observations"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+          },
+          "observations": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Why it is cancelled."
+      },
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,15}$",
+        "description": "The CAS of one of the patient's assigned appointments, from lookupPatient."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicAppointmentsRescheduleInput": {
+    "type": "object",
+    "required": [
+      "confirm",
+      "flowId",
+      "slotId",
+      "documentType",
+      "documentNumber",
+      "planId",
+      "subplanId",
+      "classification",
+      "cancellation",
+      "appointmentId"
+    ],
+    "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "Must be true: the patient or staff confirmed this exact booking. Without it nothing is written."
+      },
+      "flowId": {
+        "type": "string",
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      "slotId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A slot id from searchBookingSlots in the same flow."
+      },
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+      },
+      "planId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan of the payer, from getPayer."
+      },
+      "subplanId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A subplan of the plan, from getPayer with planId."
+      },
+      "contractId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "A contract of the payer from getPayer, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when getPayer has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag)."
+      },
+      "classification": {
+        "type": "object",
+        "required": [
+          "affiliateType",
+          "regime"
+        ],
+        "properties": {
+          "affiliateType": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+          },
+          "regime": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+          },
+          "relationship": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "salaryRange": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+            "default": null
+          },
+          "listStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "default": null
+          },
+          "programId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+          },
+          "attentionTypeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "The one-unit attention type the availability flow was opened for. Left out: that one. When given it must be that one. The source's request has no field for it: it decides the slot list's unit count."
+          },
+          "purposeId": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._-]{1,32}$",
+            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "default": "10"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Coverage and clinical classification codes, as the clinic's own provider catalogs define them. regime and affiliateType are never guessed: the caller supplies them. The rest has the defaults each field states."
+      },
+      "billing": {
+        "type": "object",
+        "required": [
+          "tariff",
+          "billPrivately",
+          "billCopayments",
+          "enteredCopayment",
+          "copaymentPercentage",
+          "maxCopayment",
+          "indicatedModeratorFee",
+          "exempt",
+          "courtOrder",
+          "markExempt"
+        ],
+        "properties": {
+          "tariff": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
+            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+          },
+          "billPrivately": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarParticular."
+          },
+          "billCopayments": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pFacturarCopagos."
+          },
+          "enteredCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pCopagoDigitado."
+          },
+          "copaymentPercentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,6})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+          },
+          "maxCopayment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pMaxCopago."
+          },
+          "indicatedModeratorFee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pvlrCuotaModeradoraIndicada."
+          },
+          "exempt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pExento."
+          },
+          "courtOrder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pTutela."
+          },
+          "markExempt": {
+            "type": "boolean",
+            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Billing values of the booking screen. Leave the whole object out and the service resolves them as the screen does: tariff from the payer's tariff matrix for the flow's service under the plan and subplan; billPrivately, billCopayments and enteredCopayment from the payer's row; copaymentPercentage, maxCopayment and indicatedModeratorFee from the row of classification.salaryRange; exempt 0, courtOrder 0 and markExempt false. When given, every value is sent exactly as given and nothing is resolved."
+      },
+      "referral": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "requestingProfessionalId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z._-]{1,32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pProfeSol; empty when null.",
+            "default": null
+          },
+          "authorizationNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z-]{1,30}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+            "default": null
+          },
+          "requestedByUser": {
+            "type": "boolean",
+            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Referral values of the booking screen. Left out: no requesting professional, no authorization number and requestedByUser false."
+      },
+      "observations": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "default": null
+      },
+      "cancellation": {
+        "type": "object",
+        "required": [
+          "reason",
+          "observations"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+          },
+          "observations": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
+            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Why the original is cancelled."
+      },
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,15}$",
+        "description": "The original appointment's CAS: serviceNumber of an assigned appointment from lookup_appointments."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicBookingProfessionalsListInput": {
+    "type": "object",
+    "properties": {
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from listPayers."
+      },
+      "serviceId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A service id, such as one searchServices answers."
+      },
+      "programId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A program id from listCatalog (kind program)."
+      },
+      "attentionTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "payerId",
+      "serviceId",
+      "programId",
+      "attentionTypeId"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicBookingRoomsListInput": {
+    "type": "object",
+    "properties": {
+      "flowId": {
+        "type": "string",
+        "pattern": "^bf_[a-z2-7]{16}$",
+        "description": "The availability flow id every booking list item carries (flowId). It expires 30 minutes after the first list."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A professional id listBookingProfessionals offered in the flow."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "flowId",
+      "professionalId"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicBookingSlotsSearchInput": {
+    "type": "object",
+    "required": [
+      "payerId",
+      "serviceId",
+      "programId",
+      "attentionTypeId"
+    ],
+    "properties": {
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from listPayers."
+      },
+      "serviceId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A service id, such as one searchServices answers."
+      },
+      "programId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A program id from listCatalog (kind program)."
+      },
+      "attentionTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
+      },
+      "professionalIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A professional id an earlier search or list answered."
+        },
+        "maxItems": 20,
+        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
+        "default": []
+      },
+      "roomIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A room id an earlier search or list answered."
+        },
+        "maxItems": 20,
+        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
+        "default": []
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
+      },
+      "slotsPerRoom": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "The most slots answered for each room, nearest first.",
+        "default": 3
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicCatalogsListInput": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "program"
+          },
+          {
+            "type": "string",
+            "const": "regime"
+          },
+          {
+            "type": "string",
+            "const": "affiliateType"
+          },
+          {
+            "type": "string",
+            "const": "salaryRange"
+          },
+          {
+            "type": "string",
+            "const": "relationship"
+          },
+          {
+            "type": "string",
+            "const": "cancellationReason"
+          },
+          {
+            "type": "string",
+            "const": "documentType"
+          },
+          {
+            "type": "string",
+            "const": "gender"
+          },
+          {
+            "type": "string",
+            "const": "zone"
+          },
+          {
+            "type": "string",
+            "const": "municipality"
+          },
+          {
+            "type": "string",
+            "const": "consentForm"
+          }
+        ],
+        "description": "Which list to read. affiliateType and salaryRange are listed for one regime, so they need regimeId."
+      },
+      "regimeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A regime id, only and always for affiliateType and salaryRange."
+      },
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Words the value's name must contain."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "kind"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicDailyRosterListInput": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "The appointment date in Colombia, as YYYY-MM-DD."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The professional's provider id, from listProfessionals."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "required": [
+      "date",
+      "professionalId"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicPatientsCreateInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstGivenName",
+      "firstFamilyName",
+      "birthDate",
+      "genderId",
+      "municipalityId",
+      "zoneId",
+      "address",
+      "phone",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "firstGivenName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal given name."
+      },
+      "secondGivenName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal given names, if any."
+      },
+      "firstFamilyName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "First legal surname."
+      },
+      "secondFamilyName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "Other legal surnames, if any."
+      },
+      "birthDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD."
+      },
+      "genderId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's gender catalog."
+      },
+      "municipalityId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed municipality code from the provider's catalog."
+      },
+      "zoneId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The confirmed code from the provider's residence zone catalog."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address."
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when the patient gives one."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed contact e-mail, when the patient has one."
+      },
+      "regimeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code."
+      },
+      "affiliateTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      "relationshipId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      "salaryRangeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The authorized person confirmed the patient's identity and the details to save."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicPatientsCorrectInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "regimeId",
+      "affiliateTypeId",
+      "salaryRangeId",
+      "confirm"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "birthDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
+      },
+      "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
+        "description": "The confirmed residence address, when it changes."
+      },
+      "municipalityId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
+      },
+      "zoneId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The residence zone code from the provider's catalog, when it changes."
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "The confirmed contact phone, when it changes."
+      },
+      "secondaryPhone": {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{7,15}$",
+        "description": "Another confirmed contact phone, when it changes or the record has none."
+      },
+      "email": {
+        "type": "string",
+        "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        "maxLength": 120,
+        "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
+      },
+      "regimeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed regime code."
+      },
+      "affiliateTypeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed affiliate type code for this regime."
+      },
+      "relationshipId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
+      },
+      "salaryRangeId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "The clinic-confirmed salary range code for this regime."
+      },
+      "confirm": {
+        "type": "boolean",
+        "const": true,
+        "description": "The authorized person confirmed the patient's identity and asked to save these details."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicPatientsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$",
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{3,15}$",
+        "description": "The document number, digits only."
+      },
+      "appointments": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "assigned"
+            },
+            {
+              "type": "string",
+              "const": "cancelled"
+            },
+            {
+              "type": "string",
+              "const": "absence"
+            },
+            {
+              "type": "string",
+              "const": "legalized"
+            }
+          ],
+          "description": "assigned, cancelled, absence (no-show), or the provider's legalized workflow category."
+        },
+        "maxItems": 4,
+        "uniqueItems": true,
+        "description": "The histories to read with the patient; the assigned appointments when left out.",
+        "default": [
+          "assigned"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicPayersListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicPayersGetInput": {
+    "type": "object",
+    "properties": {
+      "payerId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A payer id from listPayers."
+      },
+      "planId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "A plan id of the payer, to read its subplans."
+      }
+    },
+    "required": [
+      "payerId"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicProfessionalsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicServicesSearchInput": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
+      },
+      "excludeTerms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "maxItems": 20,
+        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
+        "default": []
+      },
+      "excludeServiceIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._-]{1,32}$",
+          "description": "A service id to exclude."
+        },
+        "maxItems": 100,
+        "description": "Hard exclusions by service id.",
+        "default": []
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Only services whose master-catalog active flag is this value."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z._-]{1,32}$",
+        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
+      },
+      "specialty": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 80,
+        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
+      },
+      "configuredOnly": {
+        "type": "boolean",
+        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
+        "default": true
+      },
+      "includeRelated": {
+        "type": "boolean",
+        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
+        "default": false
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "default": 10
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicStudiesListInput": {
+    "type": "object",
+    "properties": {
+      "cas": {
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$",
+        "description": "One CAS number."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 50; larger reads require another cursor.",
+        "default": 50
+      }
+    },
     "additionalProperties": false
   },
   "IntegrationsPoliciaColombiaConnectionsListInput": {

@@ -216,6 +216,60 @@ export const resultSchemas: Record<string, object> = {
   "integrations.adres.connections.list": {
     "$ref": "#/components/schemas/NativeConnectionPage"
   },
+  "integrations.oficlinic.appointmentContacts.list": {
+    "$ref": "#/components/schemas/OficlinicAppointmentContactPage"
+  },
+  "integrations.oficlinic.appointmentReport.get": {
+    "$ref": "#/components/schemas/OficlinicAppointmentReport"
+  },
+  "integrations.oficlinic.appointments.cancel": {
+    "$ref": "#/components/schemas/OficlinicAppointmentCancellation"
+  },
+  "integrations.oficlinic.appointments.create": {
+    "$ref": "#/components/schemas/OficlinicAppointmentBooking"
+  },
+  "integrations.oficlinic.appointments.reschedule": {
+    "$ref": "#/components/schemas/OficlinicAppointmentReschedule"
+  },
+  "integrations.oficlinic.bookingProfessionals.list": {
+    "$ref": "#/components/schemas/OficlinicBookingProfessionalPage"
+  },
+  "integrations.oficlinic.bookingRooms.list": {
+    "$ref": "#/components/schemas/OficlinicBookingRoomPage"
+  },
+  "integrations.oficlinic.bookingSlots.search": {
+    "$ref": "#/components/schemas/OficlinicBookingSlotSearch"
+  },
+  "integrations.oficlinic.catalogs.list": {
+    "$ref": "#/components/schemas/OficlinicCatalogPage"
+  },
+  "integrations.oficlinic.dailyRoster.list": {
+    "$ref": "#/components/schemas/OficlinicDailyRosterPage"
+  },
+  "integrations.oficlinic.patients.correct": {
+    "$ref": "#/components/schemas/OficlinicPatientUpdate"
+  },
+  "integrations.oficlinic.patients.create": {
+    "$ref": "#/components/schemas/OficlinicPatientRegistration"
+  },
+  "integrations.oficlinic.patients.lookup": {
+    "$ref": "#/components/schemas/OficlinicLookupPatientResult"
+  },
+  "integrations.oficlinic.payers.get": {
+    "$ref": "#/components/schemas/OficlinicPayerDetail"
+  },
+  "integrations.oficlinic.payers.list": {
+    "$ref": "#/components/schemas/OficlinicPayerPage"
+  },
+  "integrations.oficlinic.professionals.list": {
+    "$ref": "#/components/schemas/OficlinicProfessionalPage"
+  },
+  "integrations.oficlinic.services.search": {
+    "$ref": "#/components/schemas/OficlinicServiceSearchPage"
+  },
+  "integrations.oficlinic.studies.list": {
+    "$ref": "#/components/schemas/OficlinicStudyPage"
+  },
   "integrations.policia-colombia.connections.create": {
     "$ref": "#/components/schemas/ConnectionInvitation"
   },
