@@ -13119,14 +13119,14 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": true,
-        "description": ""
+        "description": "Display name of the approval."
       },
       {
         "name": "connectionId",
         "flag": "connection-id",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "Identifier of the organization’s approval for this provider."
       }
     ],
     "inputSchema": {
@@ -13137,13 +13137,15 @@ export const commands = {
       "properties": {
         "name": {
           "type": "string",
+          "description": "Display name of the approval.",
           "minLength": 1,
           "maxLength": 120,
           "pattern": "^[^\\s].*$"
         },
         "connectionId": {
           "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$"
+          "pattern": "^con_[0-9a-z]{26}$",
+          "description": "Identifier of the organization’s approval for this provider."
         }
       },
       "additionalProperties": false
@@ -13182,7 +13184,7 @@ export const commands = {
         "connectionId": {
           "type": "string",
           "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection id."
+          "description": "Identifier of the organization’s approval for this provider."
         }
       },
       "required": [
@@ -13312,7 +13314,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "",
+        "description": "Type of the authorized document. The official portal does not support PPT.",
         "choices": [
           "CC",
           "CE",
@@ -13326,7 +13328,7 @@ export const commands = {
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": ""
+        "description": "Complete document number, including leading zeros. Only uppercase letters and digits are accepted."
       }
     ],
     "inputSchema": {
@@ -13358,17 +13360,19 @@ export const commands = {
               "type": "string",
               "const": "DP"
             }
-          ]
+          ],
+          "description": "Type of the authorized document. The official portal does not support PPT."
         },
         "documentNumber": {
           "type": "string",
-          "pattern": "^[A-Z0-9]{1,20}$"
+          "pattern": "^[A-Z0-9]{1,20}$",
+          "description": "Complete document number, including leading zeros. Only uppercase letters and digits are accepted."
         }
       },
       "additionalProperties": false
     },
     "title": "Look up a Colombian judicial statement",
-    "description": "Read one authorized document. Identity fields and the verbatim judicial statement are null when no verified observation is available. A statement about pending matters is not a conviction history.",
+    "description": "Read one authorized document. Identity fields and the verbatim judicial statement are null when no verified observation is available. A statement about pending matters is not a conviction history. Obtain the document holder’s express consent for each lookup.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -28224,6 +28228,361 @@ export const commands = {
     },
     "title": "Update a Knowledge document",
     "description": "Change a document. Omitted fields stay and `null` clears one. New `text` (text documents) or `file` (file documents) replaces the content and indexes it again; a new `sourceUrl` or `crawl` (website documents) takes a new snapshot. `status: paused` hides it from every Agent without deleting it.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz mcp-servers create": {
+    "operation": "raiz.mcpServers.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "mcpServers",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "url",
+        "flag": "url",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "bearerToken",
+        "flag": "bearer-token",
+        "kind": "string",
+        "required": false,
+        "description": "Sent as `Authorization: Bearer …`."
+      },
+      {
+        "name": "oauth",
+        "flag": "oauth",
+        "kind": "boolean",
+        "required": false,
+        "description": "Register the server to be authorized by a person (`authorizeMcpServer`). Its tools are read once it is.",
+        "choices": [
+          true
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "name",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "minLength": 1
+        },
+        "apiKey": {
+          "type": "object",
+          "required": [
+            "header",
+            "value"
+          ],
+          "properties": {
+            "header": {
+              "type": "string",
+              "description": "The header the server reads its key from, such as `X-Api-Key`. `Authorization` takes a `bearerToken` instead, and headers of the protocol, the transport or the network are refused.",
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$"
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 4096,
+              "minLength": 8,
+              "pattern": "^[!#-\\[\\]-~]+$"
+            }
+          },
+          "description": "A key the server reads from a header of its own.",
+          "additionalProperties": false
+        },
+        "bearerToken": {
+          "type": "string",
+          "description": "Sent as `Authorization: Bearer …`.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
+        },
+        "oauth": {
+          "type": "boolean",
+          "const": true,
+          "description": "Register the server to be authorized by a person (`authorizeMcpServer`). Its tools are read once it is."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Register an MCP server",
+    "description": "Register a Streamable HTTP endpoint and discover its tools. Send at most one credential: `bearerToken`, `apiKey` or `oauth: true`. `MCP_AUTHORIZATION_REQUIRED` means the server asks for one. With `oauth` no tool is read until a person authorizes the server with `authorizeMcpServer`. Each Agent still needs an explicit tool assignment.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz mcp-servers get": {
+    "operation": "raiz.mcpServers.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "mcpServers",
+      "get"
+    ],
+    "pathField": "serverId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "type": "string",
+          "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "description": "The server id."
+        }
+      },
+      "required": [
+        "serverId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get an MCP server",
+    "description": "Read a registered MCP server: its discovered tools, how it is authorized and the Agents that use it.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz mcp-servers list": {
+    "operation": "raiz.mcpServers.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "mcpServers",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List the organization's MCP servers",
+    "description": "Read the organization’s MCP registrations: how each one is authorized, whether it can be used now and how many tools were discovered.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz mcp-servers update": {
+    "operation": "raiz.mcpServers.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "mcpServers",
+      "update"
+    ],
+    "pathField": "serverId",
+    "fields": [
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "bearerToken",
+        "flag": "bearer-token",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "expectedVersion",
+        "serverId"
+      ],
+      "properties": {
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "apiKey": {
+          "type": "object",
+          "required": [
+            "header",
+            "value"
+          ],
+          "properties": {
+            "header": {
+              "type": "string",
+              "description": "The header the server reads its key from, such as `X-Api-Key`. `Authorization` takes a `bearerToken` instead, and headers of the protocol, the transport or the network are refused.",
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$"
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 4096,
+              "minLength": 8,
+              "pattern": "^[!#-\\[\\]-~]+$"
+            }
+          },
+          "description": "A key the server reads from a header of its own.",
+          "additionalProperties": false
+        },
+        "bearerToken": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Sent as `Authorization: Bearer …`.",
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "serverId": {
+          "type": "string",
+          "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+          "description": "The server id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update an MCP server",
+    "description": "Discover the current catalog again, optionally replacing the name or the credential with a `bearerToken` or an `apiKey`. Pass a null `bearerToken` to call the server without one. The replaced credential is revoked. A changed catalog or credential requires each Agent to receive a new grant.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -148804,6 +149163,72 @@ export const schemaComponents = {
       }
     ]
   },
+  "PoliciaColombiaConnectionInvitation": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "enrollmentUrl",
+      "expiresAt"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "Identifier of the organization’s approval for this provider."
+      },
+      "enrollmentUrl": {
+        "type": "string",
+        "format": "uri",
+        "description": "One-time interactive enrollment URL. Never log or forward."
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the one-time enrollment link expires."
+      }
+    },
+    "additionalProperties": false
+  },
+  "PoliciaColombiaCreateConnectionBody": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Display name of the approval.",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "Identifier of the organization’s approval for this provider."
+      }
+    },
+    "additionalProperties": false
+  },
+  "PoliciaColombiaDeletedObject": {
+    "type": "object",
+    "required": [
+      "id",
+      "deleted"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The id of the deleted resource."
+      },
+      "deleted": {
+        "type": "boolean",
+        "const": true,
+        "description": "Confirms that the approval was revoked."
+      }
+    }
+  },
   "PoliciaColombiaDocumentNotSupportedProblem": {
     "allOf": [
       {
@@ -148861,11 +149286,13 @@ export const schemaComponents = {
                 "type": "string",
                 "const": "DP"
               }
-            ]
+            ],
+            "description": "Type of the authorized document. The official portal does not support PPT."
           },
           "documentNumber": {
             "type": "string",
-            "pattern": "^[A-Z0-9]{1,20}$"
+            "pattern": "^[A-Z0-9]{1,20}$",
+            "description": "Complete document number, including leading zeros. Only uppercase letters and digits are accepted."
           },
           "fullName": {
             "anyOf": [
@@ -148877,7 +149304,8 @@ export const schemaComponents = {
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Full name in source order, or null if the source did not supply one."
           },
           "judicialStatus": {
             "anyOf": [
@@ -148901,11 +149329,13 @@ export const schemaComponents = {
                 "type": "string",
                 "const": "other_statement"
               }
-            ]
+            ],
+            "description": "What the source reported about pending judicial matters at the time of observation."
           },
           "observedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Time of the original source observation, including when a previous result is reused."
           },
           "details": {
             "type": "string",
@@ -148923,7 +149353,8 @@ export const schemaComponents = {
                 "type": "string",
                 "const": "unverified"
               }
-            ]
+            ],
+            "description": "Whether the source matched the document and supplied a name. This does not authenticate the bearer."
           }
         },
         "additionalProperties": false
@@ -148962,28 +149393,35 @@ export const schemaComponents = {
                 "type": "string",
                 "const": "DP"
               }
-            ]
+            ],
+            "description": "Type of the authorized document. The official portal does not support PPT."
           },
           "documentNumber": {
             "type": "string",
-            "pattern": "^[A-Z0-9]{1,20}$"
+            "pattern": "^[A-Z0-9]{1,20}$",
+            "description": "Complete document number, including leading zeros. Only uppercase letters and digits are accepted."
           },
           "fullName": {
-            "type": "null"
+            "type": "null",
+            "description": "No verified name is available."
           },
           "identityStatus": {
             "type": "string",
-            "const": "unverified"
+            "const": "unverified",
+            "description": "The document could not be matched to a name."
           },
           "judicialStatus": {
             "type": "string",
-            "const": "unverified"
+            "const": "unverified",
+            "description": "No conclusion about pending judicial matters is available."
           },
           "observedAt": {
-            "type": "null"
+            "type": "null",
+            "description": "No verified observation time is available."
           },
           "details": {
-            "type": "null"
+            "type": "null",
+            "description": "No verified statement is available."
           }
         },
         "additionalProperties": false
@@ -149082,11 +149520,132 @@ export const schemaComponents = {
             "type": "string",
             "const": "DP"
           }
-        ]
+        ],
+        "description": "Type of the authorized document. The official portal does not support PPT."
       },
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Z0-9]{1,20}$"
+        "pattern": "^[A-Z0-9]{1,20}$",
+        "description": "Complete document number, including leading zeros. Only uppercase letters and digits are accepted."
+      }
+    },
+    "additionalProperties": false
+  },
+  "PoliciaColombiaNativeConnection": {
+    "type": "object",
+    "required": [
+      "connectionId",
+      "name",
+      "revision",
+      "status",
+      "actions",
+      "verifiedAt",
+      "expiresAt"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "Identifier of the organization’s approval for this provider."
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of the approval.",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\s].*$"
+      },
+      "revision": {
+        "type": "string",
+        "description": "Grant revision that changes when the approval is renewed."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "expired"
+          },
+          {
+            "type": "string",
+            "const": "revoked"
+          }
+        ],
+        "description": "Current state of the organization’s approval."
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "use"
+            },
+            {
+              "type": "string",
+              "const": "manage"
+            },
+            {
+              "type": "string",
+              "const": "delegate"
+            }
+          ]
+        },
+        "description": "Actions this member may perform on this approval."
+      },
+      "verifiedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the approval was last confirmed, if known."
+      },
+      "expiresAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the approval expires, if known."
+      }
+    },
+    "additionalProperties": false
+  },
+  "PoliciaColombiaNativeConnectionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PoliciaColombiaNativeConnection"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
@@ -176360,51 +176919,6 @@ export const schemaComponents = {
       }
     }
   },
-  "RaizListMcpServersBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersBadGatewayFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappDeliveryFailedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "WHATSAPP_DELIVERY_FAILED": "#/components/schemas/RaizWhatsappDeliveryFailedFailure"
-      }
-    }
-  },
   "RaizListMcpServersBadRequestError": {
     "type": "object",
     "description": "A failed answer.",
@@ -176439,12 +176953,6 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/InvalidInputFailure"
       },
       {
-        "$ref": "#/components/schemas/RaizReportFilterUnsupportedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizReportRangeInvalidFailure"
-      },
-      {
         "$ref": "#/components/schemas/RaizInvalidCursorFailure"
       }
     ],
@@ -176452,975 +176960,7 @@ export const schemaComponents = {
       "propertyName": "code",
       "mapping": {
         "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
-        "REPORT_FILTER_UNSUPPORTED": "#/components/schemas/RaizReportFilterUnsupportedFailure",
-        "REPORT_RANGE_INVALID": "#/components/schemas/RaizReportRangeInvalidFailure",
         "INVALID_CURSOR": "#/components/schemas/RaizInvalidCursorFailure"
-      }
-    }
-  },
-  "RaizListMcpServersConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/RaizAgentNotTextFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizCallInProgressFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizConversationClosedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizConversationNotHandedOffFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizConversationOpenFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizDailyReportInProgressFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizDefinitionNotActiveFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizDefinitionRetiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizDefinitionTypeLockedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizHandoffAlreadyContinuedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizReplyInProgressFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizOutsideContactHoursFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProviderAccountExistsFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProviderAccountInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizSourceConversationOpenFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizSuppressionExistsFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTaskNotRetryableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizCampaignAgentNotReadyFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizCampaignNoRecipientsFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizChannelAgentRequiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizChannelEndpointInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizChannelNotReadyFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizChannelTypeMismatchFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizConversationViewLimitReachedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizConversationViewNameTakenFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTemplateNotApprovedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappAccountRestrictedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappAiPausedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappMarketingStoppedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappWindowClosedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProviderAccountMismatchFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProviderSecretUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizVoiceAgentNotReadyFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizVoiceLineUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizVoiceNumberInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentBranchBehindFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentBranchConflictFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentBranchEndedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentCandidateExistsFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentDraftPendingFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentDraftStaleFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentSplitInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentModalityLockedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizBulletinLimitReachedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizEvalCasesUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizEvalScenarioNameInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizEvalScenariosUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizEvalGateUnmetFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpAuthorizationDeniedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpAuthorizationExpiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpAuthorizationRequiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAddressInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizIdentifierInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizInvalidStateFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizKeyInUseFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizContactSuppressedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizVersionConflictFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "AGENT_NOT_TEXT": "#/components/schemas/RaizAgentNotTextFailure",
-        "CALL_IN_PROGRESS": "#/components/schemas/RaizCallInProgressFailure",
-        "CONVERSATION_CLOSED": "#/components/schemas/RaizConversationClosedFailure",
-        "CONVERSATION_NOT_HANDED_OFF": "#/components/schemas/RaizConversationNotHandedOffFailure",
-        "CONVERSATION_OPEN": "#/components/schemas/RaizConversationOpenFailure",
-        "DAILY_REPORT_IN_PROGRESS": "#/components/schemas/RaizDailyReportInProgressFailure",
-        "DEFINITION_NOT_ACTIVE": "#/components/schemas/RaizDefinitionNotActiveFailure",
-        "DEFINITION_RETIRED": "#/components/schemas/RaizDefinitionRetiredFailure",
-        "DEFINITION_TYPE_LOCKED": "#/components/schemas/RaizDefinitionTypeLockedFailure",
-        "HANDOFF_ALREADY_CONTINUED": "#/components/schemas/RaizHandoffAlreadyContinuedFailure",
-        "REPLY_IN_PROGRESS": "#/components/schemas/RaizReplyInProgressFailure",
-        "OUTSIDE_CONTACT_HOURS": "#/components/schemas/RaizOutsideContactHoursFailure",
-        "PROVIDER_ACCOUNT_EXISTS": "#/components/schemas/RaizProviderAccountExistsFailure",
-        "PROVIDER_ACCOUNT_IN_USE": "#/components/schemas/RaizProviderAccountInUseFailure",
-        "SOURCE_CONVERSATION_OPEN": "#/components/schemas/RaizSourceConversationOpenFailure",
-        "SUPPRESSION_EXISTS": "#/components/schemas/RaizSuppressionExistsFailure",
-        "TASK_NOT_RETRYABLE": "#/components/schemas/RaizTaskNotRetryableFailure",
-        "CAMPAIGN_AGENT_NOT_READY": "#/components/schemas/RaizCampaignAgentNotReadyFailure",
-        "CAMPAIGN_NO_RECIPIENTS": "#/components/schemas/RaizCampaignNoRecipientsFailure",
-        "CHANNEL_AGENT_REQUIRED": "#/components/schemas/RaizChannelAgentRequiredFailure",
-        "CHANNEL_ENDPOINT_IN_USE": "#/components/schemas/RaizChannelEndpointInUseFailure",
-        "CHANNEL_NOT_READY": "#/components/schemas/RaizChannelNotReadyFailure",
-        "CHANNEL_TYPE_MISMATCH": "#/components/schemas/RaizChannelTypeMismatchFailure",
-        "CONVERSATION_VIEW_LIMIT_REACHED": "#/components/schemas/RaizConversationViewLimitReachedFailure",
-        "CONVERSATION_VIEW_NAME_TAKEN": "#/components/schemas/RaizConversationViewNameTakenFailure",
-        "TEMPLATE_NOT_APPROVED": "#/components/schemas/RaizTemplateNotApprovedFailure",
-        "WHATSAPP_ACCOUNT_RESTRICTED": "#/components/schemas/RaizWhatsappAccountRestrictedFailure",
-        "WHATSAPP_AI_PAUSED": "#/components/schemas/RaizWhatsappAiPausedFailure",
-        "WHATSAPP_MARKETING_STOPPED": "#/components/schemas/RaizWhatsappMarketingStoppedFailure",
-        "WHATSAPP_WINDOW_CLOSED": "#/components/schemas/RaizWhatsappWindowClosedFailure",
-        "PROVIDER_ACCOUNT_MISMATCH": "#/components/schemas/RaizProviderAccountMismatchFailure",
-        "PROVIDER_SECRET_UNAVAILABLE": "#/components/schemas/RaizProviderSecretUnavailableFailure",
-        "VOICE_AGENT_NOT_READY": "#/components/schemas/RaizVoiceAgentNotReadyFailure",
-        "VOICE_LINE_UNAVAILABLE": "#/components/schemas/RaizVoiceLineUnavailableFailure",
-        "VOICE_NUMBER_IN_USE": "#/components/schemas/RaizVoiceNumberInUseFailure",
-        "AGENT_BRANCH_BEHIND": "#/components/schemas/RaizAgentBranchBehindFailure",
-        "AGENT_BRANCH_CONFLICT": "#/components/schemas/RaizAgentBranchConflictFailure",
-        "AGENT_BRANCH_ENDED": "#/components/schemas/RaizAgentBranchEndedFailure",
-        "AGENT_CANDIDATE_EXISTS": "#/components/schemas/RaizAgentCandidateExistsFailure",
-        "AGENT_DRAFT_PENDING": "#/components/schemas/RaizAgentDraftPendingFailure",
-        "AGENT_DRAFT_STALE": "#/components/schemas/RaizAgentDraftStaleFailure",
-        "AGENT_SPLIT_INVALID": "#/components/schemas/RaizAgentSplitInvalidFailure",
-        "AGENT_IN_USE": "#/components/schemas/RaizAgentInUseFailure",
-        "AGENT_MODALITY_LOCKED": "#/components/schemas/RaizAgentModalityLockedFailure",
-        "BULLETIN_LIMIT_REACHED": "#/components/schemas/RaizBulletinLimitReachedFailure",
-        "EVAL_CASES_UNAVAILABLE": "#/components/schemas/RaizEvalCasesUnavailableFailure",
-        "EVAL_SCENARIO_NAME_IN_USE": "#/components/schemas/RaizEvalScenarioNameInUseFailure",
-        "EVAL_SCENARIOS_UNAVAILABLE": "#/components/schemas/RaizEvalScenariosUnavailableFailure",
-        "EVAL_GATE_UNMET": "#/components/schemas/RaizEvalGateUnmetFailure",
-        "MCP_AUTHORIZATION_DENIED": "#/components/schemas/RaizMcpAuthorizationDeniedFailure",
-        "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
-        "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
-        "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
-        "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
-        "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
-        "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
-        "KEY_IN_USE": "#/components/schemas/RaizKeyInUseFailure",
-        "CONTACT_SUPPRESSED": "#/components/schemas/RaizContactSuppressedFailure",
-        "VERSION_CONFLICT": "#/components/schemas/RaizVersionConflictFailure"
-      }
-    }
-  },
-  "RaizListMcpServersForbiddenError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersForbiddenFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersForbiddenFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/ForbiddenFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizConversationViewAuthorOnlyFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizOutboundChannelRefusedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "FORBIDDEN": "#/components/schemas/ForbiddenFailure",
-        "CONVERSATION_VIEW_AUTHOR_ONLY": "#/components/schemas/RaizConversationViewAuthorOnlyFailure",
-        "OUTBOUND_CHANNEL_REFUSED": "#/components/schemas/RaizOutboundChannelRefusedFailure",
-        "WHATSAPP_CHANNEL_REFUSED": "#/components/schemas/RaizWhatsappChannelRefusedFailure"
-      }
-    }
-  },
-  "RaizListMcpServersGatewayTimeoutError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersGatewayTimeoutFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersGatewayTimeoutFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamTimeoutFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappDeliveryUnconfirmedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_TIMEOUT": "#/components/schemas/UpstreamTimeoutFailure",
-        "WHATSAPP_DELIVERY_UNCONFIRMED": "#/components/schemas/RaizWhatsappDeliveryUnconfirmedFailure"
-      }
-    }
-  },
-  "RaizListMcpServersInternalServerErrorError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersInternalServerErrorFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersInternalServerErrorFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/InternalFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizOutboundChannelInternalFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappChannelInternalFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappNotSentFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "INTERNAL_ERROR": "#/components/schemas/InternalFailure",
-        "OUTBOUND_CHANNEL_INTERNAL": "#/components/schemas/RaizOutboundChannelInternalFailure",
-        "WHATSAPP_CHANNEL_INTERNAL": "#/components/schemas/RaizWhatsappChannelInternalFailure",
-        "WHATSAPP_NOT_SENT": "#/components/schemas/RaizWhatsappNotSentFailure"
-      }
-    }
-  },
-  "RaizListMcpServersNotFoundError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersNotFoundFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersNotFoundFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/RaizTemplateNotFoundFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizResourceNotFoundFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "TEMPLATE_NOT_FOUND": "#/components/schemas/RaizTemplateNotFoundFailure",
-        "RESOURCE_NOT_FOUND": "#/components/schemas/RaizResourceNotFoundFailure"
-      }
-    }
-  },
-  "RaizListMcpServersResult": {
-    "type": "object",
-    "required": [
-      "data"
-    ],
-    "properties": {
-      "data": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "authentication",
-            "createdAt",
-            "id",
-            "name",
-            "toolCount",
-            "updatedAt",
-            "url",
-            "version"
-          ],
-          "properties": {
-            "authentication": {
-              "type": "object",
-              "required": [
-                "authorizedAt",
-                "authorizedBy",
-                "expiresAt",
-                "header",
-                "kind",
-                "status"
-              ],
-              "properties": {
-                "authorizedAt": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "authorizedBy": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "description": "Who authorized the access (`oauth`)."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "expiresAt": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "description": "When access ends unless somebody authorizes it again. Null when it renews itself or the server does not say.",
-                      "format": "date-time"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "header": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "description": "The key's header (`header`)."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "kind": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "const": "none"
-                    },
-                    {
-                      "type": "string",
-                      "const": "bearer"
-                    },
-                    {
-                      "type": "string",
-                      "const": "header"
-                    },
-                    {
-                      "type": "string",
-                      "const": "oauth"
-                    }
-                  ],
-                  "description": "How the server knows who calls. Never the credential."
-                },
-                "status": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "const": "ready"
-                    },
-                    {
-                      "type": "string",
-                      "const": "authorization_required"
-                    }
-                  ],
-                  "description": "`authorization_required`: no tool runs until a person authorizes the access. Agents keep their assignments."
-                }
-              },
-              "additionalProperties": false
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "id": {
-              "type": "string",
-              "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
-            },
-            "name": {
-              "type": "string",
-              "maxLength": 120,
-              "minLength": 1,
-              "pattern": "\\S"
-            },
-            "toolCount": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "url": {
-              "type": "string",
-              "maxLength": 2048,
-              "minLength": 1
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 1
-            }
-          },
-          "additionalProperties": false
-        },
-        "maxItems": 32
-      }
-    },
-    "additionalProperties": false
-  },
-  "RaizListMcpServersResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/RaizListMcpServersResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTeamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizCampaignHeaderNotStoredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizVoiceUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizFeedbackProposalUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizIntegrationsUnavailableFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "TEAM_UNAVAILABLE": "#/components/schemas/RaizTeamUnavailableFailure",
-        "CAMPAIGN_HEADER_NOT_STORED": "#/components/schemas/RaizCampaignHeaderNotStoredFailure",
-        "VOICE_UNAVAILABLE": "#/components/schemas/RaizVoiceUnavailableFailure",
-        "FEEDBACK_PROPOSAL_UNAVAILABLE": "#/components/schemas/RaizFeedbackProposalUnavailableFailure",
-        "INTEGRATIONS_UNAVAILABLE": "#/components/schemas/RaizIntegrationsUnavailableFailure"
-      }
-    }
-  },
-  "RaizListMcpServersTooManyRequestsError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersTooManyRequestsFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersTooManyRequestsFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/RateLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappEngagementLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappRateLimitedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
-        "WHATSAPP_ENGAGEMENT_LIMITED": "#/components/schemas/RaizWhatsappEngagementLimitedFailure",
-        "WHATSAPP_RATE_LIMITED": "#/components/schemas/RaizWhatsappRateLimitedFailure"
-      }
-    }
-  },
-  "RaizListMcpServersUnprocessableContentError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/RaizListMcpServersUnprocessableContentFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "RaizListMcpServersUnprocessableContentFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/RaizAssigneeUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizContactUnreachableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizDailyReportRecipientsMissingFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizDefinitionOptionsInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizFactSubjectMismatchFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizFactValueInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizImportFileInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizIpNetworkInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProfileVariableMissingFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTimeZoneUnknownFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizCampaignHeaderMissingFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizCampaignVariableMissingFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizChannelAgentMismatchFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTemplateHeaderMismatchFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTemplateHeaderRequiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTemplateParametersMismatchFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizTemplateUnsupportedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappMediaRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappMessageUnsupportedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWhatsappRecipientUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizCallRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProviderAccountUnsupportedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProviderCredentialsRejectedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizVoiceNotAvailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizVoiceNumberNotOwnedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentProceduresInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentWorkflowInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentBranchFieldFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizAgentSettingsInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizBulletinPeriodInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizEvalSimulationUnsupportedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizIntegrationToolUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizKnowledgeFileInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizKnowledgeKindMismatchFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizWebsiteNotApprovedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpCredentialInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpDiscoveryFailedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
-      },
-      {
-        "$ref": "#/components/schemas/RaizProviderRejectedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "ASSIGNEE_UNAVAILABLE": "#/components/schemas/RaizAssigneeUnavailableFailure",
-        "CONTACT_UNREACHABLE": "#/components/schemas/RaizContactUnreachableFailure",
-        "DAILY_REPORT_RECIPIENTS_MISSING": "#/components/schemas/RaizDailyReportRecipientsMissingFailure",
-        "DEFINITION_OPTIONS_INVALID": "#/components/schemas/RaizDefinitionOptionsInvalidFailure",
-        "FACT_SUBJECT_MISMATCH": "#/components/schemas/RaizFactSubjectMismatchFailure",
-        "FACT_VALUE_INVALID": "#/components/schemas/RaizFactValueInvalidFailure",
-        "IMPORT_FILE_INVALID": "#/components/schemas/RaizImportFileInvalidFailure",
-        "IP_NETWORK_INVALID": "#/components/schemas/RaizIpNetworkInvalidFailure",
-        "PROFILE_VARIABLE_MISSING": "#/components/schemas/RaizProfileVariableMissingFailure",
-        "TIME_ZONE_UNKNOWN": "#/components/schemas/RaizTimeZoneUnknownFailure",
-        "CAMPAIGN_HEADER_MISSING": "#/components/schemas/RaizCampaignHeaderMissingFailure",
-        "CAMPAIGN_VARIABLE_MISSING": "#/components/schemas/RaizCampaignVariableMissingFailure",
-        "CHANNEL_AGENT_MISMATCH": "#/components/schemas/RaizChannelAgentMismatchFailure",
-        "TEMPLATE_HEADER_MISMATCH": "#/components/schemas/RaizTemplateHeaderMismatchFailure",
-        "TEMPLATE_HEADER_REQUIRED": "#/components/schemas/RaizTemplateHeaderRequiredFailure",
-        "TEMPLATE_PARAMETERS_MISMATCH": "#/components/schemas/RaizTemplateParametersMismatchFailure",
-        "TEMPLATE_UNSUPPORTED": "#/components/schemas/RaizTemplateUnsupportedFailure",
-        "WHATSAPP_MEDIA_REJECTED": "#/components/schemas/RaizWhatsappMediaRejectedFailure",
-        "WHATSAPP_MESSAGE_UNSUPPORTED": "#/components/schemas/RaizWhatsappMessageUnsupportedFailure",
-        "WHATSAPP_RECIPIENT_UNAVAILABLE": "#/components/schemas/RaizWhatsappRecipientUnavailableFailure",
-        "CALL_REJECTED": "#/components/schemas/RaizCallRejectedFailure",
-        "PROVIDER_ACCOUNT_UNSUPPORTED": "#/components/schemas/RaizProviderAccountUnsupportedFailure",
-        "PROVIDER_CREDENTIALS_REJECTED": "#/components/schemas/RaizProviderCredentialsRejectedFailure",
-        "VOICE_NOT_AVAILABLE": "#/components/schemas/RaizVoiceNotAvailableFailure",
-        "VOICE_NUMBER_NOT_OWNED": "#/components/schemas/RaizVoiceNumberNotOwnedFailure",
-        "AGENT_PROCEDURES_INVALID": "#/components/schemas/RaizAgentProceduresInvalidFailure",
-        "AGENT_WORKFLOW_INVALID": "#/components/schemas/RaizAgentWorkflowInvalidFailure",
-        "AGENT_BRANCH_FIELD": "#/components/schemas/RaizAgentBranchFieldFailure",
-        "AGENT_SETTINGS_INVALID": "#/components/schemas/RaizAgentSettingsInvalidFailure",
-        "BULLETIN_PERIOD_INVALID": "#/components/schemas/RaizBulletinPeriodInvalidFailure",
-        "EVAL_SIMULATION_UNSUPPORTED": "#/components/schemas/RaizEvalSimulationUnsupportedFailure",
-        "INTEGRATION_PROCEDURE_UNAVAILABLE": "#/components/schemas/RaizIntegrationProcedureUnavailableFailure",
-        "INTEGRATION_TOOL_UNAVAILABLE": "#/components/schemas/RaizIntegrationToolUnavailableFailure",
-        "KNOWLEDGE_DOCUMENT_UNAVAILABLE": "#/components/schemas/RaizKnowledgeDocumentUnavailableFailure",
-        "KNOWLEDGE_FILE_INVALID": "#/components/schemas/RaizKnowledgeFileInvalidFailure",
-        "KNOWLEDGE_KIND_MISMATCH": "#/components/schemas/RaizKnowledgeKindMismatchFailure",
-        "WEBSITE_NOT_APPROVED": "#/components/schemas/RaizWebsiteNotApprovedFailure",
-        "MCP_AUTHORIZATION_UNSUPPORTED": "#/components/schemas/RaizMcpAuthorizationUnsupportedFailure",
-        "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
-        "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
-        "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
-        "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
   },
@@ -178524,6 +178064,61 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizMcpServerPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizMcpServerSummary"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizMcpServerPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizMcpServerPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "RaizMcpServerResponse": {
     "type": "object",
     "description": "A successful answer.",
@@ -178551,6 +178146,147 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
+  },
+  "RaizMcpServerSummary": {
+    "type": "object",
+    "required": [
+      "authentication",
+      "createdAt",
+      "id",
+      "name",
+      "toolCount",
+      "updatedAt",
+      "url",
+      "version"
+    ],
+    "properties": {
+      "authentication": {
+        "type": "object",
+        "required": [
+          "authorizedAt",
+          "authorizedBy",
+          "expiresAt",
+          "header",
+          "kind",
+          "status"
+        ],
+        "properties": {
+          "authorizedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authorizedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Who authorized the access (`oauth`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When access ends unless somebody authorizes it again. Null when it renews itself or the server does not say.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The key's header (`header`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "none"
+              },
+              {
+                "type": "string",
+                "const": "bearer"
+              },
+              {
+                "type": "string",
+                "const": "header"
+              },
+              {
+                "type": "string",
+                "const": "oauth"
+              }
+            ],
+            "description": "How the server knows who calls. Never the credential."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "ready"
+              },
+              {
+                "type": "string",
+                "const": "authorization_required"
+              }
+            ],
+            "description": "`authorization_required`: no tool runs until a person authorizes the access. Agents keep their assignments."
+          }
+        },
+        "additionalProperties": false
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "toolCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "additionalProperties": false
   },
   "RaizMergeContactsBadRequestError": {
     "type": "object",
@@ -207258,13 +206994,15 @@ export const schemaComponents = {
     "properties": {
       "name": {
         "type": "string",
+        "description": "Display name of the approval.",
         "minLength": 1,
         "maxLength": 120,
         "pattern": "^[^\\s].*$"
       },
       "connectionId": {
         "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "Identifier of the organization’s approval for this provider."
       }
     },
     "additionalProperties": false
@@ -207275,7 +207013,7 @@ export const schemaComponents = {
       "connectionId": {
         "type": "string",
         "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection id."
+        "description": "Identifier of the organization’s approval for this provider."
       }
     },
     "required": [
@@ -207312,11 +207050,13 @@ export const schemaComponents = {
             "type": "string",
             "const": "DP"
           }
-        ]
+        ],
+        "description": "Type of the authorized document. The official portal does not support PPT."
       },
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Z0-9]{1,20}$"
+        "pattern": "^[A-Z0-9]{1,20}$",
+        "description": "Complete document number, including leading zeros. Only uppercase letters and digits are accepted."
       }
     },
     "additionalProperties": false
@@ -214679,6 +214419,171 @@ export const schemaComponents = {
         "minLength": 2,
         "deprecated": true,
         "description": "Deprecated: use `q`. Answered until 2027-01-28."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizMcpServersListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizMcpServersCreateInput": {
+    "type": "object",
+    "required": [
+      "name",
+      "url"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 2048,
+        "minLength": 1
+      },
+      "apiKey": {
+        "type": "object",
+        "required": [
+          "header",
+          "value"
+        ],
+        "properties": {
+          "header": {
+            "type": "string",
+            "description": "The header the server reads its key from, such as `X-Api-Key`. `Authorization` takes a `bearerToken` instead, and headers of the protocol, the transport or the network are refused.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          }
+        },
+        "description": "A key the server reads from a header of its own.",
+        "additionalProperties": false
+      },
+      "bearerToken": {
+        "type": "string",
+        "description": "Sent as `Authorization: Bearer …`.",
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
+      },
+      "oauth": {
+        "type": "boolean",
+        "const": true,
+        "description": "Register the server to be authorized by a person (`authorizeMcpServer`). Its tools are read once it is."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizMcpServersGetInput": {
+    "type": "object",
+    "properties": {
+      "serverId": {
+        "type": "string",
+        "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "The server id."
+      }
+    },
+    "required": [
+      "serverId"
+    ],
+    "additionalProperties": false
+  },
+  "RaizMcpServersUpdateInput": {
+    "type": "object",
+    "required": [
+      "expectedVersion",
+      "serverId"
+    ],
+    "properties": {
+      "expectedVersion": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "apiKey": {
+        "type": "object",
+        "required": [
+          "header",
+          "value"
+        ],
+        "properties": {
+          "header": {
+            "type": "string",
+            "description": "The header the server reads its key from, such as `X-Api-Key`. `Authorization` takes a `bearerToken` instead, and headers of the protocol, the transport or the network are refused.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]+$"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          }
+        },
+        "description": "A key the server reads from a header of its own.",
+        "additionalProperties": false
+      },
+      "bearerToken": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Sent as `Authorization: Bearer …`.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "serverId": {
+        "type": "string",
+        "pattern": "^mcp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+        "description": "The server id."
       }
     },
     "additionalProperties": false

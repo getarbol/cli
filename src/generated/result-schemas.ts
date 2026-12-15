@@ -271,13 +271,13 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/OficlinicStudyPage"
   },
   "integrations.policia-colombia.connections.create": {
-    "$ref": "#/components/schemas/ConnectionInvitation"
+    "$ref": "#/components/schemas/PoliciaColombiaConnectionInvitation"
   },
   "integrations.policia-colombia.connections.delete": {
-    "$ref": "#/components/schemas/DeletedObject"
+    "$ref": "#/components/schemas/PoliciaColombiaDeletedObject"
   },
   "integrations.policia-colombia.connections.list": {
-    "$ref": "#/components/schemas/NativeConnectionPage"
+    "$ref": "#/components/schemas/PoliciaColombiaNativeConnectionPage"
   },
   "integrations.policia-colombia.judicialRecords.lookup": {
     "$ref": "#/components/schemas/PoliciaColombiaJudicialRecord",
@@ -609,6 +609,18 @@ export const resultSchemas: Record<string, object> = {
   },
   "raiz.knowledge.update": {
     "$ref": "#/components/schemas/RaizKnowledgeDocument"
+  },
+  "raiz.mcpServers.create": {
+    "$ref": "#/components/schemas/RaizMcpServer"
+  },
+  "raiz.mcpServers.get": {
+    "$ref": "#/components/schemas/RaizMcpServer"
+  },
+  "raiz.mcpServers.list": {
+    "$ref": "#/components/schemas/RaizMcpServerPage"
+  },
+  "raiz.mcpServers.update": {
+    "$ref": "#/components/schemas/RaizMcpServer"
   },
   "raiz.models.list": {
     "$ref": "#/components/schemas/RaizReplyModelPage"
