@@ -273,6 +273,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.oficlinic.studies.list": {
     "$ref": "#/components/schemas/OficlinicStudyPage"
   },
+  "integrations.pijaos-salud.affiliations.lookup": {
+    "$ref": "#/components/schemas/PijaosSaludLookupAffiliationResult"
+  },
   "integrations.policia-colombia.connections.create": {
     "$ref": "#/components/schemas/PoliciaColombiaConnectionInvitation"
   },

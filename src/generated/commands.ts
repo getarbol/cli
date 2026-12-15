@@ -13239,6 +13239,162 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations pijaos-salud affiliations lookup": {
+    "operation": "integrations.pijaos-salud.affiliations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "pijaos-salud:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "pijaosSalud",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Document type accepted by Pijaos Salud.",
+        "choices": [
+          "NI",
+          "CC",
+          "MS",
+          "RC",
+          "TI",
+          "CE",
+          "PA",
+          "AS",
+          "CD",
+          "CN",
+          "SC",
+          "PE",
+          "PT",
+          "DE",
+          "OT"
+        ]
+      },
+      {
+        "name": "maxAgeDays",
+        "flag": "max-age-days",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result.",
+        "default": 7
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Document number exactly as issued."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "NI"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "AS"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "OT"
+            }
+          ],
+          "description": "Document type accepted by Pijaos Salud."
+        },
+        "maxAgeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 7,
+          "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result."
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Document number exactly as issued.",
+          "pattern": "^[A-Za-z0-9-]{1,40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up affiliation",
+    "description": "Read the affiliation status for one document through the organization’s active Pijaos Salud connection. An unconfirmed identity leaves affiliation unknown.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations policia-colombia connections create": {
     "operation": "integrations.policia-colombia.connections.create",
     "bareResponse": false,
@@ -14189,6 +14345,14 @@ export const commands = {
           "colsanitas",
           "medisanitas"
         ]
+      },
+      {
+        "name": "maxAgeDays",
+        "flag": "max-age-days",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum age of a cached result in days. Zero requires a live provider read.",
+        "default": 7
       }
     ],
     "inputSchema": {
@@ -14244,6 +14408,13 @@ export const commands = {
             }
           ],
           "description": "The exact insurer. Defaults to sanitas when omitted."
+        },
+        "maxAgeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7,
+          "default": 7,
+          "description": "Maximum age of a cached result in days. Zero requires a live provider read."
         }
       },
       "additionalProperties": false
@@ -150401,6 +150572,199 @@ export const schemaComponents = {
     "type": "string",
     "pattern": "^\\+[1-9][0-9]{1,14}$"
   },
+  "PijaosSaludLookupAffiliationBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "NI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "OT"
+          }
+        ],
+        "description": "Document type accepted by Pijaos Salud."
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "default": 7,
+        "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Document number exactly as issued.",
+        "pattern": "^[A-Za-z0-9-]{1,40}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "PijaosSaludLookupAffiliationResult": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "checkedAt",
+          "source"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "identity_not_confirmed",
+            "description": "The provider could not confirm the identity."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the original provider lookup."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ],
+            "description": "Whether this answer came from the portal or the cache."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "status",
+          "checkedAt",
+          "source"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "status_reported",
+            "description": "The provider returned a matching record with a known status."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "activo"
+              },
+              {
+                "type": "string",
+                "const": "inactivo"
+              },
+              {
+                "type": "string",
+                "const": "suspendido"
+              },
+              {
+                "type": "string",
+                "const": "retirado"
+              },
+              {
+                "type": "string",
+                "const": "fallecido"
+              },
+              {
+                "type": "string",
+                "const": "cancelado"
+              },
+              {
+                "type": "string",
+                "const": "trasladado"
+              }
+            ],
+            "description": "Affiliation status reported for this document."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the original provider lookup."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ],
+            "description": "Whether this answer came from the portal or the cache."
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
   "PoliciaColombiaChallengeRejectedProblem": {
     "allOf": [
       {
@@ -194200,6 +194564,13 @@ export const schemaComponents = {
           }
         ],
         "description": "The exact insurer. Defaults to sanitas when omitted."
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7,
+        "default": 7,
+        "description": "Maximum age of a cached result in days. Zero requires a live provider read."
       }
     },
     "additionalProperties": false
@@ -194227,7 +194598,8 @@ export const schemaComponents = {
       "plan",
       "contractNumber",
       "category",
-      "affiliateType"
+      "affiliateType",
+      "source"
     ],
     "properties": {
       "documentType": {
@@ -194341,6 +194713,19 @@ export const schemaComponents = {
           }
         ],
         "description": "The affiliation type, when shown."
+      },
+      "source": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "provider"
+          },
+          {
+            "type": "string",
+            "const": "cache"
+          }
+        ],
+        "description": "Whether this call read the portal or reused the original observation."
       }
     },
     "additionalProperties": false
@@ -194351,6 +194736,7 @@ export const schemaComponents = {
       "documentType",
       "documentNumber",
       "company",
+      "source",
       "checkedAt",
       "active",
       "outcome"
@@ -194397,6 +194783,11 @@ export const schemaComponents = {
           }
         ],
         "description": "The exact insurer. Defaults to sanitas when omitted."
+      },
+      "source": {
+        "type": "string",
+        "const": "provider",
+        "description": "A no-contract response always comes from the portal."
       },
       "checkedAt": {
         "type": "string",
@@ -209135,6 +209526,93 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "IntegrationsPijaosSaludAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "NI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "OT"
+          }
+        ],
+        "description": "Document type accepted by Pijaos Salud."
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "default": 7,
+        "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Document number exactly as issued.",
+        "pattern": "^[A-Za-z0-9-]{1,40}$"
+      }
+    },
+    "additionalProperties": false
+  },
   "IntegrationsPoliciaColombiaConnectionsListInput": {
     "type": "object",
     "properties": {
@@ -209570,6 +210048,13 @@ export const schemaComponents = {
           }
         ],
         "description": "The exact insurer. Defaults to sanitas when omitted."
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7,
+        "default": 7,
+        "description": "Maximum age of a cached result in days. Zero requires a live provider read."
       }
     },
     "additionalProperties": false
