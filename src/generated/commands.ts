@@ -27531,6 +27531,394 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz files create": {
+    "operation": "raiz.files.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "files",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "description",
+        "flag": "description",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "A paused file is never sent.",
+        "choices": [
+          "active",
+          "paused"
+        ]
+      },
+      {
+        "name": "title",
+        "flag": "title",
+        "kind": "string",
+        "required": true,
+        "description": "What the file is, for people and for the Agent."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "file",
+        "title"
+      ],
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "When to send it, in a sentence: the Agent reads this beside the title.",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file": {
+          "$ref": "#/components/schemas/RaizFileContentInput"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "active"
+            },
+            {
+              "type": "string",
+              "const": "paused"
+            }
+          ],
+          "description": "A paused file is never sent."
+        },
+        "title": {
+          "type": "string",
+          "description": "What the file is, for people and for the Agent.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Add a file",
+    "description": "Add a file an Agent can send to a contact as it is: a PDF (up to 8 MiB) or a JPEG or PNG image (up to 5 MiB), in base64. Give it a `title` and, in `description`, when to send it. Upload only material the organization approves for anyone who writes to it: nothing here is private to one contact. Adding a file sends nothing by itself: a WhatsApp Agent sends it only when its instructions or one of its active procedures name it with `[file id=\"fil_…\"]` (`update_agent`).",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz files get": {
+    "operation": "raiz.files.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "files",
+      "get"
+    ],
+    "pathField": "fileId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fileId": {
+          "type": "string",
+          "description": "File id.",
+          "examples": [
+            "fil_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^fil_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        }
+      },
+      "required": [
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a file",
+    "description": "Read one file's title, description, type, size and status. Its bytes are not returned.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz files list": {
+    "operation": "raiz.files.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:viewer:read",
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "files",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "q",
+        "flag": "q",
+        "kind": "string",
+        "required": false,
+        "description": "Matches the title or file name, ignoring accents and case."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "A paused file is never sent.",
+        "choices": [
+          "active",
+          "paused"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "q": {
+          "type": "string",
+          "description": "Matches the title or file name, ignoring accents and case.",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "active"
+            },
+            {
+              "type": "string",
+              "const": "paused"
+            }
+          ],
+          "description": "A paused file is never sent."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List files",
+    "description": "List the files the organization approved for its Agents to send (a price list, a brochure, a picture), newest first. Filter by `status`; `q` matches titles and file names. A file is sent as it is and never read as content: what Agents consult is Knowledge.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "raiz files update": {
+    "operation": "raiz.files.update",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "files",
+      "update"
+    ],
+    "pathField": "fileId",
+    "fields": [
+      {
+        "name": "description",
+        "flag": "description",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "expectedVersion",
+        "flag": "expected-version",
+        "kind": "integer",
+        "required": false,
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "A paused file is never sent.",
+        "choices": [
+          "active",
+          "paused"
+        ]
+      },
+      {
+        "name": "title",
+        "flag": "title",
+        "kind": "string",
+        "required": false,
+        "description": "What the file is, for people and for the Agent."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "fileId"
+      ],
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "When to send it, in a sentence: the Agent reads this beside the title.",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+          "minimum": 1
+        },
+        "file": {
+          "$ref": "#/components/schemas/RaizFileContentInput"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "active"
+            },
+            {
+              "type": "string",
+              "const": "paused"
+            }
+          ],
+          "description": "A paused file is never sent."
+        },
+        "title": {
+          "type": "string",
+          "description": "What the file is, for people and for the Agent.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "fileId": {
+          "type": "string",
+          "description": "File id.",
+          "examples": [
+            "fil_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^fil_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Update a file",
+    "description": "Change a file. Omitted fields stay and `null` clears the description. A new `file` replaces the content and keeps the id, so the Agents that name it send the new content from then on. `status: paused` stops every Agent from sending it. Send the `version` you read as `expectedVersion` (VERSION_CONFLICT: read it again).",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "raiz knowledge create": {
     "operation": "raiz.knowledge.create",
     "bareResponse": false,
@@ -28860,7 +29248,7 @@ export const commands = {
                         "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
-                      "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
+                      "description": "Only listed and approved recipients receive scheduled and manual reports. Select up to 10 addresses (default none). Reports include contact names and numbers. Choose recipients who may read the organization's conversations.",
                       "maxItems": 10,
                       "uniqueItems": true
                     },
@@ -28999,6 +29387,7 @@ export const commands = {
                         "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
+                      "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                       "maxItems": 10
                     },
                     {
@@ -29014,6 +29403,7 @@ export const commands = {
                         "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
+                      "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                       "maxItems": 10
                     },
                     {
@@ -29064,7 +29454,7 @@ export const commands = {
                   "anyOf": [
                     {
                       "type": "integer",
-                      "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                      "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). A listed assignee gets one reminder. Unassigned cases notify the conversation list instead. After four times the interval, only listed `productNotices.administrators` receive the overdue notice. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
                       "maximum": 1440,
                       "minimum": 0
                     },
@@ -29131,7 +29521,7 @@ export const commands = {
                         "$ref": "#/components/schemas/EmailAddress",
                         "description": "Email address."
                       },
-                      "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
+                      "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                       "maxItems": 10,
                       "uniqueItems": true
                     },
@@ -158878,7 +159268,7 @@ export const schemaComponents = {
       },
       "resourceType": {
         "type": "string",
-        "description": "What changed: `contact`, `contact_point`, `contact_identifier`, `agent`, `agent_tool` (its id is the Agent's), `channel`, `definition`, `knowledge_document`, `campaign`, `suppression`, `bulletin`, `conversation_view`, `provider_account`, `fact`, `task` (a person cancelled or retried it)."
+        "description": "What changed: `contact`, `contact_point`, `contact_identifier`, `agent`, `agent_tool` (its id is the Agent's), `channel`, `definition`, `knowledge_document`, `file`, `campaign`, `suppression`, `bulletin`, `conversation_view`, `provider_account`, `fact`, `task` (a person cancelled or retried it)."
       },
       "sourceId": {
         "anyOf": [
@@ -165317,6 +165707,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileLimitReachedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
       },
       {
@@ -165391,6 +165784,7 @@ export const schemaComponents = {
         "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
         "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
+        "FILE_LIMIT_REACHED": "#/components/schemas/RaizFileLimitReachedFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -165905,6 +166299,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
       }
     ],
@@ -165952,6 +166349,7 @@ export const schemaComponents = {
         "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
+        "FILE_INVALID": "#/components/schemas/RaizFileInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -166859,6 +167257,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileLimitReachedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
       },
       {
@@ -166933,6 +167334,7 @@ export const schemaComponents = {
         "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
         "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
+        "FILE_LIMIT_REACHED": "#/components/schemas/RaizFileLimitReachedFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -167447,6 +167849,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
       }
     ],
@@ -167494,6 +167899,7 @@ export const schemaComponents = {
         "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
+        "FILE_INVALID": "#/components/schemas/RaizFileInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -168488,6 +168894,51 @@ export const schemaComponents = {
         "FACT_VALUE_INVALID": "#/components/schemas/RaizFactValueInvalidFailure"
       }
     }
+  },
+  "RaizCreateFileBody": {
+    "type": "object",
+    "required": [
+      "file",
+      "title"
+    ],
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "When to send it, in a sentence: the Agent reads this beside the title.",
+            "maxLength": 2000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "file": {
+        "$ref": "#/components/schemas/RaizFileContentInput"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "paused"
+          }
+        ],
+        "description": "A paused file is never sent."
+      },
+      "title": {
+        "type": "string",
+        "description": "What the file is, for people and for the Agent.",
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "additionalProperties": false
   },
   "RaizCreateInboxSessionBody": {
     "type": "object",
@@ -171168,6 +171619,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileLimitReachedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
       },
       {
@@ -171242,6 +171696,7 @@ export const schemaComponents = {
         "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
         "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
+        "FILE_LIMIT_REACHED": "#/components/schemas/RaizFileLimitReachedFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -171711,6 +172166,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
       }
     ],
@@ -171758,6 +172216,7 @@ export const schemaComponents = {
         "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
+        "FILE_INVALID": "#/components/schemas/RaizFileInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -173825,6 +174284,350 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizFileContentInput": {
+    "type": "object",
+    "required": [
+      "data",
+      "mediaType",
+      "name"
+    ],
+    "properties": {
+      "data": {
+        "type": "string",
+        "contentEncoding": "base64",
+        "description": "The file's bytes in standard base64: a PDF of at most 8 MiB or an image of at most 5 MiB, decoded.",
+        "maxLength": 11184812,
+        "minLength": 4
+      },
+      "mediaType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "application/pdf"
+          },
+          {
+            "type": "string",
+            "const": "image/jpeg"
+          },
+          {
+            "type": "string",
+            "const": "image/png"
+          }
+        ],
+        "description": "The file's media type (PDF, JPEG or PNG); it must match its content."
+      },
+      "name": {
+        "type": "string",
+        "description": "File name the contact sees (`Lista de precios 2026.pdf`).",
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizFileInvalidError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizFileInvalidFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizFileInvalidFailure": {
+    "type": "object",
+    "description": "The file is not valid base64, exceeds the size limit of its type or does not match its declared type.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "FILE_INVALID"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizFileLimitReachedError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizFileLimitReachedFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizFileLimitReachedFailure": {
+    "type": "object",
+    "description": "The organization already holds the most files it can. Delete one that is no longer sent.",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "message",
+      "retryable",
+      "data"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "enum": [
+          "FILE_LIMIT_REACHED"
+        ],
+        "description": "The failure code, stable across releases."
+      },
+      "message": {
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
+      },
+      "retryable": {
+        "type": "boolean",
+        "enum": [
+          false
+        ],
+        "description": "Whether repeating the same request may succeed."
+      },
+      "data": {
+        "$ref": "#/components/schemas/Empty"
+      }
+    }
+  },
+  "RaizFileRecord": {
+    "type": "object",
+    "required": [
+      "byteSize",
+      "createdAt",
+      "description",
+      "fileName",
+      "id",
+      "mediaType",
+      "sha256",
+      "status",
+      "title",
+      "updatedAt",
+      "version"
+    ],
+    "properties": {
+      "byteSize": {
+        "type": "integer",
+        "description": "Size, bytes.",
+        "minimum": 1
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fileName": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string",
+        "description": "File id.",
+        "examples": [
+          "fil_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^fil_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      },
+      "mediaType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "application/pdf"
+          },
+          {
+            "type": "string",
+            "const": "image/jpeg"
+          },
+          {
+            "type": "string",
+            "const": "image/png"
+          }
+        ]
+      },
+      "sha256": {
+        "type": "string",
+        "description": "SHA-256 of the stored bytes, hex."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "paused"
+          }
+        ],
+        "description": "A paused file is never sent."
+      },
+      "title": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string",
+        "description": "An instant in RFC 3339 format, in UTC.",
+        "format": "date-time"
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizFileRecordPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RaizFileRecord"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizFileRecordPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizFileRecordPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizFileRecordResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/RaizFileRecord"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
       }
     }
   },
@@ -176829,6 +177632,51 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizListFilesBadRequestError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/RaizListFilesBadRequestFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "RaizListFilesBadRequestFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/InvalidInputFailure"
+      },
+      {
+        "$ref": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "INVALID_INPUT": "#/components/schemas/InvalidInputFailure",
+        "INVALID_CURSOR": "#/components/schemas/RaizInvalidCursorFailure"
+      }
+    }
+  },
   "RaizListKnowledgeDocumentsBadRequestError": {
     "type": "object",
     "description": "A failed answer.",
@@ -179574,7 +180422,7 @@ export const schemaComponents = {
                   "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
-                "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
+                "description": "Only listed and approved recipients receive scheduled and manual reports. Select up to 10 addresses (default none). Reports include contact names and numbers. Choose recipients who may read the organization's conversations.",
                 "maxItems": 10,
                 "uniqueItems": true
               },
@@ -179697,6 +180545,7 @@ export const schemaComponents = {
                   "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
+                "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                 "maxItems": 10
               },
               "administrators": {
@@ -179705,6 +180554,7 @@ export const schemaComponents = {
                   "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
+                "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                 "maxItems": 10
               }
             },
@@ -179736,7 +180586,7 @@ export const schemaComponents = {
               },
               "firstReplyMinutes": {
                 "type": "integer",
-                "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). A listed assignee gets one reminder. Unassigned cases notify the conversation list instead. After four times the interval, only listed `productNotices.administrators` receive the overdue notice. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
                 "maximum": 1440,
                 "minimum": 0
               },
@@ -179782,7 +180632,7 @@ export const schemaComponents = {
                   "$ref": "#/components/schemas/EmailAddress",
                   "description": "Email address."
                 },
-                "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
+                "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                 "maxItems": 10,
                 "uniqueItems": true
               }
@@ -187108,6 +187958,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpServerLimitFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileLimitReachedFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizAddressInUseFailure"
       },
       {
@@ -187182,6 +188035,7 @@ export const schemaComponents = {
         "MCP_AUTHORIZATION_EXPIRED": "#/components/schemas/RaizMcpAuthorizationExpiredFailure",
         "MCP_AUTHORIZATION_REQUIRED": "#/components/schemas/RaizMcpAuthorizationRequiredFailure",
         "MCP_SERVER_LIMIT": "#/components/schemas/RaizMcpServerLimitFailure",
+        "FILE_LIMIT_REACHED": "#/components/schemas/RaizFileLimitReachedFailure",
         "ADDRESS_IN_USE": "#/components/schemas/RaizAddressInUseFailure",
         "IDENTIFIER_IN_USE": "#/components/schemas/RaizIdentifierInUseFailure",
         "INVALID_STATE": "#/components/schemas/RaizInvalidStateFailure",
@@ -187696,6 +188550,9 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/RaizMcpEndpointInvalidFailure"
       },
       {
+        "$ref": "#/components/schemas/RaizFileInvalidFailure"
+      },
+      {
         "$ref": "#/components/schemas/RaizProviderRejectedFailure"
       }
     ],
@@ -187743,6 +188600,7 @@ export const schemaComponents = {
         "MCP_CREDENTIAL_INVALID": "#/components/schemas/RaizMcpCredentialInvalidFailure",
         "MCP_DISCOVERY_FAILED": "#/components/schemas/RaizMcpDiscoveryFailedFailure",
         "MCP_ENDPOINT_INVALID": "#/components/schemas/RaizMcpEndpointInvalidFailure",
+        "FILE_INVALID": "#/components/schemas/RaizFileInvalidFailure",
         "PROVIDER_REJECTED": "#/components/schemas/RaizProviderRejectedFailure"
       }
     }
@@ -188797,6 +189655,53 @@ export const schemaComponents = {
       }
     }
   },
+  "RaizUpdateFileBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "When to send it, in a sentence: the Agent reads this beside the title.",
+            "maxLength": 2000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      },
+      "file": {
+        "$ref": "#/components/schemas/RaizFileContentInput"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "paused"
+          }
+        ],
+        "description": "A paused file is never sent."
+      },
+      "title": {
+        "type": "string",
+        "description": "What the file is, for people and for the Agent.",
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "additionalProperties": false
+  },
   "RaizUpdateKnowledgeDocumentBody": {
     "type": "object",
     "required": [],
@@ -189219,7 +190124,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
-                    "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
+                    "description": "Only listed and approved recipients receive scheduled and manual reports. Select up to 10 addresses (default none). Reports include contact names and numbers. Choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },
@@ -189358,6 +190263,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
+                    "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                     "maxItems": 10
                   },
                   {
@@ -189373,6 +190279,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
+                    "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                     "maxItems": 10
                   },
                   {
@@ -189423,7 +190330,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                    "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). A listed assignee gets one reminder. Unassigned cases notify the conversation list instead. After four times the interval, only listed `productNotices.administrators` receive the overdue notice. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
                     "maximum": 1440,
                     "minimum": 0
                   },
@@ -189490,7 +190397,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
-                    "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
+                    "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },
@@ -214099,6 +215006,175 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "RaizFilesListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "q": {
+        "type": "string",
+        "description": "Matches the title or file name, ignoring accents and case.",
+        "maxLength": 200,
+        "minLength": 1
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "paused"
+          }
+        ],
+        "description": "A paused file is never sent."
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizFilesCreateInput": {
+    "type": "object",
+    "required": [
+      "file",
+      "title"
+    ],
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "When to send it, in a sentence: the Agent reads this beside the title.",
+            "maxLength": 2000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "file": {
+        "$ref": "#/components/schemas/RaizFileContentInput"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "paused"
+          }
+        ],
+        "description": "A paused file is never sent."
+      },
+      "title": {
+        "type": "string",
+        "description": "What the file is, for people and for the Agent.",
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "additionalProperties": false
+  },
+  "RaizFilesGetInput": {
+    "type": "object",
+    "properties": {
+      "fileId": {
+        "type": "string",
+        "description": "File id.",
+        "examples": [
+          "fil_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^fil_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      }
+    },
+    "required": [
+      "fileId"
+    ],
+    "additionalProperties": false
+  },
+  "RaizFilesUpdateInput": {
+    "type": "object",
+    "required": [
+      "fileId"
+    ],
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "When to send it, in a sentence: the Agent reads this beside the title.",
+            "maxLength": 2000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "description": "The `version` you read. When present, the change applies only if nobody changed the resource since; otherwise it fails with VERSION_CONFLICT.",
+        "minimum": 1
+      },
+      "file": {
+        "$ref": "#/components/schemas/RaizFileContentInput"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "paused"
+          }
+        ],
+        "description": "A paused file is never sent."
+      },
+      "title": {
+        "type": "string",
+        "description": "What the file is, for people and for the Agent.",
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "fileId": {
+        "type": "string",
+        "description": "File id.",
+        "examples": [
+          "fil_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^fil_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      }
+    },
+    "additionalProperties": false
+  },
   "RaizKnowledgeListInput": {
     "type": "object",
     "properties": {
@@ -214697,7 +215773,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
-                    "description": "Additional recipients for the daily report alongside eligible workspace owners, at most 10 addresses (default none). It lists the contacts of calls and conversations by name and number: choose recipients who may read the organization's conversations.",
+                    "description": "Only listed and approved recipients receive scheduled and manual reports. Select up to 10 addresses (default none). Reports include contact names and numbers. Choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },
@@ -214836,6 +215912,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
+                    "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                     "maxItems": 10
                   },
                   {
@@ -214851,6 +215928,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
+                    "description": "Only listed, verified and authorized members receive these emails. An empty list sends none.",
                     "maxItems": 10
                   },
                   {
@@ -214901,7 +215979,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). Past it, the case's owner (`assigneeId`), or the team's recipients while nobody has it, is reminded once; at four times that, the organization's owners and its `productNotices.administrators` hear that it is overdue. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
+                    "description": "Within how many minutes a person of the team should answer a conversation the AI handed over (default 15). A listed assignee gets one reminder. Unassigned cases notify the conversation list instead. After four times the interval, only listed `productNotices.administrators` receive the overdue notice. Each wait is announced once: a contact who writes again after the team answered starts another. With a digest `frequency`, the conversation is listed again in the next digest instead. `0`: no reminders.",
                     "maximum": 1440,
                     "minimum": 0
                   },
@@ -214968,7 +216046,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/EmailAddress",
                       "description": "Email address."
                     },
-                    "description": "Additional recipients for team notices alongside eligible workspace owners, at most 10 addresses (default none). An email carries the conversation's link, channel, times, Agent and state, its title and summary and the analysis' evaluations; never the transcript or the captured data. A summary may name the person: choose recipients who may read the organization's conversations.",
+                    "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },

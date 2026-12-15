@@ -595,6 +595,18 @@ export const resultSchemas: Record<string, object> = {
   "raiz.facts.update": {
     "$ref": "#/components/schemas/RaizFact"
   },
+  "raiz.files.create": {
+    "$ref": "#/components/schemas/RaizFileRecord"
+  },
+  "raiz.files.get": {
+    "$ref": "#/components/schemas/RaizFileRecord"
+  },
+  "raiz.files.list": {
+    "$ref": "#/components/schemas/RaizFileRecordPage"
+  },
+  "raiz.files.update": {
+    "$ref": "#/components/schemas/RaizFileRecord"
+  },
   "raiz.knowledge.create": {
     "$ref": "#/components/schemas/RaizKnowledgeDocument"
   },
