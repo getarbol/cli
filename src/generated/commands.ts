@@ -9934,6 +9934,153 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations famisanar affiliations lookup": {
+    "operation": "integrations.famisanar.affiliations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "famisanar:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "famisanar",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "Identity document type. Defaults to CC.",
+        "choices": [
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "ME",
+          "NT",
+          "PC",
+          "PE",
+          "PS",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ],
+        "default": "CC"
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Number of the authorized document to check."
+      },
+      {
+        "name": "maxAgeDays",
+        "flag": "max-age-days",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum observation age in days. Zero requires a fresh lookup.",
+        "default": 7
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "ME"
+            },
+            {
+              "type": "string",
+              "const": "NT"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PS"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "default": "CC",
+          "description": "Identity document type. Defaults to CC."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,25}$",
+          "description": "Number of the authorized document to check."
+        },
+        "maxAgeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7,
+          "default": 7,
+          "description": "Maximum observation age in days. Zero requires a fresh lookup."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up affiliation",
+    "description": "Check one authorized document using the organization’s connected IPS. CC is the default. A result can be up to seven days old. Use maxAgeDays zero only for a fresh check. A combined missing or invalid result cannot establish absence. Do not retry rejected access.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic appointment-contacts list": {
     "operation": "integrations.oficlinic.appointmentContacts.list",
     "bareResponse": false,
@@ -13377,6 +13524,599 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations salud-total affiliations lookup": {
+    "operation": "integrations.salud-total.affiliations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "salud-total:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "saludTotal",
+      "affiliations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian citizenship card.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact authorized member document. Send it only in the request body."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+          "pattern": "^[0-9A-Za-z_]{1,64}$"
+        },
+        "documentType": {
+          "type": "string",
+          "const": "CC",
+          "description": "Colombian citizenship card."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{6,15}$",
+          "writeOnly": true,
+          "x-sensitive": true,
+          "description": "Exact authorized member document. Send it only in the request body."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up one member’s IPS affiliation",
+    "description": "Consult current affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations salud-total authorizations list": {
+    "operation": "integrations.salud-total.authorizations.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "salud-total:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "saludTotal",
+      "authorizations",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+          "pattern": "^[0-9A-Za-z_]{1,64}$"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List stored authorizations",
+    "description": "Page the authorizations already observed for an active IPS connection. Each record retains its source timestamp. This does not refresh the provider. Follow pageInfo.nextCursor for all records.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations salud-total authorizations lookup": {
+    "operation": "integrations.salud-total.authorizations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "salud-total:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "saludTotal",
+      "authorizations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "documentType",
+            "documentNumber",
+            "day"
+          ],
+          "properties": {
+            "connectionId": {
+              "type": "string",
+              "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+              "pattern": "^[0-9A-Za-z_]{1,64}$"
+            },
+            "branchId": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "Permitted IPS branch selected from offered choices."
+            },
+            "siteId": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "Permitted site in the selected IPS branch."
+            },
+            "choiceCursor": {
+              "type": "string",
+              "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+            },
+            "documentType": {
+              "type": "string",
+              "const": "CC",
+              "description": "Colombian citizenship card."
+            },
+            "documentNumber": {
+              "type": "string",
+              "pattern": "^[0-9]{6,15}$",
+              "writeOnly": true,
+              "x-sensitive": true,
+              "description": "Exact authorized member document. Send it only in the request body."
+            },
+            "day": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "A local calendar date in YYYY-MM-DD format."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "connectionId": {
+              "type": "string",
+              "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+              "pattern": "^[0-9A-Za-z_]{1,64}$"
+            },
+            "from": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "A local calendar date in YYYY-MM-DD format."
+            },
+            "to": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "A local calendar date in YYYY-MM-DD format."
+            },
+            "branchId": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "Permitted IPS branch selected from offered choices."
+            },
+            "siteId": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "Permitted site in the selected IPS branch."
+            },
+            "choiceCursor": {
+              "type": "string",
+              "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+            },
+            "cursor": {
+              "type": "string",
+              "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+            },
+            "direction": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "forward"
+                },
+                {
+                  "type": "string",
+                  "const": "backward"
+                }
+              ],
+              "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+              "default": "forward"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+              "default": 25
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "title": "Consult and store authorizations from the IPS report",
+    "description": "Pass from/to and a permitted site to query the IPS report without a member filter, store each authorization and return one page with its number, provider status, validity and document state. The source permits at most 30 days. Location choices are returned when needed. The legacy member/day input still returns a count. A provider status is preserved verbatim; a filing number is not approval.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations salud-total filings lookup": {
+    "operation": "integrations.salud-total.filings.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "salud-total:filings:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "saludTotal",
+      "filings",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account."
+      },
+      {
+        "name": "branchId",
+        "flag": "branch-id",
+        "kind": "integer",
+        "required": false,
+        "description": "Permitted IPS branch selected from offered choices."
+      },
+      {
+        "name": "siteId",
+        "flag": "site-id",
+        "kind": "integer",
+        "required": false,
+        "description": "Permitted site in the selected IPS branch."
+      },
+      {
+        "name": "choiceCursor",
+        "flag": "choice-cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian citizenship card.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact authorized member document. Send it only in the request body."
+      },
+      {
+        "name": "day",
+        "flag": "day",
+        "kind": "string",
+        "required": true,
+        "description": "A local calendar date in YYYY-MM-DD format."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber",
+        "day"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+          "pattern": "^[0-9A-Za-z_]{1,64}$"
+        },
+        "branchId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Permitted IPS branch selected from offered choices."
+        },
+        "siteId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Permitted site in the selected IPS branch."
+        },
+        "choiceCursor": {
+          "type": "string",
+          "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+          "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+        },
+        "documentType": {
+          "type": "string",
+          "const": "CC",
+          "description": "Colombian citizenship card."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{6,15}$",
+          "writeOnly": true,
+          "x-sensitive": true,
+          "description": "Exact authorized member document. Send it only in the request body."
+        },
+        "day": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "A local calendar date in YYYY-MM-DD format."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up filing records for one member and day",
+    "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns a count or location_required with permitted choices. Start without branchId or siteId. For location_required, repeat with the chosen ID in field, or pass nextChoiceCursor as choiceCursor for more choices.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations salud-total invoices lookup": {
+    "operation": "integrations.salud-total.invoices.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "salud-total:invoices:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "saludTotal",
+      "invoices",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account."
+      },
+      {
+        "name": "prefix",
+        "flag": "prefix",
+        "kind": "string",
+        "required": true,
+        "description": "Invoice prefix as issued by the IPS."
+      },
+      {
+        "name": "invoiceNumber",
+        "flag": "invoice-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact invoice digits including any leading zeros."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "prefix",
+        "invoiceNumber"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+          "pattern": "^[0-9A-Za-z_]{1,64}$"
+        },
+        "prefix": {
+          "type": "string",
+          "description": "Invoice prefix as issued by the IPS.",
+          "pattern": "^[a-zA-Z0-9_-]{1,15}$",
+          "x-sensitive": true
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "description": "Exact invoice digits including any leading zeros.",
+          "pattern": "^[0-9]{1,18}$",
+          "x-sensitive": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Look up an exact IPS invoice reference",
+    "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns the number of matching rows. Outside the provider’s live reporting hours, REPORTING_WINDOW_CLOSED means to resume during the institution’s reporting window in Bogotá. Payment or rejection requires separate evidence.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations salud-total notices count": {
+    "operation": "integrations.salud-total.notices.count",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "salud-total:notices:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "saludTotal",
+      "notices",
+      "count"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+          "pattern": "^[0-9A-Za-z_]{1,64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Count IPS objection and devolution notices",
+    "description": "Read the IPS objection/devolution notification total from the billing connection. Returns only a count. Never opens or acknowledges a notification.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations sanitas affiliations lookup": {
     "operation": "integrations.sanitas.affiliations.lookup",
     "bareResponse": false,
@@ -13401,13 +14141,6 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      },
-      {
         "name": "providerId",
         "flag": "provider-id",
         "kind": "string",
@@ -13419,7 +14152,7 @@ export const commands = {
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "",
+        "description": "The identity document type used in the validator.",
         "choices": [
           "AS",
           "CC",
@@ -13443,14 +14176,14 @@ export const commands = {
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": ""
+        "description": "The document number, including leading zeros."
       },
       {
         "name": "company",
         "flag": "company",
         "kind": "string",
         "required": false,
-        "description": "",
+        "description": "The exact insurer. Defaults to sanitas when omitted.",
         "choices": [
           "sanitas",
           "colsanitas",
@@ -13465,10 +14198,6 @@ export const commands = {
         "documentNumber"
       ],
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$"
-        },
         "providerId": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,8}$",
@@ -13491,10 +14220,12 @@ export const commands = {
             "RC",
             "SC",
             "TI"
-          ]
+          ],
+          "description": "The identity document type used in the validator."
         },
         "documentNumber": {
           "type": "string",
+          "description": "The document number, including leading zeros.",
           "pattern": "^[A-Za-z0-9]{1,25}$"
         },
         "company": {
@@ -13511,13 +14242,14 @@ export const commands = {
               "type": "string",
               "const": "medisanitas"
             }
-          ]
+          ],
+          "description": "The exact insurer. Defaults to sanitas when omitted."
         }
       },
       "additionalProperties": false
     },
     "title": "Look up affiliation",
-    "description": "Read one matching member contract from an authorized Sanitas connection. Confirmed affiliation results are reused for seven days. When the provider lists no contract for the document in the company, the answer is outcome noContract with active null: an answer, not a failure and not inactive, so confirm the document number and the company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
+    "description": "Use a scoped organization API key, a signed-in user or M2M to read one member contract from the organization’s connected Sanitas account. Personal API keys are refused. Confirmed affiliation results are reused for seven days. When the provider lists no contract for the document in the company, outcome noContract and active null leave coverage unknown. Confirm the document and company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -142547,6 +143279,164 @@ export const schemaComponents = {
     "additionalProperties": false,
     "properties": {}
   },
+  "FamisanarLookupAffiliationBody": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "ME"
+          },
+          {
+            "type": "string",
+            "const": "NT"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PS"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "default": "CC",
+        "description": "Identity document type. Defaults to CC."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "description": "Number of the authorized document to check."
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7,
+        "default": 7,
+        "description": "Maximum observation age in days. Zero requires a fresh lookup."
+      }
+    },
+    "additionalProperties": false
+  },
+  "FamisanarLookupAffiliationResult": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "source",
+          "checkedAt"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "not_found_or_invalid",
+            "description": "The portal combines missing and invalid records."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ],
+            "description": "Where this observation was read."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the original observation, including on a cache hit."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "outcome",
+          "affiliationStatus",
+          "source",
+          "checkedAt"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "affiliation_reported",
+            "description": "The portal confirmed an affiliation status."
+          },
+          "affiliationStatus": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "The status confirmed for this document."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "provider"
+              },
+              {
+                "type": "string",
+                "const": "cache"
+              }
+            ],
+            "description": "Where this observation was read."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the original observation, including on a cache hit."
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
   "ForbiddenError": {
     "type": "object",
     "description": "A failed answer.",
@@ -192314,244 +193204,447 @@ export const schemaComponents = {
       }
     }
   },
-  "SanitasConnectionNotFoundError": {
+  "SaludTotalAffiliationLookup": {
     "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
     "required": [
-      "success",
+      "status",
+      "providerStatus"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "matched"
+          },
+          {
+            "type": "string",
+            "const": "no_match"
+          },
+          {
+            "type": "string",
+            "const": "ambiguous"
+          }
+        ],
+        "description": "Whether exactly one family record matched the requested document."
+      },
+      "providerStatus": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Displayed affiliation status for a unique match, otherwise null."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaludTotalAuthorization": {
+    "type": "object",
+    "required": [
+      "id",
+      "number",
+      "status",
+      "statusId",
+      "patient",
+      "siteId",
+      "siteName",
+      "issuedAt",
+      "approvedAt",
+      "validUntil",
+      "items",
+      "observedAt",
+      "document"
+    ],
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Authorization ID for document retrieval."
+      },
+      "number": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Reported authorization number, if assigned."
+      },
+      "status": {
+        "type": "string",
+        "description": "Status displayed in the IPS report.",
+        "minLength": 1,
+        "maxLength": 250
+      },
+      "statusId": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Provider status identifier."
+      },
+      "patient": {
+        "type": "object",
+        "required": [
+          "id",
+          "documentType",
+          "documentNumber",
+          "fullName"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Member ID assigned by the source."
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Document type recorded for this member.",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "documentNumber": {
+            "type": "string",
+            "description": "Member document number in the report.",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Member name recorded by the IPS.",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "additionalProperties": false,
+        "description": "Member to whom this authorization belongs."
+      },
+      "siteId": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "IPS site that issued the report."
+      },
+      "siteName": {
+        "type": "string",
+        "description": "Site label for the authorization.",
+        "minLength": 1,
+        "maxLength": 250
+      },
+      "issuedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Issue time when known."
+      },
+      "approvedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Approval time when known."
+      },
+      "validUntil": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A local calendar date in YYYY-MM-DD format."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Last valid calendar date when stated."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "serviceCode",
+            "serviceName",
+            "quantity",
+            "orderNumber"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "Source detail row ID."
+            },
+            "serviceCode": {
+              "type": "string",
+              "description": "Code of the reported service.",
+              "maxLength": 100
+            },
+            "serviceName": {
+              "type": "string",
+              "description": "Name of the ordered service.",
+              "maxLength": 1500
+            },
+            "quantity": {
+              "type": "number",
+              "description": "Reported number of units.",
+              "minimum": 0
+            },
+            "orderNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Order reference if supplied."
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 2000,
+        "description": "All service lines grouped under this authorization."
+      },
+      "observedAt": {
+        "type": "string",
+        "description": "Time the provider record was observed.",
+        "format": "date-time"
+      },
+      "document": {
+        "type": "object",
+        "required": [
+          "status",
+          "contentType",
+          "byteLength",
+          "sha256"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "not_downloaded"
+              },
+              {
+                "type": "string",
+                "const": "stored"
+              },
+              {
+                "type": "string",
+                "const": "requires_provider_action"
+              }
+            ],
+            "description": "Whether the PDF is stored, missing or requires manual provider action."
+          },
+          "contentType": {
+            "type": "string",
+            "const": "application/pdf",
+            "description": "Media type of the authorization document."
+          },
+          "byteLength": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored PDF size in bytes, if available."
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SHA-256 digest of the stored PDF, if available."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Document availability and integrity metadata."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaludTotalAuthorizationPage": {
+    "type": "object",
+    "required": [
       "data",
-      "error",
-      "metadata"
+      "object",
+      "pageInfo",
+      "source",
+      "connectionId",
+      "observedAt"
     ],
     "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
       "data": {
-        "const": null
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SaludTotalAuthorization"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
       },
-      "error": {
-        "$ref": "#/components/schemas/SanitasConnectionNotFoundFailure"
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
       },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      },
+      "source": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "provider"
+          },
+          {
+            "type": "string",
+            "const": "stored"
+          }
+        ],
+        "description": "Live provider report or a page of saved observations."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
+      },
+      "observedAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Last report observation, or null before the first successful report."
       }
-    }
+    },
+    "additionalProperties": false
   },
-  "SanitasConnectionNotFoundFailure": {
+  "SaludTotalCountNoticesResult": {
     "type": "object",
-    "description": "The connection is unavailable in this organization.",
-    "additionalProperties": false,
     "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
+      "count"
     ],
     "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CONNECTION_NOT_FOUND"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
+      "count": {
+        "type": "integer",
+        "description": "Total notices reported without opening them.",
+        "minimum": 0
       }
-    }
+    },
+    "additionalProperties": false
   },
-  "SanitasConnectionRequiredFailure": {
+  "SaludTotalInvoiceLookupInput": {
     "type": "object",
-    "description": "Select an active Sanitas connection.",
-    "additionalProperties": false,
     "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
+      "prefix",
+      "invoiceNumber"
     ],
     "properties": {
-      "code": {
+      "connectionId": {
         "type": "string",
-        "enum": [
-          "CONNECTION_REQUIRED"
-        ],
-        "description": "The failure code, stable across releases."
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
       },
-      "message": {
+      "prefix": {
         "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
+        "description": "Invoice prefix as issued by the IPS.",
+        "pattern": "^[a-zA-Z0-9_-]{1,15}$",
+        "x-sensitive": true
       },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
+      "invoiceNumber": {
+        "type": "string",
+        "description": "Exact invoice digits including any leading zeros.",
+        "pattern": "^[0-9]{1,18}$",
+        "x-sensitive": true
       }
-    }
+    },
+    "additionalProperties": false
   },
-  "SanitasCredentialsRejectedError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SanitasCredentialsRejectedFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SanitasCredentialsRejectedFailure": {
-    "type": "object",
-    "description": "The provider refused these credentials.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "CREDENTIALS_REJECTED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasLoginCoolingDownFailure": {
-    "type": "object",
-    "description": "Provider authentication is temporarily paused.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "LOGIN_COOLING_DOWN"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasLookupAffiliationBadGatewayError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SanitasLookupAffiliationBadGatewayFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SanitasLookupAffiliationBadGatewayFailure": {
-    "oneOf": [
+  "SaludTotalInvoiceLookupResult": {
+    "anyOf": [
       {
-        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "no_match",
+            "description": "The report had no exact invoice match."
+          },
+          "recordCount": {
+            "type": "number",
+            "const": 0,
+            "description": "Zero matching invoice rows."
+          }
+        },
+        "additionalProperties": false
       },
       {
-        "$ref": "#/components/schemas/SanitasProviderProtocolChangedFailure"
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "records_found",
+            "description": "The report had at least one exact invoice match."
+          },
+          "recordCount": {
+            "type": "integer",
+            "description": "Number of matching invoice rows.",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
       }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
-        "PROVIDER_PROTOCOL_CHANGED": "#/components/schemas/SanitasProviderProtocolChangedFailure"
-      }
-    }
+    ]
   },
-  "SanitasLookupAffiliationBody": {
+  "SaludTotalLookupAffiliationBody": {
     "type": "object",
     "required": [
       "documentType",
@@ -192560,8 +193653,507 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
       },
+      "documentType": {
+        "type": "string",
+        "const": "CC",
+        "description": "Colombian citizenship card."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{6,15}$",
+        "writeOnly": true,
+        "x-sensitive": true,
+        "description": "Exact authorized member document. Send it only in the request body."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SaludTotalLookupAuthorizationsBody": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "documentType",
+          "documentNumber",
+          "day"
+        ],
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+            "pattern": "^[0-9A-Za-z_]{1,64}$"
+          },
+          "branchId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted IPS branch selected from offered choices."
+          },
+          "siteId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted site in the selected IPS branch."
+          },
+          "choiceCursor": {
+            "type": "string",
+            "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+          },
+          "documentType": {
+            "type": "string",
+            "const": "CC",
+            "description": "Colombian citizenship card."
+          },
+          "documentNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,15}$",
+            "writeOnly": true,
+            "x-sensitive": true,
+            "description": "Exact authorized member document. Send it only in the request body."
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A local calendar date in YYYY-MM-DD format."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+            "pattern": "^[0-9A-Za-z_]{1,64}$"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A local calendar date in YYYY-MM-DD format."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A local calendar date in YYYY-MM-DD format."
+          },
+          "branchId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted IPS branch selected from offered choices."
+          },
+          "siteId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted site in the selected IPS branch."
+          },
+          "choiceCursor": {
+            "type": "string",
+            "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "forward"
+              },
+              {
+                "type": "string",
+                "const": "backward"
+              }
+            ],
+            "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+            "default": "forward"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+            "default": 25
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "SaludTotalLookupAuthorizationsResult": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount",
+          "scope",
+          "field",
+          "choices",
+          "nextChoiceCursor"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "location_required",
+            "description": "Select a permitted location before repeating this lookup."
+          },
+          "recordCount": {
+            "type": "null",
+            "description": "No count until the location is selected."
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "institution"
+              },
+              {
+                "type": "string",
+                "const": "site"
+              }
+            ],
+            "description": "Institution-wide filing count or site-specific authorization count."
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "branchId"
+              },
+              {
+                "type": "string",
+                "const": "siteId"
+              }
+            ],
+            "description": "Input field to set to the chosen location ID."
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647,
+                  "description": "Identifier to submit in the requested field."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Branch or site label offered by the IPS.",
+                  "minLength": 1,
+                  "maxLength": 250
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Available locations for this filter.",
+            "minItems": 1,
+            "maxItems": 25
+          },
+          "nextChoiceCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as choiceCursor for more choices, or null at the end."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount",
+          "scope"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "member_no_match"
+              },
+              {
+                "type": "string",
+                "const": "member_ambiguous"
+              },
+              {
+                "type": "string",
+                "const": "no_records"
+              },
+              {
+                "type": "string",
+                "const": "records_found"
+              }
+            ],
+            "description": "Member match and availability of records on the selected day."
+          },
+          "recordCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of records, or null when the member could not be resolved."
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "institution"
+              },
+              {
+                "type": "string",
+                "const": "site"
+              }
+            ],
+            "description": "Institution-wide filing count or site-specific authorization count."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "$ref": "#/components/schemas/SaludTotalAuthorizationPage"
+      }
+    ]
+  },
+  "SaludTotalRecordAvailability": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount",
+          "scope",
+          "field",
+          "choices",
+          "nextChoiceCursor"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "location_required",
+            "description": "Select a permitted location before repeating this lookup."
+          },
+          "recordCount": {
+            "type": "null",
+            "description": "No count until the location is selected."
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "institution"
+              },
+              {
+                "type": "string",
+                "const": "site"
+              }
+            ],
+            "description": "Institution-wide filing count or site-specific authorization count."
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "branchId"
+              },
+              {
+                "type": "string",
+                "const": "siteId"
+              }
+            ],
+            "description": "Input field to set to the chosen location ID."
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647,
+                  "description": "Identifier to submit in the requested field."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Branch or site label offered by the IPS.",
+                  "minLength": 1,
+                  "maxLength": 250
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Available locations for this filter.",
+            "minItems": 1,
+            "maxItems": 25
+          },
+          "nextChoiceCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as choiceCursor for more choices, or null at the end."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "status",
+          "recordCount",
+          "scope"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "member_no_match"
+              },
+              {
+                "type": "string",
+                "const": "member_ambiguous"
+              },
+              {
+                "type": "string",
+                "const": "no_records"
+              },
+              {
+                "type": "string",
+                "const": "records_found"
+              }
+            ],
+            "description": "Member match and availability of records on the selected day."
+          },
+          "recordCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of records, or null when the member could not be resolved."
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "institution"
+              },
+              {
+                "type": "string",
+                "const": "site"
+              }
+            ],
+            "description": "Institution-wide filing count or site-specific authorization count."
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "SaludTotalScopedDayLookup": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "day"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
+      },
+      "branchId": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Permitted IPS branch selected from offered choices."
+      },
+      "siteId": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Permitted site in the selected IPS branch."
+      },
+      "choiceCursor": {
+        "type": "string",
+        "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+      },
+      "documentType": {
+        "type": "string",
+        "const": "CC",
+        "description": "Colombian citizenship card."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{6,15}$",
+        "writeOnly": true,
+        "x-sensitive": true,
+        "description": "Exact authorized member document. Send it only in the request body."
+      },
+      "day": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "A local calendar date in YYYY-MM-DD format."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SanitasLookupAffiliationBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
       "providerId": {
         "type": "string",
         "pattern": "^[1-9][0-9]{0,8}$",
@@ -192584,10 +194176,12 @@ export const schemaComponents = {
           "RC",
           "SC",
           "TI"
-        ]
+        ],
+        "description": "The identity document type used in the validator."
       },
       "documentNumber": {
         "type": "string",
+        "description": "The document number, including leading zeros.",
         "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
@@ -192604,63 +194198,11 @@ export const schemaComponents = {
             "type": "string",
             "const": "medisanitas"
           }
-        ]
+        ],
+        "description": "The exact insurer. Defaults to sanitas when omitted."
       }
     },
     "additionalProperties": false
-  },
-  "SanitasLookupAffiliationConflictError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SanitasLookupAffiliationConflictFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SanitasLookupAffiliationConflictFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/SanitasConnectionRequiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SanitasProviderContextRequiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SanitasProviderSessionExpiredFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SanitasPatientUnresolvedFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "CONNECTION_REQUIRED": "#/components/schemas/SanitasConnectionRequiredFailure",
-        "PROVIDER_CONTEXT_REQUIRED": "#/components/schemas/SanitasProviderContextRequiredFailure",
-        "PROVIDER_SESSION_EXPIRED": "#/components/schemas/SanitasProviderSessionExpiredFailure",
-        "PATIENT_UNRESOLVED": "#/components/schemas/SanitasPatientUnresolvedFailure"
-      }
-    }
   },
   "SanitasLookupAffiliationResult": {
     "anyOf": [
@@ -192672,370 +194214,6 @@ export const schemaComponents = {
         "description": "Sanitas listed no contract for the document in the company. It does not mean inactive: confirm the document number and the company with the person."
       }
     ]
-  },
-  "SanitasLookupAffiliationResultResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SanitasLookupAffiliationServiceUnavailableError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SanitasLookupAffiliationServiceUnavailableFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SanitasLookupAffiliationServiceUnavailableFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/UpstreamUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SanitasProviderUnavailableFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SanitasProviderAccessDeniedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "UPSTREAM_UNAVAILABLE": "#/components/schemas/UpstreamUnavailableFailure",
-        "PROVIDER_UNAVAILABLE": "#/components/schemas/SanitasProviderUnavailableFailure",
-        "PROVIDER_ACCESS_DENIED": "#/components/schemas/SanitasProviderAccessDeniedFailure",
-        "PROVIDER_CHALLENGE_REQUIRED": "#/components/schemas/SanitasProviderChallengeRequiredFailure"
-      }
-    }
-  },
-  "SanitasLookupAffiliationTooManyRequestsError": {
-    "type": "object",
-    "description": "A failed answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          false
-        ]
-      },
-      "data": {
-        "const": null
-      },
-      "error": {
-        "$ref": "#/components/schemas/SanitasLookupAffiliationTooManyRequestsFailure"
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "SanitasLookupAffiliationTooManyRequestsFailure": {
-    "oneOf": [
-      {
-        "$ref": "#/components/schemas/RateLimitedFailure"
-      },
-      {
-        "$ref": "#/components/schemas/SanitasLoginCoolingDownFailure"
-      }
-    ],
-    "discriminator": {
-      "propertyName": "code",
-      "mapping": {
-        "RATE_LIMITED": "#/components/schemas/RateLimitedFailure",
-        "LOGIN_COOLING_DOWN": "#/components/schemas/SanitasLoginCoolingDownFailure"
-      }
-    }
-  },
-  "SanitasPatientUnresolvedFailure": {
-    "type": "object",
-    "description": "The provider listed several contracts for this document in this company and none was chosen. Coverage is unknown.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PATIENT_UNRESOLVED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasProviderAccessDeniedFailure": {
-    "type": "object",
-    "description": "Sanitas denied the validator request. Coverage is unknown.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_ACCESS_DENIED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasProviderChallengeRequiredFailure": {
-    "type": "object",
-    "description": "The provider requires an interactive challenge. Coverage is unknown.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_CHALLENGE_REQUIRED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasProviderContextRequiredFailure": {
-    "type": "object",
-    "description": "Select one of this connection’s provider contexts before querying affiliation.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_CONTEXT_REQUIRED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasProviderProtocolChangedFailure": {
-    "type": "object",
-    "description": "The provider response could not be verified.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_PROTOCOL_CHANGED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasProviderSessionExpiredFailure": {
-    "type": "object",
-    "description": "The provider session requires verification.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_SESSION_EXPIRED"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          false
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
-  },
-  "SanitasProviderUnavailableFailure": {
-    "type": "object",
-    "description": "The provider is temporarily unavailable. Coverage is unknown.",
-    "additionalProperties": false,
-    "required": [
-      "code",
-      "message",
-      "retryable",
-      "data"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "enum": [
-          "PROVIDER_UNAVAILABLE"
-        ],
-        "description": "The failure code, stable across releases."
-      },
-      "message": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
-      },
-      "retryable": {
-        "type": "boolean",
-        "enum": [
-          true
-        ],
-        "description": "Whether repeating the same request may succeed."
-      },
-      "data": {
-        "$ref": "#/components/schemas/Empty"
-      }
-    }
   },
   "SanitasSanitasAffiliation": {
     "type": "object",
@@ -193069,10 +194247,12 @@ export const schemaComponents = {
           "RC",
           "SC",
           "TI"
-        ]
+        ],
+        "description": "The identity document type used in the validator."
       },
       "documentNumber": {
         "type": "string",
+        "description": "The document number, including leading zeros.",
         "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
@@ -193089,11 +194269,13 @@ export const schemaComponents = {
             "type": "string",
             "const": "medisanitas"
           }
-        ]
+        ],
+        "description": "The exact insurer. Defaults to sanitas when omitted."
       },
       "checkedAt": {
         "type": "string",
-        "format": "date-time"
+        "format": "date-time",
+        "description": "When the provider returned this answer, also on a cache hit."
       },
       "active": {
         "anyOf": [
@@ -193103,10 +194285,12 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The mapped patient status, or null when it is unknown."
       },
       "status": {
         "type": "string",
+        "description": "The status shown for the patient, never permission for care.",
         "minLength": 1,
         "maxLength": 200
       },
@@ -193119,7 +194303,8 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The health plan, when shown."
       },
       "contractNumber": {
         "anyOf": [
@@ -193130,7 +194315,8 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The matched contract number, when shown."
       },
       "category": {
         "anyOf": [
@@ -193141,7 +194327,8 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The contribution category, when shown."
       },
       "affiliateType": {
         "anyOf": [
@@ -193152,7 +194339,8 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The affiliation type, when shown."
       }
     },
     "additionalProperties": false
@@ -193185,10 +194373,12 @@ export const schemaComponents = {
           "RC",
           "SC",
           "TI"
-        ]
+        ],
+        "description": "The identity document type used in the validator."
       },
       "documentNumber": {
         "type": "string",
+        "description": "The document number, including leading zeros.",
         "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
@@ -193205,18 +194395,22 @@ export const schemaComponents = {
             "type": "string",
             "const": "medisanitas"
           }
-        ]
+        ],
+        "description": "The exact insurer. Defaults to sanitas when omitted."
       },
       "checkedAt": {
         "type": "string",
-        "format": "date-time"
+        "format": "date-time",
+        "description": "When the provider returned this answer, also on a cache hit."
       },
       "active": {
-        "type": "null"
+        "type": "null",
+        "description": "No contract provides no evidence of active or inactive status."
       },
       "outcome": {
         "type": "string",
-        "const": "noContract"
+        "const": "noContract",
+        "description": "The provider found no matching contract for this company."
       }
     },
     "additionalProperties": false
@@ -206216,6 +207410,85 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
+  "IntegrationsFamisanarAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "ME"
+          },
+          {
+            "type": "string",
+            "const": "NT"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PS"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "default": "CC",
+        "description": "Identity document type. Defaults to CC."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,25}$",
+        "description": "Number of the authorized document to check."
+      },
+      "maxAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 7,
+        "default": 7,
+        "description": "Maximum observation age in days. Zero requires a fresh lookup."
+      }
+    },
+    "additionalProperties": false
+  },
   "IntegrationsOficlinicAppointmentContactsListInput": {
     "type": "object",
     "properties": {
@@ -207968,7 +209241,7 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "IntegrationsSanitasAffiliationsLookupInput": {
+  "IntegrationsSaludTotalAffiliationsLookupInput": {
     "type": "object",
     "required": [
       "documentType",
@@ -207977,8 +209250,280 @@ export const schemaComponents = {
     "properties": {
       "connectionId": {
         "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
       },
+      "documentType": {
+        "type": "string",
+        "const": "CC",
+        "description": "Colombian citizenship card."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{6,15}$",
+        "writeOnly": true,
+        "x-sensitive": true,
+        "description": "Exact authorized member document. Send it only in the request body."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSaludTotalAuthorizationsListInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSaludTotalAuthorizationsLookupInput": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "documentType",
+          "documentNumber",
+          "day"
+        ],
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+            "pattern": "^[0-9A-Za-z_]{1,64}$"
+          },
+          "branchId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted IPS branch selected from offered choices."
+          },
+          "siteId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted site in the selected IPS branch."
+          },
+          "choiceCursor": {
+            "type": "string",
+            "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+          },
+          "documentType": {
+            "type": "string",
+            "const": "CC",
+            "description": "Colombian citizenship card."
+          },
+          "documentNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{6,15}$",
+            "writeOnly": true,
+            "x-sensitive": true,
+            "description": "Exact authorized member document. Send it only in the request body."
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A local calendar date in YYYY-MM-DD format."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+            "pattern": "^[0-9A-Za-z_]{1,64}$"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A local calendar date in YYYY-MM-DD format."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A local calendar date in YYYY-MM-DD format."
+          },
+          "branchId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted IPS branch selected from offered choices."
+          },
+          "siteId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Permitted site in the selected IPS branch."
+          },
+          "choiceCursor": {
+            "type": "string",
+            "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+            "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "forward"
+              },
+              {
+                "type": "string",
+                "const": "backward"
+              }
+            ],
+            "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+            "default": "forward"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+            "default": 25
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "IntegrationsSaludTotalFilingsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "day"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
+      },
+      "branchId": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Permitted IPS branch selected from offered choices."
+      },
+      "siteId": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Permitted site in the selected IPS branch."
+      },
+      "choiceCursor": {
+        "type": "string",
+        "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
+        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
+      },
+      "documentType": {
+        "type": "string",
+        "const": "CC",
+        "description": "Colombian citizenship card."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{6,15}$",
+        "writeOnly": true,
+        "x-sensitive": true,
+        "description": "Exact authorized member document. Send it only in the request body."
+      },
+      "day": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "A local calendar date in YYYY-MM-DD format."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSaludTotalInvoicesLookupInput": {
+    "type": "object",
+    "required": [
+      "prefix",
+      "invoiceNumber"
+    ],
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
+      },
+      "prefix": {
+        "type": "string",
+        "description": "Invoice prefix as issued by the IPS.",
+        "pattern": "^[a-zA-Z0-9_-]{1,15}$",
+        "x-sensitive": true
+      },
+      "invoiceNumber": {
+        "type": "string",
+        "description": "Exact invoice digits including any leading zeros.",
+        "pattern": "^[0-9]{1,18}$",
+        "x-sensitive": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSaludTotalNoticesCountInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSanitasAffiliationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
       "providerId": {
         "type": "string",
         "pattern": "^[1-9][0-9]{0,8}$",
@@ -208001,10 +209546,12 @@ export const schemaComponents = {
           "RC",
           "SC",
           "TI"
-        ]
+        ],
+        "description": "The identity document type used in the validator."
       },
       "documentNumber": {
         "type": "string",
+        "description": "The document number, including leading zeros.",
         "pattern": "^[A-Za-z0-9]{1,25}$"
       },
       "company": {
@@ -208021,7 +209568,8 @@ export const schemaComponents = {
             "type": "string",
             "const": "medisanitas"
           }
-        ]
+        ],
+        "description": "The exact insurer. Defaults to sanitas when omitted."
       }
     },
     "additionalProperties": false

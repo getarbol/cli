@@ -216,6 +216,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.adres.connections.list": {
     "$ref": "#/components/schemas/NativeConnectionPage"
   },
+  "integrations.famisanar.affiliations.lookup": {
+    "$ref": "#/components/schemas/FamisanarLookupAffiliationResult"
+  },
   "integrations.oficlinic.appointmentContacts.list": {
     "$ref": "#/components/schemas/OficlinicAppointmentContactPage"
   },
@@ -282,6 +285,24 @@ export const resultSchemas: Record<string, object> = {
   "integrations.policia-colombia.judicialRecords.lookup": {
     "$ref": "#/components/schemas/PoliciaColombiaJudicialRecord",
     "description": "A matching source document does not authenticate the bearer. A judicial statement describes pending matters as of its observation time."
+  },
+  "integrations.salud-total.affiliations.lookup": {
+    "$ref": "#/components/schemas/SaludTotalAffiliationLookup"
+  },
+  "integrations.salud-total.authorizations.list": {
+    "$ref": "#/components/schemas/SaludTotalAuthorizationPage"
+  },
+  "integrations.salud-total.authorizations.lookup": {
+    "$ref": "#/components/schemas/SaludTotalLookupAuthorizationsResult"
+  },
+  "integrations.salud-total.filings.lookup": {
+    "$ref": "#/components/schemas/SaludTotalRecordAvailability"
+  },
+  "integrations.salud-total.invoices.lookup": {
+    "$ref": "#/components/schemas/SaludTotalInvoiceLookupResult"
+  },
+  "integrations.salud-total.notices.count": {
+    "$ref": "#/components/schemas/SaludTotalCountNoticesResult"
   },
   "integrations.sanitas.affiliations.lookup": {
     "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
