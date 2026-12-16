@@ -12160,6 +12160,114 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations oficlinic clinical-histories lookup": {
+    "operation": "integrations.oficlinic.clinicalHistories.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:clinical-history:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "clinicalHistories",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": "When supplied, the directory id must match the patient resolved by document."
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": false,
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      {
+        "name": "includeSource",
+        "flag": "include-source",
+        "kind": "boolean",
+        "required": false,
+        "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$"
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{1,24}$"
+        },
+        "patientId": {
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$",
+          "description": "When supplied, the directory id must match the patient resolved by document."
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "Inclusive Colombian service date. This is not the modification date."
+        },
+        "to": {
+          "type": "string",
+          "format": "date",
+          "description": "Inclusive Colombian service date. This is not the modification date."
+        },
+        "includeSource": {
+          "type": "boolean",
+          "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Lookup clinical histories",
+    "description": "Read one patient's history by exact document type and number. Send the directory patientId to cross-check it. An unmatched or ambiguous identity fails before the chart is opened. The optional inclusive service dates filter evolutions. An empty array means no matching evolutions for the verified patient and care context.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic daily-roster list": {
     "operation": "integrations.oficlinic.dailyRoster.list",
     "bareResponse": false,
@@ -149337,6 +149445,198 @@ export const schemaComponents = {
       }
     }
   },
+  "OficlinicClinicalHistoryLookup": {
+    "type": "object",
+    "required": [
+      "patientId",
+      "status",
+      "evolutions"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "description": "The id returned by patients.list."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "available"
+          },
+          {
+            "type": "string",
+            "const": "unlinked"
+          }
+        ],
+        "description": "An unlinked chart could not be verified. Its empty evolutions do not establish absence of care."
+      },
+      "evolutions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "evolutionId",
+            "serviceNumber",
+            "serviceDate",
+            "procedureCode",
+            "diagnoses",
+            "practitionerId",
+            "status",
+            "template",
+            "sections"
+          ],
+          "properties": {
+            "evolutionId": {
+              "type": "string",
+              "pattern": "^[0-9]{1,15}$"
+            },
+            "serviceNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,15}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceDate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "procedureCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "diagnoses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]{1,32}$"
+              },
+              "maxItems": 4
+            },
+            "practitionerId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "completed"
+                },
+                {
+                  "type": "string",
+                  "const": "in-progress"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              ]
+            },
+            "template": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "code",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "text"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "div"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "div": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Evolutions in the inclusive service date range, newest first."
+      },
+      "source": {
+        "$ref": "#/components/schemas/OficlinicClinicalExportBatch"
+      }
+    },
+    "additionalProperties": false
+  },
   "OficlinicClinicalHistoryPage": {
     "type": "object",
     "required": [
@@ -150094,6 +150394,43 @@ export const schemaComponents = {
       "pageInfo": {
         "$ref": "#/components/schemas/PageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicLookupClinicalHistoryBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$"
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{1,24}$"
+      },
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$",
+        "description": "When supplied, the directory id must match the patient resolved by document."
+      },
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "to": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "includeSource": {
+        "type": "boolean",
+        "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
       }
     },
     "additionalProperties": false
@@ -210660,6 +210997,43 @@ export const schemaComponents = {
         "maximum": 3,
         "description": "Maximum items returned in one page. Defaults to 3; larger reads require another cursor.",
         "default": 3
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicClinicalHistoriesLookupInput": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,3}$"
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{1,24}$"
+      },
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$",
+        "description": "When supplied, the directory id must match the patient resolved by document."
+      },
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "to": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "includeSource": {
+        "type": "boolean",
+        "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
       }
     },
     "additionalProperties": false
