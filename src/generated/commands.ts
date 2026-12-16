@@ -15317,246 +15317,6 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "integrations sura key-grants create": {
-    "operation": "integrations.sura.keyGrants.create",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": false,
-      "actorKinds": [
-        "user"
-      ],
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "sura",
-      "keyGrants",
-      "create"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "keyId",
-        "flag": "key-id",
-        "kind": "string",
-        "required": true,
-        "description": "The organization API key's public id. Never send the key's value."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "operations",
-        "flag": "operations",
-        "kind": "list",
-        "required": true,
-        "description": "Some of the connection's operations, by the owner's method name."
-      },
-      {
-        "name": "expiresAt",
-        "flag": "expires-at",
-        "kind": "string",
-        "required": true,
-        "description": "When the grant ends: at the latest, when the connection's own authorization does."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "required": [
-        "keyId",
-        "connectionId",
-        "operations",
-        "expiresAt"
-      ],
-      "properties": {
-        "keyId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255,
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The organization API key's public id. Never send the key's value."
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$"
-        },
-        "operations": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "minItems": 1,
-          "maxItems": 32,
-          "uniqueItems": true,
-          "description": "Some of the connection's operations, by the owner's method name."
-        },
-        "expiresAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "When the grant ends: at the latest, when the connection's own authorization does."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "Grant a connection to an API key",
-    "description": "Let one organization API key run the named operations on one connection until a date. The key still needs each operation's permission. Reconnecting or revoking the connection ends the grant.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations sura key-grants delete": {
-    "operation": "integrations.sura.keyGrants.delete",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": false,
-      "actorKinds": [
-        "user"
-      ],
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "sura",
-      "keyGrants",
-      "delete"
-    ],
-    "pathField": "keyGrantId",
-    "fields": [],
-    "inputSchema": {
-      "type": "object",
-      "required": [
-        "keyGrantId"
-      ],
-      "properties": {
-        "keyGrantId": {
-          "type": "string",
-          "pattern": "^kgr_[0-9a-z]{26}$"
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "Revoke an API key grant",
-    "description": "Stop an API key from running anything else on the connection. It changes neither the key nor the organization's other grants.",
-    "effect": "delete",
-    "confirmation": "Revoke an API key grant. This cannot be undone.",
-    "hidden": false
-  },
-  "integrations sura key-grants list": {
-    "operation": "integrations.sura.keyGrants.list",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "actorKinds": [
-        "user"
-      ],
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "sura",
-      "keyGrants",
-      "list"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": true,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": true,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "required": [
-        "direction",
-        "limit"
-      ],
-      "properties": {
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "forward"
-            },
-            {
-              "type": "string",
-              "const": "backward"
-            }
-          ],
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$"
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List API key grants",
-    "description": "List what organization API keys may run on the connections this member manages and delegates, with past decisions.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
   "integrations sura operations get": {
     "operation": "integrations.sura.operations.get",
     "bareResponse": false,
@@ -19930,6 +19690,431 @@ export const commands = {
     },
     "title": "Open queries",
     "description": "Ask which facts have nothing following them after a number of days: orders with no appointment, orders with no result. Give the facts (a type, and optionally a system, codes and statuses), what should follow them, how the two match (a link the follower states to the fact, or the same patient at or after it) and the days that must pass. Oldest first, covering the first 5000. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar rips create": {
+    "operation": "manglar.rips.create",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "manglar:inbox:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "rips",
+      "create"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "source",
+        "flag": "source",
+        "kind": "string",
+        "required": true,
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": true,
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      {
+        "name": "payers",
+        "flag": "payers",
+        "kind": "list",
+        "required": false,
+        "description": "Optional EAPB codes in the same order as rips, one entry per transaction. Use null when that payer is unknown."
+      },
+      {
+        "name": "contracts",
+        "flag": "contracts",
+        "kind": "list",
+        "required": false,
+        "description": "One contract reference or null per transaction."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "source",
+        "idempotencyKey",
+        "rips"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+          "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+        },
+        "payers": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9-]{2,20}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Optional EAPB codes in the same order as rips, one entry per transaction. Use null when that payer is unknown."
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "One contract reference or null per transaction."
+        },
+        "rips": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "numDocumentoIdObligado",
+                  "numFactura",
+                  "usuarios"
+                ],
+                "properties": {
+                  "numDocumentoIdObligado": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    ]
+                  },
+                  "numFactura": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tipoNota": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "numNota": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "usuarios": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "servicios": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "consultas": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "procedimientos": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "urgencias": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "hospitalizacion": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "recienNacidos": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "medicamentos": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "otrosServicios": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                }
+                              },
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "serviciosTecnologias": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "consultas": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "procedimientos": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "urgencias": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "hospitalizacion": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "recienNacidos": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "medicamentos": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                },
+                                "otrosServicios": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "patternProperties": {
+                                      "^.*$": {}
+                                    }
+                                  }
+                                }
+                              },
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  }
+                },
+                "additionalProperties": {}
+              },
+              {
+                "type": "string",
+                "minLength": 2,
+                "description": "Exact original JSON text when file fidelity matters."
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 20000
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Create a rip",
+    "description": "Submit an array of RIPS transactions for the authorized source. Manglar preserves every original field and projects clinical and billing objects. Retry the same batch with the same idempotency key. The receipt lists the opaque ids used for export.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar rips export": {
+    "operation": "manglar.rips.export",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user"
+      ],
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "rips",
+      "export"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "source",
+        "flag": "source",
+        "kind": "string",
+        "required": true,
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      {
+        "name": "ripsId",
+        "flag": "rips-id",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "originalText",
+        "flag": "original-text",
+        "kind": "boolean",
+        "required": false,
+        "description": "Return the archived JSON text of a new transaction, without supplementation."
+      },
+      {
+        "name": "supplementFromClinicalHistory",
+        "flag": "supplement-from-clinical-history",
+        "kind": "boolean",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "source",
+        "ripsId"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+        },
+        "ripsId": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "originalText": {
+          "type": "boolean",
+          "description": "Return the archived JSON text of a new transaction, without supplementation."
+        },
+        "supplementFromClinicalHistory": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Export rips",
+    "description": "Export one RIPS transaction from the organization warehouse using the source and opaque file id. Optional supplementation fills only missing birth dates and sex from unambiguous Patient statements.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -143164,159 +143349,6 @@ export const schemaComponents = {
       }
     }
   },
-  "ConnectionKeyGrant": {
-    "type": "object",
-    "required": [
-      "id",
-      "keyId",
-      "connectionId",
-      "revision",
-      "operations",
-      "status",
-      "createdAt",
-      "expiresAt"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^kgr_[0-9a-z]{26}$"
-      },
-      "keyId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 255,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The organization API key's public id. Never send the key's value."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      },
-      "revision": {
-        "type": "string",
-        "description": "The connection's issuance it was decided for."
-      },
-      "operations": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "expired"
-          },
-          {
-            "type": "string",
-            "const": "revoked"
-          },
-          {
-            "type": "string",
-            "const": "invalidated"
-          }
-        ],
-        "description": "Invalidated when the connection was reconnected or expired after the decision."
-      },
-      "createdAt": {
-        "type": "string",
-        "format": "date-time"
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time"
-      }
-    },
-    "additionalProperties": false
-  },
-  "ConnectionKeyGrantPage": {
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/ConnectionKeyGrant"
-        },
-        "description": "Items admitted by this resource contract within the verified organization."
-      },
-      "object": {
-        "type": "string",
-        "const": "list",
-        "description": "Discriminator for a resource list response."
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/PageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    },
-    "additionalProperties": false
-  },
-  "ConnectionKeyGrantPageResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/ConnectionKeyGrantPage"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
-  "ConnectionKeyGrantResponse": {
-    "type": "object",
-    "description": "A successful answer.",
-    "additionalProperties": false,
-    "required": [
-      "success",
-      "data",
-      "error",
-      "metadata"
-    ],
-    "properties": {
-      "success": {
-        "type": "boolean",
-        "enum": [
-          true
-        ]
-      },
-      "data": {
-        "$ref": "#/components/schemas/ConnectionKeyGrant"
-      },
-      "error": {
-        "const": null
-      },
-      "metadata": {
-        "$ref": "#/components/schemas/ResponseMetadata"
-      }
-    }
-  },
   "ConnectionNotFoundError": {
     "type": "object",
     "description": "A failed answer.",
@@ -143394,46 +143426,6 @@ export const schemaComponents = {
       "connectionId": {
         "type": "string",
         "pattern": "^con_[0-9a-z]{26}$"
-      }
-    },
-    "additionalProperties": false
-  },
-  "CreateKeyGrantBody": {
-    "type": "object",
-    "required": [
-      "keyId",
-      "connectionId",
-      "operations",
-      "expiresAt"
-    ],
-    "properties": {
-      "keyId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 255,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The organization API key's public id. Never send the key's value."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      },
-      "operations": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "minItems": 1,
-        "maxItems": 32,
-        "uniqueItems": true,
-        "description": "Some of the connection's operations, by the owner's method name."
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "When the grant ends: at the latest, when the connection's own authorization does."
       }
     },
     "additionalProperties": false
@@ -144949,6 +144941,32 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarExportRipsBody": {
+    "type": "object",
+    "required": [
+      "source",
+      "ripsId"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "ripsId": {
+        "type": "string",
+        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+      },
+      "originalText": {
+        "type": "boolean",
+        "description": "Return the archived JSON text of a new transaction, without supplementation."
+      },
+      "supplementFromClinicalHistory": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarExtraction": {
     "type": "object",
     "required": [
@@ -146249,6 +146267,94 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarRipsExport": {
+    "type": "object",
+    "required": [
+      "ripsId",
+      "source",
+      "reconstructed",
+      "supplementRequested",
+      "rips"
+    ],
+    "properties": {
+      "ripsId": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "reconstructed": {
+        "type": "boolean"
+      },
+      "supplementRequested": {
+        "type": "boolean"
+      },
+      "rips": {
+        "anyOf": [
+          {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {}
+            }
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsReceipt": {
+    "type": "object",
+    "required": [
+      "batchId",
+      "sequence",
+      "lines",
+      "receivedAt",
+      "duplicate",
+      "files",
+      "check"
+    ],
+    "properties": {
+      "batchId": {
+        "type": "string",
+        "description": "The id Manglar gave the batch; resending it keeps the same id."
+      },
+      "sequence": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The order the warehouse loads the batch in."
+      },
+      "lines": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many records the batch holds."
+      },
+      "receivedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When Manglar first stored the batch."
+      },
+      "duplicate": {
+        "type": "boolean",
+        "description": "Whether this batch was already stored under the same key."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "check": {
+        "$ref": "#/components/schemas/ManglarBatchCheck"
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarRule": {
     "type": "object",
     "required": [
@@ -146553,6 +146659,293 @@ export const schemaComponents = {
       "rowCount": {
         "type": "integer",
         "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSubmitRipsBody": {
+    "type": "object",
+    "required": [
+      "source",
+      "idempotencyKey",
+      "rips"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "payers": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{2,20}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": "Optional EAPB codes in the same order as rips, one entry per transaction. Use null when that payer is unknown."
+      },
+      "contracts": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": "One contract reference or null per transaction."
+      },
+      "rips": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "numDocumentoIdObligado",
+                "numFactura",
+                "usuarios"
+              ],
+              "properties": {
+                "numDocumentoIdObligado": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  ]
+                },
+                "numFactura": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tipoNota": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "numNota": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "usuarios": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "servicios": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "consultas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "procedimientos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "urgencias": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "hospitalizacion": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "recienNacidos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "medicamentos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "otrosServicios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              }
+                            },
+                            "additionalProperties": {}
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "serviciosTecnologias": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "consultas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "procedimientos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "urgencias": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "hospitalizacion": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "recienNacidos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "medicamentos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "otrosServicios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              }
+                            },
+                            "additionalProperties": {}
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "string",
+              "minLength": 2,
+              "description": "Exact original JSON text when file fidelity matters."
+            }
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 20000
       }
     },
     "additionalProperties": false
@@ -199849,6 +200242,159 @@ export const schemaComponents = {
       }
     }
   },
+  "VisoftConnectionKeyGrant": {
+    "type": "object",
+    "required": [
+      "id",
+      "keyId",
+      "connectionId",
+      "revision",
+      "operations",
+      "status",
+      "createdAt",
+      "expiresAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^kgr_[0-9a-z]{26}$"
+      },
+      "keyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "revision": {
+        "type": "string",
+        "description": "The connection's issuance it was decided for."
+      },
+      "operations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "expired"
+          },
+          {
+            "type": "string",
+            "const": "revoked"
+          },
+          {
+            "type": "string",
+            "const": "invalidated"
+          }
+        ],
+        "description": "Invalidated when the connection was reconnected or expired after the decision."
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftConnectionKeyGrantPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftConnectionKeyGrant"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftConnectionKeyGrantPageResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftConnectionKeyGrantPage"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "VisoftConnectionKeyGrantResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/VisoftConnectionKeyGrant"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
   "VisoftConnectionNotConfiguredError": {
     "type": "object",
     "description": "A failed answer.",
@@ -200668,6 +201214,46 @@ export const schemaComponents = {
         "BOOKING_REFUSED": "#/components/schemas/VisoftBookingRefusedFailure"
       }
     }
+  },
+  "VisoftCreateKeyGrantBody": {
+    "type": "object",
+    "required": [
+      "keyId",
+      "connectionId",
+      "operations",
+      "expiresAt"
+    ],
+    "properties": {
+      "keyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The organization API key's public id. Never send the key's value."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$"
+      },
+      "operations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minItems": 1,
+        "maxItems": 32,
+        "uniqueItems": true,
+        "description": "Some of the connection's operations, by the owner's method name."
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the grant ends: at the latest, when the connection's own authorization does."
+      }
+    },
+    "additionalProperties": false
   },
   "VisoftCreatePatientBadGatewayError": {
     "type": "object",
@@ -210447,98 +211033,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "IntegrationsSuraKeyGrantsListInput": {
-    "type": "object",
-    "required": [
-      "direction",
-      "limit"
-    ],
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      }
-    },
-    "additionalProperties": false
-  },
-  "IntegrationsSuraKeyGrantsCreateInput": {
-    "type": "object",
-    "required": [
-      "keyId",
-      "connectionId",
-      "operations",
-      "expiresAt"
-    ],
-    "properties": {
-      "keyId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 255,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The organization API key's public id. Never send the key's value."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      },
-      "operations": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "minItems": 1,
-        "maxItems": 32,
-        "uniqueItems": true,
-        "description": "Some of the connection's operations, by the owner's method name."
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "When the grant ends: at the latest, when the connection's own authorization does."
-      }
-    },
-    "additionalProperties": false
-  },
-  "IntegrationsSuraKeyGrantsDeleteInput": {
-    "type": "object",
-    "required": [
-      "keyGrantId"
-    ],
-    "properties": {
-      "keyGrantId": {
-        "type": "string",
-        "pattern": "^kgr_[0-9a-z]{26}$"
-      }
-    },
-    "additionalProperties": false
-  },
   "IntegrationsSuraOperationsGetInput": {
     "type": "object",
     "required": [
@@ -212550,6 +213044,319 @@ export const schemaComponents = {
         "maximum": 100,
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsCreateInput": {
+    "type": "object",
+    "required": [
+      "source",
+      "idempotencyKey",
+      "rips"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+        "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
+      },
+      "payers": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{2,20}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": "Optional EAPB codes in the same order as rips, one entry per transaction. Use null when that payer is unknown."
+      },
+      "contracts": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": "One contract reference or null per transaction."
+      },
+      "rips": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "numDocumentoIdObligado",
+                "numFactura",
+                "usuarios"
+              ],
+              "properties": {
+                "numDocumentoIdObligado": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  ]
+                },
+                "numFactura": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tipoNota": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "numNota": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "usuarios": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "servicios": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "consultas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "procedimientos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "urgencias": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "hospitalizacion": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "recienNacidos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "medicamentos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "otrosServicios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              }
+                            },
+                            "additionalProperties": {}
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "serviciosTecnologias": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "consultas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "procedimientos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "urgencias": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "hospitalizacion": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "recienNacidos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "medicamentos": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              },
+                              "otrosServicios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "patternProperties": {
+                                    "^.*$": {}
+                                  }
+                                }
+                              }
+                            },
+                            "additionalProperties": {}
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "string",
+              "minLength": 2,
+              "description": "Exact original JSON text when file fidelity matters."
+            }
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 20000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsExportInput": {
+    "type": "object",
+    "required": [
+      "source",
+      "ripsId"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "ripsId": {
+        "type": "string",
+        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+      },
+      "originalText": {
+        "type": "boolean",
+        "description": "Return the archived JSON text of a new transaction, without supplementation."
+      },
+      "supplementFromClinicalHistory": {
+        "type": "boolean"
       }
     },
     "additionalProperties": false

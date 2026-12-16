@@ -45,7 +45,7 @@
     "verify:with-tests": "bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
-    "@arbol-ai/sdk": "6.13.0",
+    "@arbol-ai/sdk": "6.14.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "jose": "6.3.0"

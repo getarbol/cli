@@ -340,15 +340,6 @@ export const resultSchemas: Record<string, object> = {
   "integrations.sura.copays.lookup": {
     "$ref": "#/components/schemas/SuraLookupCopayHistoryResult"
   },
-  "integrations.sura.keyGrants.create": {
-    "$ref": "#/components/schemas/ConnectionKeyGrant"
-  },
-  "integrations.sura.keyGrants.delete": {
-    "$ref": "#/components/schemas/DeletedObject"
-  },
-  "integrations.sura.keyGrants.list": {
-    "$ref": "#/components/schemas/ConnectionKeyGrantPage"
-  },
   "integrations.sura.operations.get": {
     "$ref": "#/components/schemas/SuraGetOperationResult"
   },
@@ -386,13 +377,13 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/VisoftContractPage"
   },
   "integrations.visoft.keyGrants.create": {
-    "$ref": "#/components/schemas/ConnectionKeyGrant"
+    "$ref": "#/components/schemas/VisoftConnectionKeyGrant"
   },
   "integrations.visoft.keyGrants.delete": {
     "$ref": "#/components/schemas/DeletedObject"
   },
   "integrations.visoft.keyGrants.list": {
-    "$ref": "#/components/schemas/ConnectionKeyGrantPage"
+    "$ref": "#/components/schemas/VisoftConnectionKeyGrantPage"
   },
   "integrations.visoft.patients.correct": {
     "$ref": "#/components/schemas/VisoftPatient"
@@ -453,6 +444,12 @@ export const resultSchemas: Record<string, object> = {
   },
   "manglar.queries.open": {
     "$ref": "#/components/schemas/ManglarOpenAnswerPage"
+  },
+  "manglar.rips.create": {
+    "$ref": "#/components/schemas/ManglarRipsReceipt"
+  },
+  "manglar.rips.export": {
+    "$ref": "#/components/schemas/ManglarRipsExport"
   },
   "manglar.rules.create": {
     "$ref": "#/components/schemas/ManglarBatchReceipt"
