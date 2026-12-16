@@ -158460,6 +158460,10 @@ export const schemaComponents = {
                 "type": "boolean",
                 "description": "`arbolito/advanced` and `arbolito/top`: leave this integration tool's definition out of each request until the model finds it with its tool search, for rarely used tools of an Agent with many. Other tiers offer it as usual."
               },
+              "oncePerTurn": {
+                "type": "boolean",
+                "description": "WhatsApp: run this read at most once per reply, even with different arguments. Use for single searches, never for polling or pagination. Writes are unaffected."
+              },
               "retryDelaysSeconds": {
                 "type": "array",
                 "items": {
