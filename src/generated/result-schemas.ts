@@ -249,6 +249,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.oficlinic.clinicalExports.list": {
     "$ref": "#/components/schemas/OficlinicClinicalExportPage"
   },
+  "integrations.oficlinic.clinicalHistories.get": {
+    "$ref": "#/components/schemas/OficlinicClinicalHistoryLookup"
+  },
   "integrations.oficlinic.clinicalHistories.list": {
     "$ref": "#/components/schemas/OficlinicClinicalHistoryPage"
   },

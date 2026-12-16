@@ -12046,6 +12046,91 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations oficlinic clinical-histories get": {
+    "operation": "integrations.oficlinic.clinicalHistories.get",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:clinical-history:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "clinicalHistories",
+      "get"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": true,
+        "description": "Patient id returned by patients.list on this connection. Refresh the directory if its order changes."
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": false,
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      {
+        "name": "includeSource",
+        "flag": "include-source",
+        "kind": "boolean",
+        "required": false,
+        "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "patientId"
+      ],
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$",
+          "description": "Patient id returned by patients.list on this connection. Refresh the directory if its order changes."
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "Inclusive Colombian service date. This is not the modification date."
+        },
+        "to": {
+          "type": "string",
+          "format": "date",
+          "description": "Inclusive Colombian service date. This is not the modification date."
+        },
+        "includeSource": {
+          "type": "boolean",
+          "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get clinical histories",
+    "description": "Read one history using the patientId from patients.list on the same connection. Refresh the directory on a mismatch. Service dates are inclusive. An unlinked result means the directory lacks a usable identity document.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic clinical-histories list": {
     "operation": "integrations.oficlinic.clinicalHistories.list",
     "bareResponse": false,
@@ -150398,6 +150483,34 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "OficlinicGetClinicalHistoryBody": {
+    "type": "object",
+    "required": [
+      "patientId"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$",
+        "description": "Patient id returned by patients.list on this connection. Refresh the directory if its order changes."
+      },
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "to": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "includeSource": {
+        "type": "boolean",
+        "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
+      }
+    },
+    "additionalProperties": false
+  },
   "OficlinicLookupClinicalHistoryBody": {
     "type": "object",
     "required": [
@@ -210997,6 +211110,34 @@ export const schemaComponents = {
         "maximum": 3,
         "description": "Maximum items returned in one page. Defaults to 3; larger reads require another cursor.",
         "default": 3
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicClinicalHistoriesGetInput": {
+    "type": "object",
+    "required": [
+      "patientId"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$",
+        "description": "Patient id returned by patients.list on this connection. Refresh the directory if its order changes."
+      },
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "to": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "includeSource": {
+        "type": "boolean",
+        "description": "Also include the original evolution rows and their projections for reconciliation. Requires an unfiltered history."
       }
     },
     "additionalProperties": false
