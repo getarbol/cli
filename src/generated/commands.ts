@@ -14703,6 +14703,13 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
+        "name": "waitSeconds",
+        "flag": "wait-seconds",
+        "kind": "integer",
+        "required": false,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
+      {
         "name": "documentNumber",
         "flag": "document-number",
         "kind": "string",
@@ -14742,7 +14749,7 @@ export const commands = {
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
         "choices": [
           "voice",
           "whatsapp",
@@ -14757,6 +14764,12 @@ export const commands = {
         "documentType"
       ],
       "properties": {
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+        },
         "documentNumber": {
           "type": "string",
           "description": "Exact document number."
@@ -14808,7 +14821,7 @@ export const commands = {
               "const": "web"
             }
           ],
-          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
         }
       },
       "additionalProperties": false
@@ -14842,6 +14855,13 @@ export const commands = {
     ],
     "pathField": null,
     "fields": [
+      {
+        "name": "waitSeconds",
+        "flag": "wait-seconds",
+        "kind": "integer",
+        "required": false,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       {
         "name": "authorizationNumber",
         "flag": "authorization-number",
@@ -14896,7 +14916,7 @@ export const commands = {
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
         "choices": [
           "voice",
           "whatsapp",
@@ -14913,6 +14933,12 @@ export const commands = {
         "issuerCode"
       ],
       "properties": {
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+        },
         "authorizationNumber": {
           "type": "string",
           "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
@@ -14972,7 +14998,7 @@ export const commands = {
               "const": "web"
             }
           ],
-          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
         }
       },
       "additionalProperties": false
@@ -15202,6 +15228,13 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
+        "name": "waitSeconds",
+        "flag": "wait-seconds",
+        "kind": "integer",
+        "required": false,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
+      {
         "name": "documentNumber",
         "flag": "document-number",
         "kind": "string",
@@ -15245,7 +15278,7 @@ export const commands = {
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
         "choices": [
           "voice",
           "whatsapp",
@@ -15260,6 +15293,12 @@ export const commands = {
         "year"
       ],
       "properties": {
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+        },
         "documentNumber": {
           "type": "string",
           "description": "Exact patient document number."
@@ -15306,7 +15345,7 @@ export const commands = {
               "const": "web"
             }
           ],
-          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
         }
       },
       "additionalProperties": false
@@ -15341,6 +15380,13 @@ export const commands = {
     "pathField": "operationId",
     "fields": [
       {
+        "name": "waitSeconds",
+        "flag": "wait-seconds",
+        "kind": "integer",
+        "required": false,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
+      {
         "name": "agentMode",
         "flag": "agent-mode",
         "kind": "boolean",
@@ -15360,7 +15406,7 @@ export const commands = {
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web.",
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
         "choices": [
           "voice",
           "whatsapp",
@@ -15374,6 +15420,12 @@ export const commands = {
         "operationId"
       ],
       "properties": {
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+        },
         "operationId": {
           "type": "string",
           "description": "The operationId of the pending answer, exactly as it was returned."
@@ -15404,7 +15456,7 @@ export const commands = {
               "const": "web"
             }
           ],
-          "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
         }
       },
       "additionalProperties": false
@@ -196417,6 +196469,12 @@ export const schemaComponents = {
       "issuerCode"
     ],
     "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       "authorizationNumber": {
         "type": "string",
         "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
@@ -196476,7 +196534,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
       }
     },
     "additionalProperties": false
@@ -196626,6 +196684,12 @@ export const schemaComponents = {
       "year"
     ],
     "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       "documentNumber": {
         "type": "string",
         "description": "Exact patient document number."
@@ -196672,7 +196736,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
       }
     },
     "additionalProperties": false
@@ -196826,6 +196890,12 @@ export const schemaComponents = {
       "documentType"
     ],
     "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       "documentNumber": {
         "type": "string",
         "description": "Exact document number."
@@ -196877,7 +196947,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
       }
     },
     "additionalProperties": false
@@ -210779,6 +210849,12 @@ export const schemaComponents = {
       "documentType"
     ],
     "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       "documentNumber": {
         "type": "string",
         "description": "Exact document number."
@@ -210830,7 +210906,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
       }
     },
     "additionalProperties": false
@@ -210844,6 +210920,12 @@ export const schemaComponents = {
       "issuerCode"
     ],
     "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       "authorizationNumber": {
         "type": "string",
         "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
@@ -210903,7 +210985,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
       }
     },
     "additionalProperties": false
@@ -210982,6 +211064,12 @@ export const schemaComponents = {
       "year"
     ],
     "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       "documentNumber": {
         "type": "string",
         "description": "Exact patient document number."
@@ -211028,7 +211116,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
       }
     },
     "additionalProperties": false
@@ -211039,6 +211127,12 @@ export const schemaComponents = {
       "operationId"
     ],
     "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
       "operationId": {
         "type": "string",
         "description": "The operationId of the pending answer, exactly as it was returned."
@@ -211069,7 +211163,7 @@ export const schemaComponents = {
             "const": "web"
           }
         ],
-        "description": "The channel the caller is waiting on, which sets how long it waits before an answer comes back pending, and puts a phone call's reads ahead of others. Defaults to web."
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
       }
     },
     "additionalProperties": false
