@@ -15986,6 +15986,229 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations sura patient-authorizations lookup": {
+    "operation": "integrations.sura.patientAuthorizations.lookup",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "sura:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "patientAuthorizations",
+      "lookup"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "waitSeconds",
+        "flag": "wait-seconds",
+        "kind": "integer",
+        "required": false,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact patient document number."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
+        "choices": [
+          "CC",
+          "CE",
+          "RC",
+          "TI"
+        ]
+      },
+      {
+        "name": "providerDocumentNumber",
+        "flag": "provider-document-number",
+        "kind": "string",
+        "required": false,
+        "description": "Only the authorizations directed to this provider, by its identification number as the list shows it (digits only, without the type): this institution's NIT to see the ones it can attend. Omit it to list every provider."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "documentNumber",
+        "documentType"
+      ],
+      "properties": {
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Exact patient document number."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+        },
+        "providerDocumentNumber": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only the authorizations directed to this provider, by its identification number as the list shows it (digits only, without the type): this institution's NIT to see the ones it can attend. Omit it to list every provider."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List a patient's authorizations",
+    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with sura_authorizations_lookup (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. providerDocumentNumber limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. Never returns the patient's name or diagnoses. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations visoft appointment-receipts lookup": {
     "operation": "integrations.visoft.appointmentReceipts.lookup",
     "bareResponse": false,
@@ -197708,6 +197931,9 @@ export const schemaComponents = {
         "description": "An existing authorization: the charge it states, what it covers and who must attend it."
       },
       {
+        "$ref": "#/components/schemas/SuraPatientAuthorizationPage"
+      },
+      {
         "$ref": "#/components/schemas/SuraCopayHistory",
         "description": "The patient's copay use in the year asked for."
       },
@@ -197736,6 +197962,248 @@ export const schemaComponents = {
       },
       "data": {
         "$ref": "#/components/schemas/SuraGetOperationResult"
+      },
+      "error": {
+        "const": null
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraListAuthorizationsBadGatewayError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraListAuthorizationsBadGatewayFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraListAuthorizationsBadGatewayFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/OutcomeUnknownFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalCredentialsRejectedFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "OUTCOME_UNKNOWN": "#/components/schemas/OutcomeUnknownFailure",
+        "PORTAL_CREDENTIALS_REJECTED": "#/components/schemas/SuraPortalCredentialsRejectedFailure",
+        "PORTAL_UNAVAILABLE": "#/components/schemas/SuraPortalUnavailableFailure"
+      }
+    }
+  },
+  "SuraListAuthorizationsBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType"
+    ],
+    "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact patient document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+      },
+      "providerDocumentNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Only the authorizations directed to this provider, by its identification number as the list shows it (digits only, without the type): this institution's NIT to see the ones it can attend. Omit it to list every provider."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraListAuthorizationsConflictError": {
+    "type": "object",
+    "description": "A failed answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "data": {
+        "const": null
+      },
+      "error": {
+        "$ref": "#/components/schemas/SuraListAuthorizationsConflictFailure"
+      },
+      "metadata": {
+        "$ref": "#/components/schemas/ResponseMetadata"
+      }
+    }
+  },
+  "SuraListAuthorizationsConflictFailure": {
+    "oneOf": [
+      {
+        "$ref": "#/components/schemas/SuraPortalSessionConflictFailure"
+      },
+      {
+        "$ref": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    ],
+    "discriminator": {
+      "propertyName": "code",
+      "mapping": {
+        "PORTAL_SESSION_CONFLICT": "#/components/schemas/SuraPortalSessionConflictFailure",
+        "CONNECTION_NOT_CONFIGURED": "#/components/schemas/SuraConnectionNotConfiguredFailure"
+      }
+    }
+  },
+  "SuraListAuthorizationsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPatientAuthorizationPage"
+      }
+    ]
+  },
+  "SuraListAuthorizationsResultResponse": {
+    "type": "object",
+    "description": "A successful answer.",
+    "additionalProperties": false,
+    "required": [
+      "success",
+      "data",
+      "error",
+      "metadata"
+    ],
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "enum": [
+          true
+        ]
+      },
+      "data": {
+        "$ref": "#/components/schemas/SuraListAuthorizationsResult"
       },
       "error": {
         "const": null
@@ -198856,6 +199324,123 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": true
+  },
+  "SuraPatientAuthorization": {
+    "type": "object",
+    "required": [
+      "agreementType",
+      "authorizationNumber",
+      "issuedAt",
+      "issuerCode",
+      "provider",
+      "providerStatus",
+      "authorizedServices"
+    ],
+    "properties": {
+      "agreementType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Tipo Convenio, as SURA writes it, such as ACTIVIDAD."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "authorizationNumber": {
+        "type": "string",
+        "description": "Every digit after the issuer. Pass it, with issuerCode, to authorizations.lookup."
+      },
+      "issuedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When SURA generated it, with the Colombian offset."
+      },
+      "issuerCode": {
+        "type": "string",
+        "description": "The issuer, before the hyphen of the authorization identifier."
+      },
+      "provider": {
+        "type": "object",
+        "required": [
+          "documentNumber",
+          "documentType",
+          "name"
+        ],
+        "properties": {
+          "documentNumber": {
+            "type": "string",
+            "description": "The provider's identification number, without its type."
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Its identification type as SURA writes it: NI is a NIT."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "providerStatus": {
+        "type": "string",
+        "description": "SURA's status label in the list, such as GENERADA or ENTREGADA. authorizations.lookup confirms the status, the expiry and the charge."
+      },
+      "authorizedServices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "name"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "The CUPS code SURA authorized."
+            },
+            "name": {
+              "type": "string",
+              "description": "The service, as SURA writes it."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "What SURA authorized under it.",
+        "maxItems": 100,
+        "minItems": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPatientAuthorizationPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraPatientAuthorization",
+          "description": "One authorization SURA generated for the patient, and the provider it is directed to."
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
   },
   "SuraPatientFound": {
     "type": "object",
@@ -212667,6 +213252,111 @@ export const schemaComponents = {
       "operationId": {
         "type": "string",
         "description": "The operationId of the pending answer, exactly as it was returned."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraPatientAuthorizationsLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType"
+    ],
+    "properties": {
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 30,
+        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact patient document number."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it."
+      },
+      "providerDocumentNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Only the authorizations directed to this provider, by its identification number as the list shows it (digits only, without the type): this institution's NIT to see the ones it can attend. Omit it to list every provider."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
       },
       "agentMode": {
         "type": "boolean",

@@ -358,6 +358,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.sura.operations.get": {
     "$ref": "#/components/schemas/SuraGetOperationResult"
   },
+  "integrations.sura.patientAuthorizations.lookup": {
+    "$ref": "#/components/schemas/SuraListAuthorizationsResult"
+  },
   "integrations.visoft.appointmentReceipts.lookup": {
     "$ref": "#/components/schemas/VisoftAppointmentReceipt"
   },
