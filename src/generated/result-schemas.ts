@@ -508,6 +508,9 @@ export const resultSchemas: Record<string, object> = {
   "raiz.campaigns.create": {
     "$ref": "#/components/schemas/RaizCampaign"
   },
+  "raiz.campaigns.delete": {
+    "$ref": "#/components/schemas/DeletedObject"
+  },
   "raiz.campaigns.get": {
     "$ref": "#/components/schemas/RaizCampaign"
   },

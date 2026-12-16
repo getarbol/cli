@@ -21985,6 +21985,51 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "raiz campaigns delete": {
+    "operation": "raiz.campaigns.delete",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "actorKinds": [
+        "user",
+        "service"
+      ],
+      "scopes": [
+        "raiz:admin:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "raiz",
+      "campaigns",
+      "delete"
+    ],
+    "pathField": "campaignId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "campaignId": {
+          "type": "string",
+          "description": "Campaign id.",
+          "examples": [
+            "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        }
+      },
+      "required": [
+        "campaignId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Delete a campaign",
+    "description": "Delete a campaign that never started, with its recipients. A started campaign is kept for its history: pause it with `update_campaign` instead (INVALID_STATE). Not an AI tool.",
+    "effect": "delete",
+    "confirmation": "Delete a campaign. This cannot be undone.",
+    "hidden": false
+  },
   "raiz campaigns get": {
     "operation": "raiz.campaigns.get",
     "bareResponse": false,
@@ -213975,6 +214020,23 @@ export const schemaComponents = {
         "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
       }
     },
+    "additionalProperties": false
+  },
+  "RaizCampaignsDeleteInput": {
+    "type": "object",
+    "properties": {
+      "campaignId": {
+        "type": "string",
+        "description": "Campaign id.",
+        "examples": [
+          "cmp_01m45h8q2rf3t9w6y7z0b1c2d3"
+        ],
+        "pattern": "^cmp_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+      }
+    },
+    "required": [
+      "campaignId"
+    ],
     "additionalProperties": false
   },
   "RaizCampaignsStartInput": {
