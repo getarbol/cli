@@ -12046,6 +12046,120 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations oficlinic clinical-histories list": {
+    "operation": "integrations.oficlinic.clinicalHistories.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:clinical-history:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "clinicalHistories",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": false,
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 3; larger reads require another cursor.",
+        "default": 3
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "Inclusive Colombian service date. This is not the modification date."
+        },
+        "to": {
+          "type": "string",
+          "format": "date",
+          "description": "Inclusive Colombian service date. This is not the modification date."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Maximum items returned in one page. Defaults to 3; larger reads require another cursor.",
+          "default": 3
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List clinical histories",
+    "description": "List one chart per registered patient. Optional inclusive from and to filter the evolutions by date of care in Colombia. An available chart can have no visits in the range. Follow pageInfo.nextCursor with the same filters and limit. Requires clinical export consent.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic daily-roster list": {
     "operation": "integrations.oficlinic.dailyRoster.list",
     "bareResponse": false,
@@ -12702,6 +12816,96 @@ export const commands = {
     "title": "Create a patient",
     "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. documentType is a code the clinic's catalog lists (listCatalog with kind documentType); before registering a child or a young adult, look the number up with the other usual types too, since the same person may already be registered under RC, TI or CC. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with lookupPatient and must not be sent again. The result contains no patient data. Verify the saved patient with lookupPatient before attempting a booking. The submission follows the live-verified Cardiología scheduling form.",
     "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations oficlinic patients list": {
+    "operation": "integrations.oficlinic.patients.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:clinical-history:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "patients",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
+        "default": 15
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15,
+          "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
+          "default": 15
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List patients",
+    "description": "List registered patients in provider order, even without appointments. The directory is live. Keep the same limit with pageInfo.nextCursor and reconcile by patient id. Requires clinical export consent.",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -148945,6 +149149,221 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "OficlinicClinicalHistory": {
+    "type": "object",
+    "required": [
+      "patientId",
+      "status",
+      "evolutions"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "description": "The id returned by patients.list."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "available"
+          },
+          {
+            "type": "string",
+            "const": "unlinked"
+          }
+        ],
+        "description": "An unlinked chart could not be verified. Its empty evolutions do not establish absence of care."
+      },
+      "evolutions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "evolutionId",
+            "serviceNumber",
+            "serviceDate",
+            "procedureCode",
+            "diagnoses",
+            "practitionerId",
+            "status",
+            "template",
+            "sections"
+          ],
+          "properties": {
+            "evolutionId": {
+              "type": "string",
+              "pattern": "^[0-9]{1,15}$"
+            },
+            "serviceNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,15}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceDate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "procedureCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._-]{1,32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "diagnoses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]{1,32}$"
+              },
+              "maxItems": 4
+            },
+            "practitionerId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "completed"
+                },
+                {
+                  "type": "string",
+                  "const": "in-progress"
+                },
+                {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              ]
+            },
+            "template": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "code",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "text"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "div"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "div": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Evolutions in the inclusive service date range, newest first."
+      }
+    }
+  },
+  "OficlinicClinicalHistoryPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicClinicalHistory"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
   "OficlinicCorrectPatientBody": {
     "type": "object",
     "required": [
@@ -149570,6 +149989,100 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/OficlinicDailyRosterAppointment"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "OficlinicDirectoryPatient": {
+    "type": "object",
+    "required": [
+      "id",
+      "documentType",
+      "documentNumber",
+      "givenNames",
+      "familyNames",
+      "birthDate"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Patient key in this connection."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "documentNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "givenNames": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "familyNames": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "OficlinicDirectoryPatientPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicDirectoryPatient"
         },
         "description": "Items admitted by this resource contract within the verified organization."
       },
@@ -210107,6 +210620,50 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
+  "IntegrationsOficlinicClinicalHistoriesListInput": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "to": {
+        "type": "string",
+        "format": "date",
+        "description": "Inclusive Colombian service date. This is not the modification date."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3,
+        "description": "Maximum items returned in one page. Defaults to 3; larger reads require another cursor.",
+        "default": 3
+      }
+    },
+    "additionalProperties": false
+  },
   "IntegrationsOficlinicDailyRosterListInput": {
     "type": "object",
     "properties": {
@@ -210153,6 +210710,40 @@ export const schemaComponents = {
       "date",
       "professionalId"
     ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicPatientsListInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 15,
+        "description": "Maximum items returned in one page. Defaults to 15; larger reads require another cursor.",
+        "default": 15
+      }
+    },
     "additionalProperties": false
   },
   "IntegrationsOficlinicPatientsCreateInput": {

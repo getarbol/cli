@@ -249,6 +249,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.oficlinic.clinicalExports.list": {
     "$ref": "#/components/schemas/OficlinicClinicalExportPage"
   },
+  "integrations.oficlinic.clinicalHistories.list": {
+    "$ref": "#/components/schemas/OficlinicClinicalHistoryPage"
+  },
   "integrations.oficlinic.dailyRoster.list": {
     "$ref": "#/components/schemas/OficlinicDailyRosterPage"
   },
@@ -257,6 +260,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "integrations.oficlinic.patients.create": {
     "$ref": "#/components/schemas/OficlinicPatientRegistration"
+  },
+  "integrations.oficlinic.patients.list": {
+    "$ref": "#/components/schemas/OficlinicDirectoryPatientPage"
   },
   "integrations.oficlinic.patients.lookup": {
     "$ref": "#/components/schemas/OficlinicLookupPatientResult"
