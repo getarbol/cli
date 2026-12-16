@@ -11924,6 +11924,128 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations oficlinic clinical-exports list": {
+    "operation": "integrations.oficlinic.clinicalExports.list",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": false,
+      "allowApiKey": true,
+      "actorKinds": [
+        "service"
+      ],
+      "scopes": [
+        "oficlinic:clinical-history:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "clinicalExports",
+      "list"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "section",
+        "flag": "section",
+        "kind": "string",
+        "required": true,
+        "description": "Check eligibility without reading records, scan directory rows, or read linked clinical records.",
+        "choices": [
+          "authorization",
+          "directory",
+          "charts"
+        ]
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 1; larger reads require another cursor.",
+        "default": 1
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "section": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "authorization"
+            },
+            {
+              "type": "string",
+              "const": "directory"
+            },
+            {
+              "type": "string",
+              "const": "charts"
+            }
+          ],
+          "description": "Check eligibility without reading records, scan directory rows, or read linked clinical records."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1,
+          "description": "Maximum items returned in one page. Defaults to 1; larger reads require another cursor.",
+          "default": 1
+        }
+      },
+      "required": [
+        "section"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List clinical exports",
+    "description": "Read a consented clinical export for the connected organization. Follow pageInfo.nextCursor until null. Each page contains one batch. Repeat scans to detect corrections. Includes directory rows without appointments and chart originals, evolutions and linked projections. Does not certify order grids, template catalogs or file contents.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic daily-roster list": {
     "operation": "integrations.oficlinic.dailyRoster.list",
     "bareResponse": false,
@@ -148578,6 +148700,251 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "OficlinicClinicalExportBatch": {
+    "type": "object",
+    "required": [
+      "originals",
+      "objects",
+      "gaps",
+      "directorySize"
+    ],
+    "properties": {
+      "originals": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "recordType",
+            "id",
+            "body"
+          ],
+          "properties": {
+            "recordType": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "patient": {
+              "type": "object",
+              "required": [
+                "documentType",
+                "documentNumber"
+              ],
+              "properties": {
+                "documentType": {
+                  "type": "string"
+                },
+                "documentNumber": {
+                  "type": "string"
+                }
+              }
+            },
+            "recordedAt": {
+              "type": "string"
+            },
+            "deleted": {
+              "type": "boolean"
+            },
+            "body": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {}
+              }
+            }
+          }
+        },
+        "description": "Original rows with their source identity."
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "type",
+            "id",
+            "original"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "original": {
+              "type": "object",
+              "required": [
+                "recordType",
+                "id"
+              ],
+              "properties": {
+                "recordType": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            },
+            "patient": {
+              "type": "object",
+              "required": [
+                "documentType",
+                "documentNumber"
+              ],
+              "properties": {
+                "documentType": {
+                  "type": "string"
+                },
+                "documentNumber": {
+                  "type": "string"
+                }
+              }
+            },
+            "recordedAt": {
+              "type": "string"
+            },
+            "deleted": {
+              "type": "boolean"
+            },
+            "identifier": {
+              "type": "object",
+              "required": [
+                "system",
+                "value"
+              ],
+              "properties": {
+                "system": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "effectiveAt": {
+              "type": "string"
+            },
+            "endsAt": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "code": {
+              "type": "object",
+              "required": [
+                "system",
+                "code"
+              ],
+              "properties": {
+                "system": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            },
+            "encounter": {
+              "type": "string"
+            },
+            "practitioner": {
+              "type": "string"
+            },
+            "site": {
+              "type": "string"
+            },
+            "payer": {
+              "type": "string"
+            },
+            "props": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {}
+              }
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "to"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Clinical projections linked to the original that supplied them."
+      },
+      "gaps": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Skipped subjects and records. A nonzero count requires reconciliation."
+      },
+      "directorySize": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Directory size when known. Positions can change between reads."
+      }
+    }
+  },
+  "OficlinicClinicalExportPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OficlinicClinicalExportBatch"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/PageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
   "OficlinicCorrectPatientBody": {
     "type": "object",
     "required": [
@@ -209683,6 +210050,60 @@ export const schemaComponents = {
     },
     "required": [
       "kind"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsOficlinicClinicalExportsListInput": {
+    "type": "object",
+    "properties": {
+      "section": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "authorization"
+          },
+          {
+            "type": "string",
+            "const": "directory"
+          },
+          {
+            "type": "string",
+            "const": "charts"
+          }
+        ],
+        "description": "Check eligibility without reading records, scan directory rows, or read linked clinical records."
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 192,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1,
+        "description": "Maximum items returned in one page. Defaults to 1; larger reads require another cursor.",
+        "default": 1
+      }
+    },
+    "required": [
+      "section"
     ],
     "additionalProperties": false
   },
