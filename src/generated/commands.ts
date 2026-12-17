@@ -31580,7 +31580,7 @@ export const commands = {
                   "anyOf": [
                     {
                       "type": "boolean",
-                      "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                      "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
                     },
                     {
                       "type": "null"
@@ -31591,7 +31591,7 @@ export const commands = {
                   "anyOf": [
                     {
                       "type": "integer",
-                      "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                      "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
                       "maximum": 50,
                       "minimum": 2
                     },
@@ -31636,6 +31636,17 @@ export const commands = {
             "whatsapp": {
               "type": "object",
               "properties": {
+                "caseNoticeWins": {
+                  "anyOf": [
+                    {
+                      "type": "boolean",
+                      "description": "Whether a notice an Agent's instructions give for one case replaces that Agent's general WhatsApp handoff notice (its `settings.handoffMessage`, or its closure's) for that handoff. The Agent copies the case's sentence into the escalation's `notice` (for example: a payment receipt that is only acknowledged, never promised a reply), and it is sent only when the Agent's instructions contain it word for word: a sentence the model wrote itself is never sent, and the general notice goes instead. Off, the general notice configured wins, and only an Agent without one sends a case's notice (default false)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "maxConcurrentReplies": {
                   "anyOf": [
                     {
@@ -157601,7 +157612,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Replaces the general handoff notice (`handoffMessage`, or the default) during the closure. A case's own notice (`escalate_to_team`'s `notice`) still wins. Null: the general notice, as outside the closure.",
+                    "description": "Replaces the general handoff notice (`handoffMessage`, or the default) during the closure. A case's own notice (`escalate_to_team`'s `notice`) wins over it only in an organization with `settings.whatsapp.caseNoticeWins`. Null: the general notice, as outside the closure.",
                     "maxLength": 1000,
                     "minLength": 1,
                     "pattern": "\\S"
@@ -157716,7 +157727,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. A case-specific notice that the Agent's instructions give for an escalation (the escalation's `notice`) replaces it for that handoff, whatever this value is. Null: the current localized review notice. An empty string disables the general notice; the handoff and pause still happen. The model does not write this notice.",
+            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. Null: the current localized review notice or the case-specific notice supplied under the Agent's instructions. An empty string disables the notice; the handoff and pause still happen. The model does not write this notice. In an organization with `settings.whatsapp.caseNoticeWins`, a case-specific notice the Agent's instructions give word for word (the escalation's `notice`) replaces it for that handoff.",
             "maxLength": 1000
           },
           {
@@ -157972,11 +157983,11 @@ export const schemaComponents = {
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
               },
               "whatsappRepeatedMessages": {
                 "type": "integer",
-                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
                 "maximum": 50,
                 "minimum": 2
               },
@@ -158344,7 +158355,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Replaces the general handoff notice (`handoffMessage`, or the default) during the closure. A case's own notice (`escalate_to_team`'s `notice`) still wins. Null: the general notice, as outside the closure.",
+                    "description": "Replaces the general handoff notice (`handoffMessage`, or the default) during the closure. A case's own notice (`escalate_to_team`'s `notice`) wins over it only in an organization with `settings.whatsapp.caseNoticeWins`. Null: the general notice, as outside the closure.",
                     "maxLength": 1000,
                     "minLength": 1,
                     "pattern": "\\S"
@@ -158459,7 +158470,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. A case-specific notice that the Agent's instructions give for an escalation (the escalation's `notice`) replaces it for that handoff, whatever this value is. Null: the current localized review notice. An empty string disables the general notice; the handoff and pause still happen. The model does not write this notice.",
+            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. Null: the current localized review notice or the case-specific notice supplied under the Agent's instructions. An empty string disables the notice; the handoff and pause still happen. The model does not write this notice. In an organization with `settings.whatsapp.caseNoticeWins`, a case-specific notice the Agent's instructions give word for word (the escalation's `notice`) replaces it for that handoff.",
             "maxLength": 1000
           },
           {
@@ -158715,11 +158726,11 @@ export const schemaComponents = {
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
               },
               "whatsappRepeatedMessages": {
                 "type": "integer",
-                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
                 "maximum": 50,
                 "minimum": 2
               },
@@ -184296,13 +184307,20 @@ export const schemaComponents = {
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
               },
               "whatsappRepeatedMessages": {
-                "type": "integer",
-                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
-                "maximum": 50,
-                "minimum": 2
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
+                    "maximum": 50,
+                    "minimum": 2
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "whatsappRepliesPerHour": {
                 "type": "integer",
@@ -184329,9 +184347,14 @@ export const schemaComponents = {
           "whatsapp": {
             "type": "object",
             "required": [
+              "caseNoticeWins",
               "maxConcurrentReplies"
             ],
             "properties": {
+              "caseNoticeWins": {
+                "type": "boolean",
+                "description": "Whether a notice an Agent's instructions give for one case replaces that Agent's general WhatsApp handoff notice (its `settings.handoffMessage`, or its closure's) for that handoff. The Agent copies the case's sentence into the escalation's `notice` (for example: a payment receipt that is only acknowledged, never promised a reply), and it is sent only when the Agent's instructions contain it word for word: a sentence the model wrote itself is never sent, and the general notice goes instead. Off, the general notice configured wins, and only an Agent without one sends a case's notice (default false)."
+              },
               "maxConcurrentReplies": {
                 "type": "integer",
                 "description": "WhatsApp replies the organization's Agents write at once (default 20). A reply past it waits for the next scheduler tick, so a peak in one organization never slows the others.",
@@ -194137,7 +194160,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                    "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
                   },
                   {
                     "type": "null"
@@ -194148,7 +194171,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                    "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
                     "maximum": 50,
                     "minimum": 2
                   },
@@ -194193,6 +194216,17 @@ export const schemaComponents = {
           "whatsapp": {
             "type": "object",
             "properties": {
+              "caseNoticeWins": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether a notice an Agent's instructions give for one case replaces that Agent's general WhatsApp handoff notice (its `settings.handoffMessage`, or its closure's) for that handoff. The Agent copies the case's sentence into the escalation's `notice` (for example: a payment receipt that is only acknowledged, never promised a reply), and it is sent only when the Agent's instructions contain it word for word: a sentence the model wrote itself is never sent, and the general notice goes instead. Off, the general notice configured wins, and only an Agent without one sends a case's notice (default false)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxConcurrentReplies": {
                 "anyOf": [
                   {
@@ -221732,7 +221766,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                    "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
                   },
                   {
                     "type": "null"
@@ -221743,7 +221777,7 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                    "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
                     "maximum": 50,
                     "minimum": 2
                   },
@@ -221788,6 +221822,17 @@ export const schemaComponents = {
           "whatsapp": {
             "type": "object",
             "properties": {
+              "caseNoticeWins": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether a notice an Agent's instructions give for one case replaces that Agent's general WhatsApp handoff notice (its `settings.handoffMessage`, or its closure's) for that handoff. The Agent copies the case's sentence into the escalation's `notice` (for example: a payment receipt that is only acknowledged, never promised a reply), and it is sent only when the Agent's instructions contain it word for word: a sentence the model wrote itself is never sent, and the general notice goes instead. Off, the general notice configured wins, and only an Agent without one sends a case's notice (default false)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxConcurrentReplies": {
                 "anyOf": [
                   {
