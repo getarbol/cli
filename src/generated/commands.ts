@@ -26047,7 +26047,7 @@ export const commands = {
         "flag": "to-review",
         "kind": "boolean",
         "required": false,
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
       },
       {
         "name": "messagesMin",
@@ -26333,7 +26333,7 @@ export const commands = {
         },
         "toReview": {
           "type": "boolean",
-          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
+          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
         },
         "messagesMin": {
           "type": "integer",
@@ -26811,7 +26811,7 @@ export const commands = {
         "flag": "to-review",
         "kind": "boolean",
         "required": false,
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
       },
       {
         "name": "messagesMin",
@@ -27128,7 +27128,7 @@ export const commands = {
         },
         "toReview": {
           "type": "boolean",
-          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
+          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
         },
         "messagesMin": {
           "type": "integer",
@@ -31580,7 +31580,20 @@ export const commands = {
                   "anyOf": [
                     {
                       "type": "boolean",
-                      "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                      "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "whatsappRepeatedMessages": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                      "maximum": 50,
+                      "minimum": 2
                     },
                     {
                       "type": "null"
@@ -31594,6 +31607,23 @@ export const commands = {
                       "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
                       "maximum": 10000,
                       "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "review": {
+              "type": "object",
+              "properties": {
+                "resolveAnsweredHandoffs": {
+                  "anyOf": [
+                    {
+                      "type": "boolean",
+                      "description": "Whether a handoff a person of the team answered stops being one to review when its conversation closes: the conversation leaves the conversations to review (`toReview`, `toReviewCount`) unless its outcome is `failure` or it closed by error, and stays an escalation (`escalatedCount`). A handoff nobody of the team answered, or an open conversation, stays to review. Turning it on also resolves the organization's conversations that already closed that way; turning it off resolves no more, and those resolved stay resolved (default false)."
                     },
                     {
                       "type": "null"
@@ -157328,8 +157358,10 @@ export const schemaComponents = {
       "attachmentReader",
       "budgetExhaustedMessage",
       "closingMessage",
+      "closure",
       "deferLongOperations",
       "evalGate",
+      "fallbackMessage",
       "followUpAfterMinutes",
       "followUpMessage",
       "greeting",
@@ -157340,6 +157372,7 @@ export const schemaComponents = {
       "model",
       "modelTrial",
       "monthlyTokenBudget",
+      "pausedReply",
       "pauseOnHumanReply",
       "policy",
       "pollPendingOperations",
@@ -157350,7 +157383,8 @@ export const schemaComponents = {
       "teamCloseAfterMinutes",
       "temperature",
       "toolDiscovery",
-      "voice"
+      "voice",
+      "waitNoticeMessage"
     ],
     "properties": {
       "humanEscalation": {
@@ -157549,6 +157583,62 @@ export const schemaComponents = {
           }
         ]
       },
+      "closure": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "endsAt",
+              "startsAt"
+            ],
+            "properties": {
+              "endsAt": {
+                "type": "string",
+                "description": "When the closure ends (exclusive), later than `startsAt` (AGENT_SETTINGS_INVALID otherwise). To close through a whole day, end at the next local midnight: through 3 January in Bogotá is `2027-01-04T00:00:00-05:00`.",
+                "format": "date-time"
+              },
+              "handoffMessage": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Replaces the general handoff notice (`handoffMessage`, or the default) during the closure. A case's own notice (`escalate_to_team`'s `notice`) still wins. Null: the general notice, as outside the closure.",
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pausedReplyMessage": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Replaces `pausedReply.message` during the closure, and turns the paused reply on for it even when `pausedReply` is null (every `pausedReply.everyHours`, or 12 hours). Null: `pausedReply` as configured.",
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "startsAt": {
+                "type": "string",
+                "description": "When the closure starts (inclusive). An RFC 3339 instant: write the organization's offset (`get_organization` gives its time zone), for example `2026-12-21T00:00:00-05:00` for midnight in Bogotá.",
+                "format": "date-time"
+              }
+            },
+            "description": "Text Agents on WhatsApp. A period in which the business does not attend (a holiday recess): from `startsAt` until `endsAt`, the fixed messages that promise the team's answer say so in their own words. Nothing else changes, and outside the period every message is as configured. The model does not read it: tell the Agent about the closure with a bulletin. Null: no closure.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "deferLongOperations": {
         "anyOf": [
           {
@@ -157565,6 +157655,20 @@ export const schemaComponents = {
           {
             "type": "boolean",
             "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). A change to `workflow` is refused with EVAL_GATE_UNMET while this is true, because evaluation runs do not replay workflows yet. Null: no requirement."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fallbackMessage": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Text Agents on WhatsApp. What the contact reads when a reply fails (the model errs, answers nothing or runs out of time) in place of the default acknowledgement («Recibí tu mensaje, pero aún no tengo una respuesta. Podemos seguir por aquí sin que repitas tus datos.»), sent by Raíz without the model; also when a recovered reply has nothing left to say. The conversation stays with the AI and the team gets the failure notice, as before. Write it in the Agent's language and with its treatment, and promise only what someone will do. Null: that default, or its English equivalent.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           {
             "type": "null"
@@ -157612,7 +157716,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. Null: the current localized review notice or the case-specific notice supplied under the Agent's instructions. An empty string disables the notice; the handoff and pause still happen. The model does not write this notice.",
+            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. A case-specific notice that the Agent's instructions give for an escalation (the escalation's `notice`) replaces it for that handoff, whatever this value is. Null: the current localized review notice. An empty string disables the general notice; the handoff and pause still happen. The model does not write this notice.",
             "maxLength": 1000
           },
           {
@@ -157741,6 +157845,43 @@ export const schemaComponents = {
           }
         ]
       },
+      "pausedReply": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "everyHours": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "At most one reply per conversation in this many hours, however often the contact writes. Null: 12.",
+                    "maximum": 168,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "What the contact reads. Write it in the Agent's language and with its treatment, and promise only what the team will do.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "description": "Text Agents on WhatsApp. While a conversation waits for the team after the Agent handed it over (`escalate_to_team` or `transfer_to_human`), a contact who writes again gets `message`, sent by Raíz without the model, instead of silence: at most once every `everyHours` per conversation, and never once a person of the team has written after the handoff, for a contact a suppression covers, or outside WhatsApp's 24-hour window. The reply answers nothing: the team still has the conversation, and the AI answers those messages if it gets the conversation back. Null: no reply, as before.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "pauseOnHumanReply": {
         "anyOf": [
           {
@@ -157831,7 +157972,13 @@ export const schemaComponents = {
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+              },
+              "whatsappRepeatedMessages": {
+                "type": "integer",
+                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                "maximum": 50,
+                "minimum": 2
               },
               "whatsappRepliesPerHour": {
                 "type": "integer",
@@ -157946,6 +158093,19 @@ export const schemaComponents = {
           {
             "$ref": "#/components/schemas/RaizAgentVoiceSettings",
             "description": "Voice Agents only."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "waitNoticeMessage": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Text Agents on WhatsApp. What the contact reads, at most once per reply, while a business tool is slow or the Agent recovers from an error, sent by Raíz without the model. Write it in the Agent's language and with its treatment (for example «Un momento, por favor. Ya le respondo.» for an Agent that says «usted»), and promise nothing in it. Null: «Dame un momento, ya te respondo.», or its English equivalent.",
+            "maxLength": 300,
+            "minLength": 1
           },
           {
             "type": "null"
@@ -158166,6 +158326,62 @@ export const schemaComponents = {
           }
         ]
       },
+      "closure": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "endsAt",
+              "startsAt"
+            ],
+            "properties": {
+              "endsAt": {
+                "type": "string",
+                "description": "When the closure ends (exclusive), later than `startsAt` (AGENT_SETTINGS_INVALID otherwise). To close through a whole day, end at the next local midnight: through 3 January in Bogotá is `2027-01-04T00:00:00-05:00`.",
+                "format": "date-time"
+              },
+              "handoffMessage": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Replaces the general handoff notice (`handoffMessage`, or the default) during the closure. A case's own notice (`escalate_to_team`'s `notice`) still wins. Null: the general notice, as outside the closure.",
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pausedReplyMessage": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Replaces `pausedReply.message` during the closure, and turns the paused reply on for it even when `pausedReply` is null (every `pausedReply.everyHours`, or 12 hours). Null: `pausedReply` as configured.",
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "startsAt": {
+                "type": "string",
+                "description": "When the closure starts (inclusive). An RFC 3339 instant: write the organization's offset (`get_organization` gives its time zone), for example `2026-12-21T00:00:00-05:00` for midnight in Bogotá.",
+                "format": "date-time"
+              }
+            },
+            "description": "Text Agents on WhatsApp. A period in which the business does not attend (a holiday recess): from `startsAt` until `endsAt`, the fixed messages that promise the team's answer say so in their own words. Nothing else changes, and outside the period every message is as configured. The model does not read it: tell the Agent about the closure with a bulletin. Null: no closure.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "deferLongOperations": {
         "anyOf": [
           {
@@ -158182,6 +158398,20 @@ export const schemaComponents = {
           {
             "type": "boolean",
             "description": "Text and voice Agents. When true, an `updateAgent` that changes what the model reads (instructions, procedures, connection procedures, `model` or `reasoningEffort`) must send `evalRunId`: a completed `createEvalRun` of this Agent with exactly that content, in which every case passed (EVAL_GATE_UNMET otherwise). A change to `workflow` is refused with EVAL_GATE_UNMET while this is true, because evaluation runs do not replay workflows yet. Null: no requirement."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fallbackMessage": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Text Agents on WhatsApp. What the contact reads when a reply fails (the model errs, answers nothing or runs out of time) in place of the default acknowledgement («Recibí tu mensaje, pero aún no tengo una respuesta. Podemos seguir por aquí sin que repitas tus datos.»), sent by Raíz without the model; also when a recovered reply has nothing left to say. The conversation stays with the AI and the team gets the failure notice, as before. Write it in the Agent's language and with its treatment, and promise only what someone will do. Null: that default, or its English equivalent.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           {
             "type": "null"
@@ -158229,7 +158459,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. Null: the current localized review notice or the case-specific notice supplied under the Agent's instructions. An empty string disables the notice; the handoff and pause still happen. The model does not write this notice.",
+            "description": "Text Agents on WhatsApp. The notice appended after an escalation or a requested human handoff. A case-specific notice that the Agent's instructions give for an escalation (the escalation's `notice`) replaces it for that handoff, whatever this value is. Null: the current localized review notice. An empty string disables the general notice; the handoff and pause still happen. The model does not write this notice.",
             "maxLength": 1000
           },
           {
@@ -158358,6 +158588,43 @@ export const schemaComponents = {
           }
         ]
       },
+      "pausedReply": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "everyHours": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "At most one reply per conversation in this many hours, however often the contact writes. Null: 12.",
+                    "maximum": 168,
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "What the contact reads. Write it in the Agent's language and with its treatment, and promise only what the team will do.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "description": "Text Agents on WhatsApp. While a conversation waits for the team after the Agent handed it over (`escalate_to_team` or `transfer_to_human`), a contact who writes again gets `message`, sent by Raíz without the model, instead of silence: at most once every `everyHours` per conversation, and never once a person of the team has written after the handoff, for a contact a suppression covers, or outside WhatsApp's 24-hour window. The reply answers nothing: the team still has the conversation, and the AI answers those messages if it gets the conversation back. Null: no reply, as before.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "pauseOnHumanReply": {
         "anyOf": [
           {
@@ -158448,7 +158715,13 @@ export const schemaComponents = {
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+              },
+              "whatsappRepeatedMessages": {
+                "type": "integer",
+                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                "maximum": 50,
+                "minimum": 2
               },
               "whatsappRepliesPerHour": {
                 "type": "integer",
@@ -158563,6 +158836,19 @@ export const schemaComponents = {
           {
             "$ref": "#/components/schemas/RaizAgentVoiceSettings",
             "description": "Voice Agents only."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "waitNoticeMessage": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Text Agents on WhatsApp. What the contact reads, at most once per reply, while a business tool is slow or the Agent recovers from an error, sent by Raíz without the model. Write it in the Agent's language and with its treatment (for example «Un momento, por favor. Ya le respondo.» for an Agent that says «usted»), and promise nothing in it. Null: «Dame un momento, ya te respondo.», or its English equivalent.",
+            "maxLength": 300,
+            "minLength": 1
           },
           {
             "type": "null"
@@ -167064,7 +167350,7 @@ export const schemaComponents = {
       },
       "toReview": {
         "type": "boolean",
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
       },
       "messagesMin": {
         "type": "integer",
@@ -183683,6 +183969,7 @@ export const schemaComponents = {
           "productNotices",
           "notifications",
           "protection",
+          "review",
           "whatsapp"
         ],
         "properties": {
@@ -183953,6 +184240,7 @@ export const schemaComponents = {
               "webMessagesPerDay",
               "whatsappConversationTokens",
               "whatsappEnabled",
+              "whatsappRepeatedMessages",
               "whatsappRepliesPerHour"
             ],
             "properties": {
@@ -184008,13 +184296,32 @@ export const schemaComponents = {
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+              },
+              "whatsappRepeatedMessages": {
+                "type": "integer",
+                "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                "maximum": 50,
+                "minimum": 2
               },
               "whatsappRepliesPerHour": {
                 "type": "integer",
                 "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
                 "maximum": 10000,
                 "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "review": {
+            "type": "object",
+            "required": [
+              "resolveAnsweredHandoffs"
+            ],
+            "properties": {
+              "resolveAnsweredHandoffs": {
+                "type": "boolean",
+                "description": "Whether a handoff a person of the team answered stops being one to review when its conversation closes: the conversation leaves the conversations to review (`toReview`, `toReviewCount`) unless its outcome is `failure` or it closed by error, and stays an escalation (`escalatedCount`). A handoff nobody of the team answered, or an open conversation, stays to review. Turning it on also resolves the organization's conversations that already closed that way; turning it off resolves no more, and those resolved stay resolved (default false)."
               }
             },
             "additionalProperties": false
@@ -185898,7 +186205,7 @@ export const schemaComponents = {
                 },
                 "toReviewCount": {
                   "type": "integer",
-                  "description": "Conversations to review: unresolved escalations or evaluated failures, each counted once. A successful conversation explicitly resolved by the team leaves this queue; its historical escalation remains counted.",
+                  "description": "Conversations to review: unresolved escalations or evaluated failures, each counted once. A successful conversation explicitly resolved by the team leaves this queue; with the organization's `settings.review.resolveAnsweredHandoffs`, so does a closed one whose escalation a person of the team answered, unless it failed. Its historical escalation remains counted.",
                   "minimum": 0
                 }
               },
@@ -193830,7 +194137,20 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                    "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappRepeatedMessages": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                    "maximum": 50,
+                    "minimum": 2
                   },
                   {
                     "type": "null"
@@ -193844,6 +194164,23 @@ export const schemaComponents = {
                     "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
                     "maximum": 10000,
                     "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "review": {
+            "type": "object",
+            "properties": {
+              "resolveAnsweredHandoffs": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether a handoff a person of the team answered stops being one to review when its conversation closes: the conversation leaves the conversations to review (`toReview`, `toReviewCount`) unless its outcome is `failure` or it closed by error, and stays an escalation (`escalatedCount`). A handoff nobody of the team answered, or an open conversation, stays to review. Turning it on also resolves the organization's conversations that already closed that way; turning it off resolves no more, and those resolved stay resolved (default false)."
                   },
                   {
                     "type": "null"
@@ -218487,7 +218824,7 @@ export const schemaComponents = {
       },
       "toReview": {
         "type": "boolean",
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
       },
       "messagesMin": {
         "type": "integer",
@@ -219205,7 +219542,7 @@ export const schemaComponents = {
       },
       "toReview": {
         "type": "boolean",
-        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history. `false`: the others."
+        "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
       },
       "messagesMin": {
         "type": "integer",
@@ -221395,7 +221732,20 @@ export const schemaComponents = {
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "description": "Whether WhatsApp contacts can fall into spam (default true)."
+                    "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team (default true)."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "whatsappRepeatedMessages": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Times a WhatsApp contact may send the same text of 40 characters or more, each time after the business answered, before the AI takes them for an automated system (default 3). The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, taps on options and short texts never count, and only messages since the AI last took the conversation do.",
+                    "maximum": 50,
+                    "minimum": 2
                   },
                   {
                     "type": "null"
@@ -221409,6 +221759,23 @@ export const schemaComponents = {
                     "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
                     "maximum": 10000,
                     "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "review": {
+            "type": "object",
+            "properties": {
+              "resolveAnsweredHandoffs": {
+                "anyOf": [
+                  {
+                    "type": "boolean",
+                    "description": "Whether a handoff a person of the team answered stops being one to review when its conversation closes: the conversation leaves the conversations to review (`toReview`, `toReviewCount`) unless its outcome is `failure` or it closed by error, and stays an escalation (`escalatedCount`). A handoff nobody of the team answered, or an open conversation, stays to review. Turning it on also resolves the organization's conversations that already closed that way; turning it off resolves no more, and those resolved stay resolved (default false)."
                   },
                   {
                     "type": "null"
