@@ -335,8 +335,7 @@ function inputSchema(
 /**
  * The public OpenAPI as the generators read it: every operation's prepared description (public name,
  * route, input fields, effect, permissions), checked so an incomplete operation never becomes a client
- * method. Only standard OpenAPI is read, and the SDK names Forge reads (`x-fern-sdk-group-name`,
- * `x-fern-sdk-method-name`).
+ * method. Only standard OpenAPI is read: Forge names each method from its `operationId`.
  */
 export function preparePublicOpenApi(source: unknown): {
   document: JsonObject;
@@ -390,19 +389,12 @@ export function preparePublicOpenApi(source: unknown): {
         throw new Error(`Unsupported method ${method} at ${path}`);
       }
       const id = raw.operationId;
-      // Forge names every operation from these two standard SDK names: its groups, then its method.
-      const groups = raw['x-fern-sdk-group-name'];
-      const verb = raw['x-fern-sdk-method-name'];
-      const integration = Array.isArray(groups) && groups[0] === 'integrations';
-      if (
-        !Array.isArray(groups) ||
-        groups.length !== (integration ? 3 : 2) ||
-        !groups.every((group) => typeof group === 'string') ||
-        typeof verb !== 'string' ||
-        !SEGMENT.test(verb) ||
-        typeof id !== 'string' ||
-        id !== [...groups, verb].join('.')
-      ) {
+      // Forge names every operation from its operationId: its groups, then its method after the last dot.
+      const parts = typeof id === 'string' ? id.split('.') : [];
+      const verb = parts.pop() ?? '';
+      const groups = parts;
+      const integration = groups[0] === 'integrations';
+      if (typeof id !== 'string' || groups.length !== (integration ? 3 : 2) || !SEGMENT.test(verb)) {
         throw new Error(`Operation ${String(id)} has no valid public name.`);
       }
       const namespace: string = integration ? groups[1] : groups[0];

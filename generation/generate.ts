@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile, mkdir, cp } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 
-import { buildPlugin, forgeBinary, forgeLock, runPlugin } from '../scripts/forge';
+import { buildPlugin, forgeVersion, runPlugin } from '../scripts/forge';
 import { canonical, object, sha256 } from './json';
 import { openapiContentSha256 } from './openapi-hash';
 import type { JsonObject } from './json';
@@ -157,11 +157,10 @@ async function pluginSource(repository: string): Promise<string> {
 export async function generate(openapiPath: string, repository: string): Promise<void> {
   const bytes = await readFile(openapiPath, 'utf-8');
   const { document, operations, outputs, version } = preparePublicOpenApi(JSON.parse(bytes));
-  const lock = await forgeLock();
+  const forge = await forgeVersion();
   const components = document.components as JsonObject;
   const schemas = mergeSchemas([components.schemas as JsonObject, outputs]);
   const generation = generationDocument(document, operations, schemas);
-  const binary = await forgeBinary(lock);
   const work = await mkdtemp(join(tmpdir(), 'arbol-generation-'));
   try {
     const documentPath = join(work, 'generation.json');
@@ -172,7 +171,7 @@ export async function generate(openapiPath: string, repository: string): Promise
       const plugin = await buildPlugin(target.plugin);
       plugins[target.plugin] = await pluginSource(repository);
       const out = join(work, target.plugin);
-      runPlugin(binary, plugin, documentPath, out);
+      runPlugin(plugin, documentPath, out);
       const files = await filesUnder(out);
       if (!files.length || files.some((path) => !target.files.test(path))) {
         throw new Error(`${target.plugin} wrote unexpected files: ${files.join(', ')}`);
@@ -190,12 +189,12 @@ export async function generate(openapiPath: string, repository: string): Promise
       resolve(repository, 'src/generated/generation.json'),
       `${JSON.stringify(
         {
-          formatVersion: 6,
+          formatVersion: 7,
           release: version,
           openapiSha256: sha256(bytes),
           // What decides a release: the document's content without info.version (Generate compares it).
           openapiContentSha256: openapiContentSha256(JSON.parse(bytes)),
-          forge: lock.upstream,
+          forge,
           plugins,
           outputs: written.filter((output) => !output.path.endsWith('generation.json')),
         },

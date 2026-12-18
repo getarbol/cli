@@ -9,8 +9,6 @@ function list(namespace: string) {
   return {
     get: {
       operationId: [...groups, "list"].join("."),
-      "x-fern-sdk-group-name": groups,
-      "x-fern-sdk-method-name": "list",
       summary: "List things",
       security: [{ oauth2: [`${namespace}:things:read`] }, { apiKey: [`${namespace}:things:read`] }] as Record<string, string[]>[],
       responses: {
@@ -116,7 +114,6 @@ test("the input joins path and query parameters, the JSON body and the idempoten
     post: {
       ...list("agenda").get,
       operationId: "agenda.things.rename",
-      "x-fern-sdk-method-name": "rename",
       parameters: [
         { name: "thingId", in: "path", required: true, description: "The thing.", schema: { type: "string" } },
         { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string" } },

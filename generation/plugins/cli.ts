@@ -85,7 +85,7 @@ export const schemaComponents = ${json(document.schemas)} as const;
 `;
 }
 
-export const { generate, generateGroup } = definePlugin({
+export const { generate } = definePlugin({
   generate(forge) {
     const { document } = surfaces(forge);
     return [
