@@ -33,9 +33,9 @@ export interface Operation {
   namespace: string;
   allowUserSession: boolean;
   allowApiKey: boolean;
+  /** The success response is the owner's own object, not the `{ success, data, error, metadata }` envelope. */
   bareResponse: boolean;
-  actorKinds: ('user' | 'service')[];
-  resource: string | null;
+  resource: string;
   verb: string;
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   path: string;
@@ -56,12 +56,10 @@ export interface Operation {
   effect: 'read' | 'write' | 'delete';
   scopes: string[];
   scopeMatch: 'any' | 'all';
-  maxOutputBytes: number;
 }
 const METHODS = ['get', 'post', 'patch', 'delete'] as const;
 const SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
 const SERVICE = /^[a-z][a-z0-9-]*$/;
-const KINDS = new Set(['string', 'integer', 'number', 'boolean', 'list']);
 const pascal = (value: string) =>
   value
     .split(/[-.]/)
@@ -142,9 +140,169 @@ function successData(
 }
 
 /**
+ * Who may call an operation and with which permissions, from its OpenAPI `security`. Each requirement
+ * names one scheme: `arbolHuman` (a person's WorkOS session) with the permissions it needs, or
+ * `workosApiKey` (a WorkOS API key) with none. Several `arbolHuman` requirements of one permission each
+ * accept any of them; one requirement listing several needs all of them.
+ */
+function permissions(id: string, security: unknown) {
+  if (
+    !Array.isArray(security) ||
+    !security.length ||
+    !security.every(
+      (grant) =>
+        object(grant) &&
+        Object.keys(grant).length === 1 &&
+        ((Array.isArray(grant.arbolHuman) &&
+          grant.arbolHuman.length > 0 &&
+          grant.arbolHuman.every((permission) => typeof permission === 'string' && permission.length > 0)) ||
+          (Array.isArray(grant.workosApiKey) && grant.workosApiKey.length === 0))
+    )
+  ) {
+    throw new Error(`${id}: security must list arbolHuman permissions or workosApiKey`);
+  }
+  const human = (security as JsonObject[]).flatMap((grant) =>
+    Array.isArray(grant.arbolHuman) ? [grant.arbolHuman as string[]] : []
+  );
+  if (human.length > 1 && human.some((grant) => grant.length > 1)) {
+    throw new Error(`${id}: security mixes alternative and combined permissions`);
+  }
+  return {
+    allowUserSession: human.length > 0,
+    allowApiKey: security.some((grant) => Array.isArray(grant.workosApiKey)),
+    scopes: [...new Set(human.flat())],
+    scopeMatch: human.length === 1 && human[0].length > 1 ? ('all' as const) : ('any' as const),
+  };
+}
+
+interface Parameter {
+  name: string;
+  in: 'path' | 'query' | 'header';
+  required: boolean;
+  schema: JsonObject;
+}
+
+/** The SDK takes the idempotency key of a write as this input field and sends it as the header. */
+const IDEMPOTENCY_HEADER = 'idempotency-key';
+const IDEMPOTENCY_FIELD = 'idempotencyKey';
+
+/**
+ * An operation's parameters, the path item's first, each resolved and with its description on its
+ * schema, where a client reads it. Headers other than `Idempotency-Key` and cookies are refused.
+ */
+function operationParameters(
+  id: string,
+  shared: unknown,
+  own: unknown,
+  components: JsonObject
+): Parameter[] {
+  const byKey = new Map<string, Parameter>();
+  for (const listed of [shared, own]) {
+    if (listed === undefined) {
+      continue;
+    }
+    if (!Array.isArray(listed)) {
+      throw new Error(`${id}: parameters must be a list`);
+    }
+    for (const entry of listed) {
+      const name = object(entry) && typeof entry.$ref === 'string'
+        ? /^#\/components\/parameters\/(.+)$/.exec(entry.$ref)?.[1] : undefined;
+      const parameter = name && object(components.parameters) ? components.parameters[name] : entry;
+      if (
+        !object(parameter) ||
+        typeof parameter.name !== 'string' ||
+        !['path', 'query', 'header'].includes(String(parameter.in)) ||
+        !object(parameter.schema) ||
+        (parameter.in === 'header' && parameter.name.toLowerCase() !== IDEMPOTENCY_HEADER)
+      ) {
+        throw new Error(`${id}: unsupported parameter ${JSON.stringify(object(parameter) ? parameter.name : entry)}`);
+      }
+      const schema =
+        typeof parameter.description === 'string' && parameter.schema.description === undefined
+          ? { ...parameter.schema, description: parameter.description }
+          : parameter.schema;
+      byKey.set(`${String(parameter.in)}:${parameter.name}`, {
+        name: parameter.in === 'header' ? IDEMPOTENCY_FIELD : parameter.name,
+        in: parameter.in as Parameter['in'],
+        required: parameter.required === true,
+        schema,
+      });
+    }
+  }
+  return [...byKey.values()];
+}
+
+/** A schema behind its `#/components/schemas` references. */
+function dereference(schema: unknown, components: JsonObject): unknown {
+  let value = schema;
+  for (let depth = 0; object(value) && typeof value.$ref === 'string'; depth += 1) {
+    const name = /^#\/components\/schemas\/(.+)$/.exec(value.$ref)?.[1];
+    if (!name || depth > 16) {
+      return undefined;
+    }
+    value = components[name];
+  }
+  return value;
+}
+
+/**
+ * The one object a client takes for an operation: its JSON request body's fields (each branch of a
+ * union keeps its own) with the path, query and idempotency parameters added.
+ */
+function inputSchema(
+  id: string,
+  method: string,
+  parameters: readonly Parameter[],
+  requestBody: unknown,
+  components: JsonObject
+): JsonObject {
+  const properties = Object.fromEntries(parameters.map(({ name, schema }) => [name, schema]));
+  const required = parameters.filter((parameter) => parameter.required).map(({ name }) => name);
+  if (new Set(parameters.map(({ name }) => name)).size !== parameters.length) {
+    throw new Error(`${id}: two parameters share one name`);
+  }
+  if (requestBody === undefined) {
+    return {
+      type: 'object',
+      properties,
+      ...(required.length ? { required } : {}),
+      additionalProperties: false,
+    };
+  }
+  const content = object(requestBody) && object(requestBody.content) ? requestBody.content : undefined;
+  const json = content && object(content['application/json']) ? content['application/json'] : undefined;
+  if (method === 'get' || !content || Object.keys(content).length !== 1 || !json) {
+    throw new Error(`${id}: a request body must be one application/json schema, and a GET has none`);
+  }
+  const body = dereference(json.schema, components);
+  const branch = (value: unknown): JsonObject => {
+    const schema = dereference(value, components);
+    if (!object(schema) || schema.type !== 'object' || !object(schema.properties)) {
+      throw new Error(`${id}: the request body must be an object or a union of objects`);
+    }
+    if (Object.keys(properties).some((name) => name in (schema.properties as JsonObject))) {
+      throw new Error(`${id}: a parameter and a body field share one name`);
+    }
+    const all = [...(Array.isArray(schema.required) ? (schema.required as string[]) : []), ...required];
+    const { required: _, ...rest } = schema;
+    return {
+      ...rest,
+      properties: { ...schema.properties, ...properties },
+      ...(all.length ? { required: all } : {}),
+    };
+  };
+  if (object(body) && body.type === undefined && (Array.isArray(body.anyOf) || Array.isArray(body.oneOf))) {
+    const key = Array.isArray(body.anyOf) ? 'anyOf' : 'oneOf';
+    return { ...body, [key]: (body[key] as unknown[]).map(branch) };
+  }
+  return branch(body);
+}
+
+/**
  * The public OpenAPI as the generators read it: every operation's prepared description (public name,
- * route, input fields, effect, scopes, limits), checked so a private or incomplete operation never
- * becomes a client method.
+ * route, input fields, effect, permissions), checked so an incomplete operation never becomes a client
+ * method. Only standard OpenAPI is read, and the SDK names Forge reads (`x-fern-sdk-group-name`,
+ * `x-fern-sdk-method-name`).
  */
 export function preparePublicOpenApi(source: unknown): {
   document: JsonObject;
@@ -197,102 +355,81 @@ export function preparePublicOpenApi(source: unknown): {
         throw new Error(`Unsupported method ${method} at ${path}`);
       }
       const id = raw.operationId;
-      const api = raw['x-arbol-api'];
-      const publication = raw['x-arbol-publish'];
-      const owner = object(api) && typeof api.namespace === 'string' ? api.namespace : '';
-      const product = ['agenda', 'amate', 'manglar', 'raiz'].includes(owner);
-      const groups = product ? [owner] : ['integrations', owner];
+      // Forge names every operation from these two standard SDK names: its groups, then its method.
+      const groups = raw['x-fern-sdk-group-name'];
+      const verb = raw['x-fern-sdk-method-name'];
+      const integration = Array.isArray(groups) && groups[0] === 'integrations';
       if (
-        !object(api) ||
-        typeof api.namespace !== 'string' ||
-        !SERVICE.test(api.namespace) ||
-        typeof api.verb !== 'string' ||
-        !SEGMENT.test(api.verb) ||
-        typeof api.resource !== 'string' ||
-        !SEGMENT.test(api.resource) ||
-        api.kind !== (product ? 'product' : 'integration') ||
-        ['integrations','catalog','connections','constructor','prototype','then'].includes(api.namespace) ||
-        id !== [...groups, api.resource, api.verb].join('.') ||
-        raw['x-arbol-service-id'] !== api.namespace ||
-        !path.startsWith(`/v1/${groups.join('/')}/`) ||
-        raw['x-arbol-publication'] !== 'selected' ||
-        !object(publication) ||
-        publication.rest !== true ||
-        typeof publication.mcp !== 'boolean'
+        !Array.isArray(groups) ||
+        groups.length !== (integration ? 3 : 2) ||
+        !groups.every((group) => typeof group === 'string') ||
+        typeof verb !== 'string' ||
+        !SEGMENT.test(verb) ||
+        typeof id !== 'string' ||
+        id !== [...groups, verb].join('.')
       ) {
-        throw new Error(
-          `Operation ${String(id)} has no valid public name and REST publication.`
-        );
+        throw new Error(`Operation ${String(id)} has no valid public name.`);
+      }
+      const namespace: string = integration ? groups[1] : groups[0];
+      const resource: string = groups[groups.length - 1];
+      if (
+        !SERVICE.test(namespace) ||
+        !SEGMENT.test(resource) ||
+        ['integrations','catalog','connections','constructor','prototype','then'].includes(namespace) ||
+        !path.startsWith(`/v1/${groups.slice(0, -1).join('/')}/`)
+      ) {
+        throw new Error(`Operation ${id} has no valid public name.`);
       }
       if (ids.has(id)) {
         throw new Error(`Duplicate operation id ${id}`);
       }
       ids.add(id);
-      const input = raw['x-arbol-input-schema'];
-      const scopes = raw['x-required-scopes'];
-      const scopeMatch = raw['x-scope-match'];
-      const effect = raw['x-effect'];
-      const actorKinds = raw['x-arbol-actor-kinds'];
-      if (!objectInput(input)) {
-        throw new Error(`${id}: missing exact owner object input schema`);
-      }
-      if (
-        !Array.isArray(scopes) ||
-        !scopes.length ||
-        !scopes.every((s) => typeof s === 'string' && s.length > 0) ||
-        (scopeMatch !== 'any' && scopeMatch !== 'all') ||
-        (effect !== 'read' && effect !== 'write' && effect !== 'delete')
-      ) {
-        throw new Error(`${id}: missing finite permission/effect metadata`);
-      }
-      if (
-        !Array.isArray(actorKinds) ||
-        !((actorKinds.length === 1 && (actorKinds[0] === 'user' || actorKinds[0] === 'service')) ||
-          (actorKinds.length === 2 && actorKinds[0] === 'user' && actorKinds[1] === 'service')) ||
-        (!actorKinds.includes('user') && publication.mcp) ||
-        !Array.isArray(raw.security) ||
-        raw.security.some((grant) => object(grant) && Array.isArray(grant.arbolHuman)) !== actorKinds.includes('user') ||
-        (actorKinds.includes('service') && !raw.security.some((grant) => object(grant) && Array.isArray(grant.workosApiKey))) ||
-        !raw.security.every((grant) => object(grant) && Object.keys(grant).length === 1 &&
-          ((Array.isArray(grant.arbolHuman) && grant.arbolHuman.length > 0 &&
-            grant.arbolHuman.every((permission) => scopes.includes(permission))) ||
-          (Array.isArray(grant.workosApiKey) && grant.workosApiKey.length === 0)))
-      ) {
-        throw new Error(`${id}: security schemes must match the eligible actors`);
-      }
-      if (method === 'get' && effect !== 'read') {
-        throw new Error(`${id}: GET cannot publish a mutation`);
-      }
+      const { allowUserSession, allowApiKey, scopes, scopeMatch } = permissions(id, raw.security);
+      // OpenAPI marks no effect: the HTTP method says it.
+      const effect = method === 'get' ? 'read' : method === 'delete' ? 'delete' : 'write';
       if (!object(raw.responses) || !Object.keys(raw.responses).some((s) => /^2\d\d$/.test(s))) {
         throw new Error(`${id}: missing response contract`);
       }
-      const pathField = typeof api.id === 'string' ? api.id : null;
+      const parameters = operationParameters(id, item.parameters, raw.parameters, components);
+      const placeholders = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
+      const inPath = parameters.filter((parameter) => parameter.in === 'path').map(({ name }) => name);
+      if (
+        placeholders.length > 1 ||
+        JSON.stringify(placeholders) !== JSON.stringify(inPath) ||
+        parameters.some((parameter) => parameter.in === 'path' && parameter.required !== true)
+      ) {
+        throw new Error(`${id}: the path template and its path parameters differ`);
+      }
+      const pathField = placeholders[0] ?? null;
+      const inQuery = parameters.filter((parameter) => parameter.in === 'query');
+      if (method !== 'get' && inQuery.length) {
+        throw new Error(`${id}: only a GET takes query parameters; other methods send one JSON body`);
+      }
+      const query: Record<string, QueryKind> | null =
+        method === 'get'
+          ? Object.fromEntries(
+              inQuery.map(({ name, schema }) => {
+                const kind = scalarKind(schema, schemas, recursive);
+                if (!kind) {
+                  throw new Error(`${id}: query parameter ${name} has no query representation`);
+                }
+                return [name, kind];
+              })
+            )
+          : null;
+      const input = inputSchema(id, method, parameters, raw.requestBody, schemas);
+      if (!objectInput(input)) {
+        throw new Error(`${id}: missing exact owner object input schema`);
+      }
       if (!object(input.properties) && (pathField || method === 'get')) {
         throw new Error(`${id}: path and query inputs must be one object`);
       }
-      const placeholders = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
-      if (JSON.stringify(placeholders) !== JSON.stringify(pathField ? [pathField] : [])) {
-        throw new Error(`${id}: path parameter differs from its api id`);
-      }
-      const query = api.query === null || api.query === undefined ? null : api.query;
-      if (
-        (method === 'get') !== (query !== null) ||
-        (query !== null && (!object(query) || !Object.values(query).every((kind) => KINDS.has(String(kind)))))
-      ) {
-        throw new Error(`${id}: a GET needs a typed query map; body methods have none`);
-      }
-      // Forge models an operation only through these names: its command and groups, then its method.
-      const declaredGroups = raw['x-fern-sdk-group-name'];
-      if (!Array.isArray(declaredGroups) || JSON.stringify(declaredGroups) !== JSON.stringify([...groups, api.resource]) ||
-          raw['x-fern-sdk-method-name'] !== api.verb) {
-        throw new Error(`${id}: SDK path differs from the published operation`);
-      }
-      const service = api.namespace.replaceAll('-', '');
+      const service = namespace.replaceAll('-', '');
       const previous = services.get(service);
-      if (previous !== undefined && previous !== api.namespace) {
-        throw new Error(`${id}: ${previous} and ${api.namespace} have a normalized SDK collision`);
+      if (previous !== undefined && previous !== namespace) {
+        throw new Error(`${id}: ${previous} and ${namespace} have a normalized SDK collision`);
       }
-      services.set(service, api.namespace);
+      services.set(service, namespace);
       const command = id.split('.').map(kebab);
       if (commands.has(command.join(' '))) {
         throw new Error(`${id}: command collision`);
@@ -336,8 +473,11 @@ export function preparePublicOpenApi(source: unknown): {
       const content =
         object(success) && object(success.content) ? success.content['application/json'] : undefined;
       const responseSchema = object(content) ? content.schema : undefined;
-      const data = raw['x-arbol-bare-response'] === true && object(responseSchema)
-        ? responseSchema : successData(responseSchema, schemas);
+      // A success envelope ({ success, data, error, metadata }) returns its data; any other object is
+      // the owner's bare answer, returned as it is.
+      const enveloped = successData(responseSchema, schemas);
+      const bareResponse = !enveloped && object(responseSchema);
+      const data = enveloped ?? (bareResponse ? responseSchema : undefined);
       if (!data) {
         throw new Error(`${id}: the success response names no data schema`);
       }
@@ -346,28 +486,18 @@ export function preparePublicOpenApi(source: unknown): {
         throw new Error(`${id}: generated output schema name collides with another schema`);
       }
       outputs[outputType] = data;
-      const outputLimit = raw['x-max-output-bytes'] ?? 16 * 1024 * 1024;
-      if (
-        typeof outputLimit !== 'number' ||
-        !Number.isSafeInteger(outputLimit) ||
-        outputLimit <= 0 ||
-        outputLimit > 16 * 1024 * 1024
-      ) {
-        throw new Error(`${id}: invalid output byte limit`);
-      }
       operations.push({
         id,
-        namespace: api.namespace,
-        allowUserSession: actorKinds.includes('user'),
-        bareResponse: raw['x-arbol-bare-response'] === true,
-        allowApiKey: raw.security.some((grant) => object(grant) && Array.isArray(grant.workosApiKey)),
-        actorKinds,
-        resource: api.resource as string | null,
-        verb: api.verb,
+        namespace,
+        allowUserSession,
+        bareResponse,
+        allowApiKey,
+        resource,
+        verb,
         method: method.toUpperCase() as Operation['method'],
         path,
         pathField,
-        query: query as Record<string, QueryKind> | null,
+        query,
         command,
         fields,
         inputSchema: input,
@@ -383,7 +513,6 @@ export function preparePublicOpenApi(source: unknown): {
         effect,
         scopes,
         scopeMatch,
-        maxOutputBytes: outputLimit,
       });
     }
   }
