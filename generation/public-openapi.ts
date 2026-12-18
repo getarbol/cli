@@ -139,39 +139,73 @@ function successData(
   return undefined;
 }
 
-/**
- * Who may call an operation and with which permissions, from its OpenAPI `security`. Each requirement
- * names one scheme: `arbolHuman` (a person's WorkOS session) with the permissions it needs, or
- * `workosApiKey` (a WorkOS API key) with none. Several `arbolHuman` requirements of one permission each
- * accept any of them; one requirement listing several needs all of them.
- */
-function permissions(id: string, security: unknown) {
-  if (
-    !Array.isArray(security) ||
-    !security.length ||
-    !security.every(
-      (grant) =>
-        object(grant) &&
-        Object.keys(grant).length === 1 &&
-        ((Array.isArray(grant.arbolHuman) &&
-          grant.arbolHuman.length > 0 &&
-          grant.arbolHuman.every((permission) => typeof permission === 'string' && permission.length > 0)) ||
-          (Array.isArray(grant.workosApiKey) && grant.workosApiKey.length === 0))
-    )
-  ) {
-    throw new Error(`${id}: security must list arbolHuman permissions or workosApiKey`);
+/** Who a scheme admits, by its standard `type`: OAuth 2 is a person's session, HTTP bearer an API key. */
+function schemeKinds(securitySchemes: unknown): Map<string, 'session' | 'key'> {
+  const kinds = new Map<string, 'session' | 'key'>();
+  for (const [name, scheme] of Object.entries(object(securitySchemes) ? securitySchemes : {})) {
+    if (object(scheme) && scheme.type === 'oauth2') {
+      kinds.set(name, 'session');
+    } else if (object(scheme) && scheme.type === 'http' && String(scheme.scheme).toLowerCase() === 'bearer') {
+      kinds.set(name, 'key');
+    }
   }
-  const human = (security as JsonObject[]).flatMap((grant) =>
-    Array.isArray(grant.arbolHuman) ? [grant.arbolHuman as string[]] : []
-  );
-  if (human.length > 1 && human.some((grant) => grant.length > 1)) {
+  return kinds;
+}
+
+/** The permissions one kind of credential needs: any of several single ones, or all of one list. */
+function needs(id: string, grants: readonly string[][]): { scopes: string[]; scopeMatch: 'any' | 'all' } {
+  if (grants.length > 1 && grants.some((grant) => grant.length !== 1)) {
     throw new Error(`${id}: security mixes alternative and combined permissions`);
   }
   return {
-    allowUserSession: human.length > 0,
-    allowApiKey: security.some((grant) => Array.isArray(grant.workosApiKey)),
-    scopes: [...new Set(human.flat())],
-    scopeMatch: human.length === 1 && human[0].length > 1 ? ('all' as const) : ('any' as const),
+    scopes: [...new Set(grants.flat())],
+    scopeMatch: grants.length === 1 && grants[0].length > 1 ? 'all' : 'any',
+  };
+}
+
+/**
+ * Who may call an operation and with which permissions, from its OpenAPI `security`. Each requirement
+ * names one scheme, known by its type: OAuth 2 (a person's session) or HTTP bearer (an API key), each
+ * with the permissions it needs. Several requirements of one permission each accept any of them; one
+ * requirement listing several needs all of them. When both kinds list permissions they must agree. An
+ * API-key requirement with no permission (`[]`) admits keys without naming what they need.
+ */
+function permissions(id: string, security: unknown, kinds: Map<string, 'session' | 'key'>) {
+  const session: string[][] = [];
+  const key: string[][] = [];
+  if (!Array.isArray(security) || !security.length) {
+    throw new Error(`${id}: security must list an OAuth 2 or API-key requirement`);
+  }
+  for (const grant of security) {
+    const [name, scopes] = object(grant) && Object.keys(grant).length === 1 ? Object.entries(grant)[0] : [];
+    const kind = typeof name === 'string' ? kinds.get(name) : undefined;
+    if (
+      !kind ||
+      !Array.isArray(scopes) ||
+      !scopes.every((scope) => typeof scope === 'string' && scope.length > 0) ||
+      (kind === 'session' && !scopes.length)
+    ) {
+      throw new Error(`${id}: security must list an OAuth 2 or API-key requirement`);
+    }
+    (kind === 'session' ? session : key).push(scopes as string[]);
+  }
+  const named = key.filter((grant) => grant.length > 0);
+  if (named.length !== key.length && key.length !== 1) {
+    throw new Error(`${id}: an API-key requirement without permissions must be the only one`);
+  }
+  const human = session.length ? needs(id, session) : undefined;
+  const machine = named.length ? needs(id, named) : undefined;
+  if (
+    human && machine &&
+    (human.scopeMatch !== machine.scopeMatch ||
+      JSON.stringify(human.scopes.toSorted()) !== JSON.stringify(machine.scopes.toSorted()))
+  ) {
+    throw new Error(`${id}: the OAuth 2 and API-key requirements need different permissions`);
+  }
+  return {
+    allowUserSession: session.length > 0,
+    allowApiKey: key.length > 0,
+    ...(human ?? machine ?? { scopes: [], scopeMatch: 'any' as const }),
   };
 }
 
@@ -332,6 +366,7 @@ export function preparePublicOpenApi(source: unknown): {
   }
   const schemas = components.schemas as JsonObject;
   const recursive = reachesItself(schemas);
+  const securityKinds = schemeKinds(components.securitySchemes);
   const operations: Operation[] = [];
   const outputs: JsonObject = {};
   const ids = new Set<string>();
@@ -384,7 +419,7 @@ export function preparePublicOpenApi(source: unknown): {
         throw new Error(`Duplicate operation id ${id}`);
       }
       ids.add(id);
-      const { allowUserSession, allowApiKey, scopes, scopeMatch } = permissions(id, raw.security);
+      const { allowUserSession, allowApiKey, scopes, scopeMatch } = permissions(id, raw.security, securityKinds);
       // OpenAPI marks no effect: the HTTP method says it.
       const effect = method === 'get' ? 'read' : method === 'delete' ? 'delete' : 'write';
       if (!object(raw.responses) || !Object.keys(raw.responses).some((s) => /^2\d\d$/.test(s))) {
