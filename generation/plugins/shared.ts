@@ -23,15 +23,14 @@ export interface InputField {
   description: string;
 }
 
-/** A published operation, as `generation/contract.ts` prepares it. */
+/** A published operation, as `generation/public-openapi.ts` prepares it from standard OpenAPI. */
 export interface Operation {
   id: string;
   namespace: string;
   allowUserSession: boolean;
   allowApiKey: boolean;
   bareResponse: boolean;
-  actorKinds: ('user' | 'service')[];
-  resource: string | null;
+  resource: string;
   verb: string;
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   path: string;
@@ -48,7 +47,6 @@ export interface Operation {
   effect: 'read' | 'write' | 'delete';
   scopes: string[];
   scopeMatch: 'any' | 'all';
-  maxOutputBytes: number;
 }
 
 export interface DocumentData {

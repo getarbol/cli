@@ -58,7 +58,6 @@ function commands(forge: Forge): string {
       authorization: {
         allowUserSession: op.allowUserSession,
         allowApiKey: op.allowApiKey,
-        actorKinds: op.actorKinds,
         scopes: op.scopes,
         scopeMatch: op.scopeMatch,
       },
