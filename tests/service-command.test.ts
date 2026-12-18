@@ -12,7 +12,7 @@ function list(namespace: string) {
       "x-fern-sdk-group-name": groups,
       "x-fern-sdk-method-name": "list",
       summary: "List things",
-      security: [{ arbolHuman: [`${namespace}:things:read`] }, { workosApiKey: [] }],
+      security: [{ oauth2: [`${namespace}:things:read`] }, { apiKey: [`${namespace}:things:read`] }] as Record<string, string[]>[],
       responses: {
         200: {
           description: "The things.",
@@ -37,6 +37,12 @@ function release(...namespaces: string[]) {
   return {
     openapi: "3.1.0",
     info: { title: "Arbol API", version: "1.20261101.1" },
+    components: {
+      securitySchemes: {
+        oauth2: { type: "oauth2", flows: {} },
+        apiKey: { type: "http", scheme: "bearer" },
+      },
+    } as Record<string, unknown>,
     paths: Object.fromEntries(
       namespaces.map((namespace) => [
         `/v1/${["raiz", "agenda", "manglar"].includes(namespace) ? "" : "integrations/"}${namespace}/things`,
@@ -62,10 +68,13 @@ describe("integration commands", () => {
     );
   });
 });
-test("permissions come from security: any of several requirements, all of one", () => {
+test("permissions come from security, each scheme known by its type", () => {
   const document = release("agenda");
   const get = document.paths["/v1/agenda/things"].get;
-  get.security = [{ arbolHuman: ["agenda:things:read"] }, { arbolHuman: ["agenda:things:write"] }, { workosApiKey: [] }];
+  get.security = [
+    { oauth2: ["agenda:things:read"] }, { oauth2: ["agenda:things:write"] },
+    { apiKey: ["agenda:things:read"] }, { apiKey: ["agenda:things:write"] },
+  ];
   expect(preparePublicOpenApi(document).operations[0]).toMatchObject({
     allowUserSession: true,
     allowApiKey: true,
@@ -73,18 +82,32 @@ test("permissions come from security: any of several requirements, all of one", 
     scopeMatch: "any",
     effect: "read",
   });
-  get.security = [{ arbolHuman: ["agenda:things:read", "agenda:things:write"] }];
+  get.security = [{ oauth2: ["agenda:things:read", "agenda:things:write"] }];
   expect(preparePublicOpenApi(document).operations[0]).toMatchObject({ allowApiKey: false, scopeMatch: "all" });
-  get.security = [{ workosApiKey: [] }];
-  expect(preparePublicOpenApi(document).operations[0]).toMatchObject({ allowUserSession: false, scopes: [] });
-  get.security = [{ arbolHuman: ["a:b:c", "a:b:d"] }, { arbolHuman: ["a:b:e"] }];
+  get.security = [{ apiKey: ["manglar:inbox:write"] }];
+  expect(preparePublicOpenApi(document).operations[0]).toMatchObject({
+    allowUserSession: false, scopes: ["manglar:inbox:write"], scopeMatch: "any",
+  });
+  // Names do not matter, types do: the previous names, with a key that lists no permission.
+  const renamed = release("agenda");
+  renamed.components = { securitySchemes: {
+    arbolHuman: { type: "oauth2", flows: {} }, workosApiKey: { type: "http", scheme: "bearer" },
+  } };
+  renamed.paths["/v1/agenda/things"].get.security = [{ arbolHuman: ["a:b:c"] }, { workosApiKey: [] }];
+  expect(preparePublicOpenApi(renamed).operations[0]).toMatchObject({ allowApiKey: true, scopes: ["a:b:c"] });
+  get.security = [{ oauth2: ["a:b:c"] }, { apiKey: ["a:b:d"] }];
+  expect(() => preparePublicOpenApi(document)).toThrow("different permissions");
+  get.security = [{ oauth2: ["a:b:c", "a:b:d"] }, { oauth2: ["a:b:e"] }];
   expect(() => preparePublicOpenApi(document)).toThrow("mixes");
+  get.security = [{ unknown: ["a:b:c"] }];
+  expect(() => preparePublicOpenApi(document)).toThrow("OAuth 2 or API-key");
   get.security = [];
-  expect(() => preparePublicOpenApi(document)).toThrow("arbolHuman");
+  expect(() => preparePublicOpenApi(document)).toThrow("OAuth 2 or API-key");
 });
 test("the input joins path and query parameters, the JSON body and the idempotency key", () => {
   const document: any = release("agenda");
   document.components = {
+    ...document.components,
     schemas: {
       Body: { type: "object", properties: { name: { type: "string" } }, required: ["name"], additionalProperties: false },
     },
