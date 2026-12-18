@@ -1,6 +1,6 @@
 node_modules/
 dist/
-# The Forge binary and the compiled plugin, built by `bun run forge` and `bun run generate`.
+# The CLI plugin compiled to WebAssembly by `bun run generate`.
 .forge/
 # Downloaded at generation time from https://api.getarbol.com/openapi.json; package.json's version names it.
 openapi.json
