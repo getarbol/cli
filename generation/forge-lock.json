@@ -17,7 +17,6 @@
   },
   "files": {
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "README.md": "92eb80195726653f5b9b10db2a97e75587fc7a0159f3b3be2c5d8f93e52dd950",
     "bin/forge-plugin.mjs": "ba7e2a5b804932a1af8172977f7e295c1293d174e199979311254cdc4c6bab88",
     "package.json": "cace85417600d6586f5abc834c0e4cd337876005932798859b7843ca5e9e91df",
     "plugin/bundle.config.mjs": "91041b8a06af7f69823eeb39eba51e2909bfdbc7c2a87a49de4c41d7aef87b1b",
