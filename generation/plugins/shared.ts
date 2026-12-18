@@ -131,8 +131,8 @@ export function file(path: string, content: string) {
 
 /** Every model of the document, each once, in schema-name order. */
 export function allModels(forge: Forge): Model[] {
-  const models = new Set<Model>(forge.models);
-  // forge.groups lists every group, depth first.
+  const models = new Set<Model>();
+  // forge.groups lists every group, depth first, starting with the root, which holds the shared models.
   for (const group of forge.groups) {
     for (const model of group.models) {
       models.add(model);

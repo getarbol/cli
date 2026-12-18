@@ -34,7 +34,6 @@
     "provenance": false
   },
   "scripts": {
-    "forge": "bun scripts/forge.ts",
     "openapi": "curl -fsS --proto =https --max-redirs 0 --max-filesize 33554432 -o openapi.json https://api.getarbol.com/openapi.json",
     "generate": "bun scripts/generate.ts openapi.json",
     "typecheck": "tsc --noEmit",
@@ -51,7 +50,7 @@
   },
   "devDependencies": {
     "@bytecodealliance/jco": "1.42.0",
-    "@cloudflare/forge": "file:./generation/vendor/forge",
+    "@cloudflare/forge": "0.5.0",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "typescript": "7.0.2"

@@ -12,7 +12,7 @@
       },
       "devDependencies": {
         "@bytecodealliance/jco": "1.42.0",
-        "@cloudflare/forge": "file:./generation/vendor/forge",
+        "@cloudflare/forge": "0.5.0",
         "@types/bun": "^1.4.5",
         "@types/node": "^26.6.11",
         "typescript": "7.0.2",
@@ -86,7 +86,19 @@
 
     "@bytecodealliance/wizer-win32-x64": ["@bytecodealliance/wizer-win32-x64@10.0.0", "", { "os": "win32", "cpu": "x64", "bin": { "wizer-win32-x64": "wizer" } }, "sha512-55BPLfGT7iT7gH5M69NpTM16QknJZ7OxJ0z73VOEoeGA9CT8QPKMRzFKsPIvLs+W8G28fdudFA94nElrdkp3Kg=="],
 
-    "@cloudflare/forge": ["@cloudflare/forge@file:generation/vendor/forge", { "bin": { "forge-plugin": "bin/forge-plugin.mjs" } }],
+    "@cloudflare/forge": ["@cloudflare/forge@0.5.0", "", { "optionalDependencies": { "@cloudflare/forge-darwin-arm64": "0.5.0", "@cloudflare/forge-darwin-x64": "0.5.0", "@cloudflare/forge-linux-arm64": "0.5.0", "@cloudflare/forge-linux-x64": "0.5.0", "@cloudflare/forge-win32-arm64": "0.5.0", "@cloudflare/forge-win32-x64": "0.5.0" }, "peerDependencies": { "@bytecodealliance/jco": "^1.37.0" }, "optionalPeers": ["@bytecodealliance/jco"], "bin": { "forge": "bin/forge.cjs", "forge-plugin": "bin/forge-plugin.mjs" } }, "sha512-z/EC3RpyFhIdNYwddgPRTkqPkDKtMmwxuB+c9Bm9TVRVZ3gupPL0hT+8iiy/VT49Vj9tkO40eCFwDX7Jd/GfDw=="],
+
+    "@cloudflare/forge-darwin-arm64": ["@cloudflare/forge-darwin-arm64@0.5.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-h5zmsOirlyoBRdSyoxZuL7fYutWirG6cCWgKVzTwmQdKJD3JT5KhrJ1lHk5Qbn0OTUIb6M63buukZnzoLV2OFQ=="],
+
+    "@cloudflare/forge-darwin-x64": ["@cloudflare/forge-darwin-x64@0.5.0", "", { "os": "darwin", "cpu": "x64" }, "sha512-UhsOzuSubw9mOSBHne3WDtGYiQ8Z/4zPUBTTzWDIbcU8GxIYRuvki4nm3mm/dYcW1tXji7BT9A4V8HNqu0ZCig=="],
+
+    "@cloudflare/forge-linux-arm64": ["@cloudflare/forge-linux-arm64@0.5.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-5FfE+U2p2iD4uHHcefowe/O/dIgd/WW5V/ZwhxyYVYt1Xq1IQ+BVhWzo0YHtCkXHHLbLcWu1Kl33Xxj0eHAYOA=="],
+
+    "@cloudflare/forge-linux-x64": ["@cloudflare/forge-linux-x64@0.5.0", "", { "os": "linux", "cpu": "x64" }, "sha512-5SbP2ks+nJxv539bKW6HcGv7sSQWtVVno0Ln69HlqU76iIvnUrUyoJ8K0EM5JFlenfshMuI/mUMPLApKkkuCWw=="],
+
+    "@cloudflare/forge-win32-arm64": ["@cloudflare/forge-win32-arm64@0.5.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-kN/PUB3YLB1ta3q0hyaovGsTKmczQdZFEqFfRf0eLaNqXeJvmT38cqzmXZc+KeK2d6+leWIj8AQofhpMRzl/0Q=="],
+
+    "@cloudflare/forge-win32-x64": ["@cloudflare/forge-win32-x64@0.5.0", "", { "os": "win32", "cpu": "x64" }, "sha512-LfUi5ZEIStBn/IHdKGDlwFMQFhoi/u6sh4um740rUUxtDjQXSlSOqxNxWVgjhBuzecRq6LiR/UQxmxunJcyHfA=="],
 
     "@emnapi/core": ["@emnapi/core@1.11.2", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.2", "tslib": "^2.4.0" } }, "sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA=="],
 
