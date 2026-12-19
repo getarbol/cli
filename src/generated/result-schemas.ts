@@ -652,9 +652,6 @@ export const resultSchemas: Record<string, object> = {
   "integrations.adres.lookupAffiliation": {
     "$ref": "#/components/schemas/AdresAffiliationLookup"
   },
-  "integrations.axxa.getProvider": {
-    "$ref": "#/components/schemas/AxxaGetProviderResult"
-  },
   "integrations.axxa.lookupAuthorizations": {
     "$ref": "#/components/schemas/AxxaLookupAuthorizationsResult"
   },

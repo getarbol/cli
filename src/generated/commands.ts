@@ -9971,49 +9971,6 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "integrations axxa get-provider": {
-    "operation": "integrations.axxa.getProvider",
-    "bareResponse": true,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "axxa:provider:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "axxa",
-      "getProvider"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection id."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "The connection id."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "Get provider profile",
-    "description": "Read the organization's configured AXA provider name, code and branch. Authentication and renewal are internal.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
   "integrations axxa lookup-authorizations": {
     "operation": "integrations.axxa.lookupAuthorizations",
     "bareResponse": true,
@@ -10037,14 +9994,7 @@ export const commands = {
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": ""
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
+        "description": "The patient's document number, without dots or spaces."
       }
     ],
     "inputSchema": {
@@ -10052,11 +10002,8 @@ export const commands = {
       "properties": {
         "documentNumber": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9]{1,30}$"
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9A-Za-z]{26}$"
+          "pattern": "^[A-Za-z0-9]{1,30}$",
+          "description": "The patient's document number, without dots or spaces."
         }
       },
       "additionalProperties": false,
@@ -10064,8 +10011,8 @@ export const commands = {
         "documentNumber"
       ]
     },
-    "title": "Look up medical authorizations",
-    "description": "Read authorizations for the supplied beneficiary document. Only a successful empty array means no matches; provider errors do not establish whether authorizations exist.",
+    "title": "List a patient's AXA authorizations",
+    "description": "Use this to see which medical authorizations AXA has issued for a patient, for example before a procedure that needs one. Send the patient's document number. The answer lists each authorization with its number, dates, services and diagnosis. An empty list means AXA has none; an error means the check could not be made, not that there are none.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -10093,14 +10040,14 @@ export const commands = {
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": ""
+        "description": "The patient's document number, without dots or spaces."
       },
       {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "",
+        "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport).",
         "choices": [
           "CC",
           "CE",
@@ -10114,7 +10061,7 @@ export const commands = {
         "flag": "service-type",
         "kind": "string",
         "required": true,
-        "description": "",
+        "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other.",
         "choices": [
           "outpatient",
           "emergency",
@@ -10129,21 +10076,14 @@ export const commands = {
         "flag": "contract-number",
         "kind": "string",
         "required": false,
-        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+        "description": "The plan's contractNumber from the plans lookup. Needed only when the patient has more than one plan."
       },
       {
         "name": "cupsCode",
         "flag": "cups-code",
         "kind": "string",
         "required": true,
-        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
+        "description": "The CUPS code of the service, exactly as written (for example 890201). Codes that only start the same are not matched."
       }
     ],
     "inputSchema": {
@@ -10151,7 +10091,8 @@ export const commands = {
       "properties": {
         "documentNumber": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9]{1,30}$"
+          "pattern": "^[A-Za-z0-9]{1,30}$",
+          "description": "The patient's document number, without dots or spaces."
         },
         "documentType": {
           "anyOf": [
@@ -10175,7 +10116,8 @@ export const commands = {
               "type": "string",
               "const": "PA"
             }
-          ]
+          ],
+          "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport)."
         },
         "serviceType": {
           "anyOf": [
@@ -10203,22 +10145,19 @@ export const commands = {
               "type": "string",
               "const": "other"
             }
-          ]
+          ],
+          "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other."
         },
         "contractNumber": {
           "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+          "description": "The plan's contractNumber from the plans lookup. Needed only when the patient has more than one plan."
         },
         "cupsCode": {
           "type": "string",
           "pattern": "^[0-9A-Za-z-]{3,20}$",
-          "description": "The exact service code. Only this code is answered, never one that merely starts with it."
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9A-Za-z]{26}$"
+          "description": "The CUPS code of the service, exactly as written (for example 890201). Codes that only start the same are not matched."
         }
       },
       "additionalProperties": false,
@@ -10229,8 +10168,8 @@ export const commands = {
         "cupsCode"
       ]
     },
-    "title": "Look up coverage of a service",
-    "description": "Read whether a person's plan and this provider cover one exact service code in one service category, whether it requires an authorization and, when both cover it, the voucher quote. AXA lists each service under one category, so service_not_found there does not mean it is not covered. Generates no authorization.",
+    "title": "Check whether AXA covers a service",
+    "description": "Use this before scheduling a service for an AXA patient. Send the patient's document, the type of care and the service's CUPS code. The answer says whether the patient's plan covers it, whether the clinic has an agreement with AXA for it, whether it needs an authorization, and the voucher (copay) AXA quotes. If AXA does not list the code in that type of care, try another type. This only reads: it never requests an authorization or books anything.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -10258,14 +10197,14 @@ export const commands = {
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": ""
+        "description": "The patient's document number, without dots or spaces."
       },
       {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "",
+        "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport).",
         "choices": [
           "CC",
           "CE",
@@ -10279,7 +10218,7 @@ export const commands = {
         "flag": "service-type",
         "kind": "string",
         "required": true,
-        "description": "",
+        "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other.",
         "choices": [
           "outpatient",
           "emergency",
@@ -10288,13 +10227,6 @@ export const commands = {
           "radiology",
           "other"
         ]
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
       }
     ],
     "inputSchema": {
@@ -10302,7 +10234,8 @@ export const commands = {
       "properties": {
         "documentNumber": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9]{1,30}$"
+          "pattern": "^[A-Za-z0-9]{1,30}$",
+          "description": "The patient's document number, without dots or spaces."
         },
         "documentType": {
           "anyOf": [
@@ -10326,7 +10259,8 @@ export const commands = {
               "type": "string",
               "const": "PA"
             }
-          ]
+          ],
+          "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport)."
         },
         "serviceType": {
           "anyOf": [
@@ -10354,11 +10288,8 @@ export const commands = {
               "type": "string",
               "const": "other"
             }
-          ]
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9A-Za-z]{26}$"
+          ],
+          "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other."
         }
       },
       "additionalProperties": false,
@@ -10368,8 +10299,8 @@ export const commands = {
         "serviceType"
       ]
     },
-    "title": "Look up beneficiary eligibility",
-    "description": "Read the plans or affiliation validation messages for a document and service category. Plans do not establish coverage for a specific CUPS, authorization, or voucher amount.",
+    "title": "Find a patient's AXA plans",
+    "description": "Use this first to see whether a patient is affiliated with AXA Colpatria and which plans they have for a type of care. Send the patient's document and the type of care. The answer lists the plans, or AXA's messages when the affiliation needs checking. Having a plan does not mean a specific service is covered: ask that with the coverage lookup.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -84947,27 +84878,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AxxaAccountMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/account-mismatch"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "ACCOUNT_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
   "AxxaCaptchaPausedProblem": {
     "allOf": [
       {
@@ -84984,27 +84894,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "CAPTCHA_PAUSED"
-          }
-        }
-      }
-    ]
-  },
-  "AxxaCaptchaRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/captcha-required"
-          },
-          "status": {
-            "const": 428
-          },
-          "code": {
-            "const": "CAPTCHA_REQUIRED"
           }
         }
       }
@@ -85031,6 +84920,27 @@ export const schemaComponents = {
       }
     ]
   },
+  "AxxaConnectionBusyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/connection-busy"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_BUSY"
+          }
+        }
+      }
+    ]
+  },
   "AxxaConnectionNotFoundProblem": {
     "allOf": [
       {
@@ -85047,6 +84957,27 @@ export const schemaComponents = {
           },
           "code": {
             "const": "CONNECTION_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaCredentialsRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/credentials-rejected"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "CREDENTIALS_REJECTED"
           }
         }
       }
@@ -85072,32 +85003,6 @@ export const schemaComponents = {
         }
       }
     ]
-  },
-  "AxxaGetProviderResult": {
-    "type": "object",
-    "required": [
-      "code",
-      "name",
-      "branch"
-    ],
-    "properties": {
-      "code": {
-        "type": "string",
-        "pattern": "^[0-9]{1,20}$"
-      },
-      "name": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 200
-      },
-      "branch": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 200
-      }
-    },
-    "additionalProperties": false,
-    "title": "AXA provider"
   },
   "AxxaInternalErrorProblem": {
     "allOf": [
@@ -85165,7 +85070,7 @@ export const schemaComponents = {
       }
     ]
   },
-  "AxxaLoginCooldownProblem": {
+  "AxxaLoginCoolingDownProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/AxxaProblem"
@@ -85174,34 +85079,13 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/login-cooldown"
+            "const": "https://docs.getarbol.com/problems/axxa/login-cooling-down"
           },
           "status": {
             "const": 429
           },
           "code": {
-            "const": "LOGIN_COOLDOWN"
-          }
-        }
-      }
-    ]
-  },
-  "AxxaLoginRejectedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/login-rejected"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "LOGIN_REJECTED"
+            "const": "LOGIN_COOLING_DOWN"
           }
         }
       }
@@ -85215,11 +85099,8 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,30}$"
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+        "pattern": "^[A-Za-z0-9]{1,30}$",
+        "description": "The patient's document number, without dots or spaces."
       }
     },
     "additionalProperties": false
@@ -85248,28 +85129,31 @@ export const schemaComponents = {
             "authorizationNumber": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 100
+              "maxLength": 100,
+              "description": "AXA's authorization number."
             },
             "requestNumber": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 100
+              "maxLength": 100,
+              "description": "The request it answers."
             },
             "requestedAt": {
               "type": "string",
               "minLength": 1,
               "maxLength": 100,
-              "description": "Date as displayed by AXA; no timezone is inferred."
+              "description": "When it was requested, as AXA shows the date."
             },
             "authorizedAt": {
               "type": "string",
               "minLength": 1,
               "maxLength": 100,
-              "description": "Date as displayed by AXA; no timezone is inferred."
+              "description": "When AXA authorized it, as AXA shows the date."
             },
             "product": {
               "type": "string",
-              "maxLength": 200
+              "maxLength": 200,
+              "description": "The AXA plan it was issued under."
             },
             "services": {
               "type": "array",
@@ -85292,7 +85176,8 @@ export const schemaComponents = {
                 },
                 "additionalProperties": false
               },
-              "maxItems": 100
+              "maxItems": 100,
+              "description": "The services it authorizes."
             },
             "diagnosis": {
               "type": "object",
@@ -85330,11 +85215,13 @@ export const schemaComponents = {
               "name": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 300
+                "maxLength": 300,
+                "description": "The patient's name in AXA."
               },
               "documentNumber": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9]{1,30}$"
+                "pattern": "^[A-Za-z0-9]{1,30}$",
+                "description": "The patient's document number, without dots or spaces."
               }
             },
             "additionalProperties": false
@@ -85346,7 +85233,7 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false,
-    "description": "Only an empty authorizations array confirms no matches. Provider failures are errors."
+    "description": "The patient's authorizations. An empty list means AXA has none for this patient."
   },
   "AxxaLookupCoverageBody": {
     "type": "object",
@@ -85359,7 +85246,8 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,30}$"
+        "pattern": "^[A-Za-z0-9]{1,30}$",
+        "description": "The patient's document number, without dots or spaces."
       },
       "documentType": {
         "anyOf": [
@@ -85383,7 +85271,8 @@ export const schemaComponents = {
             "type": "string",
             "const": "PA"
           }
-        ]
+        ],
+        "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport)."
       },
       "serviceType": {
         "anyOf": [
@@ -85411,22 +85300,19 @@ export const schemaComponents = {
             "type": "string",
             "const": "other"
           }
-        ]
+        ],
+        "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other."
       },
       "contractNumber": {
         "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+        "description": "The plan's contractNumber from the plans lookup. Needed only when the patient has more than one plan."
       },
       "cupsCode": {
         "type": "string",
         "pattern": "^[0-9A-Za-z-]{3,20}$",
-        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+        "description": "The CUPS code of the service, exactly as written (for example 890201). Codes that only start the same are not matched."
       }
     },
     "additionalProperties": false
@@ -85465,7 +85351,7 @@ export const schemaComponents = {
             "const": "validation_required"
           }
         ],
-        "description": "found: the service exists in this category. service_not_found: this category does not list that code; another category may. plan_required: name one of the plans. plan_restricted: AXA offers no service search on this plan, see its notice. validation_required: see the messages."
+        "description": "found: AXA answered for the service; read service and voucher. service_not_found: this type of care does not list the code; try another type. plan_required: the patient has several plans; ask again with one plan's contractNumber. plan_restricted: AXA does not allow this check on that plan; see the plan's notice. validation_required: AXA could not confirm the affiliation; read its messages."
       },
       "plans": {
         "type": "array",
@@ -85480,12 +85366,14 @@ export const schemaComponents = {
             "name": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 300
+              "maxLength": 300,
+              "description": "The plan's name."
             },
             "contractNumber": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 100
+              "maxLength": 100,
+              "description": "Identifies the plan; send it to the coverage lookup when the patient has several."
             },
             "notice": {
               "anyOf": [
@@ -85496,7 +85384,8 @@ export const schemaComponents = {
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "AXA's note about this plan, if any."
             }
           },
           "additionalProperties": false
@@ -85516,12 +85405,14 @@ export const schemaComponents = {
               "name": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 300
+                "maxLength": 300,
+                "description": "The plan's name."
               },
               "contractNumber": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 100
+                "maxLength": 100,
+                "description": "Identifies the plan; send it to the coverage lookup when the patient has several."
               },
               "notice": {
                 "anyOf": [
@@ -85532,7 +85423,8 @@ export const schemaComponents = {
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "AXA's note about this plan, if any."
               }
             },
             "additionalProperties": false
@@ -85558,15 +85450,16 @@ export const schemaComponents = {
                 "type": "string"
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "description": "The service's name in AXA."
               },
               "affiliateCovered": {
                 "type": "boolean",
-                "description": "Whether the person's plan covers it."
+                "description": "Whether the patient's plan covers the service."
               },
               "providerCovered": {
                 "type": "boolean",
-                "description": "Whether this provider has an agreement for it."
+                "description": "Whether the clinic has an agreement with AXA for the service."
               },
               "authorizationRequired": {
                 "anyOf": [
@@ -85577,7 +85470,7 @@ export const schemaComponents = {
                     "type": "null"
                   }
                 ],
-                "description": "Null when AXA answers that it does not apply."
+                "description": "Whether AXA requires an authorization first. Null when AXA says it does not apply."
               }
             },
             "additionalProperties": false
@@ -85611,7 +85504,7 @@ export const schemaComponents = {
                     "const": "unavailable"
                   }
                 ],
-                "description": "quoted: AXA stated an amount. not_enabled: AXA reports no voucher for this service. unavailable: AXA did not answer, which says nothing about the amount."
+                "description": "quoted: AXA gave an amount. not_enabled: this service has no voucher. unavailable: AXA did not answer, so the amount is unknown."
               },
               "amount": {
                 "anyOf": [
@@ -85623,7 +85516,7 @@ export const schemaComponents = {
                     "type": "null"
                   }
                 ],
-                "description": "COP. AXA's quote at this moment for this service: not a balance and not proof of payment."
+                "description": "Colombian pesos the patient would pay, as AXA quotes it today. It is not a payment or a balance."
               }
             },
             "additionalProperties": false
@@ -85632,7 +85525,7 @@ export const schemaComponents = {
             "type": "null"
           }
         ],
-        "description": "Read only when both coverages hold."
+        "description": "The copay quote. Present only when both the plan and the clinic cover the service."
       },
       "validationMessages": {
         "type": "array",
@@ -85645,7 +85538,7 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false,
-    "description": "AXA's answer for one exact service, in one service category. Affiliation, coverage, authorization and the voucher are separate facts, and none confirms an appointment."
+    "description": "AXA's answer for one service. Coverage, the authorization requirement and the voucher are separate answers, and none of them books an appointment."
   },
   "AxxaLookupEligibilityBody": {
     "type": "object",
@@ -85657,7 +85550,8 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,30}$"
+        "pattern": "^[A-Za-z0-9]{1,30}$",
+        "description": "The patient's document number, without dots or spaces."
       },
       "documentType": {
         "anyOf": [
@@ -85681,7 +85575,8 @@ export const schemaComponents = {
             "type": "string",
             "const": "PA"
           }
-        ]
+        ],
+        "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport)."
       },
       "serviceType": {
         "anyOf": [
@@ -85709,11 +85604,8 @@ export const schemaComponents = {
             "type": "string",
             "const": "other"
           }
-        ]
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+        ],
+        "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other."
       }
     },
     "additionalProperties": false
@@ -85751,12 +85643,14 @@ export const schemaComponents = {
             "name": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 300
+              "maxLength": 300,
+              "description": "The plan's name."
             },
             "contractNumber": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 100
+              "maxLength": 100,
+              "description": "Identifies the plan; send it to the coverage lookup when the patient has several."
             },
             "notice": {
               "anyOf": [
@@ -85767,7 +85661,8 @@ export const schemaComponents = {
                 {
                   "type": "null"
                 }
-              ]
+              ],
+              "description": "AXA's note about this plan, if any."
             }
           },
           "additionalProperties": false
@@ -85785,28 +85680,7 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false,
-    "description": "Observed plan/validation result for this service category. This does not establish coverage for a CUPS, active authorization, or a voucher amount."
-  },
-  "AxxaNotConfiguredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/not-configured"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "NOT_CONFIGURED"
-          }
-        }
-      }
-    ]
+    "description": "plans_found: the patient's plans are listed. validation_required: AXA could not confirm the affiliation; read its messages."
   },
   "AxxaOutcomeUnknownProblem": {
     "allOf": [
@@ -85824,48 +85698,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "OUTCOME_UNKNOWN"
-          }
-        }
-      }
-    ]
-  },
-  "AxxaPortalChangedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/portal-changed"
-          },
-          "status": {
-            "const": 502
-          },
-          "code": {
-            "const": "PORTAL_CHANGED"
-          }
-        }
-      }
-    ]
-  },
-  "AxxaPortalUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/portal-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "PORTAL_UNAVAILABLE"
           }
         }
       }
@@ -85904,6 +85736,69 @@ export const schemaComponents = {
       }
     }
   },
+  "AxxaProviderIdentityMismatchProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/provider-identity-mismatch"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "PROVIDER_IDENTITY_MISMATCH"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaProviderProtocolChangedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/provider-protocol-changed"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PROVIDER_PROTOCOL_CHANGED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaProviderUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/provider-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "PROVIDER_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
   "AxxaRateLimitedProblem": {
     "allOf": [
       {
@@ -85941,48 +85836,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "REQUEST_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
-  "AxxaSessionBusyProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/session-busy"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SESSION_BUSY"
-          }
-        }
-      }
-    ]
-  },
-  "AxxaSessionRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/session-required"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SESSION_REQUIRED"
           }
         }
       }
@@ -119944,86 +119797,18 @@ export const schemaComponents = {
       "documentNumber"
     ]
   },
-  "IntegrationsAxxaGetProviderInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "The connection id."
-      }
-    },
-    "additionalProperties": false
-  },
-  "IntegrationsAxxaLookupEligibilityInput": {
+  "IntegrationsAxxaLookupAuthorizationsInput": {
     "type": "object",
     "properties": {
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,30}$"
-      },
-      "documentType": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "CC"
-          },
-          {
-            "type": "string",
-            "const": "CE"
-          },
-          {
-            "type": "string",
-            "const": "TI"
-          },
-          {
-            "type": "string",
-            "const": "RC"
-          },
-          {
-            "type": "string",
-            "const": "PA"
-          }
-        ]
-      },
-      "serviceType": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "outpatient"
-          },
-          {
-            "type": "string",
-            "const": "emergency"
-          },
-          {
-            "type": "string",
-            "const": "laboratory"
-          },
-          {
-            "type": "string",
-            "const": "therapy"
-          },
-          {
-            "type": "string",
-            "const": "radiology"
-          },
-          {
-            "type": "string",
-            "const": "other"
-          }
-        ]
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+        "pattern": "^[A-Za-z0-9]{1,30}$",
+        "description": "The patient's document number, without dots or spaces."
       }
     },
     "additionalProperties": false,
     "required": [
-      "documentNumber",
-      "documentType",
-      "serviceType"
+      "documentNumber"
     ]
   },
   "IntegrationsAxxaLookupCoverageInput": {
@@ -120031,7 +119816,8 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,30}$"
+        "pattern": "^[A-Za-z0-9]{1,30}$",
+        "description": "The patient's document number, without dots or spaces."
       },
       "documentType": {
         "anyOf": [
@@ -120055,7 +119841,8 @@ export const schemaComponents = {
             "type": "string",
             "const": "PA"
           }
-        ]
+        ],
+        "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport)."
       },
       "serviceType": {
         "anyOf": [
@@ -120083,22 +119870,19 @@ export const schemaComponents = {
             "type": "string",
             "const": "other"
           }
-        ]
+        ],
+        "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other."
       },
       "contractNumber": {
         "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+        "description": "The plan's contractNumber from the plans lookup. Needed only when the patient has more than one plan."
       },
       "cupsCode": {
         "type": "string",
         "pattern": "^[0-9A-Za-z-]{3,20}$",
-        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+        "description": "The CUPS code of the service, exactly as written (for example 890201). Codes that only start the same are not matched."
       }
     },
     "additionalProperties": false,
@@ -120109,21 +119893,74 @@ export const schemaComponents = {
       "cupsCode"
     ]
   },
-  "IntegrationsAxxaLookupAuthorizationsInput": {
+  "IntegrationsAxxaLookupEligibilityInput": {
     "type": "object",
     "properties": {
       "documentNumber": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,30}$"
+        "pattern": "^[A-Za-z0-9]{1,30}$",
+        "description": "The patient's document number, without dots or spaces."
       },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$"
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The patient's document type: CC (citizenship card), CE (foreigner ID), TI (minor's ID), RC (birth registry) or PA (passport)."
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "outpatient"
+          },
+          {
+            "type": "string",
+            "const": "emergency"
+          },
+          {
+            "type": "string",
+            "const": "laboratory"
+          },
+          {
+            "type": "string",
+            "const": "therapy"
+          },
+          {
+            "type": "string",
+            "const": "radiology"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          }
+        ],
+        "description": "The type of care: outpatient (consultations), emergency, laboratory, therapy, radiology or other."
       }
     },
     "additionalProperties": false,
     "required": [
-      "documentNumber"
+      "documentNumber",
+      "documentType",
+      "serviceType"
     ]
   },
   "IntegrationsFamisanarLookupAffiliationInput": {
