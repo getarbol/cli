@@ -638,8 +638,8 @@ export const commands = {
     },
     "title": "Cancel an appointment",
     "description": "Cancel one appointment after the person explicitly confirms which one. Frees its slot. Pass the appointment as appointmentId (its id from list_patient_appointments) and the reason the person gave.",
-    "effect": "write",
-    "confirmation": null,
+    "effect": "delete",
+    "confirmation": "Cancel an appointment. This cannot be undone.",
     "hidden": false
   },
   "agenda create-appointment": {
@@ -9859,315 +9859,6 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "gmedic list-agendas": {
-    "operation": "gmedic.listAgendas",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "gmedic:agendas:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "gmedic",
-      "listAgendas"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "branchOfficeId",
-        "flag": "branch-office-id",
-        "kind": "string",
-        "required": false,
-        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
-      },
-      {
-        "name": "agendaId",
-        "flag": "agenda-id",
-        "kind": "string",
-        "required": false,
-        "description": "The agenda id."
-      },
-      {
-        "name": "serviceId",
-        "flag": "service-id",
-        "kind": "string",
-        "required": false,
-        "description": "The service id."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection id."
-      },
-      {
-        "name": "id",
-        "flag": "id",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "forward"
-            },
-            {
-              "type": "string",
-              "const": "backward"
-            }
-          ],
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "branchOfficeId": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
-        },
-        "agendaId": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The agenda id."
-        },
-        "serviceId": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The service id."
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "The connection id."
-        },
-        "id": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "deprecated": true,
-          "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List agendas",
-    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. Agendas gMedic marks inactive (active: false) are left out, so they are never offered; agendas without that flag are kept. A page can hold fewer items than limit: follow nextCursor while hasNextPage is true.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "gmedic list-appointments": {
-    "operation": "gmedic.listAppointments",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "gmedic:appointments:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "gmedic",
-      "listAppointments"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "agendaId",
-        "flag": "agenda-id",
-        "kind": "string",
-        "required": false,
-        "description": "The agenda id."
-      },
-      {
-        "name": "date",
-        "flag": "date",
-        "kind": "string",
-        "required": false,
-        "description": "The date."
-      },
-      {
-        "name": "appointmentId",
-        "flag": "appointment-id",
-        "kind": "string",
-        "required": false,
-        "description": "The appointment id."
-      },
-      {
-        "name": "patientId",
-        "flag": "patient-id",
-        "kind": "string",
-        "required": false,
-        "description": "The patient id."
-      },
-      {
-        "name": "pending",
-        "flag": "pending",
-        "kind": "boolean",
-        "required": false,
-        "description": "The pending."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection id."
-      },
-      {
-        "name": "id",
-        "flag": "id",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "forward"
-            },
-            {
-              "type": "string",
-              "const": "backward"
-            }
-          ],
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "agendaId": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The agenda id."
-        },
-        "date": {
-          "type": "string",
-          "maxLength": 20000,
-          "description": "The date."
-        },
-        "appointmentId": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The appointment id."
-        },
-        "patientId": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The patient id."
-        },
-        "pending": {
-          "type": "boolean",
-          "description": "The pending."
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "The connection id."
-        },
-        "id": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,14}$",
-          "deprecated": true,
-          "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List appointments",
-    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
   "integrations adres lookup-affiliation": {
     "operation": "integrations.adres.lookupAffiliation",
     "bareResponse": true,
@@ -10276,6 +9967,409 @@ export const commands = {
     },
     "title": "Look up EPS affiliation",
     "description": "Get one authorized person's identification, location and EPS affiliations. Use the supplied document type and number. The response includes observation time, source and verification.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations axxa get-provider": {
+    "operation": "integrations.axxa.getProvider",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "axxa:provider:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "axxa",
+      "getProvider"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection id."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "The connection id."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "Get provider profile",
+    "description": "Read the organization's configured AXA provider name, code and branch. Authentication and renewal are internal.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations axxa lookup-authorizations": {
+    "operation": "integrations.axxa.lookupAuthorizations",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "axxa:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "axxa",
+      "lookupAuthorizations"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,30}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber"
+      ]
+    },
+    "title": "Look up medical authorizations",
+    "description": "Read authorizations for the supplied beneficiary document. Only a successful empty array means no matches; provider errors do not establish whether authorizations exist.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations axxa lookup-coverage": {
+    "operation": "integrations.axxa.lookupCoverage",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "axxa:eligibility:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "axxa",
+      "lookupCoverage"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "PA"
+        ]
+      },
+      {
+        "name": "serviceType",
+        "flag": "service-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "outpatient",
+          "emergency",
+          "laboratory",
+          "therapy",
+          "radiology",
+          "other"
+        ]
+      },
+      {
+        "name": "contractNumber",
+        "flag": "contract-number",
+        "kind": "string",
+        "required": false,
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+      },
+      {
+        "name": "cupsCode",
+        "flag": "cups-code",
+        "kind": "string",
+        "required": true,
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,30}$"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            }
+          ]
+        },
+        "serviceType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "outpatient"
+            },
+            {
+              "type": "string",
+              "const": "emergency"
+            },
+            {
+              "type": "string",
+              "const": "laboratory"
+            },
+            {
+              "type": "string",
+              "const": "therapy"
+            },
+            {
+              "type": "string",
+              "const": "radiology"
+            },
+            {
+              "type": "string",
+              "const": "other"
+            }
+          ]
+        },
+        "contractNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+        },
+        "cupsCode": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z-]{3,20}$",
+          "description": "The exact service code. Only this code is answered, never one that merely starts with it."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber",
+        "documentType",
+        "serviceType",
+        "cupsCode"
+      ]
+    },
+    "title": "Look up coverage of a service",
+    "description": "Read whether a person's plan and this provider cover one exact service code in one service category, whether it requires an authorization and, when both cover it, the voucher quote. AXA lists each service under one category, so service_not_found there does not mean it is not covered. Generates no authorization.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations axxa lookup-eligibility": {
+    "operation": "integrations.axxa.lookupEligibility",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "axxa:eligibility:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "axxa",
+      "lookupEligibility"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "CC",
+          "CE",
+          "TI",
+          "RC",
+          "PA"
+        ]
+      },
+      {
+        "name": "serviceType",
+        "flag": "service-type",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "outpatient",
+          "emergency",
+          "laboratory",
+          "therapy",
+          "radiology",
+          "other"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,30}$"
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            }
+          ]
+        },
+        "serviceType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "outpatient"
+            },
+            {
+              "type": "string",
+              "const": "emergency"
+            },
+            {
+              "type": "string",
+              "const": "laboratory"
+            },
+            {
+              "type": "string",
+              "const": "therapy"
+            },
+            {
+              "type": "string",
+              "const": "radiology"
+            },
+            {
+              "type": "string",
+              "const": "other"
+            }
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber",
+        "documentType",
+        "serviceType"
+      ]
+    },
+    "title": "Look up beneficiary eligibility",
+    "description": "Read the plans or affiliation validation messages for a document and service category. Plans do not establish coverage for a specific CUPS, authorization, or voucher amount.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -10543,6 +10637,317 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations gmedic list-agendas": {
+    "operation": "integrations.gmedic.listAgendas",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "gmedic:agendas:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "gmedic",
+      "listAgendas"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "branchOfficeId",
+        "flag": "branch-office-id",
+        "kind": "string",
+        "required": false,
+        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
+      },
+      {
+        "name": "agendaId",
+        "flag": "agenda-id",
+        "kind": "string",
+        "required": false,
+        "description": "The agenda id."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": false,
+        "description": "The service id."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection id."
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "branchOfficeId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
+        },
+        "agendaId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "The agenda id."
+        },
+        "serviceId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "The service id."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "The connection id."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "deprecated": true,
+          "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List agendas",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. Agendas gMedic marks inactive (active: false) are left out, so they are never offered; agendas without that flag are kept. A page can hold fewer items than limit: follow nextCursor while hasNextPage is true.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations gmedic list-appointments": {
+    "operation": "integrations.gmedic.listAppointments",
+    "bareResponse": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "gmedic:appointments:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "gmedic",
+      "listAppointments"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agendaId",
+        "flag": "agenda-id",
+        "kind": "string",
+        "required": false,
+        "description": "The agenda id."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": false,
+        "description": "The date."
+      },
+      {
+        "name": "appointmentId",
+        "flag": "appointment-id",
+        "kind": "string",
+        "required": false,
+        "description": "The appointment id."
+      },
+      {
+        "name": "patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": "The patient id."
+      },
+      {
+        "name": "pending",
+        "flag": "pending",
+        "kind": "boolean",
+        "required": false,
+        "description": "The pending."
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "The connection id."
+      },
+      {
+        "name": "id",
+        "flag": "id",
+        "kind": "string",
+        "required": false,
+        "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "agendaId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "The agenda id."
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "The date."
+        },
+        "appointmentId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "The appointment id."
+        },
+        "patientId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "description": "The patient id."
+        },
+        "pending": {
+          "type": "boolean",
+          "description": "The pending."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^con_[0-9A-Za-z]{26}$",
+          "description": "The connection id."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,14}$",
+          "deprecated": true,
+          "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List appointments",
+    "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic cancel-appointment": {
     "operation": "integrations.oficlinic.cancelAppointment",
     "bareResponse": true,
@@ -10659,8 +11064,8 @@ export const commands = {
     },
     "title": "Cancel an appointment",
     "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by document type and number, as lookupPatient resolves them. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again.",
-    "effect": "write",
-    "confirmation": null,
+    "effect": "delete",
+    "confirmation": "Cancel an appointment. This cannot be undone.",
     "hidden": false
   },
   "integrations oficlinic correct-patient": {
@@ -13899,17 +14304,17 @@ export const commands = {
           "default": 3
         }
       },
-      "additionalProperties": false,
       "required": [
         "payerId",
         "serviceId",
         "programId",
         "attentionTypeId"
-      ]
+      ],
+      "additionalProperties": false
     },
     "title": "Search booking slots",
     "description": "Find the nearest real slots e-Oficlinic offers for one payer, service, program and attention type, in one call: it opens an availability flow, reads the professionals the provider schedules for the service, their rooms and each combination's agenda days, then the slots of the earliest days, and answers up to slotsPerRoom future slots for each room with the professional, the room, the day and the flowId and slotId that book it. Use it instead of walking listBookingProfessionals and listBookingRooms yourself. Without from it starts today in Colombia; for one requested day pass that day as both from and to. professionalIds keeps a named professional; roomIds keeps the rooms of one site, since a room is the place of care and this provider names the site only in the room's name. dates lists every agenda day with availability found in those days, at most 60, so another date can be offered and searched next. Slots already past are left out. complete false means a bound stopped the search early (at most 40 professionals, 60 professional and room combinations, 16 agenda days read for slots, and 8 seconds): narrow the filters, and never present the result as the nearest. An empty slots list concerns this payer, service and filters only. The payer must be one listPayers answers, or PAYER_NOT_FOUND; the program and attention type come from listCatalog (kind program), or BOOKING_OPTION_NOT_FOUND, and an attention type that is not exactly one unit answers PROGRAM_UNITS_NOT_SUPPORTED. Read-only: nothing is locked or reserved. The flow expires 30 minutes after the search; for createAppointment or rescheduleAppointment, copy the selected slot's flowId and slotId verbatim.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -14108,7 +14513,7 @@ export const commands = {
     },
     "title": "Search services",
     "description": "Search the e-Oficlinic services by text over the connection's local index of the provider's complete master catalog and its professionals' configured services (GRID_PROCEDIMIENTOS), read through the connection and published only when complete. Results rank by an exact provider id, code or CUPS code, then the text as a phrase of the name, every word (accents ignored, prefixes allowed), then words within a small spelling distance. excludeTerms and excludeServiceIds are hard exclusions applied before ranking: no excluded service ever comes back, related ones included. configuredOnly (true by default) keeps services configured for at least one active professional; false searches the whole master catalog, which is not coverage. includeRelated adds, below every direct match, services configured for active professionals whose specialty matches the text, marked related_specialty: it is not a claim of clinical equivalence. Nothing here is coverage, an authorization or an open slot. The first search of a connection starts building the index and answers INDEX_NOT_READY until it is complete; an older index keeps serving while a refresh builds. Pass pageInfo.nextCursor with the same filters for more.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -16697,8 +17102,8 @@ export const commands = {
     },
     "title": "Cancel an appointment",
     "description": "Cancel one of the patient's appointments, by the reference a fresh integrations.visoft.patients.lookup answered in history.appointments. The patient's agenda is read again right before the write, and an appointment no longer in it is APPOINTMENT_NOT_CANCELLABLE. minimumNoticeMinutes refuses one that starts sooner (CANCEL_NOTICE_REQUIRED). CANCELLATION_REFUSED: SIIPS did not confirm it (the problem's detail says why). A cancellation whose outcome is unknown answers OUTCOME_UNKNOWN: read the patient's agenda before anything else, never repeat it blindly.",
-    "effect": "write",
-    "confirmation": null,
+    "effect": "delete",
+    "confirmation": "Cancel an appointment. This cannot be undone.",
     "hidden": false
   },
   "integrations visoft correct-patient": {
@@ -19068,16 +19473,16 @@ export const commands = {
           "description": "How many agendas are read from SIIPS at once (5 by default)."
         }
       },
-      "additionalProperties": false,
       "required": [
         "contractCode",
         "serviceCode",
         "from"
-      ]
+      ],
+      "additionalProperties": false
     },
     "title": "Find free slots",
     "description": "The free slots of one service under one contract at a cost centre, from a day on, read from every professional's agenda (or the one named), each with the reference integrations.visoft.appointments.create takes. A professional whose agenda SIIPS did not answer is failed:true: their slots are unknown, never none. Never cached. This read never books anything.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -19561,6 +19966,163 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar ask-member": {
+    "operation": "manglar.askMember",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "askMember"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "times",
+        "flag": "times",
+        "kind": "integer",
+        "required": false,
+        "description": "On how many distinct days. 1 when absent."
+      },
+      {
+        "name": "withinDays",
+        "flag": "within-days",
+        "kind": "integer",
+        "required": false,
+        "description": "Within how many days of each other, when times > 1."
+      },
+      {
+        "name": "sex",
+        "flag": "sex",
+        "kind": "string",
+        "required": false,
+        "description": "",
+        "choices": [
+          "female",
+          "male"
+        ]
+      },
+      {
+        "name": "ageFrom",
+        "flag": "age-from",
+        "kind": "integer",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "ageTo",
+        "flag": "age-to",
+        "kind": "integer",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "asOf",
+        "flag": "as-of",
+        "kind": "string",
+        "required": false,
+        "description": "The Bogotá day to answer for; today when absent."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "admits": {
+          "type": "object",
+          "required": [
+            "system",
+            "codes"
+          ],
+          "properties": {
+            "system": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+              "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+            },
+            "codes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[^\\u0000-\\u001F]+$"
+              },
+              "minItems": 1,
+              "maxItems": 500
+            },
+            "types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Za-z]{1,63}$",
+                "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+              },
+              "minItems": 1,
+              "maxItems": 10
+            }
+          },
+          "additionalProperties": false,
+          "description": "The facts that admit: a system, its codes and the types that count (Condition when absent)."
+        },
+        "times": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "On how many distinct days. 1 when absent."
+        },
+        "withinDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650,
+          "description": "Within how many days of each other, when times > 1."
+        },
+        "sex": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "female"
+            },
+            {
+              "type": "string",
+              "const": "male"
+            }
+          ]
+        },
+        "ageFrom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 130
+        },
+        "ageTo": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 130
+        },
+        "asOf": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The Bogotá day to answer for; today when absent."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "admits"
+      ]
+    },
+    "title": "Member queries",
+    "description": "Preview a cohort's rule before its version is approved: who has admitting facts (a system and its codes, of the given types) on at least `times` distinct days within `withinDays`, with an optional sex and age at entry. Answers how many in all and the latest 200 entries. It reads entry alone, for a condition and for an episode alike: closing facts, lapses and the periods of an episode show only once the version is approved, read with SQL from marts.cohort_member.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "manglar ask-open": {
     "operation": "manglar.askOpen",
     "bareResponse": false,
@@ -19881,7 +20443,7 @@ export const commands = {
       "manglar",
       "exportRips"
     ],
-    "pathField": null,
+    "pathField": "ripsId",
     "fields": [
       {
         "name": "source",
@@ -19889,13 +20451,6 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
-      },
-      {
-        "name": "ripsId",
-        "flag": "rips-id",
-        "kind": "string",
-        "required": true,
-        "description": ""
       },
       {
         "name": "originalText",
@@ -19909,38 +20464,105 @@ export const commands = {
         "flag": "supplement-from-clinical-history",
         "kind": "boolean",
         "required": false,
-        "description": ""
+        "description": "The supplement from clinical history."
       }
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
+        "ripsId": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+          "description": "The rips id."
+        },
         "source": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]{1,31}$",
           "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
-        },
-        "ripsId": {
-          "type": "string",
-          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
         },
         "originalText": {
           "type": "boolean",
           "description": "Return the archived JSON text of a new transaction, without supplementation."
         },
         "supplementFromClinicalHistory": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "The supplement from clinical history."
         }
       },
-      "additionalProperties": false,
       "required": [
-        "source",
-        "ripsId"
-      ]
+        "ripsId",
+        "source"
+      ],
+      "additionalProperties": false
     },
     "title": "Export rips",
     "description": "Export one RIPS transaction from the organization warehouse using the source and opaque file id. Optional supplementation fills only missing birth dates and sex from unambiguous Patient statements.",
-    "effect": "write",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar find-code": {
+    "operation": "manglar.findCode",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "findCode"
+    ],
+    "pathField": "catalog",
+    "fields": [
+      {
+        "name": "search",
+        "flag": "search",
+        "kind": "string",
+        "required": true,
+        "description": "A code or its start, dots ignored (E11, 8902, 05001), or words that must all appear in the label, case and accents ignored (consulta medicina general)."
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "How many entries to answer, 20 unless said, 50 at most."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "catalog": {
+          "type": "string",
+          "pattern": "^(cups|cie10|cie11|divipola)$",
+          "description": "The catalog: cups (procedures), cie10 and cie11 (diagnoses, Colombian tables) or divipola (municipalities)."
+        },
+        "search": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "A code or its start, dots ignored (E11, 8902, 05001), or words that must all appear in the label, case and accents ignored (consulta medicina general)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "How many entries to answer, 20 unless said, 50 at most."
+        }
+      },
+      "required": [
+        "catalog",
+        "search"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a code",
+    "description": "Find entries of a national catalog, CUPS (procedures), CIE-10 or CIE-11 (diagnoses) or DIVIPOLA (municipalities), by a code or its start (dots ignored) or by words that must all appear in the label. Answers the release it searched.",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -20091,6 +20713,43 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar get-definition": {
+    "operation": "manglar.getDefinition",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "getDefinition"
+    ],
+    "pathField": "type",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]{1,63}$",
+          "description": "The type of object, as FHIR R4 names it: Condition, Encounter, Patient."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a definition",
+    "description": "Read what one type of object carries in Arbol's definitions: its properties, the objects it links to and what every object of the type is expected to carry.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "manglar get-patient": {
     "operation": "manglar.getPatient",
     "bareResponse": true,
@@ -20191,6 +20850,34 @@ export const commands = {
     },
     "title": "Get sender",
     "description": "Read the verified organization, public key identifier, sources and permissions of this sender.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar list-definitions": {
+    "operation": "manglar.listDefinitions",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "listDefinitions"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "List definitions",
+    "description": "List the types of object Arbol's definitions name (FHIR R4 with the national RDA profiles and Arbol's layer), with the release of each.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -20516,6 +21203,339 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar list-value-set-codes": {
+    "operation": "manglar.listValueSetCodes",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "listValueSetCodes"
+    ],
+    "pathField": "valueSet",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "valueSet": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "description": "The value set, such as diabetes-diagnoses."
+        }
+      },
+      "required": [
+        "valueSet"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List value set codes",
+    "description": "Read the codes of one of the organization's value sets, each with its system and when it was added. A set nobody has decided answers no codes.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar list-value-sets": {
+    "operation": "manglar.listValueSets",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "listValueSets"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "List value sets",
+    "description": "List the organization's value sets, the codes that count for a rule, a population or a program, with how many codes each holds.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar make-statement": {
+    "operation": "manglar.makeStatement",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "makeStatement"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cohort",
+        "flag": "cohort",
+        "kind": "string",
+        "required": true,
+        "description": "The cohort it names, such as diabetes: never a version, so it outlives a change of codes."
+      },
+      {
+        "name": "patients",
+        "flag": "patients",
+        "kind": "list",
+        "required": true,
+        "description": "The people it is about, by their opaque ids."
+      },
+      {
+        "name": "says",
+        "flag": "says",
+        "kind": "string",
+        "required": true,
+        "description": "in: the person is in the cohort though no rule admitted them. out: they are not, though a rule admitted them. closed: one of the cohort's gaps is closed for them.",
+        "choices": [
+          "in",
+          "out",
+          "closed"
+        ]
+      },
+      {
+        "name": "rule",
+        "flag": "rule",
+        "kind": "string",
+        "required": false,
+        "description": "Only for closed: the measure's id whose gap it closes."
+      },
+      {
+        "name": "reason",
+        "flag": "reason",
+        "kind": "string",
+        "required": true,
+        "description": "in: missed or other. out: wrong_code, not_confirmed or other. closed: done_elsewhere, refused, contraindicated or other.",
+        "choices": [
+          "missed",
+          "wrong_code",
+          "not_confirmed",
+          "done_elsewhere",
+          "refused",
+          "contraindicated",
+          "other"
+        ]
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": true,
+        "description": "The day it starts holding."
+      },
+      {
+        "name": "until",
+        "flag": "until",
+        "kind": "string",
+        "required": false,
+        "description": "The day it stops holding; absent while it holds."
+      },
+      {
+        "name": "note",
+        "flag": "note",
+        "kind": "string",
+        "required": false,
+        "description": "Why, in the words of who says it."
+      },
+      {
+        "name": "withdraw",
+        "flag": "withdraw",
+        "kind": "boolean",
+        "required": false,
+        "description": "true takes back what was said about these people: the statement is deleted."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cohort": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "description": "The cohort it names, such as diabetes: never a version, so it outlives a change of codes."
+        },
+        "patients": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true,
+          "description": "The people it is about, by their opaque ids."
+        },
+        "says": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "in"
+            },
+            {
+              "type": "string",
+              "const": "out"
+            },
+            {
+              "type": "string",
+              "const": "closed"
+            }
+          ],
+          "description": "in: the person is in the cohort though no rule admitted them. out: they are not, though a rule admitted them. closed: one of the cohort's gaps is closed for them."
+        },
+        "rule": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "description": "Only for closed: the measure's id whose gap it closes."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "missed"
+            },
+            {
+              "type": "string",
+              "const": "wrong_code"
+            },
+            {
+              "type": "string",
+              "const": "not_confirmed"
+            },
+            {
+              "type": "string",
+              "const": "done_elsewhere"
+            },
+            {
+              "type": "string",
+              "const": "refused"
+            },
+            {
+              "type": "string",
+              "const": "contraindicated"
+            },
+            {
+              "type": "string",
+              "const": "other"
+            }
+          ],
+          "description": "in: missed or other. out: wrong_code, not_confirmed or other. closed: done_elsewhere, refused, contraindicated or other."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "The day it starts holding."
+        },
+        "until": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "The day it stops holding; absent while it holds."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Why, in the words of who says it."
+        },
+        "withdraw": {
+          "type": "boolean",
+          "description": "true takes back what was said about these people: the statement is deleted."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cohort",
+        "patients",
+        "says",
+        "reason",
+        "from"
+      ]
+    },
+    "title": "Create a statement",
+    "description": "State something about people of a cohort (up to 500), by the cohort's name, never a version. in: a member though no rule admitted them; out: not a member though a rule did, while it holds; closed: one measure's gap (rule) is closed for the months it covers, where no fact settled them. reason is a word that goes with says; until is optional. A newer statement about the same person and membership, or the same gap, replaces the older one; withdraw takes it back. Read statements with SQL from marts.cohort_statement, and a list a file carried against the cohort from marts.cohort_list_difference.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar map-codes": {
+    "operation": "manglar.mapCodes",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:queries:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "mapCodes"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "system",
+        "flag": "system",
+        "kind": "string",
+        "required": true,
+        "description": "A code system: https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS, http://loinc.org, a source catalog as urn:arbol:source:<source>:<kind>, or urn:arbol:sensitivity for the review of a code's labels."
+      },
+      {
+        "name": "codes",
+        "flag": "codes",
+        "kind": "list",
+        "required": true,
+        "description": "The source's codes, 500 at most, compared trimmed and uppercased as Manglar stores them."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "pattern": "^(https?://[^\\s]{3,200}|urn:arbol:source:[a-z][a-z0-9-]{1,31}:[a-z][a-z0-9-]{0,31}|urn:arbol:sensitivity)$",
+          "description": "A code system: https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS, http://loinc.org, a source catalog as urn:arbol:source:<source>:<kind>, or urn:arbol:sensitivity for the review of a code's labels."
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "description": "The source's codes, 500 at most, compared trimmed and uppercased as Manglar stores them."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "codes"
+      ]
+    },
+    "title": "Create a codes translation",
+    "description": "Read how the organization's people translated codes of one system, such as a source's own exam catalog, into CUPS or LOINC: each decision with its state. Only a confirmed translation counts; a code with none has never been mapped, and nothing is derived.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "manglar record-code-maps": {
     "operation": "manglar.recordCodeMaps",
     "bareResponse": true,
@@ -20727,7 +21747,7 @@ export const commands = {
       ]
     },
     "title": "Create a decisions rule",
-    "description": "Record rules of a rule set: the family that reads each one (due, open, complete or the organization's own) and its parameters. A rule whose results a process acts on takes effect only in a version a person approved. A change is a new version; inactive retires the rule.",
+    "description": "Record rules of a rule set: the family that reads each one (due, open, complete or the organization's own) and its parameters. A rule whose results a process acts on takes effect only in a version a person approved. A change is a new version; inactive retires the rule. A cohort's version is a rule set with one rule of the family member (who belongs) and any of the family measure (what is counted); their parameters are checked here.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -20929,6 +21949,13 @@ export const commands = {
         "kind": "string",
         "required": true,
         "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+      },
+      {
+        "name": "maxRows",
+        "flag": "max-rows",
+        "kind": "integer",
+        "required": false,
+        "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large."
       }
     ],
     "inputSchema": {
@@ -21009,6 +22036,12 @@ export const commands = {
           },
           "additionalProperties": false,
           "description": "The value of each {name:Type} parameter of the SQL."
+        },
+        "maxRows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large."
         }
       },
       "additionalProperties": false,
@@ -21017,7 +22050,7 @@ export const commands = {
       ]
     },
     "title": "Create a sql",
-    "description": "Ask the organization's warehouse anything in SQL: one SELECT over raw.original (every record a source sent, whole), raw.extraction, core (objects, patients, decisions, definitions), marts (charts, events, coverage periods, completeness, freshness, text) and ref (FHIR's and Arbol's definitions). Values go in parameters as {name:Type}, never in the text. Only the organization's rows exist for the query. Up to 30 seconds and 100,000 rows: past a limit the query fails instead of answering part of its rows.",
+    "description": "Ask the organization's warehouse anything in SQL: one SELECT over raw.original (every record a source sent, whole), raw.extraction, core (objects, patients, decisions, definitions), marts (charts, events, coverage periods, completeness, freshness, text) and ref (FHIR's and Arbol's definitions). Values go in parameters as {name:Type}, never in the text; {organization_id:String} is bound by Manglar to the organization's own id, so a query can filter by it before it joins, and is never sent. Only the organization's rows exist for the query. Up to 30 seconds and 100,000 rows: past a limit the query fails instead of answering part of its rows, unless maxRows asks for the first rows and a truncated flag.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -21552,6 +22585,218 @@ export const commands = {
     },
     "title": "Create a rip",
     "description": "Submit an array of RIPS transactions for the authorized source. Manglar preserves every original field and projects clinical and billing objects. Retry the same batch with the same idempotency key. The receipt lists the opaque ids used for export.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar take-cut": {
+    "operation": "manglar.takeCut",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "takeCut"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "version",
+        "flag": "version",
+        "kind": "string",
+        "required": true,
+        "description": "The approved version the cut reads, such as hypertension-v2."
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": true,
+        "description": "The period's first month."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": true,
+        "description": "The period's last month. Results are read for it; a baseline's period is one month."
+      },
+      {
+        "name": "kind",
+        "flag": "kind",
+        "kind": "string",
+        "required": true,
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count.",
+        "choices": [
+          "baseline",
+          "period",
+          "report",
+          "stated"
+        ]
+      },
+      {
+        "name": "contract",
+        "flag": "contract",
+        "kind": "string",
+        "required": false,
+        "description": "The contract it is reported for, by Ambar's id."
+      },
+      {
+        "name": "populationFiles",
+        "flag": "population-files",
+        "kind": "list",
+        "required": false,
+        "description": "The contract's population files that counted, by their ids."
+      },
+      {
+        "name": "replaces",
+        "flag": "replaces",
+        "kind": "string",
+        "required": false,
+        "description": "The cut of the same version and period this one corrects."
+      },
+      {
+        "name": "note",
+        "flag": "note",
+        "kind": "string",
+        "required": false,
+        "description": "Why it was taken, in the words of who took it."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{2,63}$",
+          "description": "The approved version the cut reads, such as hypertension-v2."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+          "description": "The period's first month."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+          "description": "The period's last month. Results are read for it; a baseline's period is one month."
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "baseline"
+            },
+            {
+              "type": "string",
+              "const": "period"
+            },
+            {
+              "type": "string",
+              "const": "report"
+            },
+            {
+              "type": "string",
+              "const": "stated"
+            }
+          ],
+          "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+        },
+        "contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "The contract it is reported for, by Ambar's id."
+        },
+        "populationFiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 24,
+          "description": "The contract's population files that counted, by their ids."
+        },
+        "replaces": {
+          "type": "string",
+          "pattern": "^cut-[0-9a-f]{32}$",
+          "description": "The cut of the same version and period this one corrects."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Why it was taken, in the words of who took it."
+        },
+        "stated": {
+          "type": "object",
+          "required": [
+            "by",
+            "members"
+          ],
+          "properties": {
+            "by": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Who gave the figure: the technical note, the payer."
+            },
+            "members": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "indicators": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "numerator": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000
+                  },
+                  "denominator": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 30
+            }
+          },
+          "additionalProperties": false,
+          "description": "Only for kind stated: the figure as its author gave it."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "from",
+        "to",
+        "kind"
+      ]
+    },
+    "title": "Create a cut",
+    "description": "Take a cut of a cohort's approved version for a period: its members (up to 500,000) and each measure's figures in the period's last month, kept as they are now and never edited. kind is baseline (one month), period, report, or stated (a figure somebody gave without its people, in stated). A correction names the cut it replaces, of the same version and period. Taken again on the same data by the same person it answers the same cut. Read cuts with SQL from marts.cohort_cut, marts.cohort_cut_indicator, marts.cohort_cut_member and marts.cohort_cut_difference.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -32719,7 +33964,7 @@ export const commands = {
     },
     "title": "Search Knowledge",
     "description": "Find the passages that best answer `q` in the organization's searchable documents, best first. `agentId` searches exactly what that Agent can find; `knowledgeDocumentIds` limits the search to those documents. Paused, deleted and not-yet-indexed documents are never searched. Read a whole document with `get_knowledge_document` and `expand=content`.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -51451,6 +52696,93 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarAskMemberBody": {
+    "type": "object",
+    "required": [
+      "admits"
+    ],
+    "properties": {
+      "admits": {
+        "type": "object",
+        "required": [
+          "system",
+          "codes"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z]{1,63}$",
+              "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "additionalProperties": false,
+        "description": "The facts that admit: a system, its codes and the types that count (Condition when absent)."
+      },
+      "times": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "description": "On how many distinct days. 1 when absent."
+      },
+      "withinDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3650,
+        "description": "Within how many days of each other, when times > 1."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "female"
+          },
+          {
+            "type": "string",
+            "const": "male"
+          }
+        ]
+      },
+      "ageFrom": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 130
+      },
+      "ageTo": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 130
+      },
+      "asOf": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The Bogotá day to answer for; today when absent."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarAskOpenBody": {
     "type": "object",
     "required": [
@@ -51863,6 +53195,73 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarCatalogEntry": {
+    "type": "object",
+    "required": [
+      "code",
+      "label",
+      "parent",
+      "kind",
+      "enabled"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The code as the catalog writes it."
+      },
+      "label": {
+        "type": "string",
+        "description": "Its name in the catalog."
+      },
+      "parent": {
+        "type": "string",
+        "description": "The code it belongs to, such as a CIE-10 category; '' when none."
+      },
+      "kind": {
+        "type": "string",
+        "description": "The catalog's own kind of entry; '' when it names none."
+      },
+      "enabled": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether the catalog has it in force; null when the catalog does not say."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCodeFinding": {
+    "type": "object",
+    "required": [
+      "catalog",
+      "version",
+      "entries"
+    ],
+    "properties": {
+      "catalog": {
+        "type": "string",
+        "pattern": "^(cups|cie10|cie11|divipola)$",
+        "description": "The catalog: cups (procedures), cie10 and cie11 (diagnoses, Colombian tables) or divipola (municipalities)."
+      },
+      "version": {
+        "type": "string",
+        "description": "The release searched, as its publisher names it; '' when none is loaded."
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCatalogEntry"
+        },
+        "description": "The code itself first, then the shortest codes."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarCodeMap": {
     "type": "object",
     "required": [
@@ -51940,6 +53339,62 @@ export const schemaComponents = {
         },
         "minItems": 1,
         "maxItems": 1000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCodeTranslation": {
+    "type": "object",
+    "required": [
+      "sourceCode",
+      "targetSystem",
+      "targetCode",
+      "state",
+      "decidedAt"
+    ],
+    "properties": {
+      "sourceCode": {
+        "type": "string"
+      },
+      "targetSystem": {
+        "type": "string",
+        "description": "The system it translates into, such as CUPS or LOINC."
+      },
+      "targetCode": {
+        "type": "string",
+        "description": "The code in that system; '' when it has no equivalent."
+      },
+      "state": {
+        "enum": [
+          "proposed",
+          "confirmed",
+          "no_equivalent"
+        ],
+        "description": "Only confirmed translates; proposed waits for a person; no_equivalent was reviewed and has none."
+      },
+      "decidedAt": {
+        "type": "string",
+        "description": "When it was decided, in UTC."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCodeTranslations": {
+    "type": "object",
+    "required": [
+      "system",
+      "translations"
+    ],
+    "properties": {
+      "system": {
+        "type": "string"
+      },
+      "translations": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCodeTranslation"
+        },
+        "description": "Every decision but a rejected one; a code with none has never been mapped."
       }
     },
     "additionalProperties": false
@@ -52033,6 +53488,403 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "ManglarCutIndicator": {
+    "type": "object",
+    "required": [
+      "ruleId",
+      "label",
+      "kind",
+      "numerator",
+      "denominator",
+      "noDatum",
+      "notApplicable",
+      "closedByStatement"
+    ],
+    "properties": {
+      "ruleId": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string"
+      },
+      "numerator": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "denominator": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "noDatum": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "notApplicable": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "closedByStatement": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCutInput": {
+    "type": "object",
+    "required": [
+      "version",
+      "from",
+      "to",
+      "kind"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{2,63}$",
+        "description": "The approved version the cut reads, such as hypertension-v2."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+        "description": "The period's first month."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+        "description": "The period's last month. Results are read for it; a baseline's period is one month."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "baseline"
+          },
+          {
+            "type": "string",
+            "const": "period"
+          },
+          {
+            "type": "string",
+            "const": "report"
+          },
+          {
+            "type": "string",
+            "const": "stated"
+          }
+        ],
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+      },
+      "contract": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "The contract it is reported for, by Ambar's id."
+      },
+      "populationFiles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "maxItems": 24,
+        "description": "The contract's population files that counted, by their ids."
+      },
+      "replaces": {
+        "type": "string",
+        "pattern": "^cut-[0-9a-f]{32}$",
+        "description": "The cut of the same version and period this one corrects."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "Why it was taken, in the words of who took it."
+      },
+      "stated": {
+        "type": "object",
+        "required": [
+          "by",
+          "members"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Who gave the figure: the technical note, the payer."
+          },
+          "members": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "numerator": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000000
+                },
+                "denominator": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000000
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          }
+        },
+        "additionalProperties": false,
+        "description": "Only for kind stated: the figure as its author gave it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCutNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/cut-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "CUT_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarCutReceipt": {
+    "type": "object",
+    "required": [
+      "cut",
+      "version",
+      "from",
+      "to",
+      "kind",
+      "sequence",
+      "members",
+      "pages",
+      "indicators"
+    ],
+    "properties": {
+      "cut": {
+        "type": "string",
+        "pattern": "^cut-[0-9a-f]{32}$",
+        "description": "A cut's id, as POST /v1/cuts answered it."
+      },
+      "version": {
+        "type": "string"
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+        "description": "A calendar month, as YYYY-MM."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+        "description": "A calendar month, as YYYY-MM."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "baseline"
+          },
+          {
+            "type": "string",
+            "const": "period"
+          },
+          {
+            "type": "string",
+            "const": "report"
+          },
+          {
+            "type": "string",
+            "const": "stated"
+          }
+        ],
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+      },
+      "sequence": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The last inbox batch the reading rests on: its knowledge."
+      },
+      "members": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "pages": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "indicators": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCutIndicator"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCutTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/cut-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "CUT_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarDefinition": {
+    "type": "object",
+    "required": [
+      "type",
+      "fhirVersion",
+      "arbolVersion",
+      "fields",
+      "choices",
+      "links",
+      "expected",
+      "members"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,63}$",
+        "description": "The type of object, as FHIR R4 names it: Condition, Encounter, Patient."
+      },
+      "fhirVersion": {
+        "type": "string"
+      },
+      "arbolVersion": {
+        "type": "string",
+        "description": "The release of Arbol's layer."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Its properties, besides the members every object has."
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Properties FHIR lets take one of several types."
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The objects it points to."
+      },
+      "expected": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What every object of the type is expected to carry."
+      },
+      "members": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What every object of any type may carry."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarDefinitionList": {
+    "type": "object",
+    "required": [
+      "fhirVersion",
+      "arbolVersion",
+      "types"
+    ],
+    "properties": {
+      "fhirVersion": {
+        "type": "string"
+      },
+      "arbolVersion": {
+        "type": "string"
+      },
+      "types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]{1,63}$",
+          "description": "The type of object, as FHIR R4 names it: Condition, Encounter, Patient."
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarDefinitionNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/definition-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "DEFINITION_NOT_FOUND"
+          }
+        }
+      }
+    ]
   },
   "ManglarDocumentInvalidProblem": {
     "allOf": [
@@ -52262,32 +54114,6 @@ export const schemaComponents = {
         },
         "minItems": 1,
         "maxItems": 1000
-      }
-    },
-    "additionalProperties": false
-  },
-  "ManglarExportRipsBody": {
-    "type": "object",
-    "required": [
-      "source",
-      "ripsId"
-    ],
-    "properties": {
-      "source": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9-]{1,31}$",
-        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
-      },
-      "ripsId": {
-        "type": "string",
-        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
-      },
-      "originalText": {
-        "type": "boolean",
-        "description": "Return the archived JSON text of a new transaction, without supplementation."
-      },
-      "supplementFromClinicalHistory": {
-        "type": "boolean"
       }
     },
     "additionalProperties": false
@@ -52794,6 +54620,101 @@ export const schemaComponents = {
         }
       }
     ]
+  },
+  "ManglarMapCodesBody": {
+    "type": "object",
+    "required": [
+      "system",
+      "codes"
+    ],
+    "properties": {
+      "system": {
+        "type": "string",
+        "pattern": "^(https?://[^\\s]{3,200}|urn:arbol:source:[a-z][a-z0-9-]{1,31}:[a-z][a-z0-9-]{0,31}|urn:arbol:sensitivity)$",
+        "description": "A code system: https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS, http://loinc.org, a source catalog as urn:arbol:source:<source>:<kind>, or urn:arbol:sensitivity for the review of a code's labels."
+      },
+      "codes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "minItems": 1,
+        "maxItems": 500,
+        "description": "The source's codes, 500 at most, compared trimmed and uppercased as Manglar stores them."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarMemberAnswer": {
+    "type": "object",
+    "required": [
+      "total",
+      "people"
+    ],
+    "properties": {
+      "total": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many people the rule admits up to the asked day."
+      },
+      "people": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarMemberPerson"
+        },
+        "description": "The latest entries, at most 200."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarMemberPerson": {
+    "type": "object",
+    "required": [
+      "patientId",
+      "enteredOn",
+      "facts",
+      "lastOn",
+      "sex",
+      "ageAtEntry"
+    ],
+    "properties": {
+      "patientId": {
+        "type": "string",
+        "description": "The opaque id kept for the person."
+      },
+      "enteredOn": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      },
+      "facts": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many admitting facts up to the asked day."
+      },
+      "lastOn": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "A calendar day in Bogotá time, as YYYY-MM-DD."
+      },
+      "sex": {
+        "type": "string",
+        "description": "As the person was registered; empty when unknown."
+      },
+      "ageAtEntry": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
   },
   "ManglarObjectRecord": {
     "type": "object",
@@ -53676,6 +55597,27 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarPeriodInvalidProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/period-invalid"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "PERIOD_INVALID"
+          }
+        }
+      }
+    ]
+  },
   "ManglarProblem": {
     "type": "object",
     "required": [
@@ -54408,6 +56350,12 @@ export const schemaComponents = {
         },
         "additionalProperties": false,
         "description": "The value of each {name:Type} parameter of the SQL."
+      },
+      "maxRows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000,
+        "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large."
       }
     },
     "additionalProperties": false
@@ -54644,6 +56592,10 @@ export const schemaComponents = {
       "rowCount": {
         "type": "integer",
         "minimum": 0
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "Present when maxRows was given: whether rows past it were left out."
       }
     },
     "additionalProperties": false
@@ -54683,6 +56635,147 @@ export const schemaComponents = {
       "sizeBytes": {
         "type": "integer",
         "minimum": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarStatementInput": {
+    "type": "object",
+    "required": [
+      "cohort",
+      "patients",
+      "says",
+      "reason",
+      "from"
+    ],
+    "properties": {
+      "cohort": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The cohort it names, such as diabetes: never a version, so it outlives a change of codes."
+      },
+      "patients": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "minItems": 1,
+        "maxItems": 500,
+        "uniqueItems": true,
+        "description": "The people it is about, by their opaque ids."
+      },
+      "says": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "in"
+          },
+          {
+            "type": "string",
+            "const": "out"
+          },
+          {
+            "type": "string",
+            "const": "closed"
+          }
+        ],
+        "description": "in: the person is in the cohort though no rule admitted them. out: they are not, though a rule admitted them. closed: one of the cohort's gaps is closed for them."
+      },
+      "rule": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "Only for closed: the measure's id whose gap it closes."
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "missed"
+          },
+          {
+            "type": "string",
+            "const": "wrong_code"
+          },
+          {
+            "type": "string",
+            "const": "not_confirmed"
+          },
+          {
+            "type": "string",
+            "const": "done_elsewhere"
+          },
+          {
+            "type": "string",
+            "const": "refused"
+          },
+          {
+            "type": "string",
+            "const": "contraindicated"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          }
+        ],
+        "description": "in: missed or other. out: wrong_code, not_confirmed or other. closed: done_elsewhere, refused, contraindicated or other."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "The day it starts holding."
+      },
+      "until": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "The day it stops holding; absent while it holds."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "Why, in the words of who says it."
+      },
+      "withdraw": {
+        "type": "boolean",
+        "description": "true takes back what was said about these people: the statement is deleted."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarStatementInvalidProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/statement-invalid"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "STATEMENT_INVALID"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarStatementReceipt": {
+    "type": "object",
+    "required": [
+      "statements"
+    ],
+    "properties": {
+      "statements": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^st-[0-9a-f]{32}$"
+        },
+        "description": "Each person's statement id, in the order of patients."
       }
     },
     "additionalProperties": false
@@ -55212,6 +57305,32 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarValueSetCodes": {
+    "type": "object",
+    "required": [
+      "valueSet",
+      "codes",
+      "truncated"
+    ],
+    "properties": {
+      "valueSet": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The value set, such as diabetes-diagnoses."
+      },
+      "codes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarValueSetMember"
+        }
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "true when the set holds more than 5000 codes."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarValueSetCodesBatch": {
     "type": "object",
     "required": [
@@ -55234,6 +57353,82 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "ManglarValueSetList": {
+    "type": "object",
+    "required": [
+      "valueSets"
+    ],
+    "properties": {
+      "valueSets": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarValueSetSize"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarValueSetMember": {
+    "type": "object",
+    "required": [
+      "system",
+      "code",
+      "decidedAt"
+    ],
+    "properties": {
+      "system": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "decidedAt": {
+        "type": "string",
+        "description": "When it was added, in UTC."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarValueSetSize": {
+    "type": "object",
+    "required": [
+      "valueSet",
+      "codes"
+    ],
+    "properties": {
+      "valueSet": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The value set, such as diabetes-diagnoses."
+      },
+      "codes": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarVersionNotApprovedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/version-not-approved"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "VERSION_NOT_APPROVED"
+          }
+        }
+      }
+    ]
   },
   "RaizAddressInUseProblem": {
     "allOf": [
@@ -77928,74 +80123,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "RaizSearchKnowledgeBody": {
-    "type": "object",
-    "required": [],
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 20,
-        "description": "Maximum items returned in one page. Defaults to 8; larger reads require another cursor.",
-        "default": 8
-      },
-      "agentId": {
-        "type": "string",
-        "description": "Search only the documents this Agent consults, as the Agent would.",
-        "examples": [
-          "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
-        ],
-        "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
-      },
-      "knowledgeDocumentIds": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "description": "Knowledge document id.",
-          "examples": [
-            "kdc_01m45h8q2rf3t9w6y7z0b1c2d3"
-          ],
-          "pattern": "^(?:kdc_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))|(?:con)_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
-        },
-        "description": "Search only these documents (intersected with the Agent's, when both are given).",
-        "maxItems": 100,
-        "minItems": 1,
-        "uniqueItems": true
-      },
-      "q": {
-        "type": "string",
-        "description": "What to look for, in a few words.",
-        "maxLength": 500,
-        "minLength": 2
-      },
-      "query": {
-        "type": "string",
-        "maxLength": 500,
-        "minLength": 2,
-        "deprecated": true,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
-      }
-    },
-    "additionalProperties": false
-  },
   "RaizSendDailyReportResult": {
     "type": "object",
     "required": [
@@ -81964,1687 +84091,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "GmedicAgendasPage": {
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "id"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]{0,14}$"
-            },
-            "key": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "name": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "category": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,14}$"
-                    },
-                    "name": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "label": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "value": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "active": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "service": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "branchOffice": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "selfServiceEnabled": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "selfServiceAllowCancel": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "selfServiceAllowReschedule": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "configId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "additionalProperties": false
-        },
-        "description": "Items admitted by this resource contract within the verified organization."
-      },
-      "object": {
-        "type": "string",
-        "const": "list",
-        "description": "Discriminator for a resource list response."
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/GmedicPageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    },
-    "additionalProperties": false
-  },
-  "GmedicAppointmentNotFoundProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/appointment-not-found"
-          },
-          "status": {
-            "const": 404
-          },
-          "code": {
-            "const": "APPOINTMENT_NOT_FOUND"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicAppointmentsPage": {
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "id"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]{0,14}$"
-            },
-            "key": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "createdAt": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "creationDate": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `createdAt`. Answered until 2027-01-28."
-            },
-            "updatedAt": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "modificationDate": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `updatedAt`. Answered until 2027-01-28."
-            },
-            "title": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "description": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "allDay": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "block": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "readOnly": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "startsAt": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "endsAt": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "startDate": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-            },
-            "endDate": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
-            },
-            "desiredDate": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "opportunityIndicator": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainAttendantId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainAttendantName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainAttendantIdentification": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainAttendantDocumentType": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,14}$"
-                    },
-                    "name": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "label": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "value": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainAttendantPhone": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainAttendantMobile": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainAttendantEmail": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "appointmentColor": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,14}$"
-                    },
-                    "name": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "label": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "value": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "status": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,14}$"
-                    },
-                    "name": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "label": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "value": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "state": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,14}$"
-                    },
-                    "name": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "label": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "value": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `status`. Answered until 2027-01-28."
-            },
-            "rejectReason": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,14}$"
-                    },
-                    "name": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "label": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "value": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 20000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "modality": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000,
-                  "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown."
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "videocallProvider": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "meetURL": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "agendaId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "agendaName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "selfServiceAllowCancel": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "selfServiceAllowReschedule": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "branchOffice": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "location": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "service": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "serviceId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "authorization": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "medicalAuthorizationId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "authorizationSessions": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "currentSessions": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "entidad": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "invoice": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "userType": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "cupCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "cupName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainDiagnosticCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "mainDiagnosticName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "consultationPurposeId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "consultationPurposeCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "consultationPurposeName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "externalCauseId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "externalCauseCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "externalCauseName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "medicalServiceId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "medicalServiceCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "medicalServiceName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "servicesGroupId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "servicesGroupCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "servicesGroupName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "serviceModalityId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "serviceModalityCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "serviceModalityName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "viaEntryId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "viaEntryCode": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "viaEntryName": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "userObjectId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "personCreator": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "date": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-            },
-            "time": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 20000
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
-            }
-          },
-          "additionalProperties": false
-        },
-        "description": "Items admitted by this resource contract within the verified organization."
-      },
-      "object": {
-        "type": "string",
-        "const": "list",
-        "description": "Discriminator for a resource list response."
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/GmedicPageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    },
-    "additionalProperties": false
-  },
-  "GmedicCatalogSearchIncompleteProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/catalog-search-incomplete"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "CATALOG_SEARCH_INCOMPLETE"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicConnectionNotFoundProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/connection-not-found"
-          },
-          "status": {
-            "const": 404
-          },
-          "code": {
-            "const": "CONNECTION_NOT_FOUND"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicForbiddenProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "FORBIDDEN"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicInternalErrorProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
-          },
-          "status": {
-            "const": 500
-          },
-          "code": {
-            "const": "INTERNAL_ERROR"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicInvalidInputProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_INPUT"
-          },
-          "errors": {
-            "type": "array",
-            "maxItems": 10,
-            "items": {
-              "type": "object",
-              "required": [
-                "pointer",
-                "detail"
-              ],
-              "properties": {
-                "pointer": {
-                  "type": "string",
-                  "maxLength": 256
-                },
-                "detail": {
-                  "type": "string",
-                  "maxLength": 256
-                },
-                "code": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    ]
-  },
-  "GmedicNotConfiguredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/not-configured"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "NOT_CONFIGURED"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicOutcomeUnknownProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
-          },
-          "status": {
-            "const": 502
-          },
-          "code": {
-            "const": "OUTCOME_UNKNOWN"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicPageInfo": {
-    "type": "object",
-    "required": [
-      "hasNextPage",
-      "hasPreviousPage",
-      "nextCursor",
-      "previousCursor"
-    ],
-    "properties": {
-      "hasNextPage": {
-        "type": "boolean",
-        "description": "Whether a later page exists in the current ordering."
-      },
-      "hasPreviousPage": {
-        "type": "boolean",
-        "description": "Whether an earlier page exists in the current ordering."
-      },
-      "nextCursor": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Opaque cursor for the next page, or null when there is none."
-      },
-      "previousCursor": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Opaque cursor for the previous page, or null when there is none."
-      }
-    },
-    "additionalProperties": false
-  },
-  "GmedicProblem": {
-    "type": "object",
-    "required": [
-      "type",
-      "status",
-      "title",
-      "code"
-    ],
-    "properties": {
-      "type": {
-        "type": "string",
-        "format": "uri"
-      },
-      "title": {
-        "type": "string"
-      },
-      "status": {
-        "type": "integer",
-        "minimum": 400,
-        "maximum": 599
-      },
-      "code": {
-        "type": "string"
-      },
-      "detail": {
-        "type": "string"
-      },
-      "instance": {
-        "type": "string",
-        "format": "uri-reference"
-      }
-    }
-  },
-  "GmedicProviderAccessRejectedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/provider-access-rejected"
-          },
-          "status": {
-            "const": 502
-          },
-          "code": {
-            "const": "PROVIDER_ACCESS_REJECTED"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicProviderInputRejectedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/provider-input-rejected"
-          },
-          "status": {
-            "const": 422
-          },
-          "code": {
-            "const": "PROVIDER_INPUT_REJECTED"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicProviderResponseInvalidProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/provider-response-invalid"
-          },
-          "status": {
-            "const": 502
-          },
-          "code": {
-            "const": "PROVIDER_RESPONSE_INVALID"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicProviderUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/provider-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "PROVIDER_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicRateLimitedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
-          },
-          "status": {
-            "const": 429
-          },
-          "code": {
-            "const": "RATE_LIMITED"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicRecordNotFoundProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/gmedic/record-not-found"
-          },
-          "status": {
-            "const": 404
-          },
-          "code": {
-            "const": "RECORD_NOT_FOUND"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicUnauthorizedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
-          },
-          "status": {
-            "const": 401
-          },
-          "code": {
-            "const": "UNAUTHORIZED"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicUpstreamTimeoutProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
-          },
-          "status": {
-            "const": 504
-          },
-          "code": {
-            "const": "UPSTREAM_TIMEOUT"
-          }
-        }
-      }
-    ]
-  },
-  "GmedicUpstreamUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/GmedicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "UPSTREAM_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
   "AdresAdresResponseUnrecognizedProblem": {
     "allOf": [
       {
@@ -84484,6 +84930,1131 @@ export const schemaComponents = {
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaAccountMismatchProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/account-mismatch"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "ACCOUNT_MISMATCH"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaCaptchaPausedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/captcha-paused"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "CAPTCHA_PAUSED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaCaptchaRequiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/captcha-required"
+          },
+          "status": {
+            "const": 428
+          },
+          "code": {
+            "const": "CAPTCHA_REQUIRED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaCaptchaUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/captcha-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "CAPTCHA_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaConnectionNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/connection-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "CONNECTION_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaGetProviderResult": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "branch"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^[0-9]{1,20}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "branch": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false,
+    "title": "AXA provider"
+  },
+  "AxxaInternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaInvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "AxxaLoginCooldownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/login-cooldown"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "LOGIN_COOLDOWN"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaLoginRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/login-rejected"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "LOGIN_REJECTED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaLookupAuthorizationsBody": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,30}$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AxxaLookupAuthorizationsResult": {
+    "type": "object",
+    "required": [
+      "authorizations",
+      "beneficiary"
+    ],
+    "properties": {
+      "authorizations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "authorizationNumber",
+            "requestNumber",
+            "requestedAt",
+            "authorizedAt",
+            "product",
+            "services",
+            "diagnosis"
+          ],
+          "properties": {
+            "authorizationNumber": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "requestNumber": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "requestedAt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Date as displayed by AXA; no timezone is inferred."
+            },
+            "authorizedAt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Date as displayed by AXA; no timezone is inferred."
+            },
+            "product": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "services": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "description"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 100
+            },
+            "diagnosis": {
+              "type": "object",
+              "required": [
+                "code",
+                "description"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
+      },
+      "beneficiary": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "name",
+              "documentNumber"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "documentNumber": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{1,30}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false,
+    "description": "Only an empty authorizations array confirms no matches. Provider failures are errors."
+  },
+  "AxxaLookupCoverageBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceType",
+      "cupsCode"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,30}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ]
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "outpatient"
+          },
+          {
+            "type": "string",
+            "const": "emergency"
+          },
+          {
+            "type": "string",
+            "const": "laboratory"
+          },
+          {
+            "type": "string",
+            "const": "therapy"
+          },
+          {
+            "type": "string",
+            "const": "radiology"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          }
+        ]
+      },
+      "contractNumber": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+      },
+      "cupsCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z-]{3,20}$",
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AxxaLookupCoverageResult": {
+    "type": "object",
+    "required": [
+      "status",
+      "plans",
+      "selectedPlan",
+      "service",
+      "voucher",
+      "validationMessages"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "found"
+          },
+          {
+            "type": "string",
+            "const": "service_not_found"
+          },
+          {
+            "type": "string",
+            "const": "plan_required"
+          },
+          {
+            "type": "string",
+            "const": "plan_restricted"
+          },
+          {
+            "type": "string",
+            "const": "validation_required"
+          }
+        ],
+        "description": "found: the service exists in this category. service_not_found: this category does not list that code; another category may. plan_required: name one of the plans. plan_restricted: AXA offers no service search on this plan, see its notice. validation_required: see the messages."
+      },
+      "plans": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "contractNumber",
+            "notice"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contractNumber": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "notice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
+      },
+      "selectedPlan": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "name",
+              "contractNumber",
+              "notice"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "contractNumber": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "notice": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "cupsCode",
+              "description",
+              "affiliateCovered",
+              "providerCovered",
+              "authorizationRequired"
+            ],
+            "properties": {
+              "cupsCode": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "affiliateCovered": {
+                "type": "boolean",
+                "description": "Whether the person's plan covers it."
+              },
+              "providerCovered": {
+                "type": "boolean",
+                "description": "Whether this provider has an agreement for it."
+              },
+              "authorizationRequired": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Null when AXA answers that it does not apply."
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "voucher": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "status",
+              "amount"
+            ],
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "quoted"
+                  },
+                  {
+                    "type": "string",
+                    "const": "not_enabled"
+                  },
+                  {
+                    "type": "string",
+                    "const": "unavailable"
+                  }
+                ],
+                "description": "quoted: AXA stated an amount. not_enabled: AXA reports no voucher for this service. unavailable: AXA did not answer, which says nothing about the amount."
+              },
+              "amount": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "COP. AXA's quote at this moment for this service: not a balance and not proof of payment."
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Read only when both coverages hold."
+      },
+      "validationMessages": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "maxItems": 20
+      }
+    },
+    "additionalProperties": false,
+    "description": "AXA's answer for one exact service, in one service category. Affiliation, coverage, authorization and the voucher are separate facts, and none confirms an appointment."
+  },
+  "AxxaLookupEligibilityBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceType"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,30}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ]
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "outpatient"
+          },
+          {
+            "type": "string",
+            "const": "emergency"
+          },
+          {
+            "type": "string",
+            "const": "laboratory"
+          },
+          {
+            "type": "string",
+            "const": "therapy"
+          },
+          {
+            "type": "string",
+            "const": "radiology"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          }
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AxxaLookupEligibilityResult": {
+    "type": "object",
+    "required": [
+      "status",
+      "plans",
+      "validationMessages"
+    ],
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "plans_found"
+          },
+          {
+            "type": "string",
+            "const": "validation_required"
+          }
+        ]
+      },
+      "plans": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "contractNumber",
+            "notice"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "contractNumber": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "notice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 100
+      },
+      "validationMessages": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "maxItems": 20
+      }
+    },
+    "additionalProperties": false,
+    "description": "Observed plan/validation result for this service category. This does not establish coverage for a CUPS, active authorization, or a voucher amount."
+  },
+  "AxxaNotConfiguredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/not-configured"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "NOT_CONFIGURED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaPortalChangedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/portal-changed"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PORTAL_CHANGED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaPortalUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/portal-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "PORTAL_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaProblem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
+  },
+  "AxxaRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaRequestTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "REQUEST_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaSessionBusyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/session-busy"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "SESSION_BUSY"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaSessionRequiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/session-required"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "SESSION_REQUIRED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaUnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaUnsupportedMediaTypeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_MEDIA_TYPE"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaUpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
+  "AxxaUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
       },
       {
         "type": "object",
@@ -90251,165 +91822,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "OficlinicSearchBookingSlotsBody": {
-    "type": "object",
-    "required": [
-      "payerId",
-      "serviceId",
-      "programId",
-      "attentionTypeId"
-    ],
-    "properties": {
-      "payerId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A payer id from listPayers."
-      },
-      "serviceId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A service id, such as one searchServices answers."
-      },
-      "programId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "A program id from listCatalog (kind program)."
-      },
-      "attentionTypeId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "An attention type id the program lists in listCatalog (kind program), with bookable true."
-      },
-      "professionalIds": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A professional id an earlier search or list answered."
-        },
-        "maxItems": 20,
-        "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
-        "default": []
-      },
-      "roomIds": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A room id an earlier search or list answered."
-        },
-        "maxItems": 20,
-        "description": "Only these rooms, such as the rooms of one site. Empty, the default, searches every room.",
-        "default": []
-      },
-      "from": {
-        "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The first day to search, YYYY-MM-DD in Colombia. Today when absent or in the past."
-      },
-      "to": {
-        "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-        "description": "The last day to search, YYYY-MM-DD, not before from. Open when absent. The same day as from searches one day."
-      },
-      "slotsPerRoom": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 20,
-        "description": "The most slots answered for each room, nearest first.",
-        "default": 3
-      }
-    },
-    "additionalProperties": false
-  },
-  "OficlinicSearchServicesBody": {
-    "type": "object",
-    "required": [],
-    "properties": {
-      "q": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 200,
-        "description": "Free text: a service name in Spanish, words of it, or a provider id, code or CUPS code. Without it, the filtered services are listed in the provider's order."
-      },
-      "excludeTerms": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 60
-        },
-        "maxItems": 20,
-        "description": "Hard exclusions: a service whose name or CUPS description has a word starting with any of these terms (accents ignored) is never answered.",
-        "default": []
-      },
-      "excludeServiceIds": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "A service id to exclude."
-        },
-        "maxItems": 100,
-        "description": "Hard exclusions by service id.",
-        "default": []
-      },
-      "active": {
-        "type": "boolean",
-        "description": "Only services whose master-catalog active flag is this value."
-      },
-      "professionalId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional."
-      },
-      "specialty": {
-        "type": "string",
-        "minLength": 2,
-        "maxLength": 80,
-        "description": "Only services configured for an active professional whose specialty contains these words (accents ignored)."
-      },
-      "configuredOnly": {
-        "type": "boolean",
-        "description": "true (the default) keeps services configured for at least one active professional; false searches the whole master catalog.",
-        "default": true
-      },
-      "includeRelated": {
-        "type": "boolean",
-        "description": "Also answer, below every direct match, services configured for active professionals whose specialty matches q, marked related_specialty. Not a claim of clinical equivalence.",
-        "default": false
-      },
-      "cursor": {
-        "type": "string",
-        "minLength": 4,
-        "maxLength": 192,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 50,
-        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
-        "default": 10
-      }
-    },
-    "additionalProperties": false
-  },
   "OficlinicSelectionExpiredProblem": {
     "allOf": [
       {
@@ -92923,18 +94335,6 @@ export const schemaComponents = {
         }
       }
     ]
-  },
-  "SaludTotalDownloadAuthorizationDocumentBody": {
-    "type": "object",
-    "required": [],
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
-        "pattern": "^[0-9A-Za-z_]{1,64}$"
-      }
-    },
-    "additionalProperties": false
   },
   "SaludTotalForbiddenProblem": {
     "allOf": [
@@ -100639,63 +102039,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "VisoftLookupAvailabilityBody": {
-    "type": "object",
-    "required": [
-      "contractCode",
-      "serviceCode",
-      "from"
-    ],
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "agencyCode": {
-        "type": "string",
-        "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
-      },
-      "contractCode": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 40,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The contract, by the code integrations.visoft.contracts.list answers."
-      },
-      "serviceCode": {
-        "type": "string",
-        "minLength": 3,
-        "maxLength": 60,
-        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
-        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
-      },
-      "from": {
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-        "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
-      },
-      "professionalId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 40,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
-      },
-      "refreshProfessionals": {
-        "type": "boolean",
-        "description": "Read the professional directory again instead of its one-hour cache."
-      },
-      "concurrency": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 10,
-        "description": "How many agendas are read from SIIPS at once (5 by default)."
-      }
-    },
-    "additionalProperties": false
-  },
   "VisoftLookupPatientBody": {
     "type": "object",
     "required": [
@@ -101667,6 +103010,1687 @@ export const schemaComponents = {
           },
           "code": {
             "const": "WRITE_CONFLICT"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicAgendasPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "service": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "branchOffice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceEnabled": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowCancel": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowReschedule": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "configId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/GmedicPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "GmedicAppointmentNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/appointment-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "APPOINTMENT_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicAppointmentsPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "creationDate": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use `createdAt`. Answered until 2027-01-28."
+            },
+            "updatedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modificationDate": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use `updatedAt`. Answered until 2027-01-28."
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "allDay": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "block": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "readOnly": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "startsAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "endsAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "startDate": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+            },
+            "endDate": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use `endsAt`. Answered until 2027-01-28."
+            },
+            "desiredDate": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "opportunityIndicator": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantIdentification": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantDocumentType": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantPhone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantMobile": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainAttendantEmail": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "appointmentColor": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use `status`. Answered until 2027-01-28."
+            },
+            "rejectReason": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "modality": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "description": "How the appointment is attended, as gMedic names it. Known values: FACE_TO_FACE, VIRTUAL, HOME_VISIT and NOT_APPLICABLE; gMedic may answer others, so treat any other value as unknown."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "videocallProvider": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meetURL": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "agendaId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "agendaName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowCancel": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "selfServiceAllowReschedule": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "branchOffice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "service": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorization": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalAuthorizationId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorizationSessions": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "currentSessions": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "entidad": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invoice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "userType": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cupCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cupName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainDiagnosticCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mainDiagnosticName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consultationPurposeId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consultationPurposeCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consultationPurposeName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "externalCauseId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "externalCauseCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "externalCauseName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalServiceId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalServiceCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "medicalServiceName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servicesGroupId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servicesGroupCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "servicesGroupName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceModalityId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceModalityCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "serviceModalityName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "viaEntryId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "viaEntryCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "viaEntryName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "userObjectId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "personCreator": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+            },
+            "time": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/GmedicPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "GmedicCatalogSearchIncompleteProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/catalog-search-incomplete"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "CATALOG_SEARCH_INCOMPLETE"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicConnectionNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/connection-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "CONNECTION_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicInternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicInvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "GmedicNotConfiguredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/not-configured"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "NOT_CONFIGURED"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicPageInfo": {
+    "type": "object",
+    "required": [
+      "hasNextPage",
+      "hasPreviousPage",
+      "nextCursor",
+      "previousCursor"
+    ],
+    "properties": {
+      "hasNextPage": {
+        "type": "boolean",
+        "description": "Whether a later page exists in the current ordering."
+      },
+      "hasPreviousPage": {
+        "type": "boolean",
+        "description": "Whether an earlier page exists in the current ordering."
+      },
+      "nextCursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Opaque cursor for the next page, or null when there is none."
+      },
+      "previousCursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Opaque cursor for the previous page, or null when there is none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "GmedicProblem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
+  },
+  "GmedicProviderAccessRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/provider-access-rejected"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PROVIDER_ACCESS_REJECTED"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicProviderInputRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/provider-input-rejected"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "PROVIDER_INPUT_REJECTED"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicProviderResponseInvalidProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/provider-response-invalid"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PROVIDER_RESPONSE_INVALID"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicProviderUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/provider-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "PROVIDER_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicRecordNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/gmedic/record-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "RECORD_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicUnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicUpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
+  "GmedicUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/GmedicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
           }
         }
       }
@@ -106660,6 +109684,185 @@ export const schemaComponents = {
     "properties": {},
     "additionalProperties": false
   },
+  "ManglarFindCodeInput": {
+    "type": "object",
+    "properties": {
+      "catalog": {
+        "type": "string",
+        "pattern": "^(cups|cie10|cie11|divipola)$",
+        "description": "The catalog: cups (procedures), cie10 and cie11 (diagnoses, Colombian tables) or divipola (municipalities)."
+      },
+      "search": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "A code or its start, dots ignored (E11, 8902, 05001), or words that must all appear in the label, case and accents ignored (consulta medicina general)."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "How many entries to answer, 20 unless said, 50 at most."
+      }
+    },
+    "required": [
+      "catalog",
+      "search"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarMapCodesInput": {
+    "type": "object",
+    "properties": {
+      "system": {
+        "type": "string",
+        "pattern": "^(https?://[^\\s]{3,200}|urn:arbol:source:[a-z][a-z0-9-]{1,31}:[a-z][a-z0-9-]{0,31}|urn:arbol:sensitivity)$",
+        "description": "A code system: https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS, http://loinc.org, a source catalog as urn:arbol:source:<source>:<kind>, or urn:arbol:sensitivity for the review of a code's labels."
+      },
+      "codes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "minItems": 1,
+        "maxItems": 500,
+        "description": "The source's codes, 500 at most, compared trimmed and uppercased as Manglar stores them."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "system",
+      "codes"
+    ]
+  },
+  "ManglarTakeCutInput": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{2,63}$",
+        "description": "The approved version the cut reads, such as hypertension-v2."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+        "description": "The period's first month."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+        "description": "The period's last month. Results are read for it; a baseline's period is one month."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "baseline"
+          },
+          {
+            "type": "string",
+            "const": "period"
+          },
+          {
+            "type": "string",
+            "const": "report"
+          },
+          {
+            "type": "string",
+            "const": "stated"
+          }
+        ],
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+      },
+      "contract": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "description": "The contract it is reported for, by Ambar's id."
+      },
+      "populationFiles": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "maxItems": 24,
+        "description": "The contract's population files that counted, by their ids."
+      },
+      "replaces": {
+        "type": "string",
+        "pattern": "^cut-[0-9a-f]{32}$",
+        "description": "The cut of the same version and period this one corrects."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "Why it was taken, in the words of who took it."
+      },
+      "stated": {
+        "type": "object",
+        "required": [
+          "by",
+          "members"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Who gave the figure: the technical note, the payer."
+          },
+          "members": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "numerator": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000000
+                },
+                "denominator": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000000
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          }
+        },
+        "additionalProperties": false,
+        "description": "Only for kind stated: the figure as its author gave it."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "version",
+      "from",
+      "to",
+      "kind"
+    ]
+  },
   "ManglarRecordCodeMapsInput": {
     "type": "object",
     "properties": {
@@ -106774,6 +109977,25 @@ export const schemaComponents = {
       "idempotencyKey",
       "records"
     ]
+  },
+  "ManglarGetDefinitionInput": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z]{1,63}$",
+        "description": "The type of object, as FHIR R4 names it: Condition, Encounter, Patient."
+      }
+    },
+    "required": [
+      "type"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarListDefinitionsInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
   },
   "ManglarSubmitBatchInput": {
     "type": "object",
@@ -107292,6 +110514,93 @@ export const schemaComponents = {
       "intervalDays"
     ]
   },
+  "ManglarAskMemberInput": {
+    "type": "object",
+    "properties": {
+      "admits": {
+        "type": "object",
+        "required": [
+          "system",
+          "codes"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^(cie10|cie11|cups|loinc|eapb|[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+)$",
+            "description": "A national system by its short name (cie10, cie11, cups, loinc, eapb) or any system by its URI, such as urn:arbol:source:<source>:exam for a source's own catalog."
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z]{1,63}$",
+              "description": "The FHIR resource type of the object, such as Encounter, Condition, ServiceRequest, MedicationRequest, Appointment, Coverage, Organization, Location or Practitioner."
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "additionalProperties": false,
+        "description": "The facts that admit: a system, its codes and the types that count (Condition when absent)."
+      },
+      "times": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "description": "On how many distinct days. 1 when absent."
+      },
+      "withinDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3650,
+        "description": "Within how many days of each other, when times > 1."
+      },
+      "sex": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "female"
+          },
+          {
+            "type": "string",
+            "const": "male"
+          }
+        ]
+      },
+      "ageFrom": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 130
+      },
+      "ageTo": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 130
+      },
+      "asOf": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "The Bogotá day to answer for; today when absent."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "admits"
+    ]
+  },
   "ManglarAskOpenInput": {
     "type": "object",
     "properties": {
@@ -107452,28 +110761,30 @@ export const schemaComponents = {
   "ManglarExportRipsInput": {
     "type": "object",
     "properties": {
+      "ripsId": {
+        "type": "string",
+        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+        "description": "The rips id."
+      },
       "source": {
         "type": "string",
         "pattern": "^[a-z][a-z0-9-]{1,31}$",
         "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
-      },
-      "ripsId": {
-        "type": "string",
-        "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
       },
       "originalText": {
         "type": "boolean",
         "description": "Return the archived JSON text of a new transaction, without supplementation."
       },
       "supplementFromClinicalHistory": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "The supplement from clinical history."
       }
     },
-    "additionalProperties": false,
     "required": [
-      "source",
-      "ripsId"
-    ]
+      "ripsId",
+      "source"
+    ],
+    "additionalProperties": false
   },
   "ManglarSubmitRipsInput": {
     "type": "object",
@@ -108000,12 +111311,140 @@ export const schemaComponents = {
         },
         "additionalProperties": false,
         "description": "The value of each {name:Type} parameter of the SQL."
+      },
+      "maxRows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000,
+        "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large."
       }
     },
     "additionalProperties": false,
     "required": [
       "sql"
     ]
+  },
+  "ManglarMakeStatementInput": {
+    "type": "object",
+    "properties": {
+      "cohort": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The cohort it names, such as diabetes: never a version, so it outlives a change of codes."
+      },
+      "patients": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "minItems": 1,
+        "maxItems": 500,
+        "uniqueItems": true,
+        "description": "The people it is about, by their opaque ids."
+      },
+      "says": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "in"
+          },
+          {
+            "type": "string",
+            "const": "out"
+          },
+          {
+            "type": "string",
+            "const": "closed"
+          }
+        ],
+        "description": "in: the person is in the cohort though no rule admitted them. out: they are not, though a rule admitted them. closed: one of the cohort's gaps is closed for them."
+      },
+      "rule": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "Only for closed: the measure's id whose gap it closes."
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "missed"
+          },
+          {
+            "type": "string",
+            "const": "wrong_code"
+          },
+          {
+            "type": "string",
+            "const": "not_confirmed"
+          },
+          {
+            "type": "string",
+            "const": "done_elsewhere"
+          },
+          {
+            "type": "string",
+            "const": "refused"
+          },
+          {
+            "type": "string",
+            "const": "contraindicated"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          }
+        ],
+        "description": "in: missed or other. out: wrong_code, not_confirmed or other. closed: done_elsewhere, refused, contraindicated or other."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "The day it starts holding."
+      },
+      "until": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "The day it stops holding; absent while it holds."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "Why, in the words of who says it."
+      },
+      "withdraw": {
+        "type": "boolean",
+        "description": "true takes back what was said about these people: the statement is deleted."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "cohort",
+      "patients",
+      "says",
+      "reason",
+      "from"
+    ]
+  },
+  "ManglarListValueSetCodesInput": {
+    "type": "object",
+    "properties": {
+      "valueSet": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "description": "The value set, such as diabetes-diagnoses."
+      }
+    },
+    "required": [
+      "valueSet"
+    ],
+    "additionalProperties": false
+  },
+  "ManglarListValueSetsInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
   },
   "RaizGetSessionInput": {
     "type": "object",
@@ -116452,129 +119891,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "GmedicListAgendasInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "branchOfficeId": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
-      },
-      "agendaId": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "The agenda id."
-      },
-      "serviceId": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "The service id."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "The connection id."
-      },
-      "id": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "deprecated": true,
-        "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
-      }
-    },
-    "additionalProperties": false
-  },
-  "GmedicListAppointmentsInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "agendaId": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "The agenda id."
-      },
-      "date": {
-        "type": "string",
-        "maxLength": 20000,
-        "description": "The date."
-      },
-      "appointmentId": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "The appointment id."
-      },
-      "patientId": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "description": "The patient id."
-      },
-      "pending": {
-        "type": "boolean",
-        "description": "The pending."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9A-Za-z]{26}$",
-        "description": "The connection id."
-      },
-      "id": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,14}$",
-        "deprecated": true,
-        "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
-      }
-    },
-    "additionalProperties": false
-  },
   "IntegrationsAdresLookupAffiliationInput": {
     "type": "object",
     "properties": {
@@ -116621,6 +119937,188 @@ export const schemaComponents = {
         "type": "string",
         "const": "CO",
         "description": "ISO country code of the issuing country. Currently Colombia."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber"
+    ]
+  },
+  "IntegrationsAxxaGetProviderInput": {
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "The connection id."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsAxxaLookupEligibilityInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,30}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ]
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "outpatient"
+          },
+          {
+            "type": "string",
+            "const": "emergency"
+          },
+          {
+            "type": "string",
+            "const": "laboratory"
+          },
+          {
+            "type": "string",
+            "const": "therapy"
+          },
+          {
+            "type": "string",
+            "const": "radiology"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          }
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceType"
+    ]
+  },
+  "IntegrationsAxxaLookupCoverageInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,30}$"
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ]
+      },
+      "serviceType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "outpatient"
+          },
+          {
+            "type": "string",
+            "const": "emergency"
+          },
+          {
+            "type": "string",
+            "const": "laboratory"
+          },
+          {
+            "type": "string",
+            "const": "therapy"
+          },
+          {
+            "type": "string",
+            "const": "radiology"
+          },
+          {
+            "type": "string",
+            "const": "other"
+          }
+        ]
+      },
+      "contractNumber": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The plan to read, from an eligibility lookup. Required only when the person has several."
+      },
+      "cupsCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z-]{3,20}$",
+        "description": "The exact service code. Only this code is answered, never one that merely starts with it."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceType",
+      "cupsCode"
+    ]
+  },
+  "IntegrationsAxxaLookupAuthorizationsInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,30}$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$"
       }
     },
     "additionalProperties": false,
@@ -117758,13 +121256,13 @@ export const schemaComponents = {
         "default": 3
       }
     },
-    "additionalProperties": false,
     "required": [
       "payerId",
       "serviceId",
       "programId",
       "attentionTypeId"
-    ]
+    ],
+    "additionalProperties": false
   },
   "IntegrationsOficlinicListCatalogInput": {
     "type": "object",
@@ -118865,21 +122363,21 @@ export const schemaComponents = {
   "IntegrationsSaludTotalDownloadAuthorizationDocumentInput": {
     "type": "object",
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
-        "pattern": "^[0-9A-Za-z_]{1,64}$"
-      },
       "authorizationId": {
         "type": "string",
         "description": "Authorization ID from an observed report.",
         "pattern": "^[1-9][0-9]{0,9}$"
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Current integration resource ID. Omit on reads unless asserting the expected account.",
+        "pattern": "^[0-9A-Za-z_]{1,64}$"
       }
     },
-    "additionalProperties": false,
     "required": [
       "authorizationId"
-    ]
+    ],
+    "additionalProperties": false
   },
   "IntegrationsSaludTotalListAuthorizationsInput": {
     "type": "object",
@@ -120556,12 +124054,12 @@ export const schemaComponents = {
         "description": "How many agendas are read from SIIPS at once (5 by default)."
       }
     },
-    "additionalProperties": false,
     "required": [
       "contractCode",
       "serviceCode",
       "from"
-    ]
+    ],
+    "additionalProperties": false
   },
   "IntegrationsVisoftCreateAppointmentInput": {
     "type": "object",
@@ -120711,60 +124209,6 @@ export const schemaComponents = {
       "idempotencyKey"
     ]
   },
-  "IntegrationsVisoftListAppointmentsInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 500,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "agencyCode": {
-        "type": "string",
-        "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
-      },
-      "date": {
-        "type": "string",
-        "format": "date",
-        "description": "The appointment day in the clinic's time zone."
-      },
-      "professionalId": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{1,40}$",
-        "description": "The professional id."
-      }
-    },
-    "required": [
-      "date"
-    ],
-    "additionalProperties": false
-  },
   "IntegrationsVisoftCancelAppointmentInput": {
     "type": "object",
     "properties": {
@@ -120875,6 +124319,60 @@ export const schemaComponents = {
       "idempotencyKey"
     ]
   },
+  "IntegrationsVisoftListAppointmentsInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9a-z]{26}$",
+        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The appointment day in the clinic's time zone."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,40}$",
+        "description": "The professional id."
+      }
+    },
+    "required": [
+      "date"
+    ],
+    "additionalProperties": false
+  },
   "IntegrationsVisoftLookupAppointmentReceiptInput": {
     "type": "object",
     "properties": {
@@ -120895,5 +124393,128 @@ export const schemaComponents = {
     "required": [
       "reference"
     ]
+  },
+  "IntegrationsGmedicListAgendasInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "branchOfficeId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
+      },
+      "agendaId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "The agenda id."
+      },
+      "serviceId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "The service id."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "The connection id."
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "deprecated": true,
+        "description": "Deprecated: use `agendaId`. Answered until 2027-01-28."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsGmedicListAppointmentsInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "agendaId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "The agenda id."
+      },
+      "date": {
+        "type": "string",
+        "maxLength": 20000,
+        "description": "The date."
+      },
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "The appointment id."
+      },
+      "patientId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "description": "The patient id."
+      },
+      "pending": {
+        "type": "boolean",
+        "description": "The pending."
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^con_[0-9A-Za-z]{26}$",
+        "description": "The connection id."
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,14}$",
+        "deprecated": true,
+        "description": "Deprecated: use `appointmentId`. Answered until 2027-01-28."
+      }
+    },
+    "additionalProperties": false
   }
 } as const;

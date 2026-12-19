@@ -649,7 +649,31 @@ export const resultSchemas: Record<string, object> = {
   "amate.validateConsultation": {
     "$ref": "#/components/schemas/AmateConsultation"
   },
-  "gmedic.listAgendas": {
+  "integrations.adres.lookupAffiliation": {
+    "$ref": "#/components/schemas/AdresAffiliationLookup"
+  },
+  "integrations.axxa.getProvider": {
+    "$ref": "#/components/schemas/AxxaGetProviderResult"
+  },
+  "integrations.axxa.lookupAuthorizations": {
+    "$ref": "#/components/schemas/AxxaLookupAuthorizationsResult"
+  },
+  "integrations.axxa.lookupCoverage": {
+    "$ref": "#/components/schemas/AxxaLookupCoverageResult"
+  },
+  "integrations.axxa.lookupEligibility": {
+    "$ref": "#/components/schemas/AxxaLookupEligibilityResult"
+  },
+  "integrations.famisanar.getConnection": {
+    "$ref": "#/components/schemas/FamisanarGetConnectionResult"
+  },
+  "integrations.famisanar.lookupAffiliation": {
+    "$ref": "#/components/schemas/FamisanarLookupAffiliationResult"
+  },
+  "integrations.famisanar.verifyLogin": {
+    "$ref": "#/components/schemas/FamisanarVerifyLoginResult"
+  },
+  "integrations.gmedic.listAgendas": {
     "type": "array",
     "items": {
       "type": "object",
@@ -814,7 +838,7 @@ export const resultSchemas: Record<string, object> = {
     },
     "description": "Items admitted by this resource contract within the verified organization."
   },
-  "gmedic.listAppointments": {
+  "integrations.gmedic.listAppointments": {
     "type": "array",
     "items": {
       "type": "object",
@@ -1834,18 +1858,6 @@ export const resultSchemas: Record<string, object> = {
     },
     "description": "Items admitted by this resource contract within the verified organization."
   },
-  "integrations.adres.lookupAffiliation": {
-    "$ref": "#/components/schemas/AdresAffiliationLookup"
-  },
-  "integrations.famisanar.getConnection": {
-    "$ref": "#/components/schemas/FamisanarGetConnectionResult"
-  },
-  "integrations.famisanar.lookupAffiliation": {
-    "$ref": "#/components/schemas/FamisanarLookupAffiliationResult"
-  },
-  "integrations.famisanar.verifyLogin": {
-    "$ref": "#/components/schemas/FamisanarVerifyLoginResult"
-  },
   "integrations.oficlinic.cancelAppointment": {
     "$ref": "#/components/schemas/OficlinicAppointmentCancellation"
   },
@@ -2155,6 +2167,9 @@ export const resultSchemas: Record<string, object> = {
     },
     "description": "Items admitted by this resource contract within the verified organization."
   },
+  "manglar.askMember": {
+    "$ref": "#/components/schemas/ManglarMemberAnswer"
+  },
   "manglar.askOpen": {
     "type": "array",
     "items": {
@@ -2168,8 +2183,14 @@ export const resultSchemas: Record<string, object> = {
   "manglar.exportRips": {
     "$ref": "#/components/schemas/ManglarRipsExport"
   },
+  "manglar.findCode": {
+    "$ref": "#/components/schemas/ManglarCodeFinding"
+  },
   "manglar.findPatientByDocument": {
     "$ref": "#/components/schemas/ManglarPatientMatch"
+  },
+  "manglar.getDefinition": {
+    "$ref": "#/components/schemas/ManglarDefinition"
   },
   "manglar.getPatient": {
     "$ref": "#/components/schemas/ManglarPatient"
@@ -2179,6 +2200,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "manglar.getSender": {
     "$ref": "#/components/schemas/ManglarGetSenderResult"
+  },
+  "manglar.listDefinitions": {
+    "$ref": "#/components/schemas/ManglarDefinitionList"
   },
   "manglar.listPatientPayers": {
     "type": "array",
@@ -2203,6 +2227,18 @@ export const resultSchemas: Record<string, object> = {
   },
   "manglar.listSavedQueries": {
     "$ref": "#/components/schemas/ManglarSavedQueryList"
+  },
+  "manglar.listValueSetCodes": {
+    "$ref": "#/components/schemas/ManglarValueSetCodes"
+  },
+  "manglar.listValueSets": {
+    "$ref": "#/components/schemas/ManglarValueSetList"
+  },
+  "manglar.makeStatement": {
+    "$ref": "#/components/schemas/ManglarStatementReceipt"
+  },
+  "manglar.mapCodes": {
+    "$ref": "#/components/schemas/ManglarCodeTranslations"
   },
   "manglar.recordCodeMaps": {
     "$ref": "#/components/schemas/ManglarBatchReceipt"
@@ -2233,6 +2269,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "manglar.submitRips": {
     "$ref": "#/components/schemas/ManglarRipsReceipt"
+  },
+  "manglar.takeCut": {
+    "$ref": "#/components/schemas/ManglarCutReceipt"
   },
   "raiz.authorizeMcpServer": {
     "$ref": "#/components/schemas/RaizAuthorizeMcpServerResult"
