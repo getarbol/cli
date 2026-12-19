@@ -58,6 +58,9 @@ export interface Operation {
   scopeMatch: 'any' | 'all';
 }
 const METHODS = ['get', 'post', 'patch', 'delete'] as const;
+
+/** An operation the CLI has no command shape for yet: skipped, never published broken. */
+class Unsupported extends Error {}
 const SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
 const SERVICE = /^[a-z][a-z0-9-]*$/;
 const pascal = (value: string) =>
@@ -167,8 +170,8 @@ function needs(id: string, grants: readonly string[][]): { scopes: string[]; sco
  * Who may call an operation and with which permissions, from its OpenAPI `security`. Each requirement
  * names one scheme, known by its type: OAuth 2 (a person's session) or HTTP bearer (an API key), each
  * with the permissions it needs. Several requirements of one permission each accept any of them; one
- * requirement listing several needs all of them. When both kinds list permissions they must agree. An
- * API-key requirement with no permission (`[]`) admits keys without naming what they need.
+ * requirement listing several needs all of them. When both kinds list permissions they must agree. A
+ * requirement with no permission (`[]`) admits any session or key, without naming what it needs.
  */
 function permissions(id: string, security: unknown, kinds: Map<string, 'session' | 'key'>) {
   const session: string[][] = [];
@@ -182,8 +185,7 @@ function permissions(id: string, security: unknown, kinds: Map<string, 'session'
     if (
       !kind ||
       !Array.isArray(scopes) ||
-      !scopes.every((scope) => typeof scope === 'string' && scope.length > 0) ||
-      (kind === 'session' && !scopes.length)
+      !scopes.every((scope) => typeof scope === 'string' && scope.length > 0)
     ) {
       throw new Error(`${id}: security must list an OAuth 2 or API-key requirement`);
     }
@@ -246,10 +248,14 @@ function operationParameters(
         !object(parameter) ||
         typeof parameter.name !== 'string' ||
         !['path', 'query', 'header'].includes(String(parameter.in)) ||
-        !object(parameter.schema) ||
-        (parameter.in === 'header' && parameter.name.toLowerCase() !== IDEMPOTENCY_HEADER)
+        !object(parameter.schema)
       ) {
         throw new Error(`${id}: unsupported parameter ${JSON.stringify(object(parameter) ? parameter.name : entry)}`);
+      }
+      // Only the idempotency key is bound; other headers (file uploads' content type, file name…) are not
+      // sent by the CLI yet.
+      if (parameter.in === 'header' && parameter.name.toLowerCase() !== IDEMPOTENCY_HEADER) {
+        continue;
       }
       const schema =
         typeof parameter.description === 'string' && parameter.schema.description === undefined
@@ -306,13 +312,13 @@ function inputSchema(
   const content = object(requestBody) && object(requestBody.content) ? requestBody.content : undefined;
   const json = content && object(content['application/json']) ? content['application/json'] : undefined;
   if (method === 'get' || !content || Object.keys(content).length !== 1 || !json) {
-    throw new Error(`${id}: a request body must be one application/json schema, and a GET has none`);
+    throw new Unsupported(`${id}: a request body must be one application/json schema, and a GET has none`);
   }
   const body = dereference(json.schema, components);
   const branch = (value: unknown): JsonObject => {
     const schema = dereference(value, components);
     if (!object(schema) || schema.type !== 'object' || !object(schema.properties)) {
-      throw new Error(`${id}: the request body must be an object or a union of objects`);
+      throw new Unsupported(`${id}: the request body must be an object or a union of objects`);
     }
     if (Object.keys(properties).some((name) => name in (schema.properties as JsonObject))) {
       throw new Error(`${id}: a parameter and a body field share one name`);
@@ -369,6 +375,7 @@ export function preparePublicOpenApi(source: unknown): {
   const operations: Operation[] = [];
   const outputs: JsonObject = {};
   const ids = new Set<string>();
+  const skipped: string[] = [];
   const commands = new Set<string>();
   /** Each service's command word, and the one service that owns it. */
   const services = new Map<string, string>();
@@ -385,8 +392,12 @@ export function preparePublicOpenApi(source: unknown): {
       ) {
         continue;
       }
-      if (!(METHODS as readonly string[]).includes(method) || !object(raw)) {
+      if (!object(raw)) {
         throw new Error(`Unsupported method ${method} at ${path}`);
+      }
+      if (!(METHODS as readonly string[]).includes(method)) {
+        skipped.push(`${String(raw.operationId)}: ${method.toUpperCase()} has no command yet`);
+        continue;
       }
       const id = raw.operationId;
       // Forge names every operation from its operationId: its groups, then its method after the last dot.
@@ -411,140 +422,151 @@ export function preparePublicOpenApi(source: unknown): {
         throw new Error(`Duplicate operation id ${id}`);
       }
       ids.add(id);
-      const { allowUserSession, allowApiKey, scopes, scopeMatch } = permissions(id, raw.security, securityKinds);
-      // OpenAPI marks no effect: the HTTP method says it.
-      const effect = method === 'get' ? 'read' : method === 'delete' ? 'delete' : 'write';
-      if (!object(raw.responses) || !Object.keys(raw.responses).some((s) => /^2\d\d$/.test(s))) {
-        throw new Error(`${id}: missing response contract`);
-      }
-      const parameters = operationParameters(id, item.parameters, raw.parameters, components);
-      const placeholders = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
-      const inPath = parameters.filter((parameter) => parameter.in === 'path').map(({ name }) => name);
-      if (
-        placeholders.length > 1 ||
-        JSON.stringify(placeholders) !== JSON.stringify(inPath) ||
-        parameters.some((parameter) => parameter.in === 'path' && parameter.required !== true)
-      ) {
-        throw new Error(`${id}: the path template and its path parameters differ`);
-      }
-      const pathField = placeholders[0] ?? null;
-      const inQuery = parameters.filter((parameter) => parameter.in === 'query');
-      if (method !== 'get' && inQuery.length) {
-        throw new Error(`${id}: only a GET takes query parameters; other methods send one JSON body`);
-      }
-      const query: Record<string, QueryKind> | null =
-        method === 'get'
-          ? Object.fromEntries(
-              inQuery.map(({ name, schema }) => {
-                const kind = scalarKind(schema, schemas, recursive);
-                if (!kind) {
-                  throw new Error(`${id}: query parameter ${name} has no query representation`);
-                }
-                return [name, kind];
+      try {
+        const { allowUserSession, allowApiKey, scopes, scopeMatch } = permissions(id, raw.security, securityKinds);
+        // OpenAPI marks no effect: the HTTP method says it.
+        const effect = method === 'get' ? 'read' : method === 'delete' ? 'delete' : 'write';
+        if (!object(raw.responses) || !Object.keys(raw.responses).some((s) => /^2\d\d$/.test(s))) {
+          throw new Error(`${id}: missing response contract`);
+        }
+        const parameters = operationParameters(id, item.parameters, raw.parameters, components);
+        const placeholders = [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]);
+        const inPath = parameters.filter((parameter) => parameter.in === 'path').map(({ name }) => name);
+        if (
+          placeholders.length > 1 ||
+          JSON.stringify(placeholders) !== JSON.stringify(inPath) ||
+          parameters.some((parameter) => parameter.in === 'path' && parameter.required !== true)
+        ) {
+          throw new Unsupported(`${id}: the path template and its path parameters differ`);
+        }
+        const pathField = placeholders[0] ?? null;
+        const inQuery = parameters.filter((parameter) => parameter.in === 'query');
+        if (method !== 'get' && inQuery.length) {
+          throw new Unsupported(`${id}: only a GET takes query parameters; other methods send one JSON body`);
+        }
+        const query: Record<string, QueryKind> | null =
+          method === 'get'
+            ? Object.fromEntries(
+                inQuery.map(({ name, schema }) => {
+                  const kind = scalarKind(schema, schemas, recursive);
+                  if (!kind) {
+                    throw new Unsupported(`${id}: query parameter ${name} has no query representation`);
+                  }
+                  return [name, kind];
+                })
+              )
+            : null;
+        const input = inputSchema(id, method, parameters, raw.requestBody, schemas);
+        if (!objectInput(input)) {
+          throw new Error(`${id}: missing exact owner object input schema`);
+        }
+        if (!object(input.properties) && (pathField || method === 'get')) {
+          throw new Error(`${id}: path and query inputs must be one object`);
+        }
+        const service = namespace.replaceAll('-', '');
+        const previous = services.get(service);
+        if (previous !== undefined && previous !== namespace) {
+          throw new Error(`${id}: ${previous} and ${namespace} have a normalized SDK collision`);
+        }
+        services.set(service, namespace);
+        const command = id.split('.').map(kebab);
+        if (commands.has(command.join(' '))) {
+          throw new Error(`${id}: command collision`);
+        }
+        commands.add(command.join(' '));
+        const required = Array.isArray(input.required) ? (input.required as string[]) : [];
+        // A union travels as one JSON body. Branch-specific scalar flags would lose its constraints.
+        const properties = object(input.properties) ? input.properties : {};
+        const fields: InputField[] = Object.entries(
+          query ??
+            Object.fromEntries(
+              Object.keys(properties).flatMap((field) => {
+                const kind = scalarKind(properties[field], schemas, recursive);
+                return kind ? [[field, kind]] : [];
               })
             )
-          : null;
-      const input = inputSchema(id, method, parameters, raw.requestBody, schemas);
-      if (!objectInput(input)) {
-        throw new Error(`${id}: missing exact owner object input schema`);
+        )
+          .filter(([field]) => field !== pathField)
+          .map(([field, kind]) => ({
+            name: field,
+            flag: kebab(field),
+            kind: kind as QueryKind,
+            required: required.includes(field),
+            description:
+              object(properties[field]) && typeof (properties[field] as JsonObject).description === 'string'
+                ? String((properties[field] as JsonObject).description)
+                : '',
+          }));
+        if (fields.some(({flag}) => flag === 'api-key-stdin')) {
+          throw new Error(`${id}: an input flag would consume the WorkOS credential`);
+        }
+        const inputType = `${pascal(id)}Input`;
+        if (inputType in schemas) {
+          throw new Error(`${id}: generated input schema name collides with owner schema`);
+        }
+        schemas[inputType] = input;
+        // The data of the success envelope ({ success, data, error, metadata }) is what a client returns.
+        const success = Object.entries(raw.responses as JsonObject).find(([status]) =>
+          /^2\d\d$/.test(status)
+        )?.[1];
+        const content =
+          object(success) && object(success.content) ? success.content['application/json'] : undefined;
+        const responseSchema = object(content) ? content.schema : undefined;
+        // A success envelope ({ success, data, error, metadata }) returns its data; any other object is
+        // the owner's bare answer, returned as it is.
+        const enveloped = successData(responseSchema, schemas);
+        const bareResponse = !enveloped && object(responseSchema);
+        const data = enveloped ?? (bareResponse ? responseSchema : undefined);
+        if (!data) {
+          throw new Unsupported(`${id}: the success response names no data schema`);
+        }
+        const outputType = `${pascal(id)}Output`;
+        if (outputType in schemas || outputType in outputs) {
+          throw new Error(`${id}: generated output schema name collides with another schema`);
+        }
+        outputs[outputType] = data;
+        operations.push({
+          id,
+          namespace,
+          allowUserSession,
+          bareResponse,
+          allowApiKey,
+          resource,
+          verb,
+          method: method.toUpperCase() as Operation['method'],
+          path,
+          pathField,
+          query,
+          command,
+          fields,
+          inputSchema: input,
+          inputType,
+          inputOptional: object(input.properties) && required.length === 0,
+          outputType,
+          title: words(typeof raw.summary === 'string' ? raw.summary : id, TITLE, `${id}: summary`),
+          description: words(
+            typeof raw.description === 'string' ? raw.description : '',
+            DESCRIPTION,
+            `${id}: description`
+          ),
+          effect,
+          scopes,
+          scopeMatch,
+        });
+      } catch (error) {
+        if (!(error instanceof Unsupported)) {
+          throw error;
+        }
+        ids.delete(id);
+        skipped.push(error.message);
       }
-      if (!object(input.properties) && (pathField || method === 'get')) {
-        throw new Error(`${id}: path and query inputs must be one object`);
-      }
-      const service = namespace.replaceAll('-', '');
-      const previous = services.get(service);
-      if (previous !== undefined && previous !== namespace) {
-        throw new Error(`${id}: ${previous} and ${namespace} have a normalized SDK collision`);
-      }
-      services.set(service, namespace);
-      const command = id.split('.').map(kebab);
-      if (commands.has(command.join(' '))) {
-        throw new Error(`${id}: command collision`);
-      }
-      commands.add(command.join(' '));
-      const required = Array.isArray(input.required) ? (input.required as string[]) : [];
-      // A union travels as one JSON body. Branch-specific scalar flags would lose its constraints.
-      const properties = object(input.properties) ? input.properties : {};
-      const fields: InputField[] = Object.entries(
-        query ??
-          Object.fromEntries(
-            Object.keys(properties).flatMap((field) => {
-              const kind = scalarKind(properties[field], schemas, recursive);
-              return kind ? [[field, kind]] : [];
-            })
-          )
-      )
-        .filter(([field]) => field !== pathField)
-        .map(([field, kind]) => ({
-          name: field,
-          flag: kebab(field),
-          kind: kind as QueryKind,
-          required: required.includes(field),
-          description:
-            object(properties[field]) && typeof (properties[field] as JsonObject).description === 'string'
-              ? String((properties[field] as JsonObject).description)
-              : '',
-        }));
-      if (fields.some(({flag}) => flag === 'api-key-stdin')) {
-        throw new Error(`${id}: an input flag would consume the WorkOS credential`);
-      }
-      const inputType = `${pascal(id)}Input`;
-      if (inputType in schemas) {
-        throw new Error(`${id}: generated input schema name collides with owner schema`);
-      }
-      schemas[inputType] = input;
-      // The data of the success envelope ({ success, data, error, metadata }) is what a client returns.
-      const success = Object.entries(raw.responses as JsonObject).find(([status]) =>
-        /^2\d\d$/.test(status)
-      )?.[1];
-      const content =
-        object(success) && object(success.content) ? success.content['application/json'] : undefined;
-      const responseSchema = object(content) ? content.schema : undefined;
-      // A success envelope ({ success, data, error, metadata }) returns its data; any other object is
-      // the owner's bare answer, returned as it is.
-      const enveloped = successData(responseSchema, schemas);
-      const bareResponse = !enveloped && object(responseSchema);
-      const data = enveloped ?? (bareResponse ? responseSchema : undefined);
-      if (!data) {
-        throw new Error(`${id}: the success response names no data schema`);
-      }
-      const outputType = `${pascal(id)}Output`;
-      if (outputType in schemas || outputType in outputs) {
-        throw new Error(`${id}: generated output schema name collides with another schema`);
-      }
-      outputs[outputType] = data;
-      operations.push({
-        id,
-        namespace,
-        allowUserSession,
-        bareResponse,
-        allowApiKey,
-        resource,
-        verb,
-        method: method.toUpperCase() as Operation['method'],
-        path,
-        pathField,
-        query,
-        command,
-        fields,
-        inputSchema: input,
-        inputType,
-        inputOptional: object(input.properties) && required.length === 0,
-        outputType,
-        title: words(typeof raw.summary === 'string' ? raw.summary : id, TITLE, `${id}: summary`),
-        description: words(
-          typeof raw.description === 'string' ? raw.description : '',
-          DESCRIPTION,
-          `${id}: description`
-        ),
-        effect,
-        scopes,
-        scopeMatch,
-      });
     }
   }
   if (!operations.length) {
     throw new Error('The public OpenAPI has no operation.');
+  }
+  if (skipped.length) {
+    console.warn(`No command yet for ${skipped.length} operations:\n  ${skipped.toSorted().join('\n  ')}`);
   }
   // Structural checks above establish the boundary; no schema dialect conversion is performed.
   return {
