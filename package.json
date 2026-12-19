@@ -19,7 +19,7 @@
     "url": "git+https://github.com/getarbol/project-arbol-cli.git"
   },
   "bin": {
-    "arbol": "./dist/index.js"
+    "arbol": "dist/index.js"
   },
   "files": [
     "dist",
