@@ -30,7 +30,6 @@ export interface Operation {
   allowUserSession: boolean;
   allowApiKey: boolean;
   bareResponse: boolean;
-  resource: string;
   verb: string;
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   path: string;

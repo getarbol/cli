@@ -22,6 +22,7 @@ beforeEach(() => {
   delete process.env.ARBOL_WORKOS_API_KEY;
   delete process.env.ARBOL_PROFILE;
   delete process.env.ARBOL_API_URL;
+  delete process.env.ARBOL_SIGN_IN_URL;
   globalThis.fetch = Object.assign(async () => {
     throw new Error('Unexpected network access');
   }, { preconnect: originalFetch.preconnect });
@@ -63,45 +64,49 @@ async function run(argv: string[], on?: Awaited<ReturnType<typeof machine>>): Pr
   return out;
 }
 
+const UVA = 'https://uva.getarbol.com';
 const auth = {
   issuer: 'https://api.workos.com/user_management/client_env',
   clientId: 'client_cli',
   api: 'https://api.getarbol.com',
 };
 
-test('only products and the selected nested integrations are reachable', async () => {
+test('every namespace Uva publishes is reachable, by its operation ids', async () => {
   expect([...new Set(entries.map(([, command]) => command.operation.split('.')[0]))].sort()).toEqual([
-    'agenda', 'integrations', 'raiz',
+    'agenda', 'amate', 'integrations', 'manglar', 'raiz',
   ]);
+  for (const [name, command] of entries) {
+    expect(name).toBe(command.operation.split('.').map((part) => part.replaceAll(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)).join(' '));
+  }
   const catalog = JSON.parse(await run(['help', '--all', '--json']));
   const names = catalog.commands.map((entry: { path: string[] }) => entry.path.join(' '));
-  expect(names).toContain('integrations sanitas affiliations lookup');
-  expect(names).toContain('integrations visoft service-catalog get');
+  expect(names).toContain('integrations sanitas lookup-affiliation');
+  expect(names).toContain('integrations visoft get-service-catalog');
   expect(names).not.toContain('auth api-key');
   expect(JSON.stringify(catalog)).toContain('--api-key-stdin');
   for (const command of [
-    'visoft patients lookup', 'sanitas affiliations lookup', 'account organization get', 'account connections list', 'connections tools list con_fixture',
+    'integrations sanitas affiliations lookup', 'raiz agents list', 'sanitas lookup-affiliation', 'account organization get', 'account connections list', 'connections tools list con_fixture',
     'meristemo organizations retire org_fixture', 'staff organizations retire org_fixture',
   ]) {
     await expect(run([...command.split(' '), '--dry-run'])).rejects.toThrow('Unknown command');
   }
   await expect(run(['auth', 'api-key'])).rejects.toThrow('Unknown auth command');
-  await expect(run(['raiz', 'agents', 'list', '--api-key-stdin', '--input', '-'])).rejects.toThrow('Use --input');
+  await expect(run(['raiz', 'list-agents', '--api-key-stdin', '--input', '-'])).rejects.toThrow('Use --input');
   process.env.ARBOL_API_KEY = 'synthetic';
   process.env.ARBOL_M2M_CLIENT_ID = 'synthetic';
   process.env.ARBOL_M2M_CLIENT_SECRET = 'synthetic';
-  await expect(run(['raiz', 'agents', 'list'])).rejects.toMatchObject({ reason: 'login_required' });
+  await expect(run(['raiz', 'list-agents'])).rejects.toMatchObject({ reason: 'login_required' });
 });
 
 test('uses a WorkOS key without OAuth, output disclosure or a tenant override', async () => {
   const key = 'workos_synthetic_key';
   process.env.ARBOL_WORKOS_API_KEY = key;
-  const command = ['integrations','visoft','clinic','get','--json'];
+  const command = ['integrations','oficlinic','list-payers','--json'];
   let calls = 0;
   globalThis.fetch = Object.assign(async (input: string | URL | Request, init?: RequestInit) => {
     calls++;
     const request = input instanceof Request ? input : new Request(String(input), init);
-    expect(request.url).toBe('https://api.getarbol.com/v1/integrations/visoft/clinic');
+    expect(request.url).toBe(`${UVA}/v1/integrations/oficlinic/payers`);
     expect(request.headers.get('authorization')).toBe(`Bearer ${key}`);
     return Response.json({success:true,data:{id:'demo'},error:null,metadata:{requestId:'demo'}});
   }, { preconnect: originalFetch.preconnect });
@@ -120,17 +125,17 @@ test('uses a WorkOS key without OAuth, output disclosure or a tenant override', 
 test('previews an integration write with only its idempotency header', async () => {
   const key = crypto.randomUUID();
   const preview = JSON.parse(await run([
-    'integrations', 'visoft', 'appointments', 'cancel', '--document-number', 'DEMO01',
+    'integrations', 'visoft', 'cancel-appointment', '--document-number', 'DEMO01',
     '--reference', 'synthetic', '--idempotency-key', key, '--dry-run', '--json',
   ]));
-  expect(preview.operation).toBe('integrations.visoft.appointments.cancel');
+  expect(preview.operation).toBe('integrations.visoft.cancelAppointment');
   expect(preview.headers).toEqual({ 'Idempotency-Key': key });
   expect(preview.body).toEqual({ documentNumber: 'DEMO01', reference: 'synthetic' });
 });
 
 describe('commands Forge generated', () => {
   test('every command runs through the @arbol-ai/sdk method of its operation', () => {
-    const client = createClient({ baseUrl: 'https://api.getarbol.com', token: 'unused' });
+    const client = createClient({ baseUrl: UVA, token: 'unused' });
     for (const [, command] of entries) {
       const method = command.sdkPath.reduce<unknown>(
         (node, key) => (node as Record<string, unknown> | undefined)?.[key],
@@ -161,18 +166,19 @@ describe('commands Forge generated', () => {
 
   test('--dry-run prints the request and reads no credential', async () => {
     const [name, command] =
-      entries.find(([, candidate]) => candidate.effect === 'read' && !candidate.pathField) ?? [];
+      entries.find(([, candidate]) => candidate.effect === 'read' && !candidate.pathField
+        && !('required' in candidate.inputSchema && candidate.inputSchema.required.length)) ?? [];
     if (!name || !command) {
       throw new Error('The release has no read command without an id');
     }
     const printed = JSON.parse(await run([...name.split(' '), '--dry-run']));
     expect(printed.operation).toBe(command.operation);
-    expect(printed.url.startsWith('https://api.getarbol.com/v1/')).toBe(true);
+    expect(printed.url.startsWith(`${UVA}/v1/`)).toBe(true);
     expect(printed.organization).toEqual({ id: null, source: 'unavailable' });
   });
 
   test('a deletion off a terminal needs --yes, and nothing is sent without it', async () => {
-    const args = ['raiz', 'agents', 'delete', 'agt_01m45h8q2rf3t9w6y7z0b1c2d3'];
+    const args = ['raiz', 'delete-agent', 'agt_01m45h8q2rf3t9w6y7z0b1c2d3'];
     await expect(run([...args, '--json'])).rejects.toMatchObject({ reason: 'confirmation_required' });
     await expect(run([...args, '--non-interactive'])).rejects.toThrow('--yes');
   });
@@ -192,7 +198,7 @@ describe('commands Forge generated', () => {
   });
 
   test('JSON help and search use canonical commands and exclude hidden staff operations', async () => {
-    const path = ['raiz', 'agents', 'list'];
+    const path = ['raiz', 'list-agents'];
     const help = JSON.parse(await run([...path, '--help', '--json']));
     expect(help.path).toEqual(path);
     expect(help.resultSchema.$ref).toContain('#/components/schemas/');
@@ -220,25 +226,52 @@ describe('profiles', () => {
   test('with none, a command says how to sign in, and the listing is empty', async () => {
     const on = await machine();
     expect(JSON.parse(await run(['auth', 'profiles', '--json'], on))).toEqual([]);
-    await expect(run(['raiz', 'agents', 'list'], on)).rejects.toThrow('arbol auth login');
+    await expect(run(['raiz', 'list-agents'], on)).rejects.toThrow('arbol auth login');
     await expect(run(['auth', 'use', 'work'], on)).rejects.toThrow('There is no profile work');
   });
 
   test('an explicit profile takes precedence over the environment and the default', async () => {
     const on = await machine();
     await on.profiles.save('work', { kind: 'login', auth });
-    const api = 'https://staging.example.com';
-    await on.profiles.save('staging', { kind: 'login', auth: { ...auth, api } });
-    const url = async (...args: string[]) =>
-      JSON.parse(await run(['raiz', 'agents', 'list', '--dry-run', ...args], on)).url as string;
-    expect(await url()).toStartWith(auth.api);
-    process.env.ARBOL_PROFILE = 'staging';
-    expect(await url()).toStartWith(api);
-    expect(await url('--profile', 'work')).toStartWith(auth.api);
+    const signIn = 'https://staging.example.com';
+    await on.profiles.save('staging', { kind: 'login', auth: { ...auth, api: signIn } });
+    const rows = async () =>
+      Object.fromEntries((JSON.parse(await run(['auth', 'profiles', '--json'], on)) as { name: string; default: boolean }[])
+        .map((row) => [row.name, row.default]));
+    expect(await rows()).toEqual({ staging: false, work: true });
     await run(['auth', 'use', 'staging', '--json'], on);
-    delete process.env.ARBOL_WORKOS_API_KEY;
-  delete process.env.ARBOL_PROFILE;
-    expect(await url()).toStartWith(api);
+    expect(await rows()).toEqual({ staging: true, work: false });
+  });
+
+  test('commands go to Uva, or to ARBOL_API_URL, whichever profile signed in', async () => {
+    const on = await machine();
+    await on.profiles.save('work', { kind: 'login', auth });
+    await on.profiles.save('staging', { kind: 'login', auth: { ...auth, api: 'https://staging.example.com' } });
+    const url = async (...args: string[]) =>
+      JSON.parse(await run(['raiz', 'list-agents', '--dry-run', ...args], on)).url as string;
+    expect(await url()).toBe(`${UVA}/v1/raiz/agents`);
+    expect(await url('--profile', 'staging')).toBe(`${UVA}/v1/raiz/agents`);
+    process.env.ARBOL_API_URL = 'https://uva.staging.example.com';
+    expect(await url()).toBe('https://uva.staging.example.com/v1/raiz/agents');
+  });
+
+  test('a problem prints its code, title and request, never its detail', async () => {
+    const on = await machine();
+    process.env.ARBOL_WORKOS_API_KEY = 'workos_synthetic_key';
+    globalThis.fetch = Object.assign(async () => new Response(JSON.stringify({
+      type: 'https://docs.getarbol.com/problems/maximus/unauthorized', status: 401,
+      title: 'A valid access token is required.', code: 'UNAUTHORIZED', detail: 'private detail',
+    }), { status: 401, headers: { 'content-type': 'application/problem+json', 'x-request-id': 'req_fixture' } }),
+    { preconnect: originalFetch.preconnect });
+    const { describeFailure, describeMachineFailure } = await import('../src/index');
+    const failure = await run(['integrations', 'adres', 'lookup-affiliation', '--document-type', 'CC',
+      '--document-number', '1', '--json'], on).catch((error: unknown) => error);
+    expect(describeFailure(failure)).toBe('UNAUTHORIZED: A valid access token is required. [request req_fixture]');
+    expect(describeMachineFailure(failure)).toEqual({
+      status: 'error', reason: 'unauthorized', code: 'UNAUTHORIZED', message: 'A valid access token is required.',
+      httpStatus: 401, type: 'https://docs.getarbol.com/problems/maximus/unauthorized', requestId: 'req_fixture',
+    });
+    expect(JSON.stringify(describeMachineFailure(failure))).not.toContain('private detail');
   });
 
   test('suggests a unique profile name from the WorkOS organization', () => {
@@ -252,7 +285,7 @@ describe('profiles', () => {
   });
 });
 
-test('a person approves each organization in WorkOS and sends its signed session directly to Gateway', async () => {
+test('a person approves each organization in WorkOS and sends its signed session to Uva', async () => {
   const on = await machine();
   const pair = await generateKeyPair('RS256');
   const key = { ...await exportJWK(pair.publicKey), kid: 'fixture', alg: 'RS256', use: 'sig' };
@@ -265,7 +298,7 @@ test('a person approves each organization in WorkOS and sends its signed session
   globalThis.fetch = Object.assign(async (input: Request | URL | string, init?: RequestInit) => {
     const request = new Request(String(input), init);
     const url = new URL(request.url);
-    if (url.origin === auth.api && url.pathname.startsWith('/v1/')) {
+    if (url.origin === UVA && url.pathname.startsWith('/v1/')) {
       calls.push(request);
       return Response.json({
         success: true,
@@ -334,9 +367,9 @@ test('a person approves each organization in WorkOS and sends its signed session
       { id: 'org_First', current: false }, { id: 'org_Second', current: true },
     ]);
     expect(calls).toEqual([]);
-    await expect(cli('raiz', 'agents', 'list', '--organization', 'org_Missing')).rejects.toThrow('No saved login');
-    expect(await json('raiz', 'agents', 'list', '--organization', 'org_First')).toMatchObject({ data: [] });
-    await json('agenda', 'appointments', 'list');
+    await expect(cli('raiz', 'list-agents', '--organization', 'org_Missing')).rejects.toThrow('No saved login');
+    expect(await json('raiz', 'list-agents', '--organization', 'org_First')).toMatchObject({ data: [] });
+    await json('agenda', 'list-appointments');
     expect(calls.map((request) => [new URL(request.url).pathname, request.headers.get('authorization')])).toEqual([
       ['/v1/raiz/agents', `Bearer ${issued.get('org_First')}`],
       ['/v1/agenda/appointments', `Bearer ${issued.get('org_Second')}`],

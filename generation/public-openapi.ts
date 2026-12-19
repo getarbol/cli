@@ -28,14 +28,13 @@ export interface InputField {
   description: string;
 }
 export interface Operation {
-  /** The public name the service declares: `agenda.appointments.list`. */
+  /** The public name Uva declares, `<namespace>.<native id>`: `agenda.listAppointments`. */
   id: string;
   namespace: string;
   allowUserSession: boolean;
   allowApiKey: boolean;
   /** The success response is the owner's own object, not the `{ success, data, error, metadata }` envelope. */
   bareResponse: boolean;
-  resource: string;
   verb: string;
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   path: string;
@@ -400,21 +399,21 @@ export function preparePublicOpenApi(source: unknown): {
         continue;
       }
       const id = raw.operationId;
-      // Forge names every operation from its operationId: its groups, then its method after the last dot.
+      // Uva names every operation `<namespace>.<native id>`, and an integration
+      // `integrations.<provider>.<native id>`. Forge names each method from it: its groups, then the
+      // method after the last dot.
       const parts = typeof id === 'string' ? id.split('.') : [];
       const verb = parts.pop() ?? '';
       const groups = parts;
       const integration = groups[0] === 'integrations';
-      if (typeof id !== 'string' || groups.length !== (integration ? 3 : 2) || !SEGMENT.test(verb)) {
+      if (typeof id !== 'string' || groups.length !== (integration ? 2 : 1) || !SEGMENT.test(verb)) {
         throw new Error(`Operation ${String(id)} has no valid public name.`);
       }
       const namespace: string = integration ? groups[1] : groups[0];
-      const resource: string = groups[groups.length - 1];
       if (
         !SERVICE.test(namespace) ||
-        !SEGMENT.test(resource) ||
         ['integrations','catalog','connections','constructor','prototype','then'].includes(namespace) ||
-        !path.startsWith(`/v1/${groups.slice(0, -1).join('/')}/`)
+        !path.startsWith(`/v1/${groups.join('/')}/`)
       ) {
         throw new Error(`Operation ${id} has no valid public name.`);
       }
@@ -531,7 +530,6 @@ export function preparePublicOpenApi(source: unknown): {
           allowUserSession,
           bareResponse,
           allowApiKey,
-          resource,
           verb,
           method: method.toUpperCase() as Operation['method'],
           path,
