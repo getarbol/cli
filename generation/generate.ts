@@ -87,8 +87,9 @@ export function generationDocument(
         continue;
       }
       const op = byId.get(raw.operationId);
+      // An operation the CLI has no command for yet (public-openapi.ts lists them) stays out.
       if (!op) {
-        throw new Error(`${raw.operationId} is not a prepared operation`);
+        continue;
       }
       next[method] = { ...raw, 'x-arbol-surface': 'rest', 'x-arbol-operation': op };
     }
