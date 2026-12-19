@@ -1,6 +1,6 @@
 name: Generate
 
-# Releases @arbol-ai/cli when the content of https://api.getarbol.com/openapi.json changed: its SHA-256
+# Releases @arbol-ai/cli when the content of https://uva.getarbol.com/openapi.json changed: its SHA-256
 # without info.version (generation/openapi-hash.ts, as project-arbol-sdk-js computes it), compared with
 # openapiContentSha256 in main's src/generated/generation.json. It also releases when the @arbol-ai/sdk
 # to pin is not the one main pins (an SDK release for the same content, such as the first of 2.x).

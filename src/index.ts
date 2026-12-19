@@ -9,7 +9,7 @@ import { ApiError, createClient } from '@arbol-ai/sdk';
 import addFormats from 'ajv-formats';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-import { chosenApi, ORGANIZATION_ID } from './config';
+import { chosenApi, chosenSignIn, ORGANIZATION_ID } from './config';
 import type { AuthConfig } from './config';
 import { Credentials, sessionRequiresLogin, type Login, type Session } from './credentials';
 import { discover } from './discovery';
@@ -56,8 +56,8 @@ Organizations
   auth switch [<org_…>]           Alias for org use
 
 Operations
-  <product> <resource> <verb>                     Run a product command
-  integrations <provider> <resource> <verb>       Run a provider command
+  <service> <operation>                           Run a service's operation
+  integrations <provider> <operation>             Run a provider's operation
 
 This CLI
   update [--check]                Install the latest arbol the way this one was installed
@@ -81,15 +81,19 @@ Examples
   arbol auth login
   arbol update
   arbol help search "list agents"
-  arbol raiz agents list --help --json
+  arbol raiz list-agents --help --json
   arbol org list
   arbol org use org_example
-  arbol agenda appointments list --limit 25
-  arbol integrations sanitas affiliations lookup --help
+  arbol agenda list-appointments --limit 25
+  arbol integrations adres lookup-affiliation --help
 
 Use ARBOL_WORKOS_API_KEY or --api-key-stdin for one organization. Keys are never saved.
 OAuth commands use --profile, then ARBOL_PROFILE, then the default profile.
-The CLI discovers its WorkOS application at ARBOL_API_URL (default https://api.getarbol.com).
+Commands go to ARBOL_API_URL (default https://uva.getarbol.com). Each name is the operation's id in
+its OpenAPI (https://uva.getarbol.com/openapi.json): integrations.adres.lookupAffiliation is
+arbol integrations adres lookup-affiliation. Successful calls print the service's answer; failures
+print the problem's code and title.
+The CLI discovers its WorkOS application at ARBOL_SIGN_IN_URL (default https://api.getarbol.com).
 A person approves each new session in a browser. Sessions are sealed on this machine.
 More at https://github.com/getarbol/project-arbol-cli
 `;
@@ -600,10 +604,10 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         }
         const name = named ?? (await profiles.defaultName()) ?? 'default';
         const existing = await profiles.get(name);
-        const api = existing?.auth.api ?? chosenApi();
-        if (process.env.ARBOL_API_URL && chosenApi() !== api) {
+        const api = existing?.auth.api ?? chosenSignIn();
+        if (process.env.ARBOL_SIGN_IN_URL && chosenSignIn() !== api) {
           throw new UsageError(
-            `Profile ${name} is for ${api}, not ${chosenApi()}; name another with --profile <name>`
+            `Profile ${name} signs in through ${api}, not ${chosenSignIn()}; name another with --profile <name>`
           );
         }
         // Sign-in as the API describes it: the CLI's WorkOS application and its issuer.
@@ -662,7 +666,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
               name,
               kind: profile.kind,
               default: isDefault,
-              api: profile.auth.api,
+              api: chosenApi(),
+              signIn: profile.auth.api,
               subject: active?.subject ?? null,
               organizationId: active?.organizationId ?? null,
             };
@@ -679,7 +684,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         const width = Math.max(...rows.map((row) => row.name.length));
         for (const row of rows) {
           const organization = row.organizationId ?? 'signed out';
-          const deployment = row.api === chosenApi() ? '' : `  (${row.api})`;
+          const deployment = row.signIn === chosenSignIn() ? '' : `  (${row.signIn})`;
           process.stdout.write(`${row.default ? '*' : ' '} ${row.name.padEnd(width)}  ${organization}${deployment}\n`);
         }
         return;
@@ -715,8 +720,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         }
         const { name, profile } = await required();
         const api = profile.auth.api;
-        if (values.check && process.env.ARBOL_API_URL && chosenApi() !== api) {
-          throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
+        if (values.check && process.env.ARBOL_SIGN_IN_URL && chosenSignIn() !== api) {
+          throw new UsageError(`Profile ${name} signs in through ${api}, not ${chosenSignIn()} (ARBOL_SIGN_IN_URL)`);
         }
         const credentials = credentialsFor(name, profile.auth);
         const active = await credentials.select(organization);
@@ -727,7 +732,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
         const status = {
           credential: 'login',
           profile: name,
-          api: profile.auth.api,
+          api: chosenApi(),
+          signIn: profile.auth.api,
           subject: active.subject,
           organizationId: active.organizationId,
           expiresAt: new Date(session.expiresAt).toISOString(),
@@ -822,7 +828,7 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
   const operation = command.operation;
   if (values['dry-run']) {
     const chosen = useKey ? null : await selected();
-    const api = chosen?.profile.auth.api ?? chosenApi();
+    const api = chosenApi();
     let target: { id: string | null; source: string } = {
       id: organization ?? null,
       source: useKey ? 'workos-api-key' : organization ? 'argument' : 'unavailable',
@@ -861,17 +867,13 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
     client = createClient({ baseUrl: chosenApi(), apiKey });
   } else {
     const { name, profile } = await required();
-    const { api } = profile.auth;
-    if (process.env.ARBOL_API_URL && chosenApi() !== api) {
-      throw new UsageError(`Profile ${name} is for ${api}, not ${chosenApi()} (ARBOL_API_URL)`);
-    }
     const credentials = credentialsFor(name, profile.auth);
     const selectedLogin = await credentials.select(organization);
     if (confirmation && !values.yes) {
       await confirm(`${confirmation}\nOrganization: ${selectedLogin.organizationId}`);
     }
     const token = await accessToken(credentials, selectedLogin);
-    client = createClient({ baseUrl: api, token });
+    client = createClient({ baseUrl: chosenApi(), token });
   }
   let data: unknown;
   try {
@@ -898,7 +900,8 @@ export async function main(argv: string[], { root, keys }: Environment = {}): Pr
 type Client = ReturnType<typeof createClient>;
 
 /**
- * One public operation through the SDK property path Forge generated, returning the envelope's data or the owner's bare receipt.
+ * One public operation through the SDK property path Forge generated. Uva adds no envelope: a service
+ * whose answer is its own `{ success, data }` returns its data, any other answer is returned as it is.
  */
 async function call(client: Client, name: string, input: Record<string, unknown>): Promise<unknown> {
   const operation = SDK_OPERATIONS.get(name);
@@ -1141,23 +1144,32 @@ async function readInput(source: string): Promise<string> {
   return bytes.toString('utf-8');
 }
 
+/**
+ * What a failed call says. Uva and the services answer an RFC 9457 problem (`application/problem+json`:
+ * `type`, `title`, `status`, `code`); some services still answer their own `{ error: { code, message } }`.
+ * Never print a problem's `detail` or a validation payload: they may echo what was sent.
+ */
 function apiFailure(error: ApiError) {
-  // Manglar uses an RFC 9457 problem. Never print its detail or validation payload.
-  const body = (error.details ?? {}) as {
+  const body = (error.details && typeof error.details === 'object' ? error.details : {}) as {
+      type?: unknown;
+      title?: unknown;
       code?: unknown;
       error?: { code?: unknown; message?: unknown };
       metadata?: { requestId?: unknown };
   };
   const code = body.error?.code ?? body.code;
+  const message = body.error?.message ?? body.title;
   const requestId = body.metadata?.requestId ?? error.response.headers.get('x-request-id');
   return {
     code: typeof code === 'string' && /^[A-Z][A-Z0-9_]*$/.test(code) ? code : `HTTP_${error.status}`,
-    message: typeof body.error?.message === 'string' ? body.error.message : 'The Arbol API rejected the request.',
+    message: typeof message === 'string' && message.length <= 500 ? message : 'The Arbol API rejected the request.',
+    status: error.status,
+    type: typeof body.type === 'string' && /^https:\/\/[^\s]{1,500}$/.test(body.type) ? body.type : undefined,
     requestId: typeof requestId === 'string' ? requestId : undefined,
   };
 }
 
-function describeFailure(error: unknown): string {
+export function describeFailure(error: unknown): string {
   if (error instanceof ApiError) {
     const { code, message, requestId } = apiFailure(error);
     return `${code}: ${message}${requestId ? ` [request ${requestId}]` : ''}`;
@@ -1172,15 +1184,18 @@ function errorReason(code: string): string {
   return /^[a-z][a-z0-9_]*$/i.test(code) ? code.toLowerCase() : 'api_error';
 }
 
-function describeMachineFailure(error: unknown) {
+export function describeMachineFailure(error: unknown) {
   if (error instanceof CliError) {
     const { exitCode: _exitCode, status = 'error', ...details } = error.details;
     const [message] = error.message.split('\n');
     return { status, reason: error.reason, message, ...details };
   }
   if (error instanceof ApiError) {
-    const { code, requestId } = apiFailure(error);
-    return { status: 'error', reason: errorReason(code), message: 'The Arbol API rejected the request.', requestId };
+    const { code, message, status, type, requestId } = apiFailure(error);
+    return {
+      status: 'error', reason: errorReason(code), code, message, httpStatus: status,
+      ...(type ? { type } : {}), ...(requestId ? { requestId } : {}),
+    };
   }
   return { status: 'error', reason: 'command_failed', message: error instanceof Error ? error.message : 'Arbol command failed' };
 }

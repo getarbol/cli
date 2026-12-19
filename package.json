@@ -34,7 +34,7 @@
     "provenance": false
   },
   "scripts": {
-    "openapi": "curl -fsS --proto =https --max-redirs 0 --max-filesize 33554432 -o openapi.json https://api.getarbol.com/openapi.json",
+    "openapi": "curl -fsS --proto =https --max-redirs 0 --max-filesize 33554432 -o openapi.json https://uva.getarbol.com/openapi.json",
     "generate": "bun scripts/generate.ts openapi.json",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",

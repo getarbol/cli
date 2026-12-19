@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import { preparePublicOpenApi } from "../generation/public-openapi";
 
-/** One published GET list of `things` under a service, as the Gateway writes it: standard OpenAPI only. */
+/** One published GET list of `things` under a service, as Uva publishes it: standard OpenAPI only. */
 function list(namespace: string) {
   const product = ["raiz", "agenda", "manglar"].includes(namespace);
-  const groups = product ? [namespace, "things"] : ["integrations", namespace, "things"];
+  const groups = product ? [namespace] : ["integrations", namespace];
   return {
     get: {
-      operationId: [...groups, "list"].join("."),
+      operationId: [...groups, "listThings"].join("."),
       summary: "List things",
       security: [{ oauth2: [`${namespace}:things:read`] }, { apiKey: [`${namespace}:things:read`] }] as Record<string, string[]>[],
       responses: {
@@ -54,11 +54,20 @@ describe("integration commands", () => {
   test("retain the provider slug and nest below integrations", () => {
     const { operations } = preparePublicOpenApi(release("demo-provider", "sanitas"));
     expect(operations.map((op) => op.command)).toEqual([
-      ["integrations", "demo-provider", "things", "list"],
-      ["integrations", "sanitas", "things", "list"],
+      ["integrations", "demo-provider", "list-things"],
+      ["integrations", "sanitas", "list-things"],
     ]);
-    expect(operations[1].id).toBe("integrations.sanitas.things.list");
+    expect(operations[1].id).toBe("integrations.sanitas.listThings");
     expect(operations[1].path).toBe("/v1/integrations/sanitas/things");
+  });
+  test("a name is <namespace>.<native id>, under the namespace's path", () => {
+    const document: any = release("agenda");
+    document.paths["/v1/agenda/things"].get.operationId = "agenda.things.list";
+    expect(() => preparePublicOpenApi(document)).toThrow("no valid public name");
+    document.paths["/v1/agenda/things"].get.operationId = "raiz.listThings";
+    expect(() => preparePublicOpenApi(document)).toThrow("no valid public name");
+    document.paths["/v1/agenda/things"].get.operationId = "agenda.listThings";
+    expect(preparePublicOpenApi(document).operations[0].command).toEqual(["agenda", "list-things"]);
   });
   test("reject normalized collisions", () => {
     expect(() => preparePublicOpenApi(release("demo-provider", "demoprovider"))).toThrow(
@@ -113,7 +122,7 @@ test("the input joins path and query parameters, the JSON body and the idempoten
   document.paths["/v1/agenda/things/{thingId}/rename"] = {
     post: {
       ...list("agenda").get,
-      operationId: "agenda.things.rename",
+      operationId: "agenda.renameThing",
       parameters: [
         { name: "thingId", in: "path", required: true, description: "The thing.", schema: { type: "string" } },
         { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string" } },
@@ -121,7 +130,7 @@ test("the input joins path and query parameters, the JSON body and the idempoten
       requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/Body" } } } },
     },
   };
-  const rename = preparePublicOpenApi(document).operations.find((op) => op.verb === "rename");
+  const rename = preparePublicOpenApi(document).operations.find((op) => op.verb === "renameThing");
   expect(rename).toMatchObject({ method: "POST", effect: "write", pathField: "thingId", query: null });
   expect(rename?.inputSchema).toEqual({
     type: "object",
