@@ -3,50 +3,17 @@ export const resultSchemas: Record<string, object> = {
   "agenda.addAgentWaitlistEntry": {
     "$ref": "#/components/schemas/AgendaWaitlistEntry"
   },
-  "agenda.addPatientNote": {
-    "$ref": "#/components/schemas/AgendaAddPatientNoteResult"
-  },
-  "agenda.archivePatient": {
-    "$ref": "#/components/schemas/AgendaArchivePatientResult"
-  },
   "agenda.bookAgentAppointment": {
     "$ref": "#/components/schemas/AgendaBooking"
   },
   "agenda.cancelAgentAppointment": {
     "$ref": "#/components/schemas/AgendaAppointment"
   },
-  "agenda.cancelPatientRecall": {
-    "$ref": "#/components/schemas/AgendaCancelPatientRecallResult"
-  },
   "agenda.createAppointment": {
     "$ref": "#/components/schemas/AgendaAppointment"
   },
-  "agenda.createBinding": {
-    "$ref": "#/components/schemas/AgendaCreateBindingResult"
-  },
-  "agenda.createBlock": {
-    "$ref": "#/components/schemas/AgendaCreateBlockResult"
-  },
-  "agenda.createHold": {
-    "$ref": "#/components/schemas/AgendaCreateHoldResult"
-  },
-  "agenda.createLocation": {
-    "$ref": "#/components/schemas/AgendaLocation"
-  },
   "agenda.createOffering": {
     "$ref": "#/components/schemas/AgendaOffering"
-  },
-  "agenda.createPatient": {
-    "$ref": "#/components/schemas/AgendaCreatePatientResult"
-  },
-  "agenda.createPatientRecall": {
-    "$ref": "#/components/schemas/AgendaCreatePatientRecallResult"
-  },
-  "agenda.createPayers": {
-    "$ref": "#/components/schemas/AgendaCreatePayersResult"
-  },
-  "agenda.createProfile": {
-    "$ref": "#/components/schemas/AgendaCreateProfileResult"
   },
   "agenda.createResource": {
     "$ref": "#/components/schemas/AgendaResource"
@@ -57,26 +24,22 @@ export const resultSchemas: Record<string, object> = {
   "agenda.createService": {
     "$ref": "#/components/schemas/AgendaService"
   },
-  "agenda.createSlotOffer": {
-    "$ref": "#/components/schemas/AgendaCreateSlotOfferResult"
-  },
   "agenda.createWaitlistEntry": {
     "$ref": "#/components/schemas/AgendaWaitlistEntry"
   },
-  "agenda.deleteBrandingLogo": {
-    "$ref": "#/components/schemas/AgendaDeleteBrandingLogoResult"
-  },
-  "agenda.deletePatientFile": {
-    "$ref": "#/components/schemas/AgendaDeletePatientFileResult"
-  },
-  "agenda.deletePatientNote": {
-    "$ref": "#/components/schemas/AgendaDeletePatientNoteResult"
-  },
   "agenda.findBookableSlots": {
-    "$ref": "#/components/schemas/AgendaSlotPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaSlot"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.findNearestBookableSlots": {
-    "$ref": "#/components/schemas/AgendaNearestSlotPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaSlot"
+    },
+    "description": "Earliest signed slots in global time order or grouped by offering, according to the requested grouping."
   },
   "agenda.getAgentAppointment": {
     "$ref": "#/components/schemas/AgendaBooking"
@@ -87,191 +50,377 @@ export const resultSchemas: Record<string, object> = {
   "agenda.getAppointment": {
     "$ref": "#/components/schemas/AgendaAppointment"
   },
-  "agenda.getAppointmentHistory": {
-    "$ref": "#/components/schemas/AgendaGetAppointmentHistoryResult"
-  },
-  "agenda.getAppointmentNotifications": {
-    "$ref": "#/components/schemas/AgendaGetAppointmentNotificationsResult"
-  },
-  "agenda.getAppointmentReport": {
-    "$ref": "#/components/schemas/AgendaGetAppointmentReportResult"
-  },
-  "agenda.getAppointmentSlip": {
-    "$ref": "#/components/schemas/AgendaGetAppointmentSlipResult"
-  },
-  "agenda.getAppointmentStats": {
-    "$ref": "#/components/schemas/AgendaGetAppointmentStatsResult"
-  },
-  "agenda.getArbolIntegration": {
-    "$ref": "#/components/schemas/AgendaGetArbolIntegrationResult"
-  },
   "agenda.getAvailability": {
-    "$ref": "#/components/schemas/AgendaSlotPage"
-  },
-  "agenda.getCatalog": {
-    "$ref": "#/components/schemas/AgendaGetCatalogResult"
-  },
-  "agenda.getCatalogRemovalCapabilities": {
-    "$ref": "#/components/schemas/AgendaGetCatalogRemovalCapabilitiesResult"
-  },
-  "agenda.getDailyAgendaReport": {
-    "$ref": "#/components/schemas/AgendaGetDailyAgendaReportResult"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaSlot"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.getFirstAvailable": {
-    "$ref": "#/components/schemas/AgendaFirstAvailability"
-  },
-  "agenda.getIntakeSettings": {
-    "$ref": "#/components/schemas/AgendaGetIntakeSettingsResult"
-  },
-  "agenda.getNotificationSettings": {
-    "$ref": "#/components/schemas/AgendaGetNotificationSettingsResult"
-  },
-  "agenda.getOfferingRemoval": {
-    "$ref": "#/components/schemas/AgendaGetOfferingRemovalResult"
-  },
-  "agenda.getOrganization": {
-    "$ref": "#/components/schemas/AgendaGetOrganizationResult"
-  },
-  "agenda.getOverview": {
-    "$ref": "#/components/schemas/AgendaGetOverviewResult"
-  },
-  "agenda.getPatient": {
-    "$ref": "#/components/schemas/AgendaGetPatientResult"
-  },
-  "agenda.getPatientFollowupSettings": {
-    "$ref": "#/components/schemas/AgendaGetPatientFollowupSettingsResult"
-  },
-  "agenda.getPatientHistory": {
-    "$ref": "#/components/schemas/AgendaGetPatientHistoryResult"
-  },
-  "agenda.getProfileVersion": {
-    "$ref": "#/components/schemas/AgendaGetProfileVersionResult"
-  },
-  "agenda.getReportSettings": {
-    "$ref": "#/components/schemas/AgendaGetReportSettingsResult"
-  },
-  "agenda.getResourceRemoval": {
-    "$ref": "#/components/schemas/AgendaGetResourceRemovalResult"
-  },
-  "agenda.getServiceRemoval": {
-    "$ref": "#/components/schemas/AgendaGetServiceRemovalResult"
-  },
-  "agenda.getServicesAt": {
-    "$ref": "#/components/schemas/AgendaGetServicesAtResult"
-  },
-  "agenda.getSession": {
-    "$ref": "#/components/schemas/AgendaGetSessionResult"
-  },
-  "agenda.grantPatientFollowupConsent": {
-    "$ref": "#/components/schemas/AgendaGrantPatientFollowupConsentResult"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaSlot"
+    },
+    "description": "Earliest signed slots in global time order or grouped by offering, according to the requested grouping."
   },
   "agenda.listAgentLocations": {
-    "$ref": "#/components/schemas/AgendaLocationPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaLocation"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.listAgentPatientAppointments": {
     "$ref": "#/components/schemas/AgendaListAgentPatientAppointmentsResult"
   },
   "agenda.listAppointments": {
-    "$ref": "#/components/schemas/AgendaAppointmentPage"
-  },
-  "agenda.listBindings": {
-    "$ref": "#/components/schemas/AgendaListBindingsResult"
-  },
-  "agenda.listBlocks": {
-    "$ref": "#/components/schemas/AgendaListBlocksResult"
-  },
-  "agenda.listFrequentServices": {
-    "$ref": "#/components/schemas/AgendaListFrequentServicesResult"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaAppointment"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.listLocations": {
-    "$ref": "#/components/schemas/AgendaLocationPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaLocation"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.listOfferings": {
-    "$ref": "#/components/schemas/AgendaOfferingPage"
-  },
-  "agenda.listPatientFiles": {
-    "$ref": "#/components/schemas/AgendaListPatientFilesResult"
-  },
-  "agenda.listPatientFollowupConsents": {
-    "$ref": "#/components/schemas/AgendaListPatientFollowupConsentsResult"
-  },
-  "agenda.listPatientFollowups": {
-    "$ref": "#/components/schemas/AgendaPatientFollowupPage"
-  },
-  "agenda.listPatientNotes": {
-    "$ref": "#/components/schemas/AgendaListPatientNotesResult"
-  },
-  "agenda.listPatientRecalls": {
-    "$ref": "#/components/schemas/AgendaListPatientRecallsResult"
-  },
-  "agenda.listPatients": {
-    "$ref": "#/components/schemas/AgendaListPatientsResult"
-  },
-  "agenda.listPayers": {
-    "$ref": "#/components/schemas/AgendaListPayersResult"
-  },
-  "agenda.listPeople": {
-    "$ref": "#/components/schemas/AgendaListPeopleResult"
-  },
-  "agenda.listProfiles": {
-    "$ref": "#/components/schemas/AgendaListProfilesResult"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaOffering"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.listResources": {
-    "$ref": "#/components/schemas/AgendaResourcePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaResource"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.listScheduleRules": {
-    "$ref": "#/components/schemas/AgendaScheduleRulePage"
+    "type": "array",
+    "items": {
+      "type": "object",
+      "required": [
+        "date",
+        "effectiveFrom",
+        "effectiveTo",
+        "endTime",
+        "from",
+        "id",
+        "kind",
+        "object",
+        "resourceId",
+        "schemaVersion",
+        "startTime",
+        "timezone",
+        "to",
+        "updatedAt",
+        "version",
+        "weekdays"
+      ],
+      "properties": {
+        "date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
+        },
+        "effectiveFrom": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "First local date on which this weekly band applies; null means no lower date bound."
+        },
+        "effectiveTo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Last local date on which this weekly band applies; null means no upper date bound."
+        },
+        "endTime": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "deprecated": true,
+          "description": "Deprecated: use `to`. Answered until 2027-01-28."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+        },
+        "id": {
+          "type": "string",
+          "description": "Stable sch-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "weekly"
+            },
+            {
+              "type": "string",
+              "const": "date_override"
+            },
+            {
+              "type": "string",
+              "const": "time_off"
+            },
+            {
+              "type": "string",
+              "const": "block"
+            }
+          ],
+          "description": "Declared domain kind of this record or configuration element."
+        },
+        "object": {
+          "type": "string",
+          "const": "scheduling.schedule_rule",
+          "description": "Stable resource discriminator identifying the response object kind."
+        },
+        "resourceId": {
+          "type": "string",
+          "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "schemaVersion": {
+          "type": "number",
+          "const": 1,
+          "description": "Format version of this resource contract, distinct from its persisted record version."
+        },
+        "startTime": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "deprecated": true,
+          "description": "Deprecated: use `from`. Answered until 2027-01-28."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "IANA timezone used to interpret local working hours, appointment dates and age eligibility."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 instant with an explicit UTC or local offset; local-offset inputs are accepted."
+        },
+        "version": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Persisted revision used to detect concurrent edits."
+        },
+        "weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "maxItems": 7,
+          "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.listServices": {
-    "$ref": "#/components/schemas/AgendaServicePage"
-  },
-  "agenda.listSlotOffers": {
-    "$ref": "#/components/schemas/AgendaListSlotOffersResult"
-  },
-  "agenda.listVisitSurveyResponses": {
-    "$ref": "#/components/schemas/AgendaVisitSurveyResponsePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaService"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.listWaitlist": {
-    "$ref": "#/components/schemas/AgendaWaitlistEntryPage"
-  },
-  "agenda.overbookAppointment": {
-    "$ref": "#/components/schemas/AgendaAppointment"
-  },
-  "agenda.previewOfferingRemoval": {
-    "$ref": "#/components/schemas/AgendaPreviewOfferingRemovalResult"
-  },
-  "agenda.previewResourceRemoval": {
-    "$ref": "#/components/schemas/AgendaPreviewResourceRemovalResult"
-  },
-  "agenda.previewServiceRemoval": {
-    "$ref": "#/components/schemas/AgendaPreviewServiceRemovalResult"
-  },
-  "agenda.publishProfileVersion": {
-    "$ref": "#/components/schemas/AgendaPublishProfileVersionResult"
-  },
-  "agenda.registerSelf": {
-    "$ref": "#/components/schemas/AgendaRegisterSelfResult"
-  },
-  "agenda.releaseBlock": {
-    "$ref": "#/components/schemas/AgendaReleaseBlockResult"
-  },
-  "agenda.releaseHold": {
-    "$ref": "#/components/schemas/AgendaReleaseHoldResult"
-  },
-  "agenda.removeOffering": {
-    "$ref": "#/components/schemas/AgendaRemoveOfferingResult"
-  },
-  "agenda.removeResource": {
-    "$ref": "#/components/schemas/AgendaRemoveResourceResult"
-  },
-  "agenda.removeService": {
-    "$ref": "#/components/schemas/AgendaRemoveServiceResult"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaWaitlistEntry"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.replaceScheduleRules": {
-    "$ref": "#/components/schemas/AgendaReplaceScheduleRulesResult"
-  },
-  "agenda.reportClientFailure": {
-    "$ref": "#/components/schemas/AgendaEmpty"
+    "type": "array",
+    "items": {
+      "type": "object",
+      "required": [
+        "date",
+        "effectiveFrom",
+        "effectiveTo",
+        "endTime",
+        "from",
+        "id",
+        "kind",
+        "object",
+        "resourceId",
+        "schemaVersion",
+        "startTime",
+        "timezone",
+        "to",
+        "updatedAt",
+        "version",
+        "weekdays"
+      ],
+      "properties": {
+        "date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
+        },
+        "effectiveFrom": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "First local date on which this weekly band applies; null means no lower date bound."
+        },
+        "effectiveTo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Last local date on which this weekly band applies; null means no upper date bound."
+        },
+        "endTime": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "deprecated": true,
+          "description": "Deprecated: use `to`. Answered until 2027-01-28."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+        },
+        "id": {
+          "type": "string",
+          "description": "Stable sch-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "weekly"
+            },
+            {
+              "type": "string",
+              "const": "date_override"
+            },
+            {
+              "type": "string",
+              "const": "time_off"
+            },
+            {
+              "type": "string",
+              "const": "block"
+            }
+          ],
+          "description": "Declared domain kind of this record or configuration element."
+        },
+        "object": {
+          "type": "string",
+          "const": "scheduling.schedule_rule",
+          "description": "Stable resource discriminator identifying the response object kind."
+        },
+        "resourceId": {
+          "type": "string",
+          "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "schemaVersion": {
+          "type": "number",
+          "const": 1,
+          "description": "Format version of this resource contract, distinct from its persisted record version."
+        },
+        "startTime": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "deprecated": true,
+          "description": "Deprecated: use `from`. Answered until 2027-01-28."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "IANA timezone used to interpret local working hours, appointment dates and age eligibility."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 instant with an explicit UTC or local offset; local-offset inputs are accepted."
+        },
+        "version": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Persisted revision used to detect concurrent edits."
+        },
+        "weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "maxItems": 7,
+          "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.rescheduleAgentAppointment": {
     "$ref": "#/components/schemas/AgendaBooking"
@@ -279,80 +428,25 @@ export const resultSchemas: Record<string, object> = {
   "agenda.rescheduleAppointment": {
     "$ref": "#/components/schemas/AgendaAppointment"
   },
-  "agenda.rescheduleOverbookAppointment": {
-    "$ref": "#/components/schemas/AgendaAppointment"
-  },
-  "agenda.restorePatient": {
-    "$ref": "#/components/schemas/AgendaRestorePatientResult"
-  },
-  "agenda.revokePatientFollowupConsent": {
-    "$ref": "#/components/schemas/AgendaRevokePatientFollowupConsentResult"
-  },
-  "agenda.saveArbolIntegration": {
-    "$ref": "#/components/schemas/AgendaSaveArbolIntegrationResult"
-  },
-  "agenda.saveIntakeSettings": {
-    "$ref": "#/components/schemas/AgendaSaveIntakeSettingsResult"
-  },
-  "agenda.saveNotificationSettings": {
-    "$ref": "#/components/schemas/AgendaSaveNotificationSettingsResult"
-  },
-  "agenda.saveOrganization": {
-    "$ref": "#/components/schemas/AgendaSaveOrganizationResult"
-  },
-  "agenda.savePatientFollowupSettings": {
-    "$ref": "#/components/schemas/AgendaSavePatientFollowupSettingsResult"
-  },
-  "agenda.saveReportSettings": {
-    "$ref": "#/components/schemas/AgendaSaveReportSettingsResult"
-  },
   "agenda.searchAppointments": {
-    "$ref": "#/components/schemas/AgendaAppointmentPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaAppointment"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.searchBookableOfferings": {
-    "$ref": "#/components/schemas/AgendaBookableOfferingPage"
-  },
-  "agenda.sendAppointmentReminder": {
-    "$ref": "#/components/schemas/AgendaSendAppointmentReminderResult"
-  },
-  "agenda.sendDailyReport": {
-    "$ref": "#/components/schemas/AgendaSendDailyReportResult"
-  },
-  "agenda.sendTestNotification": {
-    "$ref": "#/components/schemas/AgendaSendTestNotificationResult"
-  },
-  "agenda.setPersonAgenda": {
-    "$ref": "#/components/schemas/AgendaSetPersonAgendaResult"
-  },
-  "agenda.startOfferingRemoval": {
-    "$ref": "#/components/schemas/AgendaStartOfferingRemovalResult"
-  },
-  "agenda.startResourceRemoval": {
-    "$ref": "#/components/schemas/AgendaStartResourceRemovalResult"
-  },
-  "agenda.startServiceRemoval": {
-    "$ref": "#/components/schemas/AgendaStartServiceRemovalResult"
-  },
-  "agenda.updateAppointment": {
-    "$ref": "#/components/schemas/AgendaAppointment"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/AgendaBookableOffering"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "agenda.updateAppointmentStatus": {
     "$ref": "#/components/schemas/AgendaAppointment"
   },
-  "agenda.updateBinding": {
-    "$ref": "#/components/schemas/AgendaUpdateBindingResult"
-  },
-  "agenda.updateLocation": {
-    "$ref": "#/components/schemas/AgendaLocation"
-  },
   "agenda.updateOffering": {
     "$ref": "#/components/schemas/AgendaOffering"
-  },
-  "agenda.updatePatient": {
-    "$ref": "#/components/schemas/AgendaUpdatePatientResult"
-  },
-  "agenda.updatePayer": {
-    "$ref": "#/components/schemas/AgendaUpdatePayerResult"
   },
   "agenda.updateResource": {
     "$ref": "#/components/schemas/AgendaResource"
@@ -365,9 +459,6 @@ export const resultSchemas: Record<string, object> = {
   },
   "agenda.updateWaitlistEntry": {
     "$ref": "#/components/schemas/AgendaWaitlistEntry"
-  },
-  "agenda.withdrawSlotOffer": {
-    "$ref": "#/components/schemas/AgendaWithdrawSlotOfferResult"
   },
   "amate.connectRecording": {
     "$ref": "#/components/schemas/AmateRecordingStream"
@@ -401,6 +492,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "amate.deleteRecording": {
     "$ref": "#/components/schemas/AmateDeletedObject"
+  },
+  "amate.draftConsultation": {
+    "$ref": "#/components/schemas/AmateDraftConsultationResult"
   },
   "amate.fillConsultation": {
     "$ref": "#/components/schemas/AmateConsultation"
@@ -742,13 +836,26 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/SuraDeletedObject"
   },
   "integrations.sura.getOperation": {
-    "$ref": "#/components/schemas/SuraGetOperationResult"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/SuraService"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.sura.listAuthorizations": {
-    "$ref": "#/components/schemas/SuraListAuthorizationsResult"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/SuraPatientAuthorization",
+      "description": "One authorization SURA generated for the patient, and the provider it is directed to."
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.sura.listConnections": {
-    "$ref": "#/components/schemas/SuraNativeConnectionPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/SuraNativeConnection"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.sura.lookupAuthorization": {
     "$ref": "#/components/schemas/SuraLookupAuthorizationResult"
@@ -790,28 +897,58 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/VisoftServiceCatalog"
   },
   "integrations.visoft.listAppointments": {
-    "$ref": "#/components/schemas/VisoftAssignedAppointmentPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/VisoftAssignedAppointment"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.visoft.listClinics": {
-    "$ref": "#/components/schemas/VisoftClinicPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/VisoftClinic"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.visoft.listConnections": {
-    "$ref": "#/components/schemas/VisoftNativeConnectionPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/VisoftNativeConnection"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.visoft.listContracts": {
-    "$ref": "#/components/schemas/VisoftContractPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/VisoftContract"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.visoft.listKeyGrants": {
-    "$ref": "#/components/schemas/VisoftConnectionKeyGrantPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/VisoftConnectionKeyGrant"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.visoft.listProfessionals": {
-    "$ref": "#/components/schemas/VisoftProfessionalPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/VisoftProfessional"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.visoft.listServices": {
-    "$ref": "#/components/schemas/VisoftContractServicePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/VisoftContractService"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "integrations.visoft.lookupAppointmentReceipt": {
-    "$ref": "#/components/schemas/VisoftAppointmentReceipt"
+    "type": "string",
+    "contentEncoding": "base64",
+    "description": "The PDF, unchanged, base64."
   },
   "integrations.visoft.lookupAvailability": {
     "$ref": "#/components/schemas/VisoftAvailability"
@@ -1105,73 +1242,275 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/RaizTask"
   },
   "raiz.listAgentBranches": {
-    "$ref": "#/components/schemas/RaizAgentBranchPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizAgentBranch"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listAgents": {
-    "$ref": "#/components/schemas/RaizAgentPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizAgent"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listAgentVersions": {
-    "$ref": "#/components/schemas/RaizAgentVersionPage"
+    "type": "array",
+    "items": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "author",
+        "authorId",
+        "branchId",
+        "contentSha256",
+        "createdAt",
+        "id",
+        "kind",
+        "parentVersionId",
+        "version"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "description": "Agent id.",
+          "examples": [
+            "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "author": {
+          "type": "string",
+          "description": "Who published it: person, ai, system, import or provider."
+        },
+        "authorId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "branchId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "examples": [
+                "agb_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agb_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "description": "The branch it belongs to; null for a version of main published before branches existed."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contentSha256": {
+          "type": "string",
+          "description": "SHA-256 of its content: equal contents have equal hashes whatever their number."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "An instant in RFC 3339 format, in UTC.",
+          "format": "date-time"
+        },
+        "id": {
+          "type": "string",
+          "description": "Agent version id: one published content of one of the Agent's branches.",
+          "examples": [
+            "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+          ],
+          "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "publish"
+            },
+            {
+              "type": "string",
+              "const": "promote"
+            },
+            {
+              "type": "string",
+              "const": "restore"
+            },
+            {
+              "type": "string",
+              "const": "preview"
+            }
+          ],
+          "description": "How the version came to be: a publication of the branch's changes, a candidate promoted into main, an earlier version restored, or a preview of unpublished work that only a trial runs."
+        },
+        "parentVersionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Agent version id: one published content of one of the Agent's branches.",
+              "examples": [
+                "agv_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agv_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "description": "Its number, counted per Agent across its branches.",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listAssignees": {
-    "$ref": "#/components/schemas/RaizAssigneeList"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizAssignee"
+    },
+    "description": "By name. An organization's team is a short list: all of it."
   },
   "raiz.listBulletins": {
-    "$ref": "#/components/schemas/RaizBulletinPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizBulletin"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listCampaigns": {
-    "$ref": "#/components/schemas/RaizCampaignPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizCampaign"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listChanges": {
-    "$ref": "#/components/schemas/RaizChangePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizChange"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listChannels": {
-    "$ref": "#/components/schemas/RaizChannelPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizChannel"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listConnections": {
-    "$ref": "#/components/schemas/RaizConnectionPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizConnection"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listContacts": {
-    "$ref": "#/components/schemas/RaizContactPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizContact"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listConversations": {
-    "$ref": "#/components/schemas/RaizConversationPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizConversation"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listConversationViews": {
-    "$ref": "#/components/schemas/RaizConversationViewPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizConversationView"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listDefinitions": {
-    "$ref": "#/components/schemas/RaizDefinitionPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizDefinition"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listEvalCases": {
-    "$ref": "#/components/schemas/RaizEvalCasePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizEvalCase"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listFiles": {
-    "$ref": "#/components/schemas/RaizFileRecordPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizFileRecord"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listKnowledgeDocuments": {
-    "$ref": "#/components/schemas/RaizKnowledgeDocumentPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizKnowledgeDocument"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listMcpServers": {
-    "$ref": "#/components/schemas/RaizMcpServerPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizMcpServerSummary"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listModels": {
-    "$ref": "#/components/schemas/RaizReplyModelPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizReplyModel"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listProfiles": {
-    "$ref": "#/components/schemas/RaizProfilePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizProfile"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listSuppressions": {
-    "$ref": "#/components/schemas/RaizSuppressionPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizSuppression"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listTasks": {
-    "$ref": "#/components/schemas/RaizTaskPage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizTask"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listTemplates": {
-    "$ref": "#/components/schemas/RaizTemplatePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizTemplate"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.listVoices": {
-    "$ref": "#/components/schemas/RaizVoicePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizVoice"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.mergeContacts": {
     "$ref": "#/components/schemas/RaizContact"
@@ -1198,7 +1537,11 @@ export const resultSchemas: Record<string, object> = {
     "$ref": "#/components/schemas/RaizTask"
   },
   "raiz.searchKnowledge": {
-    "$ref": "#/components/schemas/RaizKnowledgePassagePage"
+    "type": "array",
+    "items": {
+      "$ref": "#/components/schemas/RaizKnowledgePassage"
+    },
+    "description": "Items admitted by this resource contract within the verified organization."
   },
   "raiz.sendDailyReport": {
     "$ref": "#/components/schemas/RaizSendDailyReportResult"
