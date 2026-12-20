@@ -1981,7 +1981,7 @@ export const commands = {
   },
   "agenda find-bookable-slots": {
     "operation": "agenda.findBookableSlots",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -2191,7 +2191,7 @@ export const commands = {
   },
   "agenda find-nearest-bookable-slots": {
     "operation": "agenda.findNearestBookableSlots",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -2626,7 +2626,7 @@ export const commands = {
   },
   "agenda get-availability": {
     "operation": "agenda.getAvailability",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -2818,7 +2818,7 @@ export const commands = {
   },
   "agenda get-first-available": {
     "operation": "agenda.getFirstAvailable",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -2979,7 +2979,7 @@ export const commands = {
   },
   "agenda list-agent-locations": {
     "operation": "agenda.listAgentLocations",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -3213,7 +3213,7 @@ export const commands = {
   },
   "agenda list-appointments": {
     "operation": "agenda.listAppointments",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -3628,7 +3628,7 @@ export const commands = {
   },
   "agenda list-locations": {
     "operation": "agenda.listLocations",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -3710,7 +3710,7 @@ export const commands = {
   },
   "agenda list-offerings": {
     "operation": "agenda.listOfferings",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -3828,7 +3828,7 @@ export const commands = {
   },
   "agenda list-resources": {
     "operation": "agenda.listResources",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -3988,7 +3988,7 @@ export const commands = {
   },
   "agenda list-schedule-rules": {
     "operation": "agenda.listScheduleRules",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -4082,7 +4082,7 @@ export const commands = {
   },
   "agenda list-services": {
     "operation": "agenda.listServices",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -4188,7 +4188,7 @@ export const commands = {
   },
   "agenda list-waitlist": {
     "operation": "agenda.listWaitlist",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -4307,7 +4307,7 @@ export const commands = {
   },
   "agenda replace-schedule-rules": {
     "operation": "agenda.replaceScheduleRules",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -4680,7 +4680,7 @@ export const commands = {
   },
   "agenda search-appointments": {
     "operation": "agenda.searchAppointments",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -5153,7 +5153,7 @@ export const commands = {
   },
   "agenda search-bookable-offerings": {
     "operation": "agenda.searchBookableOfferings",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -7912,7 +7912,7 @@ export const commands = {
   },
   "amate list-concepts": {
     "operation": "amate.listConcepts",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8025,7 +8025,7 @@ export const commands = {
   },
   "amate list-consultations": {
     "operation": "amate.listConsultations",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8131,7 +8131,7 @@ export const commands = {
   },
   "amate list-member-roles": {
     "operation": "amate.listMemberRoles",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8170,7 +8170,7 @@ export const commands = {
   },
   "amate list-patients": {
     "operation": "amate.listPatients",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8367,7 +8367,7 @@ export const commands = {
   },
   "amate list-recordings": {
     "operation": "amate.listRecordings",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8501,7 +8501,7 @@ export const commands = {
   },
   "amate list-roles": {
     "operation": "amate.listRoles",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8530,7 +8530,7 @@ export const commands = {
   },
   "amate list-sites": {
     "operation": "amate.listSites",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8662,7 +8662,7 @@ export const commands = {
   },
   "amate list-template-versions": {
     "operation": "amate.listTemplateVersions",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8753,7 +8753,7 @@ export const commands = {
   },
   "amate list-templates": {
     "operation": "amate.listTemplates",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -8867,7 +8867,7 @@ export const commands = {
   },
   "amate list-terminologies": {
     "operation": "amate.listTerminologies",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -10697,7 +10697,7 @@ export const commands = {
   },
   "integrations gmedic list-agendas": {
     "operation": "integrations.gmedic.listAgendas",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -10841,7 +10841,7 @@ export const commands = {
   },
   "integrations gmedic list-appointments": {
     "operation": "integrations.gmedic.listAppointments",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -12414,7 +12414,7 @@ export const commands = {
   },
   "integrations oficlinic get-daily-roster": {
     "operation": "integrations.oficlinic.getDailyRoster",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -12579,7 +12579,7 @@ export const commands = {
   },
   "integrations oficlinic list-appointment-contacts": {
     "operation": "integrations.oficlinic.listAppointmentContacts",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -12681,7 +12681,7 @@ export const commands = {
   },
   "integrations oficlinic list-booking-professionals": {
     "operation": "integrations.oficlinic.listBookingProfessionals",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -12821,7 +12821,7 @@ export const commands = {
   },
   "integrations oficlinic list-booking-rooms": {
     "operation": "integrations.oficlinic.listBookingRooms",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -12935,7 +12935,7 @@ export const commands = {
   },
   "integrations oficlinic list-catalog": {
     "operation": "integrations.oficlinic.listCatalog",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -13118,7 +13118,7 @@ export const commands = {
   },
   "integrations oficlinic list-clinical-exports": {
     "operation": "integrations.oficlinic.listClinicalExports",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -13236,7 +13236,7 @@ export const commands = {
   },
   "integrations oficlinic list-clinical-histories": {
     "operation": "integrations.oficlinic.listClinicalHistories",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -13346,7 +13346,7 @@ export const commands = {
   },
   "integrations oficlinic list-patients": {
     "operation": "integrations.oficlinic.listPatients",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -13432,7 +13432,7 @@ export const commands = {
   },
   "integrations oficlinic list-payers": {
     "operation": "integrations.oficlinic.listPayers",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -13518,7 +13518,7 @@ export const commands = {
   },
   "integrations oficlinic list-professionals": {
     "operation": "integrations.oficlinic.listProfessionals",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -13604,7 +13604,7 @@ export const commands = {
   },
   "integrations oficlinic list-studies": {
     "operation": "integrations.oficlinic.listStudies",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -14541,7 +14541,7 @@ export const commands = {
   },
   "integrations oficlinic search-services": {
     "operation": "integrations.oficlinic.searchServices",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -15254,7 +15254,7 @@ export const commands = {
   },
   "integrations salud-total list-authorizations": {
     "operation": "integrations.salud-total.listAuthorizations",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -15424,7 +15424,7 @@ export const commands = {
   },
   "integrations salud-total lookup-authorizations": {
     "operation": "integrations.salud-total.lookupAuthorizations",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -16151,7 +16151,7 @@ export const commands = {
   },
   "integrations sura get-operation": {
     "operation": "integrations.sura.getOperation",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -16257,7 +16257,7 @@ export const commands = {
   },
   "integrations sura list-authorizations": {
     "operation": "integrations.sura.listAuthorizations",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -18391,7 +18391,7 @@ export const commands = {
   },
   "integrations visoft list-appointments": {
     "operation": "integrations.visoft.listAppointments",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -18514,7 +18514,7 @@ export const commands = {
   },
   "integrations visoft list-contracts": {
     "operation": "integrations.visoft.listContracts",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -18620,7 +18620,7 @@ export const commands = {
   },
   "integrations visoft list-professionals": {
     "operation": "integrations.visoft.listProfessionals",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -18743,7 +18743,7 @@ export const commands = {
   },
   "integrations visoft list-services": {
     "operation": "integrations.visoft.listServices",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -18879,7 +18879,7 @@ export const commands = {
   },
   "integrations visoft lookup-appointment-receipt": {
     "operation": "integrations.visoft.lookupAppointmentReceipt",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -19353,7 +19353,7 @@ export const commands = {
   },
   "manglar ask-complete": {
     "operation": "manglar.askComplete",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -19540,7 +19540,7 @@ export const commands = {
   },
   "manglar ask-due": {
     "operation": "manglar.askDue",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -19891,7 +19891,7 @@ export const commands = {
   },
   "manglar ask-open": {
     "operation": "manglar.askOpen",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -20650,7 +20650,7 @@ export const commands = {
   },
   "manglar list-patient-payers": {
     "operation": "manglar.listPatientPayers",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -20740,7 +20740,7 @@ export const commands = {
   },
   "manglar list-patient-record": {
     "operation": "manglar.listPatientRecord",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -20853,7 +20853,7 @@ export const commands = {
   },
   "manglar list-patient-timeline": {
     "operation": "manglar.listPatientTimeline",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -29750,7 +29750,7 @@ export const commands = {
   },
   "raiz list-agent-branches": {
     "operation": "raiz.listAgentBranches",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -29851,7 +29851,7 @@ export const commands = {
   },
   "raiz list-agent-versions": {
     "operation": "raiz.listAgentVersions",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -29967,7 +29967,7 @@ export const commands = {
   },
   "raiz list-agents": {
     "operation": "raiz.listAgents",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -30111,7 +30111,7 @@ export const commands = {
   },
   "raiz list-assignees": {
     "operation": "raiz.listAssignees",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -30140,7 +30140,7 @@ export const commands = {
   },
   "raiz list-bulletins": {
     "operation": "raiz.listBulletins",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -30265,7 +30265,7 @@ export const commands = {
   },
   "raiz list-campaigns": {
     "operation": "raiz.listCampaigns",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -30433,7 +30433,7 @@ export const commands = {
   },
   "raiz list-changes": {
     "operation": "raiz.listChanges",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -30591,7 +30591,7 @@ export const commands = {
   },
   "raiz list-channels": {
     "operation": "raiz.listChannels",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -30747,7 +30747,7 @@ export const commands = {
   },
   "raiz list-connections": {
     "operation": "raiz.listConnections",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -30830,7 +30830,7 @@ export const commands = {
   },
   "raiz list-contacts": {
     "operation": "raiz.listContacts",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -31020,7 +31020,7 @@ export const commands = {
   },
   "raiz list-conversation-views": {
     "operation": "raiz.listConversationViews",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -31103,7 +31103,7 @@ export const commands = {
   },
   "raiz list-conversations": {
     "operation": "raiz.listConversations",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -31746,7 +31746,7 @@ export const commands = {
   },
   "raiz list-definitions": {
     "operation": "raiz.listDefinitions",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -31901,7 +31901,7 @@ export const commands = {
   },
   "raiz list-eval-cases": {
     "operation": "raiz.listEvalCases",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32072,7 +32072,7 @@ export const commands = {
   },
   "raiz list-files": {
     "operation": "raiz.listFiles",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32192,7 +32192,7 @@ export const commands = {
   },
   "raiz list-knowledge-documents": {
     "operation": "raiz.listKnowledgeDocuments",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32375,7 +32375,7 @@ export const commands = {
   },
   "raiz list-mcp-servers": {
     "operation": "raiz.listMcpServers",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32457,7 +32457,7 @@ export const commands = {
   },
   "raiz list-models": {
     "operation": "raiz.listModels",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32540,7 +32540,7 @@ export const commands = {
   },
   "raiz list-profiles": {
     "operation": "raiz.listProfiles",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32662,7 +32662,7 @@ export const commands = {
   },
   "raiz list-suppressions": {
     "operation": "raiz.listSuppressions",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32785,7 +32785,7 @@ export const commands = {
   },
   "raiz list-tasks": {
     "operation": "raiz.listTasks",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -32936,7 +32936,7 @@ export const commands = {
   },
   "raiz list-templates": {
     "operation": "raiz.listTemplates",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -33067,7 +33067,7 @@ export const commands = {
   },
   "raiz list-voices": {
     "operation": "raiz.listVoices",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
@@ -33845,7 +33845,7 @@ export const commands = {
   },
   "raiz search-knowledge": {
     "operation": "raiz.searchKnowledge",
-    "bareResponse": false,
+    "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,

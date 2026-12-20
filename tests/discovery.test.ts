@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
+import { chosenSignIn } from '../src/config';
 import { discover, sessionIssuer, workosEndpoints } from '../src/discovery';
 
-const API = 'https://api.getarbol.com';
+const API = 'https://uva.getarbol.com';
 const ISSUER = 'https://mango.getarbol.com/user_management/client_01ENVIRONMENT';
 const CLIENT = {
   client_id: 'client_01ARBOLCLI',
@@ -26,6 +27,15 @@ function documents(client: object = CLIENT) {
 }
 
 describe('discovery', () => {
+  test('discovers new and existing production logins on Uva without moving saved sessions', async () => {
+    const { fetcher, requests } = documents();
+    const legacy = 'https://api.getarbol.com';
+    expect(chosenSignIn({})).toBe(API);
+    expect(chosenSignIn({ ARBOL_SIGN_IN_URL: 'https://custom.example' })).toBe('https://custom.example');
+    expect((await discover(legacy, fetcher)).api).toBe(legacy);
+    expect(requests.map(({ url }) => url)).toEqual([API + '/.well-known/oauth-client/arbol-cli']);
+  });
+
   test("reads the CLI's WorkOS application and issuer from the API's client document", async () => {
     const { fetcher, requests } = documents();
     expect(await discover(API, fetcher)).toEqual({ issuer: ISSUER, clientId: 'client_01ARBOLCLI', api: API });
