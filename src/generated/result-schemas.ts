@@ -1858,6 +1858,12 @@ export const resultSchemas: Record<string, object> = {
     },
     "description": "Items admitted by this resource contract within the verified organization."
   },
+  "integrations.liberty-hdi.lookupAuthorizations": {
+    "$ref": "#/components/schemas/LibertyHdiLookupAuthorizationsResult"
+  },
+  "integrations.medplus.lookupAuthorizations": {
+    "$ref": "#/components/schemas/MedplusLookupAuthorizationsResult"
+  },
   "integrations.oficlinic.cancelAppointment": {
     "$ref": "#/components/schemas/OficlinicAppointmentCancellation"
   },
@@ -2072,20 +2078,14 @@ export const resultSchemas: Record<string, object> = {
   "integrations.visoft.createAppointment": {
     "$ref": "#/components/schemas/VisoftBooking"
   },
-  "integrations.visoft.createConnection": {
-    "$ref": "#/components/schemas/VisoftConnectionInvitation"
-  },
-  "integrations.visoft.createKeyGrant": {
-    "$ref": "#/components/schemas/VisoftConnectionKeyGrant"
-  },
   "integrations.visoft.createPatient": {
     "$ref": "#/components/schemas/VisoftPatientRegistration"
   },
-  "integrations.visoft.deleteConnection": {
-    "$ref": "#/components/schemas/VisoftDeletedObject"
+  "integrations.visoft.getAdmissionInventory": {
+    "$ref": "#/components/schemas/VisoftAdmissionInventory"
   },
-  "integrations.visoft.deleteKeyGrant": {
-    "$ref": "#/components/schemas/VisoftDeletedObject"
+  "integrations.visoft.getAppointmentInventory": {
+    "$ref": "#/components/schemas/VisoftAppointmentInventory"
   },
   "integrations.visoft.getClinic": {
     "$ref": "#/components/schemas/VisoftClinic"
@@ -2100,31 +2100,10 @@ export const resultSchemas: Record<string, object> = {
     },
     "description": "Items admitted by this resource contract within the verified organization."
   },
-  "integrations.visoft.listClinics": {
-    "type": "array",
-    "items": {
-      "$ref": "#/components/schemas/VisoftClinic"
-    },
-    "description": "Items admitted by this resource contract within the verified organization."
-  },
-  "integrations.visoft.listConnections": {
-    "type": "array",
-    "items": {
-      "$ref": "#/components/schemas/VisoftNativeConnection"
-    },
-    "description": "Items admitted by this resource contract within the verified organization."
-  },
   "integrations.visoft.listContracts": {
     "type": "array",
     "items": {
       "$ref": "#/components/schemas/VisoftContract"
-    },
-    "description": "Items admitted by this resource contract within the verified organization."
-  },
-  "integrations.visoft.listKeyGrants": {
-    "type": "array",
-    "items": {
-      "$ref": "#/components/schemas/VisoftConnectionKeyGrant"
     },
     "description": "Items admitted by this resource contract within the verified organization."
   },
@@ -2150,8 +2129,14 @@ export const resultSchemas: Record<string, object> = {
   "integrations.visoft.lookupAvailability": {
     "$ref": "#/components/schemas/VisoftAvailability"
   },
+  "integrations.visoft.lookupClinicalHistory": {
+    "$ref": "#/components/schemas/VisoftClinicalHistoryLookup"
+  },
   "integrations.visoft.lookupPatient": {
     "$ref": "#/components/schemas/VisoftPatientLookup"
+  },
+  "integrations.visoft.verifyLogin": {
+    "$ref": "#/components/schemas/VisoftVerifiedLogin"
   },
   "manglar.askComplete": {
     "type": "array",
@@ -2242,6 +2227,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "manglar.recordCodeMaps": {
     "$ref": "#/components/schemas/ManglarBatchReceipt"
+  },
+  "manglar.recordCohortAction": {
+    "$ref": "#/components/schemas/ManglarCohortActionReceipt"
   },
   "manglar.recordEntityLinks": {
     "$ref": "#/components/schemas/ManglarBatchReceipt"

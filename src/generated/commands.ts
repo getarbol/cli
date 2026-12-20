@@ -11006,6 +11006,139 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations liberty-hdi lookup-authorizations": {
+    "operation": "integrations.liberty-hdi.lookupAuthorizations",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "liberty-hdi:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "libertyHdi",
+      "lookupAuthorizations"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "Colombian citizenship ID (CC).",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Citizenship ID as digits. Preserve leading zeros."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "const": "CC",
+          "description": "Colombian citizenship ID (CC)."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{1,12}$",
+          "description": "Citizenship ID as digits. Preserve leading zeros."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber"
+      ]
+    },
+    "title": "Look up authorizations",
+    "description": "Request an HDI/Liberty authorization lookup by Colombian citizenship ID. The service returns HTTP 503 when unavailable. This does not indicate whether any authorizations exist.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations medplus lookup-authorizations": {
+    "operation": "integrations.medplus.lookupAuthorizations",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "medplus:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "medplus",
+      "lookupAuthorizations"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+      },
+      {
+        "name": "startDate",
+        "flag": "start-date",
+        "kind": "string",
+        "required": true,
+        "description": "First day shown in the search, YYYY-MM-DD."
+      },
+      {
+        "name": "endDate",
+        "flag": "end-date",
+        "kind": "string",
+        "required": true,
+        "description": "Last day of the search, YYYY-MM-DD."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{5,12}$",
+          "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "description": "First day shown in the search, YYYY-MM-DD."
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Last day of the search, YYYY-MM-DD."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "title": "Look up authorizations",
+    "description": "Check whether the connected IPS requested authorizations for one Colombian citizenship ID and an inclusive date range visible in the MedPlus calendar. A match does not establish approval or coverage. Stop on errors.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic cancel-appointment": {
     "operation": "integrations.oficlinic.cancelAppointment",
     "bareResponse": true,
@@ -16976,13 +17109,6 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "documentType",
         "flag": "document-type",
         "kind": "string",
@@ -17017,7 +17143,7 @@ export const commands = {
         "flag": "reference",
         "kind": "string",
         "required": true,
-        "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
+        "description": "The appointment's reference, exactly as looking the patient up answered it in history.appointments."
       },
       {
         "name": "minimumNoticeMinutes",
@@ -17039,23 +17165,11 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
-      },
-      {
-        "name": "idempotencyKey",
-        "flag": "idempotency-key",
-        "kind": "string",
-        "required": true,
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
       }
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "documentType": {
           "anyOf": [
             {
@@ -17126,7 +17240,7 @@ export const commands = {
           "type": "string",
           "minLength": 3,
           "maxLength": 400,
-          "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
+          "description": "The appointment's reference, exactly as looking the patient up answered it in history.appointments."
         },
         "minimumNoticeMinutes": {
           "type": "integer",
@@ -17144,22 +17258,16 @@ export const commands = {
           "minLength": 1,
           "maxLength": 200,
           "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
-        },
-        "idempotencyKey": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{16,128}$",
-          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
         }
       },
       "additionalProperties": false,
       "required": [
         "documentNumber",
-        "reference",
-        "idempotencyKey"
+        "reference"
       ]
     },
     "title": "Cancel an appointment",
-    "description": "Cancel one of the patient's appointments, by the reference a fresh integrations.visoft.patients.lookup answered in history.appointments. The patient's agenda is read again right before the write, and an appointment no longer in it is APPOINTMENT_NOT_CANCELLABLE. minimumNoticeMinutes refuses one that starts sooner (CANCEL_NOTICE_REQUIRED). CANCELLATION_REFUSED: SIIPS did not confirm it (the problem's detail says why). A cancellation whose outcome is unknown answers OUTCOME_UNKNOWN: read the patient's agenda before anything else, never repeat it blindly.",
+    "description": "Use this to cancel one of a patient's appointments. First look the patient up with their agenda, then send the appointment's reference exactly as that lookup gave it. The agenda is read again just before cancelling: an appointment no longer in it is APPOINTMENT_NOT_CANCELLABLE, and one that starts sooner than minimumNoticeMinutes is CANCEL_NOTICE_REQUIRED. CANCELLATION_REFUSED means SIIPS did not confirm it; the problem's detail says why. OUTCOME_UNKNOWN means it may or may not be cancelled: read the patient's agenda before anything else, and never repeat it blindly.",
     "effect": "delete",
     "confirmation": "Cancel an appointment. This cannot be undone.",
     "hidden": false
@@ -17183,18 +17291,11 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "documentNumber",
@@ -17276,27 +17377,15 @@ export const commands = {
           "M",
           "F"
         ]
-      },
-      {
-        "name": "idempotencyKey",
-        "flag": "idempotency-key",
-        "kind": "string",
-        "required": true,
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
       }
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "documentNumber": {
           "type": "string",
@@ -17345,7 +17434,7 @@ export const commands = {
         },
         "birthDate": {
           "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "format": "date",
           "description": "Birth date, YYYY-MM-DD."
         },
         "sex": {
@@ -17360,21 +17449,15 @@ export const commands = {
             }
           ],
           "description": "Sex at birth: M or F."
-        },
-        "idempotencyKey": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{16,128}$",
-          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
         }
       },
       "additionalProperties": false,
       "required": [
-        "documentNumber",
-        "idempotencyKey"
+        "documentNumber"
       ]
     },
     "title": "Correct a patient's details",
-    "description": "Change only the fields named in the call; every other field keeps its stored value (gender identity and sexual orientation included). The change is verified by a fresh read before it is answered. PATIENT_NOT_FOUND: SIIPS has no such patient. PATIENT_NOT_SAVED: SIIPS answered but the fresh read did not show the change. A correction whose outcome is unknown answers OUTCOME_UNKNOWN and is never repeated automatically.",
+    "description": "Use this to fix some of a registered patient's details. Send the document and only the fields to change; every other field keeps its stored value, gender identity and sexual orientation included. The change is read back before answering. PATIENT_NOT_FOUND means SIIPS has no such patient; PATIENT_NOT_SAVED means SIIPS answered but the fresh read did not show the change. OUTCOME_UNKNOWN means it may or may not be saved: look the patient up, and never repeat it blindly.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -17397,13 +17480,6 @@ export const commands = {
     ],
     "pathField": null,
     "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       {
         "name": "documentType",
         "flag": "document-type",
@@ -17448,23 +17524,11 @@ export const commands = {
           "S",
           "V"
         ]
-      },
-      {
-        "name": "idempotencyKey",
-        "flag": "idempotency-key",
-        "kind": "string",
-        "required": true,
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
       }
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "documentType": {
           "anyOf": [
             {
@@ -17543,14 +17607,14 @@ export const commands = {
               "type": "string",
               "minLength": 7,
               "maxLength": 200,
-              "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
+              "description": "The free slot's SIIPS key, as the free-slots search answered it: pass it unchanged to book it."
             },
             "contractCode": {
               "type": "string",
               "minLength": 1,
               "maxLength": 40,
               "pattern": "^[A-Za-z0-9_-]+$",
-              "description": "The contract, by the code integrations.visoft.contracts.list answers."
+              "description": "The contract, by the code the contracts list answers."
             },
             "serviceCode": {
               "type": "string",
@@ -17591,173 +17655,16 @@ export const commands = {
             }
           ],
           "description": "How SIIPS classifies the visit: 1 (1ra Vez), C (Control), G (General), R (Remision), S (Sesion), V (Valoracion). 1 by default."
-        },
-        "idempotencyKey": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{16,128}$",
-          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
         }
       },
       "additionalProperties": false,
       "required": [
         "documentNumber",
-        "slot",
-        "idempotencyKey"
+        "slot"
       ]
     },
     "title": "Book an appointment",
-    "description": "Book one free slot integrations.visoft.availability.lookup answered, by its reference and the contract and service of that search, for the patient with that document. APPOINTMENT_REQUEST_EXISTS: the patient already has a requested appointment for the service. BOOKING_REFUSED: SIIPS refused it (the problem's detail says why). Nothing is booked in either case. A booking whose outcome is unknown answers OUTCOME_UNKNOWN: read the patient's agenda before anything else, never book it again blindly.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations visoft create-connection": {
-    "operation": "integrations.visoft.createConnection",
-    "bareResponse": true,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "visoft",
-      "createConnection"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "name",
-        "flag": "name",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 120,
-          "pattern": "^[^\\s].*$"
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "name"
-      ]
-    },
-    "title": "Start connection enrollment",
-    "description": "Open one short-lived enrollment link in the provider application. Supply the existing connection to replace a login.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations visoft create-key-grant": {
-    "operation": "integrations.visoft.createKeyGrant",
-    "bareResponse": true,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "visoft",
-      "createKeyGrant"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "keyId",
-        "flag": "key-id",
-        "kind": "string",
-        "required": true,
-        "description": "The organization API key's public id. Never send the key's value."
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "operations",
-        "flag": "operations",
-        "kind": "list",
-        "required": true,
-        "description": "Some of the connection's operations, by the owner's method name."
-      },
-      {
-        "name": "expiresAt",
-        "flag": "expires-at",
-        "kind": "string",
-        "required": true,
-        "description": "When the grant ends: at the latest, when the connection's own authorization does."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "keyId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255,
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The organization API key's public id. Never send the key's value."
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$"
-        },
-        "operations": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "minItems": 1,
-          "maxItems": 32,
-          "uniqueItems": true,
-          "description": "Some of the connection's operations, by the owner's method name."
-        },
-        "expiresAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "When the grant ends: at the latest, when the connection's own authorization does."
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "keyId",
-        "connectionId",
-        "operations",
-        "expiresAt"
-      ]
-    },
-    "title": "Grant a connection to an API key",
-    "description": "Let one organization API key run the named operations on one connection until a date. The key still needs each operation's permission. Reconnecting or revoking the connection ends the grant.",
+    "description": "Use this to book a free slot for a patient. Send the slot's reference exactly as the free-slots search gave it, the contract and service of that search, and the patient's document. APPOINTMENT_REQUEST_EXISTS means the patient already has a requested appointment for that service; BOOKING_REFUSED means SIIPS refused it, and the problem's detail says why. Nothing is booked in either case. OUTCOME_UNKNOWN means it may or may not be booked: read the patient's agenda before anything else, and never book it again blindly.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -17781,18 +17688,11 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "documentType",
@@ -18055,27 +17955,15 @@ export const commands = {
         "kind": "boolean",
         "required": false,
         "description": "Whether the patient has a psychiatric disability."
-      },
-      {
-        "name": "idempotencyKey",
-        "flag": "idempotency-key",
-        "kind": "string",
-        "required": true,
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
       }
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "documentType": {
           "anyOf": [
@@ -18167,7 +18055,7 @@ export const commands = {
         },
         "birthDate": {
           "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "format": "date",
           "description": "Birth date, YYYY-MM-DD."
         },
         "sex": {
@@ -18316,11 +18204,6 @@ export const commands = {
         "disabilityPsychiatric": {
           "type": "boolean",
           "description": "Whether the patient has a psychiatric disability."
-        },
-        "idempotencyKey": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{16,128}$",
-          "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
         }
       },
       "additionalProperties": false,
@@ -18334,90 +18217,141 @@ export const commands = {
         "address",
         "country",
         "departmentCode",
-        "municipalityCode",
-        "idempotencyKey"
+        "municipalityCode"
       ]
     },
     "title": "Register a patient",
-    "description": "Register a patient in the clinic's SIIPS at one of its cost centres, then read the record back to prove it saved. A patient SIIPS already has is answered with alreadyExisted:true and nothing written. PATIENT_NOT_SAVED: SIIPS answered but a fresh read did not show the record; read before trying again. A registration whose outcome is unknown answers OUTCOME_UNKNOWN and is never repeated automatically.",
+    "description": "Use this when looking the patient up found no record. Send the patient's details, and the cost centre when the clinic has more than one. The record is read back to prove it saved. A patient SIIPS already has answers alreadyExisted:true and nothing is written. PATIENT_NOT_SAVED means SIIPS answered but the record did not show up: look the patient up before trying again. OUTCOME_UNKNOWN means it may or may not be saved: look the patient up, and never repeat it blindly.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
   },
-  "integrations visoft delete-connection": {
-    "operation": "integrations.visoft.deleteConnection",
+  "integrations visoft get-admission-inventory": {
+    "operation": "integrations.visoft.getAdmissionInventory",
     "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "integrations:connections:manage"
+        "visoft:clinical-histories:read"
       ],
       "scopeMatch": "any"
     },
     "sdkPath": [
       "integrations",
       "visoft",
-      "deleteConnection"
+      "getAdmissionInventory"
     ],
-    "pathField": "connectionId",
-    "fields": [],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The first day."
+      },
+      {
+        "name": "endDate",
+        "flag": "end-date",
+        "kind": "string",
+        "required": false,
+        "description": "The last day, at most six days after date. Omit for one day."
+      }
+    ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
+        "agencyCode": {
           "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection id."
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day."
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day, at most six days after date. Omit for one day."
         }
       },
       "required": [
-        "connectionId"
+        "date"
       ],
       "additionalProperties": false
     },
-    "title": "Revoke a provider connection",
-    "description": "Prevent this connection from executing any additional operation.",
-    "effect": "delete",
-    "confirmation": "Revoke a provider connection. This cannot be undone.",
+    "title": "List a cost centre's admissions",
+    "description": "Use this to see who was admitted at a cost centre on one day or over up to seven days. Send the first day and, for several days, the last; name the cost centre when the clinic has more than one. The answer lists each admitted patient once, by document number, with their admissions in those days. It only reads.",
+    "effect": "read",
+    "confirmation": null,
     "hidden": false
   },
-  "integrations visoft delete-key-grant": {
-    "operation": "integrations.visoft.deleteKeyGrant",
+  "integrations visoft get-appointment-inventory": {
+    "operation": "integrations.visoft.getAppointmentInventory",
     "bareResponse": true,
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "integrations:connections:manage"
+        "visoft:clinical-histories:read"
       ],
       "scopeMatch": "any"
     },
     "sdkPath": [
       "integrations",
       "visoft",
-      "deleteKeyGrant"
+      "getAppointmentInventory"
     ],
-    "pathField": "keyGrantId",
-    "fields": [],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": true,
+        "description": "The day."
+      }
+    ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "keyGrantId": {
+        "agencyCode": {
           "type": "string",
-          "pattern": "^kgr_[0-9a-z]{26}$",
-          "description": "The key grant id."
+          "pattern": "^\\d{3}$",
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The day."
         }
       },
       "required": [
-        "keyGrantId"
+        "date"
       ],
       "additionalProperties": false
     },
-    "title": "Revoke an API key grant",
-    "description": "Stop an API key from running anything else on the connection. It changes neither the key nor the organization's other grants.",
-    "effect": "delete",
-    "confirmation": "Revoke an API key grant. This cannot be undone.",
+    "title": "List a day's appointment references",
+    "description": "Use this to get every patient with an appointment at a cost centre on one day, from SIIPS's daily report. Send the day, and the cost centre when the clinic has more than one. The answer lists the patients' document numbers once each, the day's appointments, and those whose patient has no readable document. It only reads.",
+    "effect": "read",
+    "confirmation": null,
     "hidden": false
   },
   "integrations visoft get-clinic": {
@@ -18437,28 +18371,14 @@ export const commands = {
       "getClinic"
     ],
     "pathField": null,
-    "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection whose clinic to read. Optional when the organization has one Visoft connection; required when it has several."
-      }
-    ],
+    "fields": [],
     "inputSchema": {
       "type": "object",
-      "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection whose clinic to read. Optional when the organization has one Visoft connection; required when it has several."
-        }
-      },
+      "properties": {},
       "additionalProperties": false
     },
     "title": "Get the clinic",
-    "description": "The clinic a connection signs in to: its name, its SIIPS address, its timezone (every startsAt the clinical operations answer carries its offset) and its cost centres, with the one a call that names none runs at. Another organization's connection answers CONNECTION_NOT_FOUND. Contains no patient data and performs no clinical login.",
+    "description": "Use this first to learn the connected clinic: its name, its SIIPS address, its timezone and its cost centres, with the one a call that names none runs at. Every time the other operations answer carries that timezone's offset. Send nothing. An organization that has not connected its account in Nido answers CONNECTION_NOT_FOUND. It reads no patient data and does not sign in to SIIPS.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -18482,25 +18402,18 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "contractCode",
         "flag": "contract-code",
         "kind": "string",
         "required": true,
-        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+        "description": "The contract, by the code the contracts list answers."
       },
       {
         "name": "refresh",
@@ -18513,22 +18426,17 @@ export const commands = {
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "contractCode": {
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The contract, by the code integrations.visoft.contracts.list answers."
+          "description": "The contract, by the code the contracts list answers."
         },
         "refresh": {
           "type": "boolean",
@@ -18540,8 +18448,8 @@ export const commands = {
       ],
       "additionalProperties": false
     },
-    "title": "Get a contract's service catalog",
-    "description": "Every service of one of the clinic's contracts at a cost centre, in one answer, as SIIPS lists them: for a backend that searches the whole catalog itself. A contract may list hundreds of services; people and agents page with integrations.visoft.services.list instead. Cached for 6 hours; refresh reads SIIPS again.",
+    "title": "Get a contract's whole service catalog",
+    "description": "For a backend that searches a contract's catalog itself: every service of one contract at a cost centre, in one answer. A contract may list hundreds of services, so people and agents page with the contract's services list instead. Send the contract, and the cost centre when the clinic has more than one. It is cached for 6 hours; send refresh to read SIIPS again.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -18593,18 +18501,11 @@ export const commands = {
         "default": 25
       },
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "date",
@@ -18618,7 +18519,7 @@ export const commands = {
         "flag": "professional-id",
         "kind": "string",
         "required": false,
-        "description": "The professional id."
+        "description": "Only this professional's agenda; omit for the whole cost centre."
       }
     ],
     "inputSchema": {
@@ -18649,15 +18550,10 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "default": 25
         },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "date": {
           "type": "string",
@@ -18667,7 +18563,7 @@ export const commands = {
         "professionalId": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{1,40}$",
-          "description": "The professional id."
+          "description": "Only this professional's agenda; omit for the whole cost centre."
         }
       },
       "required": [
@@ -18675,175 +18571,8 @@ export const commands = {
       ],
       "additionalProperties": false
     },
-    "title": "List assigned appointments",
-    "description": "Read assigned appointments for one day at a cost centre, ordered by moment and reference, with the patient's document number, the contact phone and the state (`status`) SIIPS records. The centre-wide list covers the professionals in its live directory. Each agenda is checked against the daily assigned report; an incomplete read is PROVIDER_UNAVAILABLE. Never cached. This operation changes no appointment and sends no message.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations visoft list-clinics": {
-    "operation": "integrations.visoft.listClinics",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "visoft:catalog:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "visoft",
-      "listClinics"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "forward"
-            },
-            {
-              "type": "string",
-              "const": "backward"
-            }
-          ],
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List the Visoft clinics",
-    "description": "The clinics the caller's organization has authorized, with the SIIPS address each one signs in to, in ascending id order. Another organization's clinic is never listed; an organization Arbol has not enabled yet gets none.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations visoft list-connections": {
-    "operation": "integrations.visoft.listConnections",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:read",
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "visoft",
-      "listConnections"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "forward"
-            },
-            {
-              "type": "string",
-              "const": "backward"
-            }
-          ],
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List provider connections",
-    "description": "List connections visible to this member with their available actions.",
+    "title": "List a day's appointments",
+    "description": "Use this to see the appointments assigned at a cost centre on one day, for every professional or one. Send the day, and the cost centre when the clinic has more than one. The answer lists each appointment in time order with the patient's document number, the contact phone, its state in SIIPS (status) and the reference the receipt lookup takes. When an agenda cannot be read in full the call answers PROVIDER_UNAVAILABLE instead of a partial list. It changes no appointment and sends no message.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -18894,18 +18623,11 @@ export const commands = {
         "default": 25
       },
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "refresh",
@@ -18943,15 +18665,10 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "default": 25
         },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "refresh": {
           "type": "boolean",
@@ -18961,102 +18678,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List the clinic's contracts",
-    "description": "The clinic's current contracts (convenios) at one of its cost centres, in ascending code order, as SIIPS lists them. Cached for 12 hours; refresh reads SIIPS again.",
-    "effect": "read",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations visoft list-key-grants": {
-    "operation": "integrations.visoft.listKeyGrants",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "visoft",
-      "listKeyGrants"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection id."
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "forward"
-            },
-            {
-              "type": "string",
-              "const": "backward"
-            }
-          ],
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection id."
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List API key grants",
-    "description": "List what organization API keys may run on the connections this member manages and delegates, with past decisions.",
+    "description": "Use this to find the contracts (convenios) the clinic works under at a cost centre, before listing their services or searching free slots. Send the cost centre when the clinic has more than one. The answer lists them by code. It is cached for 12 hours; send refresh to read SIIPS again.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -19107,18 +18729,11 @@ export const commands = {
         "default": 25
       },
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "serviceCode",
@@ -19163,15 +18778,10 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "default": 25
         },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "serviceCode": {
           "type": "string",
@@ -19191,7 +18801,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List the professionals of a service",
-    "description": "The professionals who attend one service at one of the clinic's cost centres, in ascending id order, as SIIPS's directory lists them. Cached for one hour; refresh reads SIIPS again.",
+    "description": "Use this to see who attends a service at a cost centre, for example to search one professional's free slots. Send the service, and the cost centre when the clinic has more than one. The answer lists them by id. It is cached for one hour; send refresh to read SIIPS again.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -19242,25 +18852,18 @@ export const commands = {
         "default": 25
       },
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "contractCode",
         "flag": "contract-code",
         "kind": "string",
         "required": true,
-        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+        "description": "The contract, by the code the contracts list answers."
       },
       {
         "name": "q",
@@ -19305,22 +18908,17 @@ export const commands = {
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
           "default": 25
         },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "contractCode": {
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The contract, by the code integrations.visoft.contracts.list answers."
+          "description": "The contract, by the code the contracts list answers."
         },
         "q": {
           "type": "string",
@@ -19339,7 +18937,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List a contract's services",
-    "description": "The services one of the clinic's contracts covers at a cost centre, in ascending code order; q keeps those whose code or name contains each of its words, ignoring case and accents. Cached for 6 hours; refresh reads SIIPS again. A service in the catalog is not a bookable slot: integrations.visoft.availability.lookup says when one is free.",
+    "description": "Use this to find a service's code under a contract before searching free slots. Send the contract, the cost centre when the clinic has more than one, and words in q to keep the services whose code or name contains each of them, ignoring case and accents. The answer is paged by code. A service listed here is not a free slot: the free-slots search says when one is. It is cached for 6 hours; send refresh to read SIIPS again.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -19364,34 +18962,22 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "reference",
         "flag": "reference",
         "kind": "string",
         "required": true,
-        "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
+        "description": "The appointment's opaque reference, as the day's appointments list answered it."
       }
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "reference": {
           "type": "string",
           "minLength": 1,
           "maxLength": 300,
           "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
-          "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
+          "description": "The appointment's opaque reference, as the day's appointments list answered it."
         }
       },
       "additionalProperties": false,
@@ -19399,8 +18985,8 @@ export const commands = {
         "reference"
       ]
     },
-    "title": "Look up an appointment receipt",
-    "description": "SIIPS's own printed receipt (ticket) of one assigned appointment, by the reference integrations.visoft.appointments.list answered: the PDF SIIPS's print action serves, unchanged, base64. It is answered only when its text names the appointment's day, hour and patient; otherwise APPOINTMENT_RECEIPT_UNAVAILABLE. Never cached. Printing changes no appointment and sends nothing to the patient.",
+    "title": "Get an appointment's receipt",
+    "description": "Use this to get the receipt (ticket) SIIPS prints for an assigned appointment. Send the appointment's reference as the day's appointments list gave it. The answer is SIIPS's own PDF, unchanged, in base64, given only when its text names the appointment's day, hour and patient; otherwise APPOINTMENT_RECEIPT_UNAVAILABLE. It is never cached, changes no appointment and sends nothing to the patient.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -19425,25 +19011,18 @@ export const commands = {
     "pathField": null,
     "fields": [
       {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      {
         "name": "agencyCode",
         "flag": "agency-code",
         "kind": "string",
         "required": false,
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
         "name": "contractCode",
         "flag": "contract-code",
         "kind": "string",
         "required": true,
-        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+        "description": "The contract, by the code the contracts list answers."
       },
       {
         "name": "serviceCode",
@@ -19464,7 +19043,7 @@ export const commands = {
         "flag": "professional-id",
         "kind": "string",
         "required": false,
-        "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
+        "description": "Search only this professional's agenda."
       },
       {
         "name": "refreshProfessionals",
@@ -19484,22 +19063,17 @@ export const commands = {
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "agencyCode": {
           "type": "string",
           "pattern": "^\\d{3}$",
-          "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+          "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
         "contractCode": {
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "The contract, by the code integrations.visoft.contracts.list answers."
+          "description": "The contract, by the code the contracts list answers."
         },
         "serviceCode": {
           "type": "string",
@@ -19510,15 +19084,13 @@ export const commands = {
         },
         "from": {
           "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "format": "date",
           "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
         },
         "professionalId": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 40,
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
+          "pattern": "^[A-Za-z0-9_-]{1,40}$",
+          "description": "Search only this professional's agenda."
         },
         "refreshProfessionals": {
           "type": "boolean",
@@ -19539,8 +19111,96 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Find free slots",
-    "description": "The free slots of one service under one contract at a cost centre, from a day on, read from every professional's agenda (or the one named), each with the reference integrations.visoft.appointments.create takes. A professional whose agenda SIIPS did not answer is failed:true: their slots are unknown, never none. Never cached. This read never books anything.",
+    "description": "Use this to find when a service can be booked. Send the contract, the service (from the contract's services), the day to search from, and the cost centre when the clinic has more than one; name a professional to search only their agenda. The answer lists each professional's free slots, each with the reference booking takes. A professional with failed:true could not be read: their slots are unknown, not none. It is never cached and books nothing.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft lookup-clinical-history": {
+    "operation": "integrations.visoft.lookupClinicalHistory",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "visoft:clinical-histories:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "lookupClinicalHistory"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      {
+        "name": "historyId",
+        "flag": "history-id",
+        "kind": "string",
+        "required": false,
+        "description": "One history of the index to open. Omit to list the index."
+      },
+      {
+        "name": "historyIds",
+        "flag": "history-ids",
+        "kind": "list",
+        "required": false,
+        "description": "Two to four histories of the same index to open at once, instead of historyId."
+      },
+      {
+        "name": "includeEvolutions",
+        "flag": "include-evolutions",
+        "kind": "boolean",
+        "required": false,
+        "description": "Also read each opened history's separate evolution notes."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "historyId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,32}$",
+          "description": "One history of the index to open. Omit to list the index."
+        },
+        "historyIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,32}$",
+            "description": "A clinical history's SIIPS id, as the affiliate's index lists it."
+          },
+          "minItems": 2,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "description": "Two to four histories of the same index to open at once, instead of historyId."
+        },
+        "includeEvolutions": {
+          "type": "boolean",
+          "description": "Also read each opened history's separate evolution notes."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber"
+      ]
+    },
+    "title": "Read a patient's clinical histories",
+    "description": "Use this to read a patient's clinical histories in SIIPS. Send only the document number to get the index of their histories; then send one history's id from that index to open it, or two to four ids to open them together, and ask for the evolution notes when needed. Each opened history reports its own result. It only reads.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -19563,13 +19223,6 @@ export const commands = {
     ],
     "pathField": null,
     "fields": [
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       {
         "name": "documentNumber",
         "flag": "document-number",
@@ -19600,11 +19253,6 @@ export const commands = {
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-        },
         "documentNumber": {
           "type": "string",
           "pattern": "^[A-Za-z0-9]{1,20}$",
@@ -19638,7 +19286,132 @@ export const commands = {
       ]
     },
     "title": "Look up a patient",
-    "description": "SIIPS's record of the patient with that document number, and, when history asks for it, the patient's agenda (each appointment with the reference integrations.visoft.appointments.cancel takes) and admissions. found:false is an answer, not a failure. The record is cached for up to five minutes (refresh reads SIIPS again); the agenda is read for every call.",
+    "description": "Use this first for anything about a patient. Send the document number, and ask for history to also get their agenda (each appointment with the reference cancelling takes) and admissions. found:false means SIIPS has no such patient: an answer, not an error. The record may be up to five minutes old (send refresh to read SIIPS again); the agenda is always read fresh.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft verify-login": {
+    "operation": "integrations.visoft.verifyLogin",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "verifyLogin"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "clinicalSystem",
+        "flag": "clinical-system",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic's SIIPS address, such as https://siips2.visof.co/clinica, without a trailing slash."
+      },
+      {
+        "name": "username",
+        "flag": "username",
+        "kind": "string",
+        "required": true,
+        "description": "The SIIPS user Visoft signs in as. Bookings and patients are recorded under it."
+      },
+      {
+        "name": "password",
+        "flag": "password",
+        "kind": "string",
+        "required": true,
+        "description": "That user's password."
+      },
+      {
+        "name": "name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic's name, as callers read it in getClinic."
+      },
+      {
+        "name": "agencies",
+        "flag": "agencies",
+        "kind": "string",
+        "required": true,
+        "description": "The clinic's cost centres (sedes) this account may use, each SIIPS code and its name, separated by semicolons or commas: 002 Sede Norte; 004 Sede Centro. Contracts, agendas and cancellations never leave them."
+      },
+      {
+        "name": "defaultAgencyCode",
+        "flag": "default-agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "The cost centre a call that names none runs at. Leave it empty when every call must name one."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "clinicalSystem": {
+          "type": "string",
+          "pattern": "^https://siips[0-9]*[.]visof[.]co/[A-Za-z0-9_-]{1,64}$",
+          "title": "Dirección de SIIPS",
+          "description": "The clinic's SIIPS address, such as https://siips2.visof.co/clinica, without a trailing slash."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^\\S+$",
+          "title": "Usuario",
+          "description": "The SIIPS user Visoft signs in as. Bookings and patients are recorded under it."
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Contraseña",
+          "description": "That user's password.",
+          "format": "password",
+          "writeOnly": true
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^<>&\"]+$",
+          "title": "Nombre de la clínica",
+          "description": "The clinic's name, as callers read it in getClinic."
+        },
+        "agencies": {
+          "type": "string",
+          "pattern": "^\\d{3} [^;,<>&\"]+(?:[;,] *\\d{3} [^;,<>&\"]+)*$",
+          "maxLength": 4096,
+          "title": "Sedes",
+          "description": "The clinic's cost centres (sedes) this account may use, each SIIPS code and its name, separated by semicolons or commas: 002 Sede Norte; 004 Sede Centro. Contracts, agendas and cancellations never leave them."
+        },
+        "defaultAgencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "title": "Sede por defecto",
+          "description": "The cost centre a call that names none runs at. Leave it empty when every call must name one."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "clinicalSystem",
+        "username",
+        "password",
+        "name",
+        "agencies"
+      ]
+    },
+    "title": "Verify a Visoft login",
+    "description": "Used by Nido when a person connects the clinic's Visoft account: signs in to SIIPS once with the user and password, and answers { account, login } for Nido to keep in the WorkOS Vault, with the clinic's address, name and cost centres. Nothing is saved here, and a sign-in whose outcome is uncertain is never repeated (SIGN_IN_OUTCOME_UNKNOWN). Once connected, it only accepts a new password, name or cost centres for the same account: another user or SIIPS address is LOGIN_ACCOUNT_MISMATCH (disconnect in Nido first). A verified login closes the open SIIPS session, so the next call signs in with it. Only a signed-in person can call it, never an API key or an agent.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -21648,6 +21421,168 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar record-cohort-action": {
+    "operation": "manglar.recordCohortAction",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:decisions:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "recordCohortAction"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "version",
+        "flag": "version",
+        "kind": "string",
+        "required": true,
+        "description": "The version the item was read from: the item is checked against it."
+      },
+      {
+        "name": "item",
+        "flag": "item",
+        "kind": "string",
+        "required": true,
+        "description": "A care item's id, as marts.cohort_worklist gives it."
+      },
+      {
+        "name": "action",
+        "flag": "action",
+        "kind": "string",
+        "required": true,
+        "description": "contacted, scheduled, referred: the item waits until nextReview (required). unreachable, declined: tried, it stays to manage. cancelled, missed: what was waited on did not happen. note: a remark that changes nothing.",
+        "choices": [
+          "contacted",
+          "scheduled",
+          "referred",
+          "unreachable",
+          "declined",
+          "cancelled",
+          "missed",
+          "note"
+        ]
+      },
+      {
+        "name": "nextReview",
+        "flag": "next-review",
+        "kind": "string",
+        "required": false,
+        "description": "The day the item is looked at again; required for a waiting action."
+      },
+      {
+        "name": "reason",
+        "flag": "reason",
+        "kind": "string",
+        "required": false,
+        "description": "Why, as a word, such as no_phone."
+      },
+      {
+        "name": "note",
+        "flag": "note",
+        "kind": "string",
+        "required": false,
+        "description": "What happened, in the words of who did it."
+      },
+      {
+        "name": "expectedRevision",
+        "flag": "expected-revision",
+        "kind": "string",
+        "required": true,
+        "description": "The item's revision as it was read (marts.cohort_worklist.revision): '' when it had no action. Another revision means somebody acted meanwhile."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$",
+          "description": "The version the item was read from: the item is checked against it."
+        },
+        "item": {
+          "type": "string",
+          "pattern": "^ci-[0-9a-f]{32}$",
+          "description": "A care item's id, as marts.cohort_worklist gives it."
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "contacted"
+            },
+            {
+              "type": "string",
+              "const": "scheduled"
+            },
+            {
+              "type": "string",
+              "const": "referred"
+            },
+            {
+              "type": "string",
+              "const": "unreachable"
+            },
+            {
+              "type": "string",
+              "const": "declined"
+            },
+            {
+              "type": "string",
+              "const": "cancelled"
+            },
+            {
+              "type": "string",
+              "const": "missed"
+            },
+            {
+              "type": "string",
+              "const": "note"
+            }
+          ],
+          "description": "contacted, scheduled, referred: the item waits until nextReview (required). unreachable, declined: tried, it stays to manage. cancelled, missed: what was waited on did not happen. note: a remark that changes nothing."
+        },
+        "nextReview": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "The day the item is looked at again; required for a waiting action."
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,40}$",
+          "description": "Why, as a word, such as no_phone."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "What happened, in the words of who did it."
+        },
+        "expectedRevision": {
+          "type": "string",
+          "pattern": "^(|ca-[0-9a-f]{32})$",
+          "description": "The item's revision as it was read (marts.cohort_worklist.revision): '' when it had no action. Another revision means somebody acted meanwhile."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "item",
+        "action",
+        "expectedRevision"
+      ]
+    },
+    "title": "Create a cohorts action",
+    "description": "Record what was done about one care item of a cohort's version: action is contacted, scheduled or referred (with nextReview, the day it is looked at again), unreachable, declined, cancelled, missed, or note. expectedRevision is the item's revision as read from marts.cohort_worklist ('' when it had no action): another one means somebody acted meanwhile, and the action is refused. Sent again unchanged it is the same action. Read items with SQL from marts.cohort_worklist, and actions from marts.cohort_action and marts.cohort_history.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "manglar record-entity-links": {
     "operation": "manglar.recordEntityLinks",
     "bareResponse": true,
@@ -22690,12 +22625,13 @@ export const commands = {
         "flag": "kind",
         "kind": "string",
         "required": true,
-        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count.",
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count. snapshot: the cohort as it stands at the end of one day (at), with each member's statuses and care items and the counts it showed.",
         "choices": [
           "baseline",
           "period",
           "report",
-          "stated"
+          "stated",
+          "snapshot"
         ]
       },
       {
@@ -22725,6 +22661,20 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": "Why it was taken, in the words of who took it."
+      },
+      {
+        "name": "at",
+        "flag": "at",
+        "kind": "string",
+        "required": false,
+        "description": "Only for kind snapshot: the day it is taken at, read to its end in timeZone. from and to are its month."
+      },
+      {
+        "name": "timeZone",
+        "flag": "time-zone",
+        "kind": "string",
+        "required": false,
+        "description": "Only for kind snapshot: the IANA time zone its day is read in. America/Bogota when absent."
       }
     ],
     "inputSchema": {
@@ -22762,9 +22712,13 @@ export const commands = {
             {
               "type": "string",
               "const": "stated"
+            },
+            {
+              "type": "string",
+              "const": "snapshot"
             }
           ],
-          "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+          "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count. snapshot: the cohort as it stands at the end of one day (at), with each member's statuses and care items and the counts it showed."
         },
         "contract": {
           "type": "string",
@@ -22791,6 +22745,33 @@ export const commands = {
           "type": "string",
           "maxLength": 500,
           "description": "Why it was taken, in the words of who took it."
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Only for kind snapshot: the day it is taken at, read to its end in timeZone. from and to are its month."
+        },
+        "timeZone": {
+          "type": "string",
+          "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$",
+          "maxLength": 64,
+          "description": "Only for kind snapshot: the IANA time zone its day is read in. America/Bogota when absent."
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "contract"
+          ],
+          "properties": {
+            "contract": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Only the people this contract's population files cover at the instant, by Ambar's id."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Only for kind snapshot: whom it counts."
         },
         "stated": {
           "type": "object",
@@ -22854,7 +22835,7 @@ export const commands = {
       ]
     },
     "title": "Create a cut",
-    "description": "Take a cut of a cohort's approved version for a period: its members (up to 500,000) and each measure's figures in the period's last month, kept as they are now and never edited. kind is baseline (one month), period, report, or stated (a figure somebody gave without its people, in stated). A correction names the cut it replaces, of the same version and period. Taken again on the same data by the same person it answers the same cut. Read cuts with SQL from marts.cohort_cut, marts.cohort_cut_indicator, marts.cohort_cut_member and marts.cohort_cut_difference.",
+    "description": "Take a cut of a cohort's approved version for a period: its members (up to 500,000) and each measure's figures in the period's last month, kept as they are now and never edited. kind is baseline (one month), period, report, stated (a figure somebody gave without its people, in stated), or snapshot (the cohort at the end of the day at, in timeZone, America/Bogota when absent; from and to are that month; with each member's statuses and care items and the counts it showed, optionally only the people a contract's population files cover that day, in scope). A correction names the cut it replaces, of the same version and period. Taken again on the same data by the same person it answers the same cut. Read cuts with SQL from marts.cohort_cut, marts.cohort_cut_indicator, marts.cohort_cut_member and marts.cohort_cut_difference.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -36840,7 +36821,7 @@ export const commands = {
         "flag": "name",
         "kind": "string",
         "required": false,
-        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account."
+        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Nido."
       },
       {
         "name": "timeZone",
@@ -36864,7 +36845,7 @@ export const commands = {
         "name": {
           "type": "string",
           "deprecated": true,
-          "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account.",
+          "description": "Legacy field for clients that echo the existing name. Edit the organization name in Nido.",
           "maxLength": 200,
           "minLength": 1
         },
@@ -37428,7 +37409,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Update the organization",
-    "description": "Change the organization's default language, time zone or settings. Edit the organization's name in Arbol Account. Settings merge: an omitted setting stays and `null` returns it to its default; `notifications.recipients` is replaced as a whole. Fails with TIME_ZONE_UNKNOWN when the time zone is not a valid IANA zone (for example `America/Bogota`).",
+    "description": "Change the organization's default language, time zone or settings. Edit the organization's name in Nido. Settings merge: an omitted setting stays and `null` returns it to its default; `notifications.recipients` is replaced as a whole. Fails with TIME_ZONE_UNKNOWN when the time zone is not a valid IANA zone (for example `America/Bogota`).",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -52538,6 +52519,27 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarActionInvalidProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/action-invalid"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "ACTION_INVALID"
+          }
+        }
+      }
+    ]
+  },
   "ManglarAskCompleteBody": {
     "type": "object",
     "required": [
@@ -53457,6 +53459,105 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarCohortActionInput": {
+    "type": "object",
+    "required": [
+      "version",
+      "item",
+      "action",
+      "expectedRevision"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$",
+        "description": "The version the item was read from: the item is checked against it."
+      },
+      "item": {
+        "type": "string",
+        "pattern": "^ci-[0-9a-f]{32}$",
+        "description": "A care item's id, as marts.cohort_worklist gives it."
+      },
+      "action": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "contacted"
+          },
+          {
+            "type": "string",
+            "const": "scheduled"
+          },
+          {
+            "type": "string",
+            "const": "referred"
+          },
+          {
+            "type": "string",
+            "const": "unreachable"
+          },
+          {
+            "type": "string",
+            "const": "declined"
+          },
+          {
+            "type": "string",
+            "const": "cancelled"
+          },
+          {
+            "type": "string",
+            "const": "missed"
+          },
+          {
+            "type": "string",
+            "const": "note"
+          }
+        ],
+        "description": "contacted, scheduled, referred: the item waits until nextReview (required). unreachable, declined: tried, it stays to manage. cancelled, missed: what was waited on did not happen. note: a remark that changes nothing."
+      },
+      "nextReview": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "The day the item is looked at again; required for a waiting action."
+      },
+      "reason": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,40}$",
+        "description": "Why, as a word, such as no_phone."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "What happened, in the words of who did it."
+      },
+      "expectedRevision": {
+        "type": "string",
+        "pattern": "^(|ca-[0-9a-f]{32})$",
+        "description": "The item's revision as it was read (marts.cohort_worklist.revision): '' when it had no action. Another revision means somebody acted meanwhile."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCohortActionReceipt": {
+    "type": "object",
+    "required": [
+      "action",
+      "item"
+    ],
+    "properties": {
+      "action": {
+        "type": "string",
+        "pattern": "^ca-[0-9a-f]{32}$",
+        "description": "The action's id: the item's new revision."
+      },
+      "item": {
+        "type": "string",
+        "pattern": "^ci-[0-9a-f]{32}$",
+        "description": "A care item's id, as marts.cohort_worklist gives it."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarCompleteAnswer": {
     "type": "object",
     "required": [
@@ -53633,9 +53734,13 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "stated"
+          },
+          {
+            "type": "string",
+            "const": "snapshot"
           }
         ],
-        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count. snapshot: the cohort as it stands at the end of one day (at), with each member's statuses and care items and the counts it showed."
       },
       "contract": {
         "type": "string",
@@ -53662,6 +53767,33 @@ export const schemaComponents = {
         "type": "string",
         "maxLength": 500,
         "description": "Why it was taken, in the words of who took it."
+      },
+      "at": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "Only for kind snapshot: the day it is taken at, read to its end in timeZone. from and to are its month."
+      },
+      "timeZone": {
+        "type": "string",
+        "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$",
+        "maxLength": 64,
+        "description": "Only for kind snapshot: the IANA time zone its day is read in. America/Bogota when absent."
+      },
+      "scope": {
+        "type": "object",
+        "required": [
+          "contract"
+        ],
+        "properties": {
+          "contract": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Only the people this contract's population files cover at the instant, by Ambar's id."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Only for kind snapshot: whom it counts."
       },
       "stated": {
         "type": "object",
@@ -53788,9 +53920,13 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "stated"
+          },
+          {
+            "type": "string",
+            "const": "snapshot"
           }
         ],
-        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count. snapshot: the cohort as it stands at the end of one day (at), with each member's statuses and care items and the counts it showed."
       },
       "sequence": {
         "type": "integer",
@@ -53810,6 +53946,10 @@ export const schemaComponents = {
         "items": {
           "$ref": "#/components/schemas/ManglarCutIndicator"
         }
+      },
+      "summary": {
+        "$ref": "#/components/schemas/ManglarSnapshotSummary",
+        "description": "Only for a snapshot: the counts the cohort showed."
       }
     },
     "additionalProperties": false
@@ -54653,6 +54793,48 @@ export const schemaComponents = {
                 }
               }
             }
+          }
+        }
+      }
+    ]
+  },
+  "ManglarItemChangedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/item-changed"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "ITEM_CHANGED"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarItemNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/item-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "ITEM_NOT_FOUND"
           }
         }
       }
@@ -56565,6 +56747,106 @@ export const schemaComponents = {
           },
           "code": {
             "const": "SAVED_QUERY_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarScopeUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/scope-unavailable"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "SCOPE_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarSnapshotSummary": {
+    "type": "object",
+    "required": [
+      "activePeople",
+      "activePeriods",
+      "upToDate",
+      "peopleWithOpenItems",
+      "openItems",
+      "toManage",
+      "inFollowUp",
+      "resolved",
+      "notYetDue",
+      "noMeasures"
+    ],
+    "properties": {
+      "activePeople": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "activePeriods": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "upToDate": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "peopleWithOpenItems": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "openItems": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "toManage": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "inFollowUp": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "resolved": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "notYetDue": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "noMeasures": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSourceChangedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/source-changed"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "SOURCE_CHANGED"
           }
         }
       }
@@ -67748,7 +68030,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "The case's owner: the person of the organization who took the conversation or was given it, by their member id as Arbol Account lists it (`account.members.list`). Null while nobody has it. It stays when the AI resumes, so a later handoff of the same conversation returns to the same person."
+            "description": "The case's owner: the person of the organization who took the conversation or was given it, by their member id as Nido lists it. Null while nobody has it. It stays when the AI resumes, so a later handoff of the same conversation returns to the same person."
           },
           {
             "type": "null"
@@ -69721,7 +70003,7 @@ export const schemaComponents = {
               "properties": {
                 "memberId": {
                   "type": "string",
-                  "description": "A person of the organization: their member id, as Arbol Account lists it (`account.members.list`).",
+                  "description": "A person of the organization: their member id, as Nido lists it.",
                   "maxLength": 255,
                   "minLength": 1
                 },
@@ -76312,7 +76594,7 @@ export const schemaComponents = {
         "anyOf": [
           {
             "type": "string",
-            "description": "The person of the organization who wrote an operator message in Raíz: their member id, as Arbol Account lists it (`account.members.list`). Null when no person of the team wrote it in Raíz (see `origin`), when a machine client did, and for every other role.",
+            "description": "The person of the organization who wrote an operator message in Raíz: their member id, as Nido lists it. Null when no person of the team wrote it in Raíz (see `origin`), when a machine client did, and for every other role.",
             "maxLength": 255,
             "minLength": 1
           },
@@ -78878,7 +79160,7 @@ export const schemaComponents = {
                   "anyOf": [
                     {
                       "type": "string",
-                      "description": "Who answered first, else the case's owner: a member id, as Arbol Account lists it. Null when nobody is named: nobody answered an unassigned case, or the answer came from the WhatsApp Business app."
+                      "description": "Who answered first, else the case's owner: a member id, as Nido lists it. Null when nobody is named: nobody answered an unassigned case, or the answer came from the WhatsApp Business app."
                     },
                     {
                       "type": "null"
@@ -82694,7 +82976,7 @@ export const schemaComponents = {
       "name": {
         "type": "string",
         "deprecated": true,
-        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account.",
+        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Nido.",
         "maxLength": 200,
         "minLength": 1
       },
@@ -85005,48 +85287,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AxxaCaptchaPausedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/captcha-paused"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "CAPTCHA_PAUSED"
-          }
-        }
-      }
-    ]
-  },
-  "AxxaCaptchaUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AxxaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/axxa/captcha-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "CAPTCHA_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
   "AxxaConnectionBusyProblem": {
     "allOf": [
       {
@@ -86596,6 +86836,459 @@ export const schemaComponents = {
       }
     ]
   },
+  "MedplusLookupAuthorizationsBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "startDate",
+      "endDate"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{5,12}$",
+        "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+      },
+      "startDate": {
+        "type": "string",
+        "format": "date",
+        "description": "First day shown in the search, YYYY-MM-DD."
+      },
+      "endDate": {
+        "type": "string",
+        "format": "date",
+        "description": "Last day of the search, YYYY-MM-DD."
+      }
+    },
+    "additionalProperties": false
+  },
+  "MedplusLookupAuthorizationsResult": {
+    "type": "object",
+    "required": [
+      "outcome",
+      "checkedAt",
+      "source"
+    ],
+    "properties": {
+      "outcome": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "authorizations_found"
+          },
+          {
+            "type": "string",
+            "const": "no_authorizations"
+          }
+        ],
+        "description": "Whether the provider listed a matching record for these filters. An empty history does not mean denial."
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "UTC time the lookup began."
+      },
+      "source": {
+        "type": "string",
+        "const": "provider",
+        "description": "Direct observation without caching."
+      }
+    },
+    "additionalProperties": false
+  },
+  "MedplusInvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "MedplusProblem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
+  },
+  "MedplusUnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusConnectionNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/connection-not-found"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusLoginReconnectRequiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/login-reconnect-required"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "LOGIN_RECONNECT_REQUIRED"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusConnectionBusyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/connection-busy"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_BUSY"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusRequestTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "REQUEST_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusUnsupportedMediaTypeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_MEDIA_TYPE"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusLoginFormReturnedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/login-form-returned"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "LOGIN_FORM_RETURNED"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusInternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusAuthorizationsUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/authorizations-unresolved"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "AUTHORIZATIONS_UNRESOLVED"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusSignInOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/sign-in-outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "SIGN_IN_OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusUpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
   "FamisanarAffiliationUnresolvedProblem": {
     "allOf": [
       {
@@ -87473,6 +88166,347 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "LibertyHdiLookupAuthorizationsBody": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "const": "CC",
+        "description": "Colombian citizenship ID (CC)."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{1,12}$",
+        "description": "Citizenship ID as digits. Preserve leading zeros."
+      }
+    },
+    "additionalProperties": false
+  },
+  "LibertyHdiLookupAuthorizationsResult": {
+    "type": "object",
+    "required": [
+      "outcome",
+      "checkedAt",
+      "source"
+    ],
+    "properties": {
+      "outcome": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "authorizations_found"
+          },
+          {
+            "type": "string",
+            "const": "no_authorizations"
+          }
+        ],
+        "description": "Only a completed lookup can establish whether records exist."
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Time of the verified lookup."
+      },
+      "source": {
+        "type": "string",
+        "const": "provider",
+        "description": "Verified provider response."
+      }
+    },
+    "additionalProperties": false
+  },
+  "LibertyHdiInvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiProblem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
+  },
+  "LibertyHdiUnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiRequestTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "REQUEST_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiUnsupportedMediaTypeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_MEDIA_TYPE"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiInternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiAuthorizationsUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/liberty-hdi/authorizations-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "AUTHORIZATIONS_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "LibertyHdiUpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
   },
   "OficlinicAppointment": {
     "type": "object",
@@ -100775,6 +101809,56 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "VisoftAdmissionInventory": {
+    "type": "object",
+    "required": [
+      "date",
+      "agencyCode",
+      "affiliates"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The first day."
+      },
+      "endDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The last day, when the call named one."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      "affiliates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "documentNumber",
+            "admissions"
+          ],
+          "properties": {
+            "documentNumber": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{1,20}$",
+              "description": "The affiliate's document number."
+            },
+            "admissions": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Their admissions in the range."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Each affiliate admitted in the range, once."
+      }
+    },
+    "additionalProperties": false
+  },
   "VisoftAgencyNotServedProblem": {
     "allOf": [
       {
@@ -100823,7 +101907,7 @@ export const schemaComponents = {
     "properties": {
       "reference": {
         "type": "string",
-        "description": "The appointment's SIIPS key, opaque: pass it unchanged to integrations.visoft.appointments.cancel. Empty when SIIPS offers no action on it."
+        "description": "The appointment's SIIPS key, opaque: pass it unchanged to cancel the appointment. Empty when SIIPS offers no action on it."
       },
       "scheduleId": {
         "type": "string",
@@ -100913,6 +101997,47 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "VisoftAppointmentInventory": {
+    "type": "object",
+    "required": [
+      "agencyCode",
+      "date",
+      "documents",
+      "appointments",
+      "appointmentsWithoutDocument"
+    ],
+    "properties": {
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The day."
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$"
+        },
+        "description": "The patients' document numbers, each once."
+      },
+      "appointments": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The appointments in the day's report."
+      },
+      "appointmentsWithoutDocument": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Those whose patient has no readable document number."
+      }
+    },
+    "additionalProperties": false
+  },
   "VisoftAppointmentNotCancellableProblem": {
     "allOf": [
       {
@@ -100955,11 +102080,13 @@ export const schemaComponents = {
       },
       "mediaType": {
         "type": "string",
-        "const": "application/pdf"
+        "const": "application/pdf",
+        "description": "The receipt's media type."
       },
       "sizeBytes": {
         "type": "integer",
-        "minimum": 1
+        "minimum": 1,
+        "description": "The receipt's size in bytes."
       },
       "sha256": {
         "type": "string",
@@ -101064,19 +102191,24 @@ export const schemaComponents = {
         "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
       },
       "agencyCode": {
-        "type": "string"
+        "type": "string",
+        "description": "The cost centre it is at."
       },
       "professionalId": {
-        "type": "string"
+        "type": "string",
+        "description": "The professional's id."
       },
       "professionalName": {
-        "type": "string"
+        "type": "string",
+        "description": "The professional's name."
       },
       "specialty": {
-        "type": "string"
+        "type": "string",
+        "description": "The professional's specialty."
       },
       "patientName": {
-        "type": "string"
+        "type": "string",
+        "description": "The patient's name, as the agenda lists it."
       },
       "documentNumber": {
         "type": "string",
@@ -101087,7 +102219,8 @@ export const schemaComponents = {
         "description": "SIIPS's contact phone text; may be empty or contain several numbers."
       },
       "service": {
-        "type": "string"
+        "type": "string",
+        "description": "The service booked."
       },
       "status": {
         "type": "string",
@@ -101168,7 +102301,7 @@ export const schemaComponents = {
         "type": "string",
         "minLength": 7,
         "maxLength": 200,
-        "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
+        "description": "The free slot's SIIPS key, as the free-slots search answered it: pass it unchanged to book it."
       },
       "startsAt": {
         "type": "string",
@@ -101284,11 +102417,6 @@ export const schemaComponents = {
       "reference"
     ],
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "documentType": {
         "anyOf": [
           {
@@ -101359,7 +102487,7 @@ export const schemaComponents = {
         "type": "string",
         "minLength": 3,
         "maxLength": 400,
-        "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
+        "description": "The appointment's reference, exactly as looking the patient up answered it in history.appointments."
       },
       "minimumNoticeMinutes": {
         "type": "integer",
@@ -101481,7 +102609,7 @@ export const schemaComponents = {
     "properties": {
       "id": {
         "type": "string",
-        "description": "The clinic, as a connection names it (`clinicId`)."
+        "description": "The clinic's slug, from its SIIPS address."
       },
       "name": {
         "type": "string",
@@ -101537,153 +102665,729 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "VisoftClinicPage": {
+  "VisoftClinicalHistoryAdmissionUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/clinical-history-admission-unresolved"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "CLINICAL_HISTORY_ADMISSION_UNRESOLVED"
+          }
+        }
+      }
+    ]
+  },
+  "VisoftClinicalHistoryAreaUnsupportedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/clinical-history-area-unsupported"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "CLINICAL_HISTORY_AREA_UNSUPPORTED"
+          }
+        }
+      }
+    ]
+  },
+  "VisoftClinicalHistoryBatchItem": {
+    "anyOf": [
+      {
+        "type": "object",
+        "required": [
+          "historyId",
+          "detail"
+        ],
+        "properties": {
+          "historyId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,32}$",
+            "description": "A clinical history's SIIPS id, as the affiliate's index lists it."
+          },
+          "detail": {
+            "$ref": "#/components/schemas/VisoftClinicalHistoryDetail",
+            "description": "One opened history: its form, as SIIPS stored it."
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "historyId",
+          "errorCode"
+        ],
+        "properties": {
+          "historyId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,32}$",
+            "description": "A clinical history's SIIPS id, as the affiliate's index lists it."
+          },
+          "errorCode": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z_0-9]{1,79}$",
+            "description": "Why this history could not be opened, as a failure code."
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  },
+  "VisoftClinicalHistoryDetail": {
     "type": "object",
     "required": [
-      "data",
-      "object",
-      "pageInfo"
+      "entry",
+      "fields",
+      "admissionObservation",
+      "attachments",
+      "separateEvolutions",
+      "administrativeNotes"
     ],
     "properties": {
-      "data": {
+      "entry": {
+        "$ref": "#/components/schemas/VisoftClinicalHistoryIndexEntry",
+        "description": "One history in the affiliate's index."
+      },
+      "fields": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/VisoftClinic"
+          "$ref": "#/components/schemas/VisoftClinicalHistoryField"
         },
-        "description": "Items admitted by this resource contract within the verified organization."
+        "description": "The form's fields, as SIIPS stored them."
       },
-      "object": {
+      "family": {
+        "$ref": "#/components/schemas/VisoftClinicalHistoryFamily",
+        "description": "The form's family section, when it has one."
+      },
+      "admissionObservation": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The admission's observation; null when it has none."
+      },
+      "attachments": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "empty"
+          },
+          {
+            "type": "string",
+            "const": "unverified"
+          }
+        ],
+        "description": "`empty`: the history has no attachments; `unverified`: they were not read."
+      },
+      "separateEvolutions": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "included"
+          },
+          {
+            "type": "string",
+            "const": "unverified"
+          }
+        ],
+        "description": "`included`: the separate evolution notes are in evolutions; `unverified`: they were not read."
+      },
+      "evolutions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "recordedOn",
+            "recordedTime",
+            "professional",
+            "recordType",
+            "fields"
+          ],
+          "properties": {
+            "recordedOn": {
+              "type": "string",
+              "description": "The day the note was recorded."
+            },
+            "recordedTime": {
+              "type": "string",
+              "description": "The time the note was recorded."
+            },
+            "professional": {
+              "type": "string",
+              "description": "The professional who recorded it."
+            },
+            "recordType": {
+              "type": "string",
+              "description": "The note's type, as SIIPS names it."
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "description": "The field's label."
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "The field's value."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "The note's fields."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "The separate evolution notes, when includeEvolutions asked for them."
+      },
+      "administrativeNotes": {
         "type": "string",
-        "const": "list",
-        "description": "Discriminator for a resource list response."
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/VisoftPageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
+        "const": "unverified",
+        "description": "Administrative notes are never read."
       }
     },
     "additionalProperties": false
   },
-  "VisoftConnectionInvitation": {
+  "VisoftClinicalHistoryFamily": {
     "type": "object",
     "required": [
-      "connectionId",
-      "enrollmentUrl",
-      "expiresAt"
+      "group",
+      "markers"
     ],
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+      "group": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "givenNames",
+                "familyNames",
+                "reportedAge",
+                "relationship",
+                "occupation"
+              ],
+              "properties": {
+                "givenNames": {
+                  "type": "string",
+                  "description": "The relative's given names."
+                },
+                "familyNames": {
+                  "type": "string",
+                  "description": "The relative's family names."
+                },
+                "reportedAge": {
+                  "type": "string",
+                  "description": "The age the form reports."
+                },
+                "relationship": {
+                  "type": "string",
+                  "description": "The relationship to the affiliate."
+                },
+                "occupation": {
+                  "type": "string",
+                  "description": "The relative's occupation."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The family group the form lists; null when the form has none."
       },
-      "enrollmentUrl": {
-        "type": "string",
-        "format": "uri",
-        "description": "One-time interactive enrollment URL. Never log or forward."
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time"
+      "markers": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "relationship",
+                "marker",
+                "notes"
+              ],
+              "properties": {
+                "relationship": {
+                  "type": "string",
+                  "description": "The relative it concerns."
+                },
+                "marker": {
+                  "type": "string",
+                  "description": "The family history marker."
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Its notes."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The family history markers the form lists; null when the form has none."
       }
     },
     "additionalProperties": false
   },
-  "VisoftConnectionKeyGrant": {
+  "VisoftClinicalHistoryField": {
+    "type": "object",
+    "required": [
+      "name",
+      "value"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "The form field's SIIPS name."
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "description": "Its value: text, or a ticked box."
+      },
+      "display": {
+        "type": "string",
+        "description": "The value as the form shows it, when it differs from the stored one."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftClinicalHistoryIndexEntry": {
     "type": "object",
     "required": [
       "id",
-      "keyId",
-      "connectionId",
-      "revision",
-      "operations",
-      "status",
-      "createdAt",
-      "expiresAt"
+      "admissionId",
+      "date",
+      "medicalArea",
+      "medicalAreaCode",
+      "professional",
+      "status"
     ],
     "properties": {
       "id": {
         "type": "string",
-        "pattern": "^kgr_[0-9a-z]{26}$"
+        "pattern": "^[A-Za-z0-9]{1,32}$",
+        "description": "A clinical history's SIIPS id, as the affiliate's index lists it."
       },
-      "keyId": {
+      "admissionId": {
         "type": "string",
-        "minLength": 1,
-        "maxLength": 255,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The organization API key's public id. Never send the key's value."
+        "description": "The admission the history belongs to."
       },
-      "connectionId": {
+      "date": {
         "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+        "format": "date",
+        "description": "The day the history was recorded."
       },
-      "revision": {
+      "medicalArea": {
         "type": "string",
-        "description": "The connection's issuance it was decided for."
+        "description": "The clinical area, as SIIPS names it."
       },
-      "operations": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
+      "medicalAreaCode": {
+        "type": "string",
+        "description": "The clinical area's SIIPS code."
+      },
+      "professional": {
+        "type": "string",
+        "description": "The professional who recorded it."
       },
       "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "expired"
-          },
-          {
-            "type": "string",
-            "const": "revoked"
-          },
-          {
-            "type": "string",
-            "const": "invalidated"
-          }
-        ],
-        "description": "Invalidated when the connection was reconnected or expired after the decision."
-      },
-      "createdAt": {
         "type": "string",
-        "format": "date-time"
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time"
+        "description": "The history's state, as SIIPS records it."
       }
     },
     "additionalProperties": false
   },
-  "VisoftConnectionKeyGrantPage": {
+  "VisoftClinicalHistoryLookup": {
     "type": "object",
     "required": [
-      "data",
-      "object",
-      "pageInfo"
+      "patient",
+      "entries",
+      "detail"
     ],
     "properties": {
-      "data": {
+      "patient": {
+        "$ref": "#/components/schemas/VisoftClinicalHistoryPatient",
+        "description": "SIIPS's record of the affiliate."
+      },
+      "entries": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/VisoftConnectionKeyGrant"
+          "$ref": "#/components/schemas/VisoftClinicalHistoryIndexEntry",
+          "description": "One history in the affiliate's index."
         },
-        "description": "Items admitted by this resource contract within the verified organization."
+        "description": "The affiliate's history index."
       },
-      "object": {
-        "type": "string",
-        "const": "list",
-        "description": "Discriminator for a resource list response."
+      "detail": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/VisoftClinicalHistoryDetail",
+            "description": "One opened history: its form, as SIIPS stored it."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The history historyId named, opened; null when none was asked for."
       },
-      "pageInfo": {
-        "$ref": "#/components/schemas/VisoftPageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      "batch": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftClinicalHistoryBatchItem",
+          "description": "One requested history: opened, or why not."
+        },
+        "minItems": 2,
+        "maxItems": 4,
+        "description": "Each history historyIds named, in the same order."
       }
     },
     "additionalProperties": false
+  },
+  "VisoftClinicalHistoryLookupInput": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "historyId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,32}$",
+        "description": "One history of the index to open. Omit to list the index."
+      },
+      "historyIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,32}$",
+          "description": "A clinical history's SIIPS id, as the affiliate's index lists it."
+        },
+        "minItems": 2,
+        "maxItems": 4,
+        "uniqueItems": true,
+        "description": "Two to four histories of the same index to open at once, instead of historyId."
+      },
+      "includeEvolutions": {
+        "type": "boolean",
+        "description": "Also read each opened history's separate evolution notes."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftClinicalHistoryNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/clinical-history-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "CLINICAL_HISTORY_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "VisoftClinicalHistoryPatient": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber",
+      "firstName1",
+      "firstName2",
+      "lastName1",
+      "lastName2",
+      "fullName",
+      "birthDate",
+      "sex",
+      "genderIdentity",
+      "sexualOrientation",
+      "maritalStatus",
+      "phoneMobile",
+      "phoneOffice",
+      "email",
+      "address",
+      "zone",
+      "country",
+      "departmentCode",
+      "departmentName",
+      "municipalityCode",
+      "cityName",
+      "neighborhoodCode",
+      "affiliateType",
+      "stratum",
+      "status",
+      "populationCode",
+      "populationGroupCode",
+      "professionCode",
+      "educationCode",
+      "occupation",
+      "ethnicity",
+      "disabilityPhysical",
+      "disabilityMental",
+      "disabilityPsychiatric",
+      "chronicHypertension",
+      "chronicHypertensionSince",
+      "chronicDiabetes",
+      "chronicDiabetesSince",
+      "chronicRenal",
+      "chronicRenalSince",
+      "latitude",
+      "longitude",
+      "providerMessage"
+    ],
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "description": "The document's type, as SIIPS codes it (CC, TI, RC…). Empty when SIIPS holds none."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "The patient's document number."
+      },
+      "firstName1": {
+        "type": "string",
+        "description": "First given name. Empty when SIIPS holds none."
+      },
+      "firstName2": {
+        "type": "string",
+        "description": "Second given name. Empty when SIIPS holds none."
+      },
+      "lastName1": {
+        "type": "string",
+        "description": "First surname. Empty when SIIPS holds none."
+      },
+      "lastName2": {
+        "type": "string",
+        "description": "Second surname. Empty when SIIPS holds none."
+      },
+      "fullName": {
+        "type": "string",
+        "description": "Given names and surnames, in that order, as SIIPS spells them."
+      },
+      "birthDate": {
+        "type": "string",
+        "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+        "description": "Birth date. YYYY-MM-DD, or empty."
+      },
+      "sex": {
+        "type": "string",
+        "description": "Sex at birth: M or F. Empty when SIIPS holds none."
+      },
+      "genderIdentity": {
+        "type": "string",
+        "description": "Gender identity. Empty when SIIPS holds none."
+      },
+      "sexualOrientation": {
+        "type": "string",
+        "description": "Sexual orientation. Empty when SIIPS holds none."
+      },
+      "maritalStatus": {
+        "type": "string",
+        "description": "Marital status. Empty when SIIPS holds none."
+      },
+      "phoneMobile": {
+        "type": "string",
+        "description": "Mobile phone. Empty when SIIPS holds none."
+      },
+      "phoneOffice": {
+        "type": "string",
+        "description": "Office phone. Empty when SIIPS holds none."
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address. Empty when SIIPS holds none."
+      },
+      "address": {
+        "type": "string",
+        "description": "Home address. Empty when SIIPS holds none."
+      },
+      "zone": {
+        "type": "string",
+        "description": "U (urban) or R (rural). Empty when SIIPS holds none."
+      },
+      "country": {
+        "type": "string",
+        "description": "Country of residence (COL…). Empty when SIIPS holds none."
+      },
+      "departmentCode": {
+        "type": "string",
+        "description": "DANE department code of residence. Empty when SIIPS holds none."
+      },
+      "departmentName": {
+        "type": "string",
+        "description": "Department of residence. Empty when SIIPS holds none."
+      },
+      "municipalityCode": {
+        "type": "string",
+        "description": "DANE municipality code of residence. Empty when SIIPS holds none."
+      },
+      "cityName": {
+        "type": "string",
+        "description": "City of residence. Empty when SIIPS holds none."
+      },
+      "neighborhoodCode": {
+        "type": "string",
+        "description": "Neighborhood code. Empty when SIIPS holds none."
+      },
+      "affiliateType": {
+        "type": "string",
+        "description": "Affiliation type (C: cotizante…). Empty when SIIPS holds none."
+      },
+      "stratum": {
+        "type": "string",
+        "description": "Socioeconomic stratum, 1 to 6. Empty when SIIPS holds none."
+      },
+      "status": {
+        "type": "string",
+        "description": "Vital status (Vivo…). Empty when SIIPS holds none."
+      },
+      "populationCode": {
+        "type": "string",
+        "description": "Population code. Empty when SIIPS holds none."
+      },
+      "populationGroupCode": {
+        "type": "string",
+        "description": "Population group code. Empty when SIIPS holds none."
+      },
+      "professionCode": {
+        "type": "string",
+        "description": "Profession code. Empty when SIIPS holds none."
+      },
+      "educationCode": {
+        "type": "string",
+        "description": "Education code. Empty when SIIPS holds none."
+      },
+      "occupation": {
+        "type": "string",
+        "description": "Occupation. Empty when SIIPS holds none."
+      },
+      "ethnicity": {
+        "type": "string",
+        "description": "Ethnicity. Empty when SIIPS holds none."
+      },
+      "disabilityPhysical": {
+        "type": "string",
+        "description": "S when SIIPS records a physical disability. Empty when SIIPS holds none."
+      },
+      "disabilityMental": {
+        "type": "string",
+        "description": "S when SIIPS records a mental disability. Empty when SIIPS holds none."
+      },
+      "disabilityPsychiatric": {
+        "type": "string",
+        "description": "S when SIIPS records a psychiatric disability. Empty when SIIPS holds none."
+      },
+      "chronicHypertension": {
+        "type": "string",
+        "description": "S when SIIPS records hypertension. Empty when SIIPS holds none."
+      },
+      "chronicHypertensionSince": {
+        "type": "string",
+        "description": "Since when. Empty when SIIPS holds none."
+      },
+      "chronicDiabetes": {
+        "type": "string",
+        "description": "S when SIIPS records diabetes. Empty when SIIPS holds none."
+      },
+      "chronicDiabetesSince": {
+        "type": "string",
+        "description": "Since when. Empty when SIIPS holds none."
+      },
+      "chronicRenal": {
+        "type": "string",
+        "description": "S when SIIPS records chronic kidney disease. Empty when SIIPS holds none."
+      },
+      "chronicRenalSince": {
+        "type": "string",
+        "description": "Since when. Empty when SIIPS holds none."
+      },
+      "latitude": {
+        "type": "string",
+        "description": "Latitude of the address. Empty when SIIPS holds none."
+      },
+      "longitude": {
+        "type": "string",
+        "description": "Longitude of the address. Empty when SIIPS holds none."
+      },
+      "providerMessage": {
+        "type": "string",
+        "description": "SIIPS's own note on the record. Empty when SIIPS holds none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftConnectionBusyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/connection-busy"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_BUSY"
+          }
+        }
+      }
+    ]
   },
   "VisoftConnectionNotConfiguredProblem": {
     "allOf": [
@@ -101871,15 +103575,10 @@ export const schemaComponents = {
       "documentNumber"
     ],
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "agencyCode": {
         "type": "string",
         "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       "documentNumber": {
         "type": "string",
@@ -101928,7 +103627,7 @@ export const schemaComponents = {
       },
       "birthDate": {
         "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "format": "date",
         "description": "Birth date, YYYY-MM-DD."
       },
       "sex": {
@@ -101954,11 +103653,6 @@ export const schemaComponents = {
       "slot"
     ],
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "documentType": {
         "anyOf": [
           {
@@ -102037,14 +103731,14 @@ export const schemaComponents = {
             "type": "string",
             "minLength": 7,
             "maxLength": 200,
-            "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
+            "description": "The free slot's SIIPS key, as the free-slots search answered it: pass it unchanged to book it."
           },
           "contractCode": {
             "type": "string",
             "minLength": 1,
             "maxLength": 40,
             "pattern": "^[A-Za-z0-9_-]+$",
-            "description": "The contract, by the code integrations.visoft.contracts.list answers."
+            "description": "The contract, by the code the contracts list answers."
           },
           "serviceCode": {
             "type": "string",
@@ -102089,65 +103783,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "VisoftCreateConnectionBody": {
-    "type": "object",
-    "required": [
-      "name"
-    ],
-    "properties": {
-      "name": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 120,
-        "pattern": "^[^\\s].*$"
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      }
-    },
-    "additionalProperties": false
-  },
-  "VisoftCreateKeyGrantBody": {
-    "type": "object",
-    "required": [
-      "keyId",
-      "connectionId",
-      "operations",
-      "expiresAt"
-    ],
-    "properties": {
-      "keyId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 255,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The organization API key's public id. Never send the key's value."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      },
-      "operations": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "minItems": 1,
-        "maxItems": 32,
-        "uniqueItems": true,
-        "description": "Some of the connection's operations, by the owner's method name."
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "When the grant ends: at the latest, when the connection's own authorization does."
-      }
-    },
-    "additionalProperties": false
-  },
   "VisoftCreatePatientBody": {
     "type": "object",
     "required": [
@@ -102163,15 +103798,10 @@ export const schemaComponents = {
       "municipalityCode"
     ],
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "agencyCode": {
         "type": "string",
         "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       "documentType": {
         "anyOf": [
@@ -102263,7 +103893,7 @@ export const schemaComponents = {
       },
       "birthDate": {
         "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "format": "date",
         "description": "Birth date, YYYY-MM-DD."
       },
       "sex": {
@@ -102437,24 +104067,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "VisoftDeletedObject": {
-    "type": "object",
-    "required": [
-      "id",
-      "deleted"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "description": "The id of the deleted resource."
-      },
-      "deleted": {
-        "type": "boolean",
-        "const": true
-      }
-    },
-    "additionalProperties": false
-  },
   "VisoftForbiddenProblem": {
     "allOf": [
       {
@@ -102542,23 +104154,39 @@ export const schemaComponents = {
       }
     ]
   },
+  "VisoftLoginAccountMismatchProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/login-account-mismatch"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "LOGIN_ACCOUNT_MISMATCH"
+          }
+        }
+      }
+    ]
+  },
   "VisoftLookupAppointmentReceiptBody": {
     "type": "object",
     "required": [
       "reference"
     ],
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "reference": {
         "type": "string",
         "minLength": 1,
         "maxLength": 300,
         "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
-        "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
+        "description": "The appointment's opaque reference, as the day's appointments list answered it."
       }
     },
     "additionalProperties": false
@@ -102569,11 +104197,6 @@ export const schemaComponents = {
       "documentNumber"
     ],
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "documentNumber": {
         "type": "string",
         "pattern": "^[A-Za-z0-9]{1,20}$",
@@ -102599,164 +104222,6 @@ export const schemaComponents = {
       "refresh": {
         "type": "boolean",
         "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
-      }
-    },
-    "additionalProperties": false
-  },
-  "VisoftNativeConnection": {
-    "type": "object",
-    "required": [
-      "connectionId",
-      "name",
-      "revision",
-      "status",
-      "actions",
-      "verifiedAt",
-      "expiresAt"
-    ],
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      },
-      "name": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 120,
-        "pattern": "^[^\\s].*$"
-      },
-      "revision": {
-        "type": "string"
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "expired"
-          },
-          {
-            "type": "string",
-            "const": "revoked"
-          }
-        ]
-      },
-      "actions": {
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "use"
-            },
-            {
-              "type": "string",
-              "const": "manage"
-            },
-            {
-              "type": "string",
-              "const": "delegate"
-            }
-          ]
-        }
-      },
-      "verifiedAt": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date-time"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "expiresAt": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date-time"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "sync": {
-        "type": "object",
-        "required": [
-          "status",
-          "lastReceivedAt"
-        ],
-        "properties": {
-          "status": {
-            "anyOf": [
-              {
-                "type": "string",
-                "const": "disabled"
-              },
-              {
-                "type": "string",
-                "const": "pending"
-              },
-              {
-                "type": "string",
-                "const": "received"
-              },
-              {
-                "type": "string",
-                "const": "error"
-              },
-              {
-                "type": "string",
-                "const": "unavailable"
-              }
-            ]
-          },
-          "lastReceivedAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "description": "Synchronization status and last confirmed receipt visible to the connection manager."
-      }
-    },
-    "additionalProperties": false
-  },
-  "VisoftNativeConnectionPage": {
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/VisoftNativeConnection"
-        },
-        "description": "Items admitted by this resource contract within the verified organization."
-      },
-      "object": {
-        "type": "string",
-        "const": "list",
-        "description": "Discriminator for a resource list response."
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/VisoftPageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
@@ -103173,7 +104638,8 @@ export const schemaComponents = {
         "description": "Whether SIIPS already had the patient: nothing was written, and the stored record answers."
       },
       "patient": {
-        "$ref": "#/components/schemas/VisoftPatient"
+        "$ref": "#/components/schemas/VisoftPatient",
+        "description": "The record, as a fresh read shows it."
       }
     },
     "additionalProperties": false
@@ -103200,40 +104666,7 @@ export const schemaComponents = {
         "maximum": 599
       },
       "code": {
-        "type": "string",
-        "enum": [
-          "AGENCY_NOT_SERVED",
-          "APPOINTMENT_NOT_CANCELLABLE",
-          "APPOINTMENT_RECEIPT_UNAVAILABLE",
-          "APPOINTMENT_REFERENCE_INVALID",
-          "APPOINTMENT_REQUEST_EXISTS",
-          "BOOKING_REFUSED",
-          "CANCELLATION_REFUSED",
-          "CANCEL_NOTICE_REQUIRED",
-          "CANCEL_TIME_UNVERIFIED",
-          "CONNECTION_NOT_CONFIGURED",
-          "CONNECTION_NOT_FOUND",
-          "CONTRACT_NOT_FOUND",
-          "CREDENTIALS_REJECTED",
-          "FORBIDDEN",
-          "HTTP_METHOD_NOT_ALLOWED",
-          "INTERNAL_ERROR",
-          "INVALID_INPUT",
-          "NOT_FOUND",
-          "OUTCOME_UNKNOWN",
-          "PATIENT_NOT_FOUND",
-          "PATIENT_NOT_SAVED",
-          "PROFESSIONAL_NOT_FOUND",
-          "PROVIDER_UNAVAILABLE",
-          "RATE_LIMITED",
-          "REQUEST_TOO_LARGE",
-          "UNAUTHORIZED",
-          "UNSUPPORTED_MEDIA_TYPE",
-          "UPSTREAM_TIMEOUT",
-          "UPSTREAM_UNAVAILABLE",
-          "WRITE_CONFLICT"
-        ],
-        "description": "Stable, machine-readable failure code. Branch on it, never on `title` or `detail`."
+        "type": "string"
       },
       "detail": {
         "type": "string"
@@ -103281,7 +104714,8 @@ export const schemaComponents = {
     ],
     "properties": {
       "professional": {
-        "$ref": "#/components/schemas/VisoftProfessional"
+        "$ref": "#/components/schemas/VisoftProfessional",
+        "description": "The professional whose agenda this is."
       },
       "failed": {
         "type": "boolean",
@@ -103434,6 +104868,27 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "VisoftSignInOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/sign-in-outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "SIGN_IN_OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
   "VisoftUnauthorizedProblem": {
     "allOf": [
       {
@@ -103518,26 +104973,153 @@ export const schemaComponents = {
       }
     ]
   },
-  "VisoftWriteConflictProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/VisoftProblem"
+  "VisoftVerifiedLogin": {
+    "type": "object",
+    "required": [
+      "account",
+      "login"
+    ],
+    "properties": {
+      "account": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "The SIIPS account the login opens (its address and user, digested), with no secret in it: a reconnection must keep it."
       },
-      {
+      "login": {
         "type": "object",
+        "required": [
+          "clinicalSystem",
+          "username",
+          "password",
+          "name",
+          "agencies"
+        ],
         "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/visoft/write-conflict"
+          "clinicalSystem": {
+            "type": "string",
+            "pattern": "^https://siips[0-9]*[.]visof[.]co/[A-Za-z0-9_-]{1,64}$",
+            "description": "The clinic's SIIPS address."
           },
-          "status": {
-            "const": 409
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^\\S+$",
+            "description": "The SIIPS user."
           },
-          "code": {
-            "const": "WRITE_CONFLICT"
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+            "description": "That user's password."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>&\"]+$",
+            "description": "The clinic's name."
+          },
+          "agencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "label"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "pattern": "^\\d{3}$",
+                  "title": "Código",
+                  "description": "The cost centre's SIIPS code."
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "^[^<>&\"]+$",
+                  "title": "Nombre",
+                  "description": "The cost centre's name."
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The clinic's cost centres."
+          },
+          "defaultAgencyCode": {
+            "type": "string",
+            "pattern": "^\\d{3}$",
+            "description": "The default cost centre."
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "The login exactly as the connector reads it back from the Vault."
       }
-    ]
+    },
+    "additionalProperties": false
+  },
+  "VisoftVerifyLoginBody": {
+    "type": "object",
+    "required": [
+      "clinicalSystem",
+      "username",
+      "password",
+      "name",
+      "agencies"
+    ],
+    "properties": {
+      "clinicalSystem": {
+        "type": "string",
+        "pattern": "^https://siips[0-9]*[.]visof[.]co/[A-Za-z0-9_-]{1,64}$",
+        "title": "Dirección de SIIPS",
+        "description": "The clinic's SIIPS address, such as https://siips2.visof.co/clinica, without a trailing slash."
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^\\S+$",
+        "title": "Usuario",
+        "description": "The SIIPS user Visoft signs in as. Bookings and patients are recorded under it."
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+        "title": "Contraseña",
+        "description": "That user's password.",
+        "format": "password",
+        "writeOnly": true
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^<>&\"]+$",
+        "title": "Nombre de la clínica",
+        "description": "The clinic's name, as callers read it in getClinic."
+      },
+      "agencies": {
+        "type": "string",
+        "pattern": "^\\d{3} [^;,<>&\"]+(?:[;,] *\\d{3} [^;,<>&\"]+)*$",
+        "maxLength": 4096,
+        "title": "Sedes",
+        "description": "The clinic's cost centres (sedes) this account may use, each SIIPS code and its name, separated by semicolons or commas: 002 Sede Norte; 004 Sede Centro. Contracts, agendas and cancellations never leave them."
+      },
+      "defaultAgencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "title": "Sede por defecto",
+        "description": "The cost centre a call that names none runs at. Leave it empty when every call must name one."
+      }
+    },
+    "additionalProperties": false
   },
   "GmedicAgendasPage": {
     "type": "object",
@@ -110261,6 +111843,85 @@ export const schemaComponents = {
       "codes"
     ]
   },
+  "ManglarRecordCohortActionInput": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$",
+        "description": "The version the item was read from: the item is checked against it."
+      },
+      "item": {
+        "type": "string",
+        "pattern": "^ci-[0-9a-f]{32}$",
+        "description": "A care item's id, as marts.cohort_worklist gives it."
+      },
+      "action": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "contacted"
+          },
+          {
+            "type": "string",
+            "const": "scheduled"
+          },
+          {
+            "type": "string",
+            "const": "referred"
+          },
+          {
+            "type": "string",
+            "const": "unreachable"
+          },
+          {
+            "type": "string",
+            "const": "declined"
+          },
+          {
+            "type": "string",
+            "const": "cancelled"
+          },
+          {
+            "type": "string",
+            "const": "missed"
+          },
+          {
+            "type": "string",
+            "const": "note"
+          }
+        ],
+        "description": "contacted, scheduled, referred: the item waits until nextReview (required). unreachable, declined: tried, it stays to manage. cancelled, missed: what was waited on did not happen. note: a remark that changes nothing."
+      },
+      "nextReview": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "The day the item is looked at again; required for a waiting action."
+      },
+      "reason": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,40}$",
+        "description": "Why, as a word, such as no_phone."
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 500,
+        "description": "What happened, in the words of who did it."
+      },
+      "expectedRevision": {
+        "type": "string",
+        "pattern": "^(|ca-[0-9a-f]{32})$",
+        "description": "The item's revision as it was read (marts.cohort_worklist.revision): '' when it had no action. Another revision means somebody acted meanwhile."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "version",
+      "item",
+      "action",
+      "expectedRevision"
+    ]
+  },
   "ManglarTakeCutInput": {
     "type": "object",
     "properties": {
@@ -110296,9 +111957,13 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "stated"
+          },
+          {
+            "type": "string",
+            "const": "snapshot"
           }
         ],
-        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count."
+        "description": "baseline: the contract's first month. period: the close of a monitoring period. report: a figure sent to the payer. stated: a figure somebody gave without its people, such as a technical note's baseline or a payer's count. snapshot: the cohort as it stands at the end of one day (at), with each member's statuses and care items and the counts it showed."
       },
       "contract": {
         "type": "string",
@@ -110325,6 +111990,33 @@ export const schemaComponents = {
         "type": "string",
         "maxLength": 500,
         "description": "Why it was taken, in the words of who took it."
+      },
+      "at": {
+        "type": "string",
+        "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+        "description": "Only for kind snapshot: the day it is taken at, read to its end in timeZone. from and to are its month."
+      },
+      "timeZone": {
+        "type": "string",
+        "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$",
+        "maxLength": 64,
+        "description": "Only for kind snapshot: the IANA time zone its day is read in. America/Bogota when absent."
+      },
+      "scope": {
+        "type": "object",
+        "required": [
+          "contract"
+        ],
+        "properties": {
+          "contract": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Only the people this contract's population files cover at the instant, by Ambar's id."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Only for kind snapshot: whom it counts."
       },
       "stated": {
         "type": "object",
@@ -112457,7 +114149,7 @@ export const schemaComponents = {
       "name": {
         "type": "string",
         "deprecated": true,
-        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Arbol Account.",
+        "description": "Legacy field for clients that echo the existing name. Edit the organization name in Nido.",
         "maxLength": 200,
         "minLength": 1
       },
@@ -120709,6 +122401,32 @@ export const schemaComponents = {
       "documentNumber"
     ]
   },
+  "IntegrationsMedplusLookupAuthorizationsInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{5,12}$",
+        "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+      },
+      "startDate": {
+        "type": "string",
+        "format": "date",
+        "description": "First day shown in the search, YYYY-MM-DD."
+      },
+      "endDate": {
+        "type": "string",
+        "format": "date",
+        "description": "Last day of the search, YYYY-MM-DD."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "startDate",
+      "endDate"
+    ]
+  },
   "IntegrationsFamisanarLookupAffiliationInput": {
     "type": "object",
     "properties": {
@@ -120837,6 +122555,25 @@ export const schemaComponents = {
       "documentType",
       "username",
       "password"
+    ]
+  },
+  "IntegrationsLibertyHdiLookupAuthorizationsInput": {
+    "type": "object",
+    "properties": {
+      "documentType": {
+        "type": "string",
+        "const": "CC",
+        "description": "Colombian citizenship ID (CC)."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{1,12}$",
+        "description": "Citizenship ID as digits. Preserve leading zeros."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber"
     ]
   },
   "IntegrationsOficlinicListAppointmentContactsInput": {
@@ -123798,235 +125535,433 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
-  "IntegrationsVisoftListClinicsInput": {
+  "IntegrationsVisoftGetAdmissionInventoryInput": {
     "type": "object",
     "properties": {
-      "cursor": {
+      "agencyCode": {
         "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The first day."
       },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
+      "endDate": {
+        "type": "string",
+        "format": "date",
+        "description": "The last day, at most six days after date. Omit for one day."
       }
     },
+    "required": [
+      "date"
+    ],
     "additionalProperties": false
   },
-  "IntegrationsVisoftListConnectionsInput": {
+  "IntegrationsVisoftGetAppointmentInventoryInput": {
     "type": "object",
     "properties": {
-      "cursor": {
+      "agencyCode": {
         "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The day."
       }
     },
+    "required": [
+      "date"
+    ],
     "additionalProperties": false
   },
-  "IntegrationsVisoftCreateConnectionInput": {
+  "IntegrationsVisoftLookupAppointmentReceiptInput": {
     "type": "object",
     "properties": {
-      "name": {
+      "reference": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 120,
-        "pattern": "^[^\\s].*$"
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+        "maxLength": 300,
+        "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
+        "description": "The appointment's opaque reference, as the day's appointments list answered it."
       }
     },
     "additionalProperties": false,
     "required": [
-      "name"
+      "reference"
     ]
   },
-  "IntegrationsVisoftDeleteConnectionInput": {
+  "IntegrationsVisoftCancelAppointmentInput": {
     "type": "object",
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection id."
-      }
-    },
-    "required": [
-      "connectionId"
-    ],
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftListKeyGrantsInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
+      "documentType": {
         "anyOf": [
           {
             "type": "string",
-            "const": "forward"
+            "const": "CC"
           },
           {
             "type": "string",
-            "const": "backward"
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
           }
         ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection id."
-      }
-    },
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftCreateKeyGrantInput": {
-    "type": "object",
-    "properties": {
-      "keyId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 255,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The organization API key's public id. Never send the key's value."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      },
-      "operations": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "minItems": 1,
-        "maxItems": 32,
-        "uniqueItems": true,
-        "description": "Some of the connection's operations, by the owner's method name."
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "When the grant ends: at the latest, when the connection's own authorization does."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "keyId",
-      "connectionId",
-      "operations",
-      "expiresAt"
-    ]
-  },
-  "IntegrationsVisoftDeleteKeyGrantInput": {
-    "type": "object",
-    "properties": {
-      "keyGrantId": {
-        "type": "string",
-        "pattern": "^kgr_[0-9a-z]{26}$",
-        "description": "The key grant id."
-      }
-    },
-    "required": [
-      "keyGrantId"
-    ],
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftGetClinicInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection whose clinic to read. Optional when the organization has one Visoft connection; required when it has several."
-      }
-    },
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftLookupPatientInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). The patient's own by default."
       },
       "documentNumber": {
         "type": "string",
         "pattern": "^[A-Za-z0-9]{1,20}$",
         "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
       },
-      "history": {
+      "reference": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400,
+        "description": "The appointment's reference, exactly as looking the patient up answered it in history.appointments."
+      },
+      "minimumNoticeMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10080,
+        "description": "Refuse (CANCEL_NOTICE_REQUIRED) when the appointment starts sooner than this: checked against SIIPS's own day and hour, before reading and again right before the write."
+      },
+      "reasonCode": {
+        "type": "string",
+        "pattern": "^\\d{2}$",
+        "description": "SIIPS's cancellation cause; 06 (Petición cliente) by default."
+      },
+      "observation": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "reference"
+    ]
+  },
+  "IntegrationsVisoftListAppointmentsInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
         "anyOf": [
           {
             "type": "string",
-            "const": "none"
+            "const": "forward"
           },
           {
             "type": "string",
-            "const": "current"
-          },
-          {
-            "type": "string",
-            "const": "all"
+            "const": "backward"
           }
         ],
-        "description": "none (the default): the record alone. current: also the patient's current agenda and admissions. all: past appointments too."
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
       },
-      "refresh": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The appointment day in the clinic's time zone."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,40}$",
+        "description": "Only this professional's agenda; omit for the whole cost centre."
+      }
+    },
+    "required": [
+      "date"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftCreateAppointmentInput": {
+    "type": "object",
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "SI"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          }
+        ],
+        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). CC by default."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "slot": {
+        "type": "object",
+        "required": [
+          "reference",
+          "contractCode",
+          "serviceCode"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 200,
+            "description": "The free slot's SIIPS key, as the free-slots search answered it: pass it unchanged to book it."
+          },
+          "contractCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "The contract, by the code the contracts list answers."
+          },
+          "serviceCode": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60,
+            "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+            "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The free slot, by its reference, and the contract and service the search that found it named."
+      },
+      "visitType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "1"
+          },
+          {
+            "type": "string",
+            "const": "C"
+          },
+          {
+            "type": "string",
+            "const": "G"
+          },
+          {
+            "type": "string",
+            "const": "R"
+          },
+          {
+            "type": "string",
+            "const": "S"
+          },
+          {
+            "type": "string",
+            "const": "V"
+          }
+        ],
+        "description": "How SIIPS classifies the visit: 1 (1ra Vez), C (Control), G (General), R (Remision), S (Sesion), V (Valoracion). 1 by default."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "slot"
+    ]
+  },
+  "IntegrationsVisoftLookupAvailabilityInput": {
+    "type": "object",
+    "properties": {
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      "contractCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The contract, by the code the contracts list answers."
+      },
+      "serviceCode": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 60,
+        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
+      },
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
+      },
+      "professionalId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,40}$",
+        "description": "Search only this professional's agenda."
+      },
+      "refreshProfessionals": {
         "type": "boolean",
-        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+        "description": "Read the professional directory again instead of its one-hour cache."
+      },
+      "concurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "How many agendas are read from SIIPS at once (5 by default)."
+      }
+    },
+    "required": [
+      "contractCode",
+      "serviceCode",
+      "from"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftGetClinicInput": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftLookupClinicalHistoryInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "historyId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,32}$",
+        "description": "One history of the index to open. Omit to list the index."
+      },
+      "historyIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,32}$",
+          "description": "A clinical history's SIIPS id, as the affiliate's index lists it."
+        },
+        "minItems": 2,
+        "maxItems": 4,
+        "uniqueItems": true,
+        "description": "Two to four histories of the same index to open at once, instead of historyId."
+      },
+      "includeEvolutions": {
+        "type": "boolean",
+        "description": "Also read each opened history's separate evolution notes."
       }
     },
     "additionalProperties": false,
@@ -124034,18 +125969,111 @@ export const schemaComponents = {
       "documentNumber"
     ]
   },
-  "IntegrationsVisoftCreatePatientInput": {
+  "IntegrationsVisoftListContractsInput": {
     "type": "object",
     "properties": {
-      "connectionId": {
+      "cursor": {
         "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
       },
       "agencyCode": {
         "type": "string",
         "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftVerifyLoginInput": {
+    "type": "object",
+    "properties": {
+      "clinicalSystem": {
+        "type": "string",
+        "pattern": "^https://siips[0-9]*[.]visof[.]co/[A-Za-z0-9_-]{1,64}$",
+        "title": "Dirección de SIIPS",
+        "description": "The clinic's SIIPS address, such as https://siips2.visof.co/clinica, without a trailing slash."
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^\\S+$",
+        "title": "Usuario",
+        "description": "The SIIPS user Visoft signs in as. Bookings and patients are recorded under it."
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+        "title": "Contraseña",
+        "description": "That user's password.",
+        "format": "password",
+        "writeOnly": true
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^<>&\"]+$",
+        "title": "Nombre de la clínica",
+        "description": "The clinic's name, as callers read it in getClinic."
+      },
+      "agencies": {
+        "type": "string",
+        "pattern": "^\\d{3} [^;,<>&\"]+(?:[;,] *\\d{3} [^;,<>&\"]+)*$",
+        "maxLength": 4096,
+        "title": "Sedes",
+        "description": "The clinic's cost centres (sedes) this account may use, each SIIPS code and its name, separated by semicolons or commas: 002 Sede Norte; 004 Sede Centro. Contracts, agendas and cancellations never leave them."
+      },
+      "defaultAgencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "title": "Sede por defecto",
+        "description": "The cost centre a call that names none runs at. Leave it empty when every call must name one."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "clinicalSystem",
+      "username",
+      "password",
+      "name",
+      "agencies"
+    ]
+  },
+  "IntegrationsVisoftCreatePatientInput": {
+    "type": "object",
+    "properties": {
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       "documentType": {
         "anyOf": [
@@ -124137,7 +126165,7 @@ export const schemaComponents = {
       },
       "birthDate": {
         "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "format": "date",
         "description": "Birth date, YYYY-MM-DD."
       },
       "sex": {
@@ -124286,11 +126314,6 @@ export const schemaComponents = {
       "disabilityPsychiatric": {
         "type": "boolean",
         "description": "Whether the patient has a psychiatric disability."
-      },
-      "idempotencyKey": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{16,128}$",
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
       }
     },
     "additionalProperties": false,
@@ -124304,22 +126327,16 @@ export const schemaComponents = {
       "address",
       "country",
       "departmentCode",
-      "municipalityCode",
-      "idempotencyKey"
+      "municipalityCode"
     ]
   },
   "IntegrationsVisoftCorrectPatientInput": {
     "type": "object",
     "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "agencyCode": {
         "type": "string",
         "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       "documentNumber": {
         "type": "string",
@@ -124368,7 +126385,7 @@ export const schemaComponents = {
       },
       "birthDate": {
         "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "format": "date",
         "description": "Birth date, YYYY-MM-DD."
       },
       "sex": {
@@ -124383,20 +126400,49 @@ export const schemaComponents = {
           }
         ],
         "description": "Sex at birth: M or F."
-      },
-      "idempotencyKey": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{16,128}$",
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
       }
     },
     "additionalProperties": false,
     "required": [
-      "documentNumber",
-      "idempotencyKey"
+      "documentNumber"
     ]
   },
-  "IntegrationsVisoftListContractsInput": {
+  "IntegrationsVisoftLookupPatientInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "history": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "none"
+          },
+          {
+            "type": "string",
+            "const": "current"
+          },
+          {
+            "type": "string",
+            "const": "all"
+          }
+        ],
+        "description": "none (the default): the record alone. current: also the patient's current agenda and admissions. all: past appointments too."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber"
+    ]
+  },
+  "IntegrationsVisoftListProfessionalsInput": {
     "type": "object",
     "properties": {
       "cursor": {
@@ -124424,21 +126470,51 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
       },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "agencyCode": {
         "type": "string",
         "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      "serviceCode": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 60,
+        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
+        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
       },
       "refresh": {
         "type": "boolean",
         "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
       }
     },
+    "required": [
+      "serviceCode"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftGetServiceCatalogInput": {
+    "type": "object",
+    "properties": {
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
+      },
+      "contractCode": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "The contract, by the code the contracts list answers."
+      },
+      "refresh": {
+        "type": "boolean",
+        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
+      }
+    },
+    "required": [
+      "contractCode"
+    ],
     "additionalProperties": false
   },
   "IntegrationsVisoftListServicesInput": {
@@ -124469,22 +126545,17 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
       },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
       "agencyCode": {
         "type": "string",
         "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
+        "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       "contractCode": {
         "type": "string",
         "minLength": 1,
         "maxLength": 40,
         "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The contract, by the code integrations.visoft.contracts.list answers."
+        "description": "The contract, by the code the contracts list answers."
       },
       "q": {
         "type": "string",
@@ -124501,481 +126572,6 @@ export const schemaComponents = {
       "contractCode"
     ],
     "additionalProperties": false
-  },
-  "IntegrationsVisoftGetServiceCatalogInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "agencyCode": {
-        "type": "string",
-        "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
-      },
-      "contractCode": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 40,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The contract, by the code integrations.visoft.contracts.list answers."
-      },
-      "refresh": {
-        "type": "boolean",
-        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
-      }
-    },
-    "required": [
-      "contractCode"
-    ],
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftListProfessionalsInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "agencyCode": {
-        "type": "string",
-        "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
-      },
-      "serviceCode": {
-        "type": "string",
-        "minLength": 3,
-        "maxLength": 60,
-        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
-        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
-      },
-      "refresh": {
-        "type": "boolean",
-        "description": "Read SIIPS again instead of the connection's cache (contracts 12 h, services 6 h, professionals 1 h, a patient 5 min)."
-      }
-    },
-    "required": [
-      "serviceCode"
-    ],
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftLookupAvailabilityInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "agencyCode": {
-        "type": "string",
-        "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
-      },
-      "contractCode": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 40,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "The contract, by the code integrations.visoft.contracts.list answers."
-      },
-      "serviceCode": {
-        "type": "string",
-        "minLength": 3,
-        "maxLength": 60,
-        "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
-        "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
-      },
-      "from": {
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-        "description": "The day the search starts, in the clinic's time (YYYY-MM-DD): SIIPS answers each professional's free slots from that day on."
-      },
-      "professionalId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 40,
-        "pattern": "^[A-Za-z0-9_-]+$",
-        "description": "One professional's id, as integrations.visoft.professionals.list answers it: only their agenda."
-      },
-      "refreshProfessionals": {
-        "type": "boolean",
-        "description": "Read the professional directory again instead of its one-hour cache."
-      },
-      "concurrency": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 10,
-        "description": "How many agendas are read from SIIPS at once (5 by default)."
-      }
-    },
-    "required": [
-      "contractCode",
-      "serviceCode",
-      "from"
-    ],
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftCreateAppointmentInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "documentType": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "CC"
-          },
-          {
-            "type": "string",
-            "const": "TI"
-          },
-          {
-            "type": "string",
-            "const": "RC"
-          },
-          {
-            "type": "string",
-            "const": "AS"
-          },
-          {
-            "type": "string",
-            "const": "CD"
-          },
-          {
-            "type": "string",
-            "const": "CE"
-          },
-          {
-            "type": "string",
-            "const": "DE"
-          },
-          {
-            "type": "string",
-            "const": "CN"
-          },
-          {
-            "type": "string",
-            "const": "MS"
-          },
-          {
-            "type": "string",
-            "const": "SC"
-          },
-          {
-            "type": "string",
-            "const": "PE"
-          },
-          {
-            "type": "string",
-            "const": "PT"
-          },
-          {
-            "type": "string",
-            "const": "SI"
-          },
-          {
-            "type": "string",
-            "const": "PA"
-          }
-        ],
-        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). CC by default."
-      },
-      "documentNumber": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,20}$",
-        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
-      },
-      "slot": {
-        "type": "object",
-        "required": [
-          "reference",
-          "contractCode",
-          "serviceCode"
-        ],
-        "properties": {
-          "reference": {
-            "type": "string",
-            "minLength": 7,
-            "maxLength": 200,
-            "description": "The free slot's SIIPS key, as integrations.visoft.availability.lookup answered it: pass it unchanged to integrations.visoft.appointments.create."
-          },
-          "contractCode": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40,
-            "pattern": "^[A-Za-z0-9_-]+$",
-            "description": "The contract, by the code integrations.visoft.contracts.list answers."
-          },
-          "serviceCode": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 60,
-            "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9._-]+$",
-            "description": "The service, by the code a contract's services answer (\"CUPS-890208\")."
-          }
-        },
-        "additionalProperties": false,
-        "description": "The free slot, by its reference, and the contract and service the search that found it named."
-      },
-      "visitType": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "1"
-          },
-          {
-            "type": "string",
-            "const": "C"
-          },
-          {
-            "type": "string",
-            "const": "G"
-          },
-          {
-            "type": "string",
-            "const": "R"
-          },
-          {
-            "type": "string",
-            "const": "S"
-          },
-          {
-            "type": "string",
-            "const": "V"
-          }
-        ],
-        "description": "How SIIPS classifies the visit: 1 (1ra Vez), C (Control), G (General), R (Remision), S (Sesion), V (Valoracion). 1 by default."
-      },
-      "idempotencyKey": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{16,128}$",
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "documentNumber",
-      "slot",
-      "idempotencyKey"
-    ]
-  },
-  "IntegrationsVisoftCancelAppointmentInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "documentType": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "CC"
-          },
-          {
-            "type": "string",
-            "const": "TI"
-          },
-          {
-            "type": "string",
-            "const": "RC"
-          },
-          {
-            "type": "string",
-            "const": "AS"
-          },
-          {
-            "type": "string",
-            "const": "CD"
-          },
-          {
-            "type": "string",
-            "const": "CE"
-          },
-          {
-            "type": "string",
-            "const": "DE"
-          },
-          {
-            "type": "string",
-            "const": "CN"
-          },
-          {
-            "type": "string",
-            "const": "MS"
-          },
-          {
-            "type": "string",
-            "const": "SC"
-          },
-          {
-            "type": "string",
-            "const": "PE"
-          },
-          {
-            "type": "string",
-            "const": "PT"
-          },
-          {
-            "type": "string",
-            "const": "SI"
-          },
-          {
-            "type": "string",
-            "const": "PA"
-          }
-        ],
-        "description": "The document's type, as SIIPS codes it: CC (Cédula de Ciudadanía), TI (Tarjeta de Identidad), RC (Registro Civil), AS (Adulto sin Identificación), CD (Carné Diplomático), CE (Cédula de Extranjería), DE (Documento de Extranjero), CN (Certificado de Nacido Vivo), MS (Menor sin Identificación), SC (Salvoconducto), PE (Permiso Especial de Permanencia), PT (Permiso de Protección Temporal), SI (Sin Identificación), PA (Pasaporte). The patient's own by default."
-      },
-      "documentNumber": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9]{1,20}$",
-        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
-      },
-      "reference": {
-        "type": "string",
-        "minLength": 3,
-        "maxLength": 400,
-        "description": "The appointment's reference, exactly as integrations.visoft.patients.lookup answered it in history.appointments."
-      },
-      "minimumNoticeMinutes": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 10080,
-        "description": "Refuse (CANCEL_NOTICE_REQUIRED) when the appointment starts sooner than this: checked against SIIPS's own day and hour, before reading and again right before the write."
-      },
-      "reasonCode": {
-        "type": "string",
-        "pattern": "^\\d{2}$",
-        "description": "SIIPS's cancellation cause; 06 (Petición cliente) by default."
-      },
-      "observation": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 200,
-        "description": "What SIIPS records with the cancellation; \"Peticion cliente\" by default."
-      },
-      "idempotencyKey": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{16,128}$",
-        "description": "Unique key for this write. Reconcile an unknown outcome before proceeding."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "documentNumber",
-      "reference",
-      "idempotencyKey"
-    ]
-  },
-  "IntegrationsVisoftListAppointmentsInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 500,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "agencyCode": {
-        "type": "string",
-        "pattern": "^\\d{3}$",
-        "description": "One of the clinic's cost centres, as integrations.visoft.clinic.get lists them. Optional when the clinic has a default one."
-      },
-      "date": {
-        "type": "string",
-        "format": "date",
-        "description": "The appointment day in the clinic's time zone."
-      },
-      "professionalId": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{1,40}$",
-        "description": "The professional id."
-      }
-    },
-    "required": [
-      "date"
-    ],
-    "additionalProperties": false
-  },
-  "IntegrationsVisoftLookupAppointmentReceiptInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection to run on. Optional when the organization has one Visoft connection; required when it has several. Another organization's connection is CONNECTION_NOT_FOUND."
-      },
-      "reference": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 300,
-        "pattern": "^[A-Za-z0-9:._-]+(?:=[A-Za-z0-9:._-]*){8,24}$",
-        "description": "The appointment's opaque reference, as integrations.visoft.appointments.list answered it."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "reference"
-    ]
   },
   "IntegrationsGmedicListAgendasInput": {
     "type": "object",
