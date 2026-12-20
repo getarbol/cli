@@ -11090,21 +11090,21 @@ export const commands = {
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+        "description": "Enter 5 to 12 digits as text. Keep leading zeros and omit spaces and punctuation."
       },
       {
         "name": "startDate",
         "flag": "start-date",
         "kind": "string",
         "required": true,
-        "description": "First day shown in the search, YYYY-MM-DD."
+        "description": "First day to include, in YYYY-MM-DD format."
       },
       {
         "name": "endDate",
         "flag": "end-date",
         "kind": "string",
         "required": true,
-        "description": "Last day of the search, YYYY-MM-DD."
+        "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
       }
     ],
     "inputSchema": {
@@ -11112,18 +11112,21 @@ export const commands = {
       "properties": {
         "documentNumber": {
           "type": "string",
+          "title": "Patient citizenship ID (CC)",
           "pattern": "^[0-9]{5,12}$",
-          "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+          "description": "Enter 5 to 12 digits as text. Keep leading zeros and omit spaces and punctuation."
         },
         "startDate": {
           "type": "string",
+          "title": "Start date",
           "format": "date",
-          "description": "First day shown in the search, YYYY-MM-DD."
+          "description": "First day to include, in YYYY-MM-DD format."
         },
         "endDate": {
           "type": "string",
+          "title": "End date",
           "format": "date",
-          "description": "Last day of the search, YYYY-MM-DD."
+          "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
         }
       },
       "additionalProperties": false,
@@ -11133,8 +11136,8 @@ export const commands = {
         "endDate"
       ]
     },
-    "title": "Look up authorizations",
-    "description": "Check whether the connected IPS requested authorizations for one Colombian citizenship ID and an inclusive date range visible in the MedPlus calendar. A match does not establish approval or coverage. Stop on errors.",
+    "title": "List MedPlus authorization requests by patient and date range",
+    "description": "List requests from your provider for one patient, including both dates. Use the reported status for each request. A listing alone does not establish approval or coverage.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -86846,18 +86849,21 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
+        "title": "Patient citizenship ID (CC)",
         "pattern": "^[0-9]{5,12}$",
-        "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+        "description": "Enter 5 to 12 digits as text. Keep leading zeros and omit spaces and punctuation."
       },
       "startDate": {
         "type": "string",
+        "title": "Start date",
         "format": "date",
-        "description": "First day shown in the search, YYYY-MM-DD."
+        "description": "First day to include, in YYYY-MM-DD format."
       },
       "endDate": {
         "type": "string",
+        "title": "End date",
         "format": "date",
-        "description": "Last day of the search, YYYY-MM-DD."
+        "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
       }
     },
     "additionalProperties": false
@@ -86865,11 +86871,50 @@ export const schemaComponents = {
   "MedplusLookupAuthorizationsResult": {
     "type": "object",
     "required": [
+      "authorizations",
       "outcome",
       "checkedAt",
       "source"
     ],
     "properties": {
+      "authorizations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "authorizationNumber",
+            "service",
+            "date",
+            "status"
+          ],
+          "properties": {
+            "authorizationNumber": {
+              "type": "string",
+              "title": "Authorization number",
+              "description": "Number assigned by MedPlus, including any leading zeros."
+            },
+            "service": {
+              "type": "string",
+              "title": "Requested service",
+              "description": "Service as listed by MedPlus."
+            },
+            "date": {
+              "type": "string",
+              "title": "Date shown by MedPlus",
+              "description": "Original date text, including the time when provided."
+            },
+            "status": {
+              "type": "string",
+              "title": "Request status",
+              "description": "Status reported by MedPlus for this request."
+            }
+          },
+          "title": "Authorization request",
+          "additionalProperties": false
+        },
+        "title": "Matching authorization requests",
+        "description": "One entry per matching request. An empty list means MedPlus found no matches."
+      },
       "outcome": {
         "anyOf": [
           {
@@ -86881,17 +86926,20 @@ export const schemaComponents = {
             "const": "no_authorizations"
           }
         ],
-        "description": "Whether the provider listed a matching record for these filters. An empty history does not mean denial."
+        "title": "Search result",
+        "description": "Whether any requests matched. An empty list does not imply denial."
       },
       "checkedAt": {
         "type": "string",
+        "title": "Lookup time",
         "format": "date-time",
         "description": "UTC time the lookup began."
       },
       "source": {
         "type": "string",
         "const": "provider",
-        "description": "Direct observation without caching."
+        "title": "Data source",
+        "description": "Results come directly from MedPlus."
       }
     },
     "additionalProperties": false
@@ -87037,7 +87085,7 @@ export const schemaComponents = {
       }
     ]
   },
-  "MedplusLoginReconnectRequiredProblem": {
+  "MedplusConnectionReviewRequiredProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/MedplusProblem"
@@ -87046,13 +87094,13 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/medplus/login-reconnect-required"
+            "const": "https://docs.getarbol.com/problems/medplus/connection-review-required"
           },
           "status": {
             "const": 409
           },
           "code": {
-            "const": "LOGIN_RECONNECT_REQUIRED"
+            "const": "CONNECTION_REVIEW_REQUIRED"
           }
         }
       }
@@ -87116,27 +87164,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "UNSUPPORTED_MEDIA_TYPE"
-          }
-        }
-      }
-    ]
-  },
-  "MedplusLoginFormReturnedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/MedplusProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/medplus/login-form-returned"
-          },
-          "status": {
-            "const": 422
-          },
-          "code": {
-            "const": "LOGIN_FORM_RETURNED"
           }
         }
       }
@@ -87226,7 +87253,7 @@ export const schemaComponents = {
       }
     ]
   },
-  "MedplusSignInOutcomeUnknownProblem": {
+  "MedplusAccessUnavailableProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/MedplusProblem"
@@ -87235,13 +87262,13 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/medplus/sign-in-outcome-unknown"
+            "const": "https://docs.getarbol.com/problems/medplus/access-unavailable"
           },
           "status": {
             "const": 502
           },
           "code": {
-            "const": "SIGN_IN_OUTCOME_UNKNOWN"
+            "const": "ACCESS_UNAVAILABLE"
           }
         }
       }
@@ -122406,18 +122433,21 @@ export const schemaComponents = {
     "properties": {
       "documentNumber": {
         "type": "string",
+        "title": "Patient citizenship ID (CC)",
         "pattern": "^[0-9]{5,12}$",
-        "description": "Citizenship ID (CC) as digits, preserving leading zeros."
+        "description": "Enter 5 to 12 digits as text. Keep leading zeros and omit spaces and punctuation."
       },
       "startDate": {
         "type": "string",
+        "title": "Start date",
         "format": "date",
-        "description": "First day shown in the search, YYYY-MM-DD."
+        "description": "First day to include, in YYYY-MM-DD format."
       },
       "endDate": {
         "type": "string",
+        "title": "End date",
         "format": "date",
-        "description": "Last day of the search, YYYY-MM-DD."
+        "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
       }
     },
     "additionalProperties": false,
