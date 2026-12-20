@@ -11119,16 +11119,25 @@ export const commands = {
             {
               "type": "array",
               "items": {
-                "type": "string",
-                "const": "pdf"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "pdf"
+                  },
+                  {
+                    "type": "string",
+                    "const": "usage"
+                  }
+                ]
               },
               "minItems": 1,
-              "maxItems": 1
+              "maxItems": 2,
+              "uniqueItems": true
             }
           ],
-          "title": "Include authorization PDF",
+          "title": "Include PDF and check service use",
           "default": false,
-          "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Omit or use false to skip downloads and storage."
+          "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Add \"usage\" alongside \"pdf\" to check reported use. Omit or use false to skip downloads and storage."
         },
         "documentNumber": {
           "type": "string",
@@ -86876,16 +86885,25 @@ export const schemaComponents = {
           {
             "type": "array",
             "items": {
-              "type": "string",
-              "const": "pdf"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "pdf"
+                },
+                {
+                  "type": "string",
+                  "const": "usage"
+                }
+              ]
             },
             "minItems": 1,
-            "maxItems": 1
+            "maxItems": 2,
+            "uniqueItems": true
           }
         ],
-        "title": "Include authorization PDF",
+        "title": "Include PDF and check service use",
         "default": false,
-        "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Omit or use false to skip downloads and storage."
+        "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Add \"usage\" alongside \"pdf\" to check reported use. Omit or use false to skip downloads and storage."
       },
       "documentNumber": {
         "type": "string",
@@ -86928,6 +86946,101 @@ export const schemaComponents = {
             "status"
           ],
           "properties": {
+            "usage": {
+              "type": "object",
+              "required": [
+                "status",
+                "reason",
+                "services"
+              ],
+              "properties": {
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "used"
+                    },
+                    {
+                      "type": "string",
+                      "const": "available"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unknown"
+                    }
+                  ],
+                  "title": "Service use",
+                  "description": "Used or available only when explicitly reported. Unknown includes incomplete and mixed results."
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "provider_reported"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unconfirmed"
+                    },
+                    {
+                      "type": "string",
+                      "const": "missing_document"
+                    }
+                  ],
+                  "title": "Evidence for service use",
+                  "description": "Whether MedPlus returned matching service states, could not be reached, provided inconclusive evidence or had no document to match."
+                },
+                "services": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "providerStatus",
+                      "status"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "title": "Matched service code"
+                      },
+                      "providerStatus": {
+                        "type": "string",
+                        "title": "Status in MedPlus"
+                      },
+                      "status": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "used"
+                          },
+                          {
+                            "type": "string",
+                            "const": "available"
+                          },
+                          {
+                            "type": "string",
+                            "const": "unknown"
+                          }
+                        ],
+                        "title": "Service use",
+                        "description": "Used or available only when explicitly reported. Unknown includes incomplete and mixed results."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "title": "Services matched to this authorization",
+                  "description": "Only verified matches appear. Missing rows do not imply availability."
+                }
+              },
+              "additionalProperties": false,
+              "title": "Reported use of this authorization",
+              "description": "Request with [\"pdf\",\"usage\"]. Coverage and eligibility must be checked separately."
+            },
             "document": {
               "anyOf": [
                 {
@@ -86938,7 +87051,8 @@ export const schemaComponents = {
                     "validityDays",
                     "services",
                     "contentType",
-                    "contentBase64"
+                    "url",
+                    "urlExpiresAt"
                   ],
                   "properties": {
                     "number": {
@@ -86997,10 +87111,16 @@ export const schemaComponents = {
                       "title": "File type",
                       "description": "Media type of the document."
                     },
-                    "contentBase64": {
+                    "url": {
                       "type": "string",
-                      "title": "Authorization PDF",
-                      "description": "Original PDF encoded as Base64. Treat this file as confidential."
+                      "title": "Download authorization PDF",
+                      "description": "Private download link valid for five minutes. Anyone with the link can read the PDF until expiry. Keep it out of logs."
+                    },
+                    "urlExpiresAt": {
+                      "type": "string",
+                      "title": "Download link expiration",
+                      "format": "date-time",
+                      "description": "UTC time when the link expires. Request the PDF again for a new link."
                     }
                   },
                   "additionalProperties": false,
@@ -122607,16 +122727,25 @@ export const schemaComponents = {
           {
             "type": "array",
             "items": {
-              "type": "string",
-              "const": "pdf"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "pdf"
+                },
+                {
+                  "type": "string",
+                  "const": "usage"
+                }
+              ]
             },
             "minItems": 1,
-            "maxItems": 1
+            "maxItems": 2,
+            "uniqueItems": true
           }
         ],
-        "title": "Include authorization PDF",
+        "title": "Include PDF and check service use",
         "default": false,
-        "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Omit or use false to skip downloads and storage."
+        "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Add \"usage\" alongside \"pdf\" to check reported use. Omit or use false to skip downloads and storage."
       },
       "documentNumber": {
         "type": "string",
