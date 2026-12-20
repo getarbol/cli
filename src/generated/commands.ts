@@ -11096,15 +11096,15 @@ export const commands = {
         "name": "startDate",
         "flag": "start-date",
         "kind": "string",
-        "required": true,
-        "description": "First day to include, in YYYY-MM-DD format."
+        "required": false,
+        "description": "First day to include (YYYY-MM-DD). Defaults to 59 days before the end date for a 60-day search."
       },
       {
         "name": "endDate",
         "flag": "end-date",
         "kind": "string",
-        "required": true,
-        "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
+        "required": false,
+        "description": "Last day to include (YYYY-MM-DD). Defaults to today in Colombia. Must be on or after the start date."
       }
     ],
     "inputSchema": {
@@ -11149,24 +11149,22 @@ export const commands = {
           "type": "string",
           "title": "Start date",
           "format": "date",
-          "description": "First day to include, in YYYY-MM-DD format."
+          "description": "First day to include (YYYY-MM-DD). Defaults to 59 days before the end date for a 60-day search."
         },
         "endDate": {
           "type": "string",
           "title": "End date",
           "format": "date",
-          "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
+          "description": "Last day to include (YYYY-MM-DD). Defaults to today in Colombia. Must be on or after the start date."
         }
       },
       "additionalProperties": false,
       "required": [
-        "documentNumber",
-        "startDate",
-        "endDate"
+        "documentNumber"
       ]
     },
-    "title": "List MedPlus authorization requests by patient and date range",
-    "description": "List requests from your provider for one patient, including both dates. Use the reported status for each request. A listing alone does not establish approval or coverage.",
+    "title": "List MedPlus authorization requests by patient",
+    "description": "Enter the patient’s ID to list your provider’s requests for the last 60 days, including today in Colombia. Both dates are optional and inclusive. Use the reported status for each request. A listing alone does not establish approval or coverage.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -86871,9 +86869,7 @@ export const schemaComponents = {
   "MedplusLookupAuthorizationsBody": {
     "type": "object",
     "required": [
-      "documentNumber",
-      "startDate",
-      "endDate"
+      "documentNumber"
     ],
     "properties": {
       "expand": {
@@ -86915,13 +86911,13 @@ export const schemaComponents = {
         "type": "string",
         "title": "Start date",
         "format": "date",
-        "description": "First day to include, in YYYY-MM-DD format."
+        "description": "First day to include (YYYY-MM-DD). Defaults to 59 days before the end date for a 60-day search."
       },
       "endDate": {
         "type": "string",
         "title": "End date",
         "format": "date",
-        "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
+        "description": "Last day to include (YYYY-MM-DD). Defaults to today in Colombia. Must be on or after the start date."
       }
     },
     "additionalProperties": false
@@ -122757,20 +122753,18 @@ export const schemaComponents = {
         "type": "string",
         "title": "Start date",
         "format": "date",
-        "description": "First day to include, in YYYY-MM-DD format."
+        "description": "First day to include (YYYY-MM-DD). Defaults to 59 days before the end date for a 60-day search."
       },
       "endDate": {
         "type": "string",
         "title": "End date",
         "format": "date",
-        "description": "Last day to include, in YYYY-MM-DD format. Use the start date or a later day."
+        "description": "Last day to include (YYYY-MM-DD). Defaults to today in Colombia. Must be on or after the start date."
       }
     },
     "additionalProperties": false,
     "required": [
-      "documentNumber",
-      "startDate",
-      "endDate"
+      "documentNumber"
     ]
   },
   "IntegrationsFamisanarLookupAffiliationInput": {
