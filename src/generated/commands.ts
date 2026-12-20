@@ -11110,6 +11110,26 @@ export const commands = {
     "inputSchema": {
       "type": "object",
       "properties": {
+        "expand": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": false
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "const": "pdf"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ],
+          "title": "Include authorization PDF",
+          "default": false,
+          "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Omit or use false to skip downloads and storage."
+        },
         "documentNumber": {
           "type": "string",
           "title": "Patient citizenship ID (CC)",
@@ -86847,6 +86867,26 @@ export const schemaComponents = {
       "endDate"
     ],
     "properties": {
+      "expand": {
+        "anyOf": [
+          {
+            "type": "boolean",
+            "const": false
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "const": "pdf"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        ],
+        "title": "Include authorization PDF",
+        "default": false,
+        "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Omit or use false to skip downloads and storage."
+      },
       "documentNumber": {
         "type": "string",
         "title": "Patient citizenship ID (CC)",
@@ -86888,15 +86928,100 @@ export const schemaComponents = {
             "status"
           ],
           "properties": {
+            "document": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "number",
+                    "issuedOn",
+                    "validityDays",
+                    "services",
+                    "contentType",
+                    "contentBase64"
+                  ],
+                  "properties": {
+                    "number": {
+                      "type": "string",
+                      "title": "Printed authorization number",
+                      "description": "Identifier printed on the authorization. It can differ from the history reference."
+                    },
+                    "issuedOn": {
+                      "type": "string",
+                      "title": "Issue date",
+                      "format": "date",
+                      "description": "Date the provider issued the document."
+                    },
+                    "validityDays": {
+                      "type": "integer",
+                      "title": "Validity in days",
+                      "minimum": 1,
+                      "description": "Period printed on the authorization, starting on its issue date. Check current eligibility separately."
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "code",
+                          "description",
+                          "quantity"
+                        ],
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "title": "Service code",
+                            "description": "Code printed by MedPlus."
+                          },
+                          "description": {
+                            "type": "string",
+                            "title": "Service description",
+                            "description": "Name printed on this service line."
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "title": "Authorized quantity",
+                            "minimum": 1,
+                            "description": "Quantity printed for this service."
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "title": "Authorized services",
+                      "minItems": 1,
+                      "description": "Service lines as listed on the authorization document."
+                    },
+                    "contentType": {
+                      "type": "string",
+                      "const": "application/pdf",
+                      "title": "File type",
+                      "description": "Media type of the document."
+                    },
+                    "contentBase64": {
+                      "type": "string",
+                      "title": "Authorization PDF",
+                      "description": "Original PDF encoded as Base64. Treat this file as confidential."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "title": "MedPlus authorization document"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization document",
+              "description": "Included when you request the PDF. Null when the row has no attachment."
+            },
             "authorizationNumber": {
               "type": "string",
-              "title": "Authorization number",
-              "description": "Number assigned by MedPlus, including any leading zeros."
+              "title": "History reference",
+              "description": "Number in the MedPlus history. Use document.number for the number printed on the PDF."
             },
             "service": {
               "type": "string",
               "title": "Requested service",
-              "description": "Service as listed by MedPlus."
+              "description": "History label. For individual services request the PDF and read document.services."
             },
             "date": {
               "type": "string",
@@ -86906,7 +87031,7 @@ export const schemaComponents = {
             "status": {
               "type": "string",
               "title": "Request status",
-              "description": "Status reported by MedPlus for this request."
+              "description": "History status. TRAMITADO alone does not establish current validity or approval."
             }
           },
           "title": "Authorization request",
@@ -87232,6 +87357,27 @@ export const schemaComponents = {
       }
     ]
   },
+  "MedplusDocumentUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/document-unresolved"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "DOCUMENT_UNRESOLVED"
+          }
+        }
+      }
+    ]
+  },
   "MedplusAuthorizationsUnresolvedProblem": {
     "allOf": [
       {
@@ -87290,6 +87436,27 @@ export const schemaComponents = {
           },
           "code": {
             "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "MedplusDocumentStorageUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/medplus/document-storage-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "DOCUMENT_STORAGE_UNAVAILABLE"
           }
         }
       }
@@ -122431,6 +122598,26 @@ export const schemaComponents = {
   "IntegrationsMedplusLookupAuthorizationsInput": {
     "type": "object",
     "properties": {
+      "expand": {
+        "anyOf": [
+          {
+            "type": "boolean",
+            "const": false
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "const": "pdf"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        ],
+        "title": "Include authorization PDF",
+        "default": false,
+        "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Omit or use false to skip downloads and storage."
+      },
       "documentNumber": {
         "type": "string",
         "title": "Patient citizenship ID (CC)",
