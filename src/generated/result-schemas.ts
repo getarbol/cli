@@ -2032,12 +2032,6 @@ export const resultSchemas: Record<string, object> = {
   "integrations.sisben.lookupClassification": {
     "$ref": "#/components/schemas/SisbenLookupClassificationResult"
   },
-  "integrations.sura.createConnection": {
-    "$ref": "#/components/schemas/SuraConnectionInvitation"
-  },
-  "integrations.sura.deleteConnection": {
-    "$ref": "#/components/schemas/SuraDeletedObject"
-  },
   "integrations.sura.getOperation": {
     "type": "array",
     "items": {
@@ -2053,13 +2047,6 @@ export const resultSchemas: Record<string, object> = {
     },
     "description": "Items admitted by this resource contract within the verified organization."
   },
-  "integrations.sura.listConnections": {
-    "type": "array",
-    "items": {
-      "$ref": "#/components/schemas/SuraNativeConnection"
-    },
-    "description": "Items admitted by this resource contract within the verified organization."
-  },
   "integrations.sura.lookupAuthorization": {
     "$ref": "#/components/schemas/SuraLookupAuthorizationResult"
   },
@@ -2068,6 +2055,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "integrations.sura.lookupEligibility": {
     "$ref": "#/components/schemas/SuraLookupEligibilityResult"
+  },
+  "integrations.sura.verifyLogin": {
+    "$ref": "#/components/schemas/SuraSuraVerifiedLogin"
   },
   "integrations.visoft.cancelAppointment": {
     "$ref": "#/components/schemas/VisoftCancellation"

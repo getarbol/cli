@@ -16149,102 +16149,6 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
-  "integrations sura create-connection": {
-    "operation": "integrations.sura.createConnection",
-    "bareResponse": true,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "sura",
-      "createConnection"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "name",
-        "flag": "name",
-        "kind": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "connectionId",
-        "flag": "connection-id",
-        "kind": "string",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 120,
-          "pattern": "^[^\\s].*$"
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "name"
-      ]
-    },
-    "title": "Start connection enrollment",
-    "description": "Open one short-lived enrollment link in the provider application. Supply the existing connection to replace a login.",
-    "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations sura delete-connection": {
-    "operation": "integrations.sura.deleteConnection",
-    "bareResponse": true,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "sura",
-      "deleteConnection"
-    ],
-    "pathField": "connectionId",
-    "fields": [],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^con_[0-9a-z]{26}$",
-          "description": "The connection id."
-        }
-      },
-      "required": [
-        "connectionId"
-      ],
-      "additionalProperties": false
-    },
-    "title": "Revoke a provider connection",
-    "description": "Prevent this connection from executing any additional operation.",
-    "effect": "delete",
-    "confirmation": "Revoke a provider connection. This cannot be undone.",
-    "hidden": false
-  },
   "integrations sura get-operation": {
     "operation": "integrations.sura.getOperation",
     "bareResponse": false,
@@ -16566,90 +16470,6 @@ export const commands = {
     "title": "List a patient's authorizations",
     "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with sura_authorizations_lookup (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. providerDocumentNumber limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. Never returns the patient's name or diagnoses. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
     "effect": "write",
-    "confirmation": null,
-    "hidden": false
-  },
-  "integrations sura list-connections": {
-    "operation": "integrations.sura.listConnections",
-    "bareResponse": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:read",
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "sdkPath": [
-      "integrations",
-      "sura",
-      "listConnections"
-    ],
-    "pathField": null,
-    "fields": [
-      {
-        "name": "cursor",
-        "flag": "cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      }
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "forward"
-            },
-            {
-              "type": "string",
-              "const": "backward"
-            }
-          ],
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        }
-      },
-      "additionalProperties": false
-    },
-    "title": "List provider connections",
-    "description": "List connections visible to this member with their available actions.",
-    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -17116,6 +16936,91 @@ export const commands = {
     },
     "title": "Look up eligibility",
     "description": "Look up affiliate rights by exact document. Verified results for the same document and connection are reused for seven days. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura verify-login": {
+    "operation": "integrations.sura.verifyLogin",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "verifyLogin"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "username",
+        "flag": "username",
+        "kind": "string",
+        "required": true,
+        "description": "The SaludWeb user SURA signs in as."
+      },
+      {
+        "name": "password",
+        "flag": "password",
+        "kind": "string",
+        "required": true,
+        "description": "That user's password."
+      },
+      {
+        "name": "totpSecret",
+        "flag": "totp-secret",
+        "kind": "string",
+        "required": true,
+        "description": "The user's authenticator setup key (base32), which SURA asks for on every sign-in."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\r\\n]+$",
+          "title": "Usuario de SaludWeb",
+          "description": "The SaludWeb user SURA signs in as."
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\r\\n]+$",
+          "title": "Contraseña",
+          "description": "That user's password.",
+          "format": "password",
+          "writeOnly": true
+        },
+        "totpSecret": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z2-7\\s=-]+$",
+          "title": "Clave del autenticador de SaludWeb",
+          "description": "The user's authenticator setup key (base32), which SURA asks for on every sign-in.",
+          "format": "password",
+          "writeOnly": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "username",
+        "password",
+        "totpSecret"
+      ]
+    },
+    "title": "Verify a SaludWeb login",
+    "description": "Used by Nido when a person connects the organization's SURA SaludWeb account: signs in to SaludWeb once with the user, the password and the authenticator key, and answers { account, login } for Nido to keep in the WorkOS Vault. Once connected, it only accepts a new password or authenticator key for the same user: another user is LOGIN_ACCOUNT_MISMATCH (disconnect in Nido first). A refused sign-in is not repeated for 15 minutes. Only a signed-in person can call it, never an API key or an agent.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -22332,6 +22237,25 @@ export const commands = {
           "pattern": "^[A-Za-z0-9._:-]{8,128}$",
           "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
         },
+        "organizationInvoice": {
+          "type": "object",
+          "required": [
+            "revision"
+          ],
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "replaces": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Single organization invoice. An explicit correction references its prior durable receipt."
+        },
         "payers": {
           "type": "array",
           "items": {
@@ -26735,6 +26659,35 @@ export const commands = {
           "minLength": 1,
           "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
         },
+        "clientCredentials": {
+          "type": "object",
+          "required": [
+            "clientId",
+            "clientSecret"
+          ],
+          "properties": {
+            "clientId": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            },
+            "clientSecret": {
+              "type": "string",
+              "maxLength": 4096,
+              "minLength": 8,
+              "pattern": "^[!#-\\[\\]-~]+$"
+            },
+            "tokenUrl": {
+              "type": "string",
+              "description": "The authorization server's token endpoint. Omit it to use the one the server's own metadata names.",
+              "format": "uri",
+              "maxLength": 2048
+            }
+          },
+          "description": "An application of the organization at the server's authorization server (OAuth client credentials). Raíz asks for an access token with them and renews it by itself: nobody signs in.",
+          "additionalProperties": false
+        },
         "oauth": {
           "type": "boolean",
           "const": true,
@@ -26748,7 +26701,7 @@ export const commands = {
       ]
     },
     "title": "Register an MCP server",
-    "description": "Register a Streamable HTTP endpoint and discover its tools. Send at most one credential: `bearerToken`, `apiKey` or `oauth: true`. `MCP_AUTHORIZATION_REQUIRED` means the server asks for one. With `oauth` no tool is read until a person authorizes the server with `authorizeMcpServer`. Each Agent still needs an explicit tool assignment.",
+    "description": "Register a Streamable HTTP endpoint and discover its tools. Send at most one credential: `bearerToken`, `apiKey`, `clientCredentials` or `oauth: true`. With `clientCredentials` Raíz asks the server's authorization server for a token as that application and renews it by itself. `MCP_AUTHORIZATION_REQUIRED` means the server asks for one. With `oauth` no tool is read until a person authorizes the server with `authorizeMcpServer`. Each Agent still needs an explicit tool assignment.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -36798,6 +36751,35 @@ export const commands = {
             }
           ]
         },
+        "clientCredentials": {
+          "type": "object",
+          "required": [
+            "clientId",
+            "clientSecret"
+          ],
+          "properties": {
+            "clientId": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            },
+            "clientSecret": {
+              "type": "string",
+              "maxLength": 4096,
+              "minLength": 8,
+              "pattern": "^[!#-\\[\\]-~]+$"
+            },
+            "tokenUrl": {
+              "type": "string",
+              "description": "The authorization server's token endpoint. Omit it to use the one the server's own metadata names.",
+              "format": "uri",
+              "maxLength": 2048
+            }
+          },
+          "description": "An application of the organization at the server's authorization server (OAuth client credentials). Raíz asks for an access token with them and renews it by itself: nobody signs in.",
+          "additionalProperties": false
+        },
         "name": {
           "type": "string",
           "maxLength": 120,
@@ -36817,7 +36799,7 @@ export const commands = {
       ]
     },
     "title": "Update an MCP server",
-    "description": "Discover the current catalog again, optionally replacing the name or the credential with a `bearerToken` or an `apiKey`. Pass a null `bearerToken` to call the server without one. The replaced credential is revoked. A changed catalog or credential requires each Agent to receive a new grant.",
+    "description": "Discover the current catalog again, optionally replacing the name or the credential with a `bearerToken`, an `apiKey` or `clientCredentials`. Pass a null `bearerToken` to call the server without one. The replaced credential is revoked. A changed catalog or credential requires each Agent to receive a new grant.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -57195,6 +57177,25 @@ export const schemaComponents = {
         "pattern": "^[A-Za-z0-9._:-]{8,128}$",
         "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
       },
+      "organizationInvoice": {
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "replaces": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Single organization invoice. An explicit correction references its prior durable receipt."
+      },
       "payers": {
         "type": "array",
         "items": {
@@ -72133,6 +72134,35 @@ export const schemaComponents = {
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
       },
+      "clientCredentials": {
+        "type": "object",
+        "required": [
+          "clientId",
+          "clientSecret"
+        ],
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "clientSecret": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          },
+          "tokenUrl": {
+            "type": "string",
+            "description": "The authorization server's token endpoint. Omit it to use the one the server's own metadata names.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "description": "An application of the organization at the server's authorization server (OAuth client credentials). Raíz asks for an access token with them and renews it by itself: nobody signs in.",
+        "additionalProperties": false
+      },
       "oauth": {
         "type": "boolean",
         "const": true,
@@ -75905,6 +75935,7 @@ export const schemaComponents = {
       "version",
       "agents",
       "tools",
+      "toolsVersion",
       "unconfirmedWrites"
     ],
     "properties": {
@@ -75914,6 +75945,7 @@ export const schemaComponents = {
           "authorizedAt",
           "authorizedBy",
           "expiresAt",
+          "clientId",
           "header",
           "kind",
           "status"
@@ -75953,6 +75985,17 @@ export const schemaComponents = {
               }
             ]
           },
+          "clientId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The application that calls (`client`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "header": {
             "anyOf": [
               {
@@ -75977,6 +76020,10 @@ export const schemaComponents = {
               {
                 "type": "string",
                 "const": "header"
+              },
+              {
+                "type": "string",
+                "const": "client"
               },
               {
                 "type": "string",
@@ -76078,6 +76125,10 @@ export const schemaComponents = {
         },
         "maxItems": 100
       },
+      "toolsVersion": {
+        "type": "string",
+        "description": "The revision of the catalog and credential as they are now. Send it as `toolsVersion` with each of this server's tools in an Agent's `integrationTools`: it says which definitions were approved."
+      },
       "unconfirmedWrites": {
         "type": "integer",
         "description": "Open conversations that still have no confirmed result for a call to this server.",
@@ -76153,6 +76204,7 @@ export const schemaComponents = {
           "authorizedAt",
           "authorizedBy",
           "expiresAt",
+          "clientId",
           "header",
           "kind",
           "status"
@@ -76192,6 +76244,17 @@ export const schemaComponents = {
               }
             ]
           },
+          "clientId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The application that calls (`client`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "header": {
             "anyOf": [
               {
@@ -76216,6 +76279,10 @@ export const schemaComponents = {
               {
                 "type": "string",
                 "const": "header"
+              },
+              {
+                "type": "string",
+                "const": "client"
               },
               {
                 "type": "string",
@@ -82982,6 +83049,35 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "clientCredentials": {
+        "type": "object",
+        "required": [
+          "clientId",
+          "clientSecret"
+        ],
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "clientSecret": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          },
+          "tokenUrl": {
+            "type": "string",
+            "description": "The authorization server's token endpoint. Omit it to use the one the server's own metadata names.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "description": "An application of the organization at the server's authorization server (OAuth client credentials). Raíz asks for an access token with them and renews it by itself: nobody signs in.",
+        "additionalProperties": false
       },
       "name": {
         "type": "string",
@@ -99385,29 +99481,26 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "SuraConnectionInvitation": {
-    "type": "object",
-    "required": [
-      "connectionId",
-      "enrollmentUrl",
-      "expiresAt"
-    ],
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+  "SuraConnectionBusyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SuraProblem"
       },
-      "enrollmentUrl": {
-        "type": "string",
-        "format": "uri",
-        "description": "One-time interactive enrollment URL. Never log or forward."
-      },
-      "expiresAt": {
-        "type": "string",
-        "format": "date-time"
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/sura/connection-busy"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_BUSY"
+          }
+        }
       }
-    },
-    "additionalProperties": false
+    ]
   },
   "SuraConnectionNotConfiguredProblem": {
     "allOf": [
@@ -99558,42 +99651,26 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "SuraCreateConnectionBody": {
-    "type": "object",
-    "required": [
-      "name"
-    ],
-    "properties": {
-      "name": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 120,
-        "pattern": "^[^\\s].*$"
+  "SuraCredentialsRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SuraProblem"
       },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/sura/credentials-rejected"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "CREDENTIALS_REJECTED"
+          }
+        }
       }
-    },
-    "additionalProperties": false
-  },
-  "SuraDeletedObject": {
-    "type": "object",
-    "required": [
-      "id",
-      "deleted"
-    ],
-    "properties": {
-      "id": {
-        "type": "string",
-        "description": "The id of the deleted resource."
-      },
-      "deleted": {
-        "type": "boolean",
-        "const": true
-      }
-    },
-    "additionalProperties": false
+    ]
   },
   "SuraForbiddenProblem": {
     "allOf": [
@@ -99883,6 +99960,27 @@ export const schemaComponents = {
       }
     ]
   },
+  "SuraLoginAccountMismatchProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SuraProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/sura/login-account-mismatch"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "LOGIN_ACCOUNT_MISMATCH"
+          }
+        }
+      }
+    ]
+  },
   "SuraLookupAuthorizationBody": {
     "type": "object",
     "required": [
@@ -100154,164 +100252,6 @@ export const schemaComponents = {
         "description": "SURA reports a status other than full coverage (code 0) for the document: an answer, not a portal failure."
       }
     ]
-  },
-  "SuraNativeConnection": {
-    "type": "object",
-    "required": [
-      "connectionId",
-      "name",
-      "revision",
-      "status",
-      "actions",
-      "verifiedAt",
-      "expiresAt"
-    ],
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
-      },
-      "name": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 120,
-        "pattern": "^[^\\s].*$"
-      },
-      "revision": {
-        "type": "string"
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "expired"
-          },
-          {
-            "type": "string",
-            "const": "revoked"
-          }
-        ]
-      },
-      "actions": {
-        "type": "array",
-        "items": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "use"
-            },
-            {
-              "type": "string",
-              "const": "manage"
-            },
-            {
-              "type": "string",
-              "const": "delegate"
-            }
-          ]
-        }
-      },
-      "verifiedAt": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date-time"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "expiresAt": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date-time"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "sync": {
-        "type": "object",
-        "required": [
-          "status",
-          "lastReceivedAt"
-        ],
-        "properties": {
-          "status": {
-            "anyOf": [
-              {
-                "type": "string",
-                "const": "disabled"
-              },
-              {
-                "type": "string",
-                "const": "pending"
-              },
-              {
-                "type": "string",
-                "const": "received"
-              },
-              {
-                "type": "string",
-                "const": "error"
-              },
-              {
-                "type": "string",
-                "const": "unavailable"
-              }
-            ]
-          },
-          "lastReceivedAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "description": "Synchronization status and last confirmed receipt visible to the connection manager."
-      }
-    },
-    "additionalProperties": false
-  },
-  "SuraNativeConnectionPage": {
-    "type": "object",
-    "required": [
-      "data",
-      "object",
-      "pageInfo"
-    ],
-    "properties": {
-      "data": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/SuraNativeConnection"
-        },
-        "description": "Items admitted by this resource contract within the verified organization."
-      },
-      "object": {
-        "type": "string",
-        "const": "list",
-        "description": "Discriminator for a resource list response."
-      },
-      "pageInfo": {
-        "$ref": "#/components/schemas/SuraPageInfo",
-        "description": "Opaque navigation cursors for this page’s stable keyset order."
-      }
-    },
-    "additionalProperties": false
   },
   "SuraNoContract": {
     "type": "object",
@@ -101556,6 +101496,48 @@ export const schemaComponents = {
       }
     }
   },
+  "SuraProviderSessionConflictProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SuraProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/sura/provider-session-conflict"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "PROVIDER_SESSION_CONFLICT"
+          }
+        }
+      }
+    ]
+  },
+  "SuraProviderUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SuraProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/sura/provider-unavailable"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PROVIDER_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
   "SuraRateLimitedProblem": {
     "allOf": [
       {
@@ -101997,6 +101979,56 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "SuraSuraVerifiedLogin": {
+    "type": "object",
+    "required": [
+      "account",
+      "login"
+    ],
+    "properties": {
+      "account": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "description": "The SaludWeb account the login opens (the organization and user, digested), with no secret in it: a reconnection must keep it."
+      },
+      "login": {
+        "type": "object",
+        "required": [
+          "password",
+          "totpSecret",
+          "username",
+          "visitorId",
+          "portal"
+        ],
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          },
+          "totpSecret": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 16
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "visitorId": {
+            "type": "string"
+          },
+          "portal": {
+            "type": "string",
+            "const": "saludweb"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
   "SuraUnauthorizedProblem": {
     "allOf": [
       {
@@ -102080,6 +102112,45 @@ export const schemaComponents = {
         }
       }
     ]
+  },
+  "SuraVerifyLoginBody": {
+    "type": "object",
+    "required": [
+      "username",
+      "password",
+      "totpSecret"
+    ],
+    "properties": {
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[^\\r\\n]+$",
+        "title": "Usuario de SaludWeb",
+        "description": "The SaludWeb user SURA signs in as."
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[^\\r\\n]+$",
+        "title": "Contraseña",
+        "description": "That user's password.",
+        "format": "password",
+        "writeOnly": true
+      },
+      "totpSecret": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 256,
+        "pattern": "^[A-Za-z2-7\\s=-]+$",
+        "title": "Clave del autenticador de SaludWeb",
+        "description": "The user's authenticator setup key (base32), which SURA asks for on every sign-in.",
+        "format": "password",
+        "writeOnly": true
+      }
+    },
+    "additionalProperties": false
   },
   "VisoftAdmission": {
     "type": "object",
@@ -113325,6 +113396,25 @@ export const schemaComponents = {
         "pattern": "^[A-Za-z0-9._:-]{8,128}$",
         "description": "The sender's key for this batch. Resending the same batch with the same key answers the same receipt and stores nothing twice."
       },
+      "organizationInvoice": {
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "replaces": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Single organization invoice. An explicit correction references its prior durable receipt."
+      },
       "payers": {
         "type": "array",
         "items": {
@@ -119304,6 +119394,35 @@ export const schemaComponents = {
         "minLength": 1,
         "pattern": "^[A-Za-z0-9_.~+/-]+=*$"
       },
+      "clientCredentials": {
+        "type": "object",
+        "required": [
+          "clientId",
+          "clientSecret"
+        ],
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "clientSecret": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          },
+          "tokenUrl": {
+            "type": "string",
+            "description": "The authorization server's token endpoint. Omit it to use the one the server's own metadata names.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "description": "An application of the organization at the server's authorization server (OAuth client credentials). Raíz asks for an access token with them and renews it by itself: nobody signs in.",
+        "additionalProperties": false
+      },
       "oauth": {
         "type": "boolean",
         "const": true,
@@ -119374,6 +119493,35 @@ export const schemaComponents = {
             "type": "null"
           }
         ]
+      },
+      "clientCredentials": {
+        "type": "object",
+        "required": [
+          "clientId",
+          "clientSecret"
+        ],
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "clientSecret": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 8,
+            "pattern": "^[!#-\\[\\]-~]+$"
+          },
+          "tokenUrl": {
+            "type": "string",
+            "description": "The authorization server's token endpoint. Omit it to use the one the server's own metadata names.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "description": "An application of the organization at the server's authorization server (OAuth client credentials). Raíz asks for an access token with them and renews it by itself: nobody signs in.",
+        "additionalProperties": false
       },
       "name": {
         "type": "string",
@@ -125811,69 +125959,44 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
-  "IntegrationsSuraListConnectionsInput": {
+  "IntegrationsSuraVerifyLoginInput": {
     "type": "object",
     "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      }
-    },
-    "additionalProperties": false
-  },
-  "IntegrationsSuraCreateConnectionInput": {
-    "type": "object",
-    "properties": {
-      "name": {
+      "username": {
         "type": "string",
         "minLength": 1,
         "maxLength": 120,
-        "pattern": "^[^\\s].*$"
+        "pattern": "^[^\\r\\n]+$",
+        "title": "Usuario de SaludWeb",
+        "description": "The SaludWeb user SURA signs in as."
       },
-      "connectionId": {
+      "password": {
         "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$"
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[^\\r\\n]+$",
+        "title": "Contraseña",
+        "description": "That user's password.",
+        "format": "password",
+        "writeOnly": true
+      },
+      "totpSecret": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 256,
+        "pattern": "^[A-Za-z2-7\\s=-]+$",
+        "title": "Clave del autenticador de SaludWeb",
+        "description": "The user's authenticator setup key (base32), which SURA asks for on every sign-in.",
+        "format": "password",
+        "writeOnly": true
       }
     },
     "additionalProperties": false,
     "required": [
-      "name"
+      "username",
+      "password",
+      "totpSecret"
     ]
-  },
-  "IntegrationsSuraDeleteConnectionInput": {
-    "type": "object",
-    "properties": {
-      "connectionId": {
-        "type": "string",
-        "pattern": "^con_[0-9a-z]{26}$",
-        "description": "The connection id."
-      }
-    },
-    "required": [
-      "connectionId"
-    ],
-    "additionalProperties": false
   },
   "IntegrationsVisoftGetAdmissionInventoryInput": {
     "type": "object",
