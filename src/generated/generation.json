@@ -13,11 +13,11 @@
   "outputs": [
     {
       "path": "src/generated/commands.ts",
-      "sha256": "762dcfd89363faf90182150aec725f03f2a012def0b892428e5c4838637f0a0b"
+      "sha256": "f9399851cc286eca9c4d859caec2a3db7ec0ce9e092bfbbba82e5fd83dde8ed5"
     },
     {
       "path": "src/generated/result-schemas.ts",
-      "sha256": "048353a81860b010aaefda91cb1204ae56a719fd950cfc1e857adeb20a35501a"
+      "sha256": "a52ab0bfe46b42183b929f69dd134a37f6029a8e42ed019971fadfb6b157be49"
     }
   ]
 }

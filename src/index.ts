@@ -93,7 +93,7 @@ Commands go to ARBOL_API_URL (default https://uva.getarbol.com). Each name is th
 its OpenAPI (https://uva.getarbol.com/openapi.json): integrations.adres.lookupAffiliation is
 arbol integrations adres lookup-affiliation. Successful calls print the service's answer; failures
 print the problem's code and title.
-The CLI discovers its WorkOS application at ARBOL_SIGN_IN_URL (default https://api.getarbol.com).
+The CLI discovers its WorkOS application at ARBOL_SIGN_IN_URL (default https://uva.getarbol.com).
 A person approves each new session in a browser. Sessions are sealed on this machine.
 More at https://github.com/getarbol/project-arbol-cli
 `;

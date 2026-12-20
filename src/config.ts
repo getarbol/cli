@@ -1,10 +1,7 @@
 /** Where commands are sent: Uva, the Arbol API's router, unless ARBOL_API_URL names another deployment. */
 export const DEFAULT_API = 'https://uva.getarbol.com';
-/**
- * Who publishes the CLI's WorkOS application (`./discovery`): the Gateway, unless ARBOL_SIGN_IN_URL
- * names another deployment. Uva does not publish it, and a profile keeps the one it signed in with.
- */
-export const DEFAULT_SIGN_IN = 'https://api.getarbol.com';
+// Uva publishes the public WorkOS client alongside the API contract.
+export const DEFAULT_SIGN_IN = DEFAULT_API;
 export const USER_ID = /^user_[A-Za-z0-9]+$/;
 export const ORGANIZATION_ID = /^org_[A-Za-z0-9]+$/;
 

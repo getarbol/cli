@@ -125,7 +125,8 @@ function successData(
   if (
     properties &&
     object(properties.data) &&
-    !(object(properties.success) && properties.success.const === false)
+    object(properties.success) &&
+    properties.success.const !== false
   ) {
     return properties.data;
   }

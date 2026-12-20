@@ -122,14 +122,13 @@ test('uses a WorkOS key without OAuth, output disclosure or a tenant override', 
   expect(calls).toBe(1);
 });
 
-test('previews an integration write with only its idempotency header', async () => {
-  const key = crypto.randomUUID();
+test('previews the current Visoft cancellation without an undeclared idempotency header', async () => {
   const preview = JSON.parse(await run([
     'integrations', 'visoft', 'cancel-appointment', '--document-number', 'DEMO01',
-    '--reference', 'synthetic', '--idempotency-key', key, '--dry-run', '--json',
+    '--reference', 'synthetic', '--dry-run', '--json',
   ]));
   expect(preview.operation).toBe('integrations.visoft.cancelAppointment');
-  expect(preview.headers).toEqual({ 'Idempotency-Key': key });
+  expect(preview.headers?.['Idempotency-Key']).toBeUndefined();
   expect(preview.body).toEqual({ documentNumber: 'DEMO01', reference: 'synthetic' });
 });
 
@@ -301,14 +300,11 @@ test('a person approves each organization in WorkOS and sends its signed session
     if (url.origin === UVA && url.pathname.startsWith('/v1/')) {
       calls.push(request);
       return Response.json({
-        success: true,
-        data: { object: 'list', data: [], pageInfo: { hasNextPage: false } },
-        error: null,
-        metadata: { requestId: 'request_fixture' },
+        object: 'list', data: [], pageInfo: { hasNextPage: false },
       });
     }
     expect(request.headers.has('authorization')).toBe(false);
-    if (url.href === `${auth.api}/.well-known/oauth-client/arbol-cli`) {
+    if (url.href === `${UVA}/.well-known/oauth-client/arbol-cli`) {
       return Response.json({
         client_id: auth.clientId, issuer: auth.issuer, application_type: 'native',
         token_endpoint_auth_method: 'none', grant_types: [device, 'refresh_token'],
@@ -332,7 +328,7 @@ test('a person approves each organization in WorkOS and sends its signed session
     if (form.get('grant_type') === 'refresh_token') {
       checks++;
       expect(form.get('refresh_token')).toBe(`refresh-${organization}`);
-      expect(form.get('organization_id')).toBe(organization);
+      expect(form.get('organization_id')).toBe(organization === 'org_Wrong' ? 'org_Second' : organization);
     }
     const access = await new SignJWT({
       sub: 'user_fixture', sid: `session_${organization}`, org_id: organization,
@@ -368,7 +364,7 @@ test('a person approves each organization in WorkOS and sends its signed session
     ]);
     expect(calls).toEqual([]);
     await expect(cli('raiz', 'list-agents', '--organization', 'org_Missing')).rejects.toThrow('No saved login');
-    expect(await json('raiz', 'list-agents', '--organization', 'org_First')).toMatchObject({ data: [] });
+    expect(await json('raiz', 'list-agents', '--organization', 'org_First')).toMatchObject({ data: [], pageInfo: { hasNextPage: false } });
     await json('agenda', 'list-appointments');
     expect(calls.map((request) => [new URL(request.url).pathname, request.headers.get('authorization')])).toEqual([
       ['/v1/raiz/agents', `Bearer ${issued.get('org_First')}`],
