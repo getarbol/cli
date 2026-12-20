@@ -10305,6 +10305,133 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations coomeva lookup-authorizations": {
+    "operation": "integrations.coomeva.lookupAuthorizations",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "coomeva:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "coomeva",
+      "lookupAuthorizations"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Member document type in the provider portal.",
+        "choices": [
+          "BG",
+          "CC",
+          "CE",
+          "CN",
+          "NI",
+          "PA",
+          "PE",
+          "PT",
+          "RC",
+          "SC",
+          "TI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Exact document number, preserving leading zeros."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "BG",
+              "description": "Bebe gestante"
+            },
+            {
+              "type": "string",
+              "const": "CC",
+              "description": "Cédula de Ciudadanía"
+            },
+            {
+              "type": "string",
+              "const": "CE",
+              "description": "Cédula de Extranjería"
+            },
+            {
+              "type": "string",
+              "const": "CN",
+              "description": "NACIDO VIVO"
+            },
+            {
+              "type": "string",
+              "const": "NI",
+              "description": "Nro. Identificacion Tributaria"
+            },
+            {
+              "type": "string",
+              "const": "PA",
+              "description": "Pasaporte"
+            },
+            {
+              "type": "string",
+              "const": "PE",
+              "description": "PERMISO ESPECIAL DE PERMANENCIA"
+            },
+            {
+              "type": "string",
+              "const": "PT",
+              "description": "PERMISO POR PROTECCION TEMPORAL"
+            },
+            {
+              "type": "string",
+              "const": "RC",
+              "description": "Registro Civil de Nacimiento"
+            },
+            {
+              "type": "string",
+              "const": "SC",
+              "description": "SALVOCONDUCTO DE PERMANENCIA"
+            },
+            {
+              "type": "string",
+              "const": "TI",
+              "description": "Tarjeta de Identidad"
+            }
+          ],
+          "description": "Member document type in the provider portal."
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Exact document number, preserving leading zeros.",
+          "pattern": "^[A-Za-z0-9-]{1,40}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentType",
+        "documentNumber"
+      ]
+    },
+    "title": "Look up authorizations",
+    "description": "Check whether Coomeva lists authorizations for one document. Use only for an authorized lookup. A listed authorization may be inactive. Never infer eligibility or a denial from this result. Stop on errors.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations famisanar get-connection": {
     "operation": "integrations.famisanar.getConnection",
     "bareResponse": true,
@@ -85925,6 +86052,550 @@ export const schemaComponents = {
       }
     ]
   },
+  "CoomevaLookupAuthorizationsBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "BG",
+            "description": "Bebe gestante"
+          },
+          {
+            "type": "string",
+            "const": "CC",
+            "description": "Cédula de Ciudadanía"
+          },
+          {
+            "type": "string",
+            "const": "CE",
+            "description": "Cédula de Extranjería"
+          },
+          {
+            "type": "string",
+            "const": "CN",
+            "description": "NACIDO VIVO"
+          },
+          {
+            "type": "string",
+            "const": "NI",
+            "description": "Nro. Identificacion Tributaria"
+          },
+          {
+            "type": "string",
+            "const": "PA",
+            "description": "Pasaporte"
+          },
+          {
+            "type": "string",
+            "const": "PE",
+            "description": "PERMISO ESPECIAL DE PERMANENCIA"
+          },
+          {
+            "type": "string",
+            "const": "PT",
+            "description": "PERMISO POR PROTECCION TEMPORAL"
+          },
+          {
+            "type": "string",
+            "const": "RC",
+            "description": "Registro Civil de Nacimiento"
+          },
+          {
+            "type": "string",
+            "const": "SC",
+            "description": "SALVOCONDUCTO DE PERMANENCIA"
+          },
+          {
+            "type": "string",
+            "const": "TI",
+            "description": "Tarjeta de Identidad"
+          }
+        ],
+        "description": "Member document type in the provider portal."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact document number, preserving leading zeros.",
+        "pattern": "^[A-Za-z0-9-]{1,40}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "CoomevaLookupAuthorizationsResult": {
+    "type": "object",
+    "required": [
+      "outcome",
+      "checkedAt",
+      "source"
+    ],
+    "properties": {
+      "outcome": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "no_authorizations"
+          },
+          {
+            "type": "string",
+            "const": "authorizations_found"
+          }
+        ],
+        "description": "Whether the submitted search listed records. This does not establish eligibility or approval."
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "UTC time the lookup began."
+      },
+      "source": {
+        "type": "string",
+        "const": "provider",
+        "description": "Direct observation without caching."
+      }
+    },
+    "additionalProperties": false
+  },
+  "CoomevaInvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaProblem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
+  },
+  "CoomevaUnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaConnectionUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/connection-unavailable"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaRequestTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "REQUEST_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaUnsupportedMediaTypeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_MEDIA_TYPE"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaLoginFormReturnedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/login-form-returned"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "LOGIN_FORM_RETURNED"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaInternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaLoginNotVerifiedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/login-not-verified"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "LOGIN_NOT_VERIFIED"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaPortalLoginErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/portal-login-error"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PORTAL_LOGIN_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaAuthorizationsUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/authorizations-unresolved"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "AUTHORIZATIONS_UNRESOLVED"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaPortalLoginUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/portal-login-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "PORTAL_LOGIN_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaAccountUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/account-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "ACCOUNT_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaProviderUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/coomeva/provider-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "PROVIDER_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "CoomevaUpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
   "FamisanarAffiliationUnresolvedProblem": {
     "allOf": [
       {
@@ -119961,6 +120632,81 @@ export const schemaComponents = {
       "documentNumber",
       "documentType",
       "serviceType"
+    ]
+  },
+  "IntegrationsCoomevaLookupAuthorizationsInput": {
+    "type": "object",
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "BG",
+            "description": "Bebe gestante"
+          },
+          {
+            "type": "string",
+            "const": "CC",
+            "description": "Cédula de Ciudadanía"
+          },
+          {
+            "type": "string",
+            "const": "CE",
+            "description": "Cédula de Extranjería"
+          },
+          {
+            "type": "string",
+            "const": "CN",
+            "description": "NACIDO VIVO"
+          },
+          {
+            "type": "string",
+            "const": "NI",
+            "description": "Nro. Identificacion Tributaria"
+          },
+          {
+            "type": "string",
+            "const": "PA",
+            "description": "Pasaporte"
+          },
+          {
+            "type": "string",
+            "const": "PE",
+            "description": "PERMISO ESPECIAL DE PERMANENCIA"
+          },
+          {
+            "type": "string",
+            "const": "PT",
+            "description": "PERMISO POR PROTECCION TEMPORAL"
+          },
+          {
+            "type": "string",
+            "const": "RC",
+            "description": "Registro Civil de Nacimiento"
+          },
+          {
+            "type": "string",
+            "const": "SC",
+            "description": "SALVOCONDUCTO DE PERMANENCIA"
+          },
+          {
+            "type": "string",
+            "const": "TI",
+            "description": "Tarjeta de Identidad"
+          }
+        ],
+        "description": "Member document type in the provider portal."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact document number, preserving leading zeros.",
+        "pattern": "^[A-Za-z0-9-]{1,40}$"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentType",
+      "documentNumber"
     ]
   },
   "IntegrationsFamisanarLookupAffiliationInput": {
